@@ -1,0 +1,45 @@
+import { createGoogleGenerativeAI } from '@ai-sdk/google';
+import { generateText, Output, jsonSchema } from 'ai';
+import { getAISettings, AuthError } from './serverAuth';
+import { describeAIError } from './ai-errors.mjs';
+import OpenAI from 'openai';
+
+export async function generateTutorText({system, messages, prompt, json = false, schema, files = [], maxOutputTokens = 6000, temperature = 0.3, settings: suppliedSettings}) {
+    const settings = suppliedSettings || await getAISettings();
+    const conversation = messages || [{ role: 'user', content: prompt || '' }];
+    try {
+    if (settings.provider === 'openai') {
+        const client = new OpenAI({ apiKey: settings.apiKey, baseURL: settings.baseURL, timeout: 50000, maxRetries: 1 });
+        const content = [{ type: 'text', text: prompt || 'Use the attached documents for the requested educational task.' }];
+        for (const file of files) {
+            if (file.type === 'text/plain') content.push({ type: 'text', text: `Document ${file.name}:\n${Buffer.from(file.base64, 'base64').toString('utf8')}` });
+            else if (file.type.startsWith('image/')) content.push({ type: 'image_url', image_url: { url: `data:${file.type};base64,${file.base64}` } });
+            else content.push({ type: 'file', file: { filename: file.name.endsWith('.pdf') ? file.name : `${file.name}.pdf`, file_data: `data:application/pdf;base64,${file.base64}` } });
+        }
+        const result = await client.chat.completions.create({ model: settings.model,
+            messages: [{ role: 'system', content: system || 'You are an educational assistant.' }, ...conversation, ...(files.length ? [{ role: 'user', content }] : [])],
+            max_completion_tokens: maxOutputTokens, ...(json ? { response_format: { type: 'json_object' } } : {}),
+        }, { signal: AbortSignal.timeout(50_000) });
+        const text = result.choices[0]?.message?.content;
+        if (!text) throw new AuthError('The configured AI model returned no text. Try another model in Settings.', 502);
+        return text;
+    }
+    if (!['google','gemini'].includes(settings.provider)) throw new AuthError('Choose Google or OpenAI in administrator settings.', 503);
+    const google = createGoogleGenerativeAI({apiKey:settings.apiKey});
+    const content = [{ type: 'text', text: prompt || 'Use the attached documents.' }];
+    for (const file of files) {
+        if (file.type === 'text/plain') content.push({ type: 'text', text: `Document ${file.name}:\n${Buffer.from(file.base64, 'base64').toString('utf8')}` });
+        else if (file.type.startsWith('image/')) content.push({ type: 'image', image: file.base64, mediaType: file.type });
+        else content.push({ type: 'file', data: file.base64, mediaType: file.type, filename: file.name });
+    }
+    const result = await generateText({model:google(settings.model), system, messages: files.length ? [...conversation, { role: 'user', content }] : conversation,
+        maxOutputTokens, maxRetries:1, abortSignal:AbortSignal.timeout(50000), temperature,
+        ...(json ? { output: schema ? Output.object({ schema: jsonSchema(schema) }) : Output.json() } : {})});
+    if (!result.text) throw new AuthError('The configured AI model returned no text. Try another model in Settings.', 502);
+    return result.text;
+    } catch (error) {
+        if (error instanceof AuthError) throw error;
+        const failure = describeAIError(error);
+        throw new AuthError(failure.message, failure.status);
+    }
+}

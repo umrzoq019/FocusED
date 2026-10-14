@@ -1,0 +1,9 @@
+const keys = ['core','learning','teaching','social','progress','settings','dashboard','parent','courses','classes','creator','prep','plans','cards','study','notes','assistant','messages','metrics','archive','mistakes','premium','connected','attention','loading'];
+const labels = {
+ en: ['Core','Learning','Teaching','Community','Progress','Settings','Dashboard','Parent portal','My courses','Classrooms','Exam creator','Exam preparation','Study plans','Flashcards','Study room','Notes','AI assistant','Messages','My metrics','Archive','Mistake log','Premium','Cloud connected','Connection needs attention','Loading cloud data…'],
+ uz: ['Asosiy','O‘rganish','O‘qitish','Hamjamiyat','Natijalar','Sozlamalar','Boshqaruv paneli','Ota-ona sahifasi','Kurslarim','Sinflar','Imtihon yaratish','Imtihonga tayyorgarlik','O‘qish rejalari','Kartochkalar','O‘qish xonasi','Qaydlar','AI yordamchi','Xabarlar','Natijalarim','Arxiv','Xatolar qaydi','Premium','Bulutga ulangan','Ulanishni tekshirish kerak','Bulut ma’lumotlari yuklanmoqda…'],
+ ru: ['Главное','Обучение','Преподавание','Сообщество','Прогресс','Настройки','Обзор','Для родителей','Мои курсы','Классы','Создать экзамен','Подготовка к экзаменам','Учебные планы','Карточки','Учебная комната','Заметки','AI-помощник','Сообщения','Мои показатели','Архив','Журнал ошибок','Премиум','Облако подключено','Проверьте подключение','Загрузка данных…'],
+ ko: ['기본','학습','교육','커뮤니티','진도','설정','대시보드','학부모 포털','내 강좌','교실','시험 만들기','시험 준비','학습 계획','학습 카드','학습실','노트','AI 도우미','메시지','내 지표','보관함','오답 기록','프리미엄','클라우드 연결됨','연결 확인 필요','데이터 불러오는 중…'],
+ zh: ['主要','学习','教学','社区','进度','设置','仪表盘','家长门户','我的课程','课堂','试卷生成','考试准备','学习计划','闪卡','自习室','笔记','AI 助手','消息','我的指标','归档','错题记录','高级会员','云端已连接','需要检查连接','正在加载云端数据…'],
+};
+export const workspaceNavigation = Object.fromEntries(Object.entries(labels).map(([language, values]) => [language, Object.fromEntries(keys.map((key,index) => [key,values[index]]))]));

@@ -1,0 +1,117 @@
+'use client';
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import dynamic from 'next/dynamic';
+import { useLanguage } from './contexts/LanguageContext';
+import { useAuth } from './contexts/AuthContext';
+import { IconCreator, IconPrep, IconUni, IconClasses, ArrowRight, IconCourses, IconMessages, IconFeedback } from './components/AppIcons';
+import PublicFooter from './components/PublicFooter';
+import styles from './homepage.module.css';
+
+const qualificationIds = ['sat', 'ielts', 'a-level', 'ap', 'igcse'];
+const toolLinks = ['/exam-prep', '/classes', '/exam-creator'];
+const toolIcons = [IconCourses, IconClasses, IconCreator];
+function CheckerLoading() {
+    const { ui } = useLanguage();
+    return <p role="status" className={styles.checkerLoading}>{ui.home.checkerLoading}</p>;
+}
+// The checker and its document-processing dependencies load only after the user opens it.
+const ExamChecker = dynamic(() => import('./components/ExamChecker'), { ssr: false, loading: CheckerLoading });
+
+function QualificationArt() {
+    return <svg viewBox="0 0 320 150" fill="none" aria-hidden="true" focusable="false" className={styles.qualificationArt}>
+        <path d="M30 110C60 110 60 44 105 44s45 65 83 65 46-46 102-46" stroke="currentColor" strokeOpacity=".2" strokeWidth="2" strokeDasharray="5 6" />
+        <circle cx="30" cy="110" r="6" fill="currentColor" fillOpacity=".2" />
+        <circle cx="290" cy="63" r="6" fill="currentColor" fillOpacity=".2" />
+        <rect x="112" y="20" width="100" height="108" rx="17" fill="currentColor" fillOpacity=".08" />
+        <path d="M131 42h14c7 0 13 2 18 6 5-4 11-6 18-6h14v60h-14c-7 0-13 2-18 6-5-4-11-6-18-6h-14V42Z" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
+        <path d="M163 49v58M140 55h13m-13 10h13m-13 10h13m21-20h11m-11 10h11m-11 10h11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="219" cy="26" r="19" fill="#385bcb" /><path d="m211 26 5 5 10-11" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>;
+}
+
+export default function HomePage() {
+    const { ui } = useLanguage();
+    const { isAuthenticated } = useAuth();
+    const copy = ui.home;
+    const [activeQualification, setActiveQualification] = useState('sat');
+    const [showChecker, setShowChecker] = useState(false);
+    const [interactive, setInteractive] = useState(false);
+    useEffect(() => setInteractive(true), []);
+    const activeTrack = copy.tracks[activeQualification];
+    const workspaceLink = isAuthenticated ? '/dashboard' : '/register';
+    return <div className={styles.page}>
+        <section className={styles.hero} aria-labelledby="home-title">
+            <div className={styles.container}>
+                <div className={styles.heroGrid}>
+                    <div className={styles.heroCopy}>
+                        <p className={styles.eyebrow}><span className={styles.eyebrowDot} />{copy.eyebrow}</p>
+                        <h1 id="home-title">{copy.title}<br /><span>{copy.titleAccent}</span></h1>
+                        <p className={styles.heroDescription}>{copy.description}</p>
+                        <div className={styles.actions}>
+                            <Link href={workspaceLink} className={styles.primaryButton}>{isAuthenticated ? copy.continue : copy.start}<ArrowRight size={17} /></Link>
+                            <Link href="/exam-prep" className={styles.secondaryButton}>{copy.explore}</Link>
+                        </div>
+                        <p className={styles.quietNote}>{copy.quietNote}</p>
+                        <div className={styles.heroQualifications} aria-label={copy.qualificationsLabel}>{qualificationIds.map(id => <Link key={id} href={'/exam-prep/' + id}>{copy.tracks[id].short}</Link>)}</div>
+                    </div>
+                    <div className={styles.trackPicker}>
+                        <div className={styles.pickerHeading}><span className={styles.smallIcon}><IconPrep size={19} /></span><div><h2>{copy.chooseTrack}</h2><p>{copy.trackHint}</p></div></div>
+                        <div className={styles.trackButtons} role="group" aria-label={copy.chooseTrack}>{qualificationIds.map(id => <button type="button" key={id} disabled={!interactive} onClick={() => setActiveQualification(id)} aria-pressed={activeQualification === id} aria-controls="qualification-preview">{copy.tracks[id].short}</button>)}</div>
+                        <div className={styles.trackPreview} id="qualification-preview" aria-live="polite" aria-atomic="true">
+                            <div className={styles.trackVisual}><QualificationArt /></div>
+                            <h3>{activeTrack.label}</h3>
+                            <p className={styles.trackDescription}>{activeTrack.description}</p>
+                            <p className={styles.focusLabel}>{copy.trackTopics}</p>
+                            <ul className={styles.topicList}>{activeTrack.topics.map(topic => <li key={topic}><span aria-hidden="true">✓</span>{topic}</li>)}</ul>
+                            <Link href={'/exam-prep/' + activeQualification} className={styles.trackLink}>{copy.openTrack}<ArrowRight size={16} /></Link>
+                        </div>
+                    </div>
+                </div>
+                <ol className={styles.learningPath}>{copy.path.map((step, index) => <li key={index}><span className={styles.stepNumber}>{String(index + 1).padStart(2, '0')}</span><div><h2>{step.title}</h2><p>{step.description}</p></div></li>)}</ol>
+            </div>
+        </section>
+
+        <section className={styles.section} aria-labelledby="qualifications-title">
+            <div className={styles.container}>
+                <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>{copy.qualificationsLabel}</p><h2 id="qualifications-title">{copy.qualificationsTitle}</h2><p>{copy.qualificationsDescription}</p></div><Link href="/exam-prep" className={styles.textLink}>{copy.allQualifications}<ArrowRight size={16} /></Link></div>
+                <div className={styles.qualificationGrid}>{qualificationIds.map((id, index) => <Link className={styles.qualificationCard} key={id} href={'/exam-prep/' + id}><span className={styles.qualificationIndex}>{String(index + 1).padStart(2, '0')}</span><h3>{copy.tracks[id].label}</h3><p>{copy.tracks[id].description}</p><span className={styles.cardAction}>{copy.viewSyllabus}<ArrowRight size={15} /></span></Link>)}</div>
+            </div>
+        </section>
+
+        <section className={[styles.section, styles.toolsSection].join(' ')} aria-labelledby="tools-title">
+            <div className={styles.container}>
+                <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>{copy.toolsLabel}</p><h2 id="tools-title">{copy.toolsTitle}</h2><p>{copy.toolsDescription}</p></div></div>
+                <div className={styles.toolGrid}>{copy.tools.map((tool, index) => {
+                    const Icon = toolIcons[index];
+                    return <article key={index} className={styles.toolCard}><span className={styles.toolIcon}><Icon size={25} /></span><h3>{tool.title}</h3><p>{tool.description}</p><Link href={toolLinks[index]} className={styles.textLink}>{tool.action}<ArrowRight size={16} /></Link></article>;
+                })}</div>
+            </div>
+        </section>
+
+        <section className={styles.section} aria-labelledby="university-title">
+            <div className={styles.container}>
+                <div className={styles.universityPanel}>
+                    <div className={styles.universityCopy}><span className={styles.uniIcon}><IconUni size={28} /></span><p className={styles.eyebrow}>{copy.uniLabel}</p><h2 id="university-title">{copy.uniTitle}</h2><p>{copy.uniDescription}</p><Link href="/university" className={styles.primaryButton}>{copy.uniAction}<ArrowRight size={17} /></Link></div>
+                    <ol className={styles.uniSteps}>{copy.uniSteps.map((step, index) => <li key={index}><span className={styles.uniStepDot}>{index + 1}</span><div><h3>{step.title}</h3><p>{step.description}</p></div></li>)}</ol>
+                </div>
+            </div>
+        </section>
+
+        <section className={[styles.section, styles.communitySection].join(' ')} aria-labelledby="community-title">
+            <div className={styles.container}>
+                <div className={styles.communityGrid}><div className={styles.communityCopy}><span className={styles.smallIcon}><IconMessages size={22} /></span><p className={styles.eyebrow}>{copy.communityLabel}</p><h2 id="community-title">{copy.communityTitle}</h2><p>{copy.communityDescription}</p></div><div className={styles.communityLinks}><Link href="/community"><span>{copy.communityAction}</span><ArrowRight size={19} /></Link><Link href="/notices"><span>{copy.noticesAction}</span><ArrowRight size={19} /></Link><Link href="/contact"><span>{copy.contactAction}</span><ArrowRight size={19} /></Link></div></div>
+            </div>
+        </section>
+
+        <section className={styles.section} aria-labelledby="checker-title">
+            <div className={styles.container}>
+                <div className={styles.checkerPanel}><span className={styles.toolIcon}><IconFeedback size={28} /></span><div><p className={styles.eyebrow}>{copy.checkerLabel}</p><h2 id="checker-title">{copy.checkerTitle}</h2><p>{copy.checkerDescription}</p></div><button type="button" className={styles.secondaryButton} onClick={() => setShowChecker(open => !open)} aria-expanded={showChecker} aria-controls="home-paper-checker">{showChecker ? copy.checkerClose : copy.checkerOpen}<ArrowRight size={16} /></button></div>
+                <div id="home-paper-checker" hidden={!showChecker} className={styles.checkerContent}>{showChecker && <ExamChecker />}</div>
+            </div>
+        </section>
+
+        <section className={styles.finalSection}><div className={styles.container}><div className={styles.finalCallout}><div><h2>{copy.ctaTitle}</h2><p>{copy.ctaDescription}</p></div><Link href={workspaceLink} className={styles.primaryButton}>{isAuthenticated ? copy.continue : copy.start}<ArrowRight size={17} /></Link></div></div></section>
+        <PublicFooter />
+    </div>;
+}

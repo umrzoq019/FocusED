@@ -1,0 +1,80 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { prepHref, parsePrepLocation, resolvePrepLocation, coursePrepHref, courseStudyProgress } from '../app/lib/prep-navigation.mjs';
+import { COURSE_PREP_LINKS } from '../app/lib/prep-course-links.mjs';
+import { curriculumUUID } from './lib/international-prep-import.mjs';
+import { AP_SUBJECTS } from '../content/ap-curriculum.mjs';
+import { CAMBRIDGE_SUBJECTS } from '../content/cambridge-curriculum.mjs';
+import { SAT_IELTS_SUBJECTS } from '../content/sat-ielts-curriculum.mjs';
+
+const subjects=[{id:'ielts-reading',examType:'IELTS'},{id:'ielts-writing',examType:'IELTS'},{id:'calc-ab',examType:'AP'}];
+const units=[{id:'reading-second',subjectId:'ielts-reading',ord:2},{id:'reading-first',subjectId:'ielts-reading',ord:1},{id:'writing-first',subjectId:'ielts-writing',ord:1},{id:'limits',subjectId:'calc-ab',ord:1}];
+const context={subjects,units};
+
+test('Preparation links retain explicit topic/view and encode identifiers within a known local route',()=>{
+    const href=prepHref('ielts','ielts&other=value','unit/?#id','practice'),url=new URL(href,'https://focused.example');
+    assert.equal(url.origin,'https://focused.example');assert.equal(url.pathname,'/exam-prep/ielts');
+    assert.deepEqual(parsePrepLocation(url.search),{subjectId:'ielts&other=value',unitId:'unit/?#id',view:'practice'});
+    assert.equal(prepHref('//external.example','x','y'),'/exam-prep');
+    assert.equal(prepHref('__proto__','x','y'),'/exam-prep');
+    assert.equal(prepHref('ap',null,'orphan-unit','papers'),'/exam-prep/ap');
+});
+
+test('Reloading a valid preparation link restores the exact qualification, subject, unit and tab',()=>{
+    for(const view of ['study','practice','flashcards','papers']) {
+        const request=parsePrepLocation(new URL(prepHref('ielts','ielts-reading','reading-second',view),'https://focused.example').search);
+        assert.deepEqual(resolvePrepLocation('ielts',request,context),{subjectId:'ielts-reading',unitId:'reading-second',view});
+    }
+});
+
+test('A foreign qualification or subject cannot load through a forged saved-topic URL',()=>{
+    assert.deepEqual(resolvePrepLocation('ielts',{subjectId:'calc-ab',unitId:'limits',view:'practice'},context),{subjectId:null,unitId:null,view:'study',error:'subject'});
+    assert.deepEqual(resolvePrepLocation('ielts',{subjectId:'ielts-reading',unitId:'writing-first',view:'practice'},context),{subjectId:'ielts-reading',unitId:null,view:'study',error:'unit'});
+    assert.deepEqual(resolvePrepLocation('missing',{subjectId:'calc-ab',unitId:'limits'},context),{subjectId:null,unitId:null,view:'study',error:'type'});
+    assert.deepEqual(resolvePrepLocation('ielts',{unitId:'reading-first'},context),{subjectId:null,unitId:null,view:'study',error:'subject'});
+});
+
+test('A subject practice shortcut uses its first actual ordered unit without mutating native metadata',()=>{
+    const before=structuredClone(context);
+    assert.deepEqual(resolvePrepLocation('ielts',{subjectId:'ielts-reading',view:'practice'},context),{subjectId:'ielts-reading',unitId:'reading-first',view:'practice'});
+    assert.deepEqual(resolvePrepLocation('ielts',{subjectId:'ielts-reading',view:'study'},context),{subjectId:'ielts-reading',unitId:null,view:'study'});
+    assert.deepEqual(context,before);
+});
+
+test('Unknown tabs and unavailable topics offer scoped selection instead of activating arbitrary content',()=>{
+    assert.deepEqual(resolvePrepLocation('ielts',{subjectId:'ielts-reading',unitId:'removed',view:'papers'},context),{subjectId:'ielts-reading',unitId:null,view:'study',error:'unit'});
+    assert.deepEqual(resolvePrepLocation('ielts',{subjectId:'ielts-reading',unitId:'reading-first',view:'admin'},context),{subjectId:'ielts-reading',unitId:'reading-first',view:'study',error:'view'});
+    assert.deepEqual(resolvePrepLocation('ielts',{subjectId:'ielts-reading',view:'papers'},{subjects,units:[]}),{subjectId:'ielts-reading',unitId:null,view:'study'});
+});
+
+test('All 14 native courses and 86 unit links match real stable preparation identifiers without browser crypto',()=>{
+    const types={'SAT':'sat','IELTS':'ielts','A-level':'a-level','AP':'ap','IGCSE':'igcse'};let total=0;
+    for(const subject of [...SAT_IELTS_SUBJECTS,...CAMBRIDGE_SUBJECTS,...AP_SUBJECTS]) {
+        const courseId=curriculumUUID('course',subject.key),subjectId='focused-international-v1-subject-'+subject.key;
+        assert.equal(COURSE_PREP_LINKS[courseId].subjectId,subjectId);
+        for(const unit of subject.units) {
+            const topicId=curriculumUUID('unit',subject.key+'-'+unit.key),unitId='focused-international-v1-unit-'+subject.key+'-'+unit.key;
+            const url=new URL(coursePrepHref(courseId,topicId),'https://focused.example');
+            assert.equal(url.pathname,'/exam-prep/'+types[subject.examType]);
+            assert.deepEqual(parsePrepLocation(url.search),{subjectId,unitId,view:'practice'});total++;
+        }
+    }
+    assert.equal(Object.keys(COURSE_PREP_LINKS).length,14);assert.equal(total,86);
+});
+
+test('Custom courses, unknown course units and object-prototype names never receive guessed links',()=>{
+    const courseId=Object.keys(COURSE_PREP_LINKS)[0];
+    assert.equal(coursePrepHref('custom-course','custom-unit'),null);
+    assert.equal(coursePrepHref(courseId,'custom-unit'),null);
+    assert.equal(coursePrepHref('toString'),null);
+    assert.equal(coursePrepHref('__proto__'),null);
+});
+
+test('New workshop lessons lower displayed completion without overwriting saved account progress',()=>{
+    const enrollment={progress:100,completedLectures:['old-a','old-b','old-a','removed']},lessons=[{id:'old-a'},{id:'old-b'},{id:'workshop'}],before=structuredClone(enrollment);
+    assert.equal(courseStudyProgress(enrollment,lessons),67);assert.deepEqual(enrollment,before);
+    assert.equal(courseStudyProgress({progress:100,completedLectures:[]},lessons),0);
+    assert.equal(courseStudyProgress({progress:73},lessons),73);
+    assert.equal(courseStudyProgress({progress:120}),100);
+    assert.equal(courseStudyProgress(null,lessons),0);
+});

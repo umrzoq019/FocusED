@@ -1,0 +1,18 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { PLATFORM_URL, isPlatformURL, externalURL, permissionAllowed, WEB_PREFERENCES } = require('../policy.cjs');
+test('the desktop window is restricted to the exact HTTPS production origin', () => {
+    assert.equal(isPlatformURL(PLATFORM_URL + 'courses?course=one'), true);
+    for (const url of ['http://focused-edu.vercel.app', 'https://focused-edu.vercel.app.evil.example', 'https://focused-edu.vercel.app@evil.example', 'https://evil@focused-edu.vercel.app/', 'file:///etc/passwd', 'javascript:alert(1)', 'data:text/html,hello', 'https://focused-edu.vercel.app:444']) assert.equal(isPlatformURL(url), false, url);
+});
+test('external browser URLs exclude custom protocols, credentials and local addresses', () => {
+    assert.equal(externalURL('https://www.cambridgeinternational.org/programmes-and-qualifications/'), 'https://www.cambridgeinternational.org/programmes-and-qualifications/');
+    for (const url of ['file:///C:/windows/system32/cmd.exe', 'javascript:alert(1)', 'ms-settings:defaultapps', 'http://example.com', 'https://user:password@example.com', 'https://127.0.0.1', 'https://10.0.0.3', 'https://172.16.0.1', 'https://192.168.1.1', 'https://[::1]', 'https://intranet', 'https://example.com:444']) assert.equal(externalURL(url), null, url);
+});
+test('permissions require the foreground platform and default to denial', () => {
+    for (const permission of ['fullscreen', 'clipboard-sanitized-write']) { assert.equal(permissionAllowed(permission, PLATFORM_URL, true), true); assert.equal(permissionAllowed(permission, PLATFORM_URL, false), false); assert.equal(permissionAllowed(permission, 'https://other.example', true), false); }
+    for (const permission of ['camera', 'media', 'microphone', 'notifications', 'geolocation', 'clipboard-read', 'midiSysex', 'unknown']) assert.equal(permissionAllowed(permission, PLATFORM_URL, true), false);
+});
+test('remote renderer has no Node or webview access and retains Chromium isolation', () => {
+    assert.equal(WEB_PREFERENCES.nodeIntegration, false); assert.equal(WEB_PREFERENCES.nodeIntegrationInWorker, false); assert.equal(WEB_PREFERENCES.contextIsolation, true); assert.equal(WEB_PREFERENCES.sandbox, true); assert.equal(WEB_PREFERENCES.webSecurity, true); assert.equal(WEB_PREFERENCES.allowRunningInsecureContent, false); assert.equal(WEB_PREFERENCES.webviewTag, false); assert.equal(WEB_PREFERENCES.navigateOnDragDrop, false); assert.equal(WEB_PREFERENCES.preload, undefined);
+});

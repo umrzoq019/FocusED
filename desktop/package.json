@@ -1,0 +1,52 @@
+{
+  "name": "focused-desktop",
+  "version": "1.0.0-preview.1",
+  "private": true,
+  "description": "FocusED desktop client for the educational platform",
+  "author": "FocusED",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "node node_modules/electron/install.js && electron .",
+    "test": "node --test test/*.test.cjs",
+    "build:win": "electron-builder --win portable --x64 --publish never",
+    "build:mac": "electron-builder --mac zip --publish never"
+  },
+  "devDependencies": {
+    "electron": "44.7.2",
+    "electron-builder": "26.15.3"
+  },
+  "build": {
+    "appId": "education.focused.desktop",
+    "productName": "FocusED",
+    "asar": true,
+    "files": [
+      "main.cjs",
+      "policy.cjs",
+      "assets/**",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "artifactName": "FocusED-${version}-${os}-${arch}.${ext}",
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "mac": {
+      "target": "zip",
+      "category": "public.app-category.education",
+      "identity": null,
+      "hardenedRuntime": false
+    },
+    "publish": null
+  }
+}

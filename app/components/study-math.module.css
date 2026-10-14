@@ -1,0 +1,4 @@
+.inline { font-size: 1.02em; }
+.display { display: block; max-width: 100%; margin: 1.1em 0; overflow-x: auto; overflow-y: hidden; padding: 12px 10px; border: 1px solid var(--border-default); border-radius: 10px; background: var(--bg-secondary); }
+.display :global(.katex-display) { margin: .3em 0; }
+.fallback { white-space: pre-wrap; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .9em; }

@@ -1,0 +1,49 @@
+'use client';
+import { useEffect } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import dynamic from 'next/dynamic';
+import { useAuth } from '../contexts/AuthContext';
+import { useData } from '../contexts/DataContext';
+import { canAccess } from '../lib/features';
+import { isAuthRoute, requiresWorkspaceAuth, usesWorkspaceShell } from '../lib/workspace-routes.mjs';
+import Navbar from './Navbar';
+import Sidebar from './Sidebar';
+import PublicFooter from './PublicFooter';
+
+const Chatbot = dynamic(() => import('./Chatbot'), { ssr: false });
+
+export default function AppFrame({ children }) {
+    const pathname = usePathname() || '/';
+    const router = useRouter();
+    const { user, loading: authLoading } = useAuth();
+    const { connectionStatus, dataErrors, refreshAll, rolePermissions, loading } = useData();
+    const appPage = requiresWorkspaceAuth(pathname);
+    const workspaceShell = usesWorkspaceShell(pathname, user);
+    const guestPage = pathname.startsWith('/exam-prep');
+    useEffect(() => {
+        if (appPage && !guestPage && !authLoading && !user) {
+            const returnPath = pathname + window.location.search + window.location.hash;
+            router.replace('/login?next=' + encodeURIComponent(returnPath));
+        }
+    }, [appPage, guestPage, authLoading, user, pathname, router]);
+    if (appPage && !guestPage && (authLoading || !user)) return <main className="app-wait" aria-live="polite"><div className="spinner" /><p>Opening your workspace…</p></main>;
+    const allowed = canAccess(user, rolePermissions, pathname);
+    return <>
+        {workspaceShell ? <div className="dashboard-layout">
+            <Sidebar />
+            <main className="main-content" id="main-content">
+                {connectionStatus === 'error' && <div className="connection-notice" role="alert">
+                    <div><strong>Some content could not be loaded.</strong><span>Your saved data is still in the cloud. {dataErrors.map(error => error.table).join(', ')}</span></div>
+                    <button className="btn btn-outline btn-sm" onClick={() => refreshAll()} disabled={loading}>Retry</button>
+                </div>}
+                {(!appPage || allowed) ? children : <div className="container-fluid"><div className="dashboard-widget"><h1>Access is currently disabled</h1><p>Your administrator has disabled this section for your role.</p><Link className="btn btn-primary" href="/dashboard">Go to dashboard</Link></div></div>}
+            </main>
+        </div> : <>
+            {!isAuthRoute(pathname) && <Navbar />}
+            <main className="public-content" id="main-content">{children}</main>
+            {['/contact', '/notices'].includes(pathname) && <PublicFooter />}
+        </>}
+        {user && allowed && canAccess(user, rolePermissions, '/assistant') && !['/messages', '/community', '/assistant', '/admin', '/contact', '/courses', '/exam-prep', '/classes', '/notices'].some(route => pathname.startsWith(route)) && !/^\/classroom\/.*\/summative\//.test(pathname) && <Chatbot />}
+    </>;
+}

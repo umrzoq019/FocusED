@@ -1,0 +1,2096 @@
+{
+  "flashcards": [
+    {
+      "id": "fc_alp_qty_01",
+      "unitId": "unit_alp_quantities",
+      "subjectId": "sub_alevel_phys",
+      "front": "List the 5 SI base quantities and their units.",
+      "back": "Mass (kg), Length (m), Time (s), Current (A), Temperature (K). Also Amount of substance (mol) and Luminous intensity (cd)."
+    },
+    {
+      "id": "fc_alp_qty_02",
+      "unitId": "unit_alp_quantities",
+      "subjectId": "sub_alevel_phys",
+      "front": "What is a derived unit? Give an example.",
+      "back": "A unit formed by combining base units. E.g. Newton: 1 N = 1 kg m s⁻²; Joule: 1 J = 1 kg m² s⁻²."
+    },
+    {
+      "id": "fc_alp_qty_03",
+      "unitId": "unit_alp_quantities",
+      "subjectId": "sub_alevel_phys",
+      "front": "How do you check the homogeneity of a physical equation?",
+      "back": "Substitute SI base units into both sides. If both sides have the same base units, the equation is homogeneous. Note: a homogeneous equation is not necessarily correct."
+    },
+    {
+      "id": "fc_alp_qty_04",
+      "unitId": "unit_alp_quantities",
+      "subjectId": "sub_alevel_phys",
+      "front": "Distinguish between scalar and vector quantities.",
+      "back": "A scalar has magnitude only (e.g. mass, speed, energy, temperature). A vector has both magnitude and direction (e.g. displacement, velocity, force, momentum)."
+    },
+    {
+      "id": "fc_alp_qty_05",
+      "unitId": "unit_alp_quantities",
+      "subjectId": "sub_alevel_phys",
+      "front": "List the SI prefixes from pico to giga.",
+      "back": "pico (p) = 10⁻¹², nano (n) = 10⁻⁹, micro (μ) = 10⁻⁶, milli (m) = 10⁻³, centi (c) = 10⁻², kilo (k) = 10³, mega (M) = 10⁶, giga (G) = 10⁹."
+    },
+    {
+      "id": "fc_alp_qty_06",
+      "unitId": "unit_alp_quantities",
+      "subjectId": "sub_alevel_phys",
+      "front": "What is the difference between systematic and random errors?",
+      "back": "Systematic errors shift all readings in one direction (e.g. zero error) — they affect accuracy. Random errors cause scatter around a mean — they affect precision. Repeating measurements reduces random but not systematic errors."
+    },
+    {
+      "id": "fc_alp_qty_07",
+      "unitId": "unit_alp_quantities",
+      "subjectId": "sub_alevel_phys",
+      "front": "How do you combine percentage uncertainties?",
+      "back": "For multiplication/division: ADD percentage uncertainties. For powers: MULTIPLY the percentage uncertainty by the power. For addition/subtraction: add absolute uncertainties."
+    },
+    {
+      "id": "fc_alp_qty_08",
+      "unitId": "unit_alp_quantities",
+      "subjectId": "sub_alevel_phys",
+      "front": "What is the order of magnitude of a quantity?",
+      "back": "The power of 10 closest to its value. Used for estimation and quick comparison. E.g. diameter of an atom ≈ 10⁻¹⁰ m, mass of Earth ≈ 10²⁴ kg."
+    },
+    {
+      "id": "fc_alp_qty_09",
+      "unitId": "unit_alp_quantities",
+      "subjectId": "sub_alevel_phys",
+      "front": "Give 3 examples of vector addition situations.",
+      "back": "1. Finding resultant of two forces at an angle. 2. Resolving a single force into perpendicular components. 3. Adding velocity components in projectile motion."
+    },
+    {
+      "id": "fc_alp_qty_10",
+      "unitId": "unit_alp_quantities",
+      "subjectId": "sub_alevel_phys",
+      "front": "What are the base units of the volt?",
+      "back": "V = J/C = (kg m² s⁻²) / (A s) = kg m² s⁻³ A⁻¹"
+    },
+    {
+      "id": "fc_alp_kin_01",
+      "unitId": "unit_alp_kinematics",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define displacement.",
+      "back": "The straight-line distance from the start point to the finish point, in a stated direction. It is a vector quantity."
+    },
+    {
+      "id": "fc_alp_kin_02",
+      "unitId": "unit_alp_kinematics",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define velocity.",
+      "back": "The rate of change of displacement. v = Δs/Δt. It is a vector quantity (m s⁻¹)."
+    },
+    {
+      "id": "fc_alp_kin_03",
+      "unitId": "unit_alp_kinematics",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define acceleration.",
+      "back": "The rate of change of velocity. a = Δv/Δt. It is a vector quantity (m s⁻²)."
+    },
+    {
+      "id": "fc_alp_kin_04",
+      "unitId": "unit_alp_kinematics",
+      "subjectId": "sub_alevel_phys",
+      "front": "State the 4 SUVAT equations.",
+      "back": "v = u + at; s = ut + ½at²; v² = u² + 2as; s = ½(u + v)t. These apply only for uniform (constant) acceleration."
+    },
+    {
+      "id": "fc_alp_kin_05",
+      "unitId": "unit_alp_kinematics",
+      "subjectId": "sub_alevel_phys",
+      "front": "What does the gradient of a displacement-time graph represent?",
+      "back": "Velocity. A straight line means constant velocity; a curve means changing velocity (acceleration)."
+    },
+    {
+      "id": "fc_alp_kin_06",
+      "unitId": "unit_alp_kinematics",
+      "subjectId": "sub_alevel_phys",
+      "front": "What does the gradient of a velocity-time graph represent?",
+      "back": "Acceleration. The area under a v-t graph gives the displacement."
+    },
+    {
+      "id": "fc_alp_kin_07",
+      "unitId": "unit_alp_kinematics",
+      "subjectId": "sub_alevel_phys",
+      "front": "What is the acceleration of free fall, g?",
+      "back": "g ≈ 9.81 m s⁻² (often taken as 9.8 or 10 m s⁻²). It acts vertically downward and is the same for all objects in the absence of air resistance."
+    },
+    {
+      "id": "fc_alp_kin_08",
+      "unitId": "unit_alp_kinematics",
+      "subjectId": "sub_alevel_phys",
+      "front": "How do you analyse projectile motion?",
+      "back": "Resolve into horizontal (constant velocity, a = 0) and vertical (uniform acceleration g downward) components. The two are independent."
+    },
+    {
+      "id": "fc_alp_kin_09",
+      "unitId": "unit_alp_kinematics",
+      "subjectId": "sub_alevel_phys",
+      "front": "What is the difference between instantaneous and average velocity?",
+      "back": "Average velocity = total displacement / total time. Instantaneous velocity = velocity at a specific moment (gradient of s-t graph at a point, found by drawing a tangent)."
+    },
+    {
+      "id": "fc_alp_kin_10",
+      "unitId": "unit_alp_kinematics",
+      "subjectId": "sub_alevel_phys",
+      "front": "How does air resistance affect a falling object?",
+      "back": "Air resistance increases with speed. Eventually the drag force equals the weight, net force is zero, acceleration is zero, and the object reaches terminal velocity."
+    },
+    {
+      "id": "fc_alp_dyn_01",
+      "unitId": "unit_alp_dynamics",
+      "subjectId": "sub_alevel_phys",
+      "front": "State Newton's first law of motion.",
+      "back": "A body remains at rest or moves with constant velocity unless acted upon by a resultant external force."
+    },
+    {
+      "id": "fc_alp_dyn_02",
+      "unitId": "unit_alp_dynamics",
+      "subjectId": "sub_alevel_phys",
+      "front": "State Newton's second law of motion (CIE definition).",
+      "back": "The resultant force acting on a body is equal to the rate of change of its momentum: F = Δp/Δt. For constant mass, F = ma."
+    },
+    {
+      "id": "fc_alp_dyn_03",
+      "unitId": "unit_alp_dynamics",
+      "subjectId": "sub_alevel_phys",
+      "front": "State Newton's third law of motion.",
+      "back": "When body A exerts a force on body B, body B exerts an equal and opposite force on body A. The forces are the same type, act on different bodies, and act along the same line."
+    },
+    {
+      "id": "fc_alp_dyn_04",
+      "unitId": "unit_alp_dynamics",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define linear momentum.",
+      "back": "The product of mass and velocity: p = mv. It is a vector quantity with SI unit kg m s⁻¹."
+    },
+    {
+      "id": "fc_alp_dyn_05",
+      "unitId": "unit_alp_dynamics",
+      "subjectId": "sub_alevel_phys",
+      "front": "State the principle of conservation of momentum.",
+      "back": "The total momentum of a system remains constant provided no external resultant force acts on the system."
+    },
+    {
+      "id": "fc_alp_dyn_06",
+      "unitId": "unit_alp_dynamics",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define impulse and state its relationship to momentum.",
+      "back": "Impulse = force × time = FΔt = Δ(mv) = change in momentum. The area under a force-time graph equals the impulse."
+    },
+    {
+      "id": "fc_alp_dyn_07",
+      "unitId": "unit_alp_dynamics",
+      "subjectId": "sub_alevel_phys",
+      "front": "Distinguish between elastic and inelastic collisions.",
+      "back": "Elastic: both momentum AND kinetic energy are conserved. Inelastic: momentum is conserved but kinetic energy is NOT conserved. In a perfectly inelastic collision the objects stick together."
+    },
+    {
+      "id": "fc_alp_dyn_08",
+      "unitId": "unit_alp_dynamics",
+      "subjectId": "sub_alevel_phys",
+      "front": "What is meant by the weight of a body?",
+      "back": "The gravitational force acting on the body. W = mg, where g is the gravitational field strength (or acceleration of free fall)."
+    },
+    {
+      "id": "fc_alp_dyn_09",
+      "unitId": "unit_alp_dynamics",
+      "subjectId": "sub_alevel_phys",
+      "front": "What is the difference between mass and weight?",
+      "back": "Mass is a scalar (kg) — the quantity of matter in a body, constant everywhere. Weight is a vector (N) — the gravitational force, depends on g, varies with location."
+    },
+    {
+      "id": "fc_alp_dyn_10",
+      "unitId": "unit_alp_dynamics",
+      "subjectId": "sub_alevel_phys",
+      "front": "How is F = ma derived from F = Δp/Δt?",
+      "back": "If mass is constant: F = Δ(mv)/Δt = m(Δv/Δt) = ma. This only applies when mass is constant."
+    },
+    {
+      "id": "fc_alp_frc_01",
+      "unitId": "unit_alp_forces",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define the moment of a force.",
+      "back": "The product of the force and the perpendicular distance from the pivot to the line of action of the force. Moment = F × d. SI unit: N m."
+    },
+    {
+      "id": "fc_alp_frc_02",
+      "unitId": "unit_alp_forces",
+      "subjectId": "sub_alevel_phys",
+      "front": "State the principle of moments.",
+      "back": "For a body in rotational equilibrium, the sum of clockwise moments about any point equals the sum of anticlockwise moments about that same point."
+    },
+    {
+      "id": "fc_alp_frc_03",
+      "unitId": "unit_alp_forces",
+      "subjectId": "sub_alevel_phys",
+      "front": "What are the two conditions for equilibrium?",
+      "back": "1. The resultant force on the body is zero (no linear acceleration). 2. The resultant moment about any point is zero (no rotational acceleration)."
+    },
+    {
+      "id": "fc_alp_frc_04",
+      "unitId": "unit_alp_forces",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define the centre of gravity of a body.",
+      "back": "The single point where the entire weight of the body may be considered to act."
+    },
+    {
+      "id": "fc_alp_frc_05",
+      "unitId": "unit_alp_forces",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define density.",
+      "back": "Mass per unit volume: ρ = m/V. SI unit: kg m⁻³."
+    },
+    {
+      "id": "fc_alp_frc_06",
+      "unitId": "unit_alp_forces",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define pressure.",
+      "back": "Force per unit area acting normal to a surface: p = F/A. SI unit: Pa (N m⁻²)."
+    },
+    {
+      "id": "fc_alp_frc_07",
+      "unitId": "unit_alp_forces",
+      "subjectId": "sub_alevel_phys",
+      "front": "State the formula for hydrostatic pressure.",
+      "back": "p = ρgh, where ρ is the liquid density, g is gravitational field strength, and h is the depth below the surface."
+    },
+    {
+      "id": "fc_alp_frc_08",
+      "unitId": "unit_alp_forces",
+      "subjectId": "sub_alevel_phys",
+      "front": "What is upthrust? State Archimedes' principle.",
+      "back": "Upthrust is the upward force on a body submerged in a fluid. Archimedes' principle: upthrust equals the weight of the fluid displaced by the body."
+    },
+    {
+      "id": "fc_alp_frc_09",
+      "unitId": "unit_alp_forces",
+      "subjectId": "sub_alevel_phys",
+      "front": "What is a couple?",
+      "back": "A pair of equal and opposite forces whose lines of action do not coincide. A couple produces a turning effect (torque) but no net force. Torque = one force × perpendicular distance between forces."
+    },
+    {
+      "id": "fc_alp_frc_10",
+      "unitId": "unit_alp_forces",
+      "subjectId": "sub_alevel_phys",
+      "front": "When does an object float?",
+      "back": "An object floats when its average density equals the density of the fluid, so the upthrust (= weight of fluid displaced) equals the weight of the object."
+    },
+    {
+      "id": "fc_alp_eng_01",
+      "unitId": "unit_alp_energy",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define work done by a force.",
+      "back": "The product of the magnitude of the force and the distance moved in the direction of the force: W = Fs cos θ. SI unit: Joule (J = N m = kg m² s⁻²)."
+    },
+    {
+      "id": "fc_alp_eng_02",
+      "unitId": "unit_alp_energy",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define the Joule (J).",
+      "back": "One joule is the work done when a force of one newton moves its point of application through a distance of one metre in the direction of the force."
+    },
+    {
+      "id": "fc_alp_eng_03",
+      "unitId": "unit_alp_energy",
+      "subjectId": "sub_alevel_phys",
+      "front": "State the principle of conservation of energy.",
+      "back": "Energy cannot be created or destroyed; it can only be transformed from one form to another. The total energy in a closed system remains constant."
+    },
+    {
+      "id": "fc_alp_eng_04",
+      "unitId": "unit_alp_energy",
+      "subjectId": "sub_alevel_phys",
+      "front": "Formula for translational kinetic energy and gravitational potential energy near Earth.",
+      "back": "Kinetic energy: Ek = ½mv². Gravitational potential energy: Ep = mgh (where g is assumed constant over height h)."
+    },
+    {
+      "id": "fc_alp_eng_05",
+      "unitId": "unit_alp_energy",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define power and state its SI unit.",
+      "back": "The rate at which work is done, or the rate of transfer of energy: P = W/t = ΔE/t. SI unit: Watt (W = J s⁻¹ = kg m² s⁻³)."
+    },
+    {
+      "id": "fc_alp_eng_06",
+      "unitId": "unit_alp_energy",
+      "subjectId": "sub_alevel_phys",
+      "front": "Derive the relationship between power, force, and constant velocity.",
+      "back": "P = W/t = (F × s)/t. Since velocity v = s/t, P = Fv (when force and velocity are in the same direction)."
+    },
+    {
+      "id": "fc_alp_eng_07",
+      "unitId": "unit_alp_energy",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define efficiency of an energy transfer system.",
+      "back": "Efficiency = (useful energy output / total energy input) × 100% or (useful power output / total power input) × 100%. Always ≤ 100% due to dissipative forces."
+    },
+    {
+      "id": "fc_alp_eng_08",
+      "unitId": "unit_alp_energy",
+      "subjectId": "sub_alevel_phys",
+      "front": "What is elastic potential energy (strain energy)?",
+      "back": "Energy stored in a body as a result of its deformation: Ep = ½Fx = ½kx² (for a material obeying Hooke's law). Equals the area under the force-extension graph."
+    },
+    {
+      "id": "fc_alp_eng_09",
+      "unitId": "unit_alp_energy",
+      "subjectId": "sub_alevel_phys",
+      "front": "How does friction affect mechanical energy conservation?",
+      "back": "Frictional forces do negative work, converting mechanical energy (Ek + Ep) into thermal energy (internal energy of the surfaces and surrounding air)."
+    },
+    {
+      "id": "fc_alp_eng_10",
+      "unitId": "unit_alp_energy",
+      "subjectId": "sub_alevel_phys",
+      "front": "What is the relationship between work done and the area under a force-displacement graph?",
+      "back": "Work done = area under the force-displacement graph. For a variable force, W = ∫ F ds."
+    },
+    {
+      "id": "fc_alp_def_01",
+      "unitId": "unit_alp_deformation",
+      "subjectId": "sub_alevel_phys",
+      "front": "State Hooke's Law.",
+      "back": "The extension of a spring or wire is directly proportional to the applied tensile force, provided the elastic limit is not exceeded: F = kx (or F = kΔL)."
+    },
+    {
+      "id": "fc_alp_def_02",
+      "unitId": "unit_alp_deformation",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define tensile stress (σ).",
+      "back": "Force applied per unit cross-sectional area perpendicular to the force: σ = F / A. SI unit: Pascal (Pa = N m⁻²)."
+    },
+    {
+      "id": "fc_alp_def_03",
+      "unitId": "unit_alp_deformation",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define tensile strain (ε).",
+      "back": "Extension per unit original length: ε = ΔL / L. It is a dimensionless ratio (no units)."
+    },
+    {
+      "id": "fc_alp_def_04",
+      "unitId": "unit_alp_deformation",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define Young Modulus (E).",
+      "back": "The ratio of tensile stress to tensile strain within the limit of proportionality: E = σ / ε = (F × L) / (A × ΔL). SI unit: Pascal (Pa = N m⁻²)."
+    },
+    {
+      "id": "fc_alp_def_05",
+      "unitId": "unit_alp_deformation",
+      "subjectId": "sub_alevel_phys",
+      "front": "Distinguish between elastic deformation and plastic deformation.",
+      "back": "Elastic deformation: the material returns to its original shape and length when the deforming force is removed. Plastic deformation: permanent extension remains after the force is removed."
+    },
+    {
+      "id": "fc_alp_def_06",
+      "unitId": "unit_alp_deformation",
+      "subjectId": "sub_alevel_phys",
+      "front": "What is the limit of proportionality vs the elastic limit?",
+      "back": "Limit of proportionality: point beyond which stress is no longer proportional to strain (Hooke's law ceases). Elastic limit: point beyond which the material deforms plastically and will not return to its original length."
+    },
+    {
+      "id": "fc_alp_def_07",
+      "unitId": "unit_alp_deformation",
+      "subjectId": "sub_alevel_phys",
+      "front": "What does the gradient of a stress-strain graph represent?",
+      "back": "The Young Modulus (E) of the material in the initial linear elastic region."
+    },
+    {
+      "id": "fc_alp_def_08",
+      "unitId": "unit_alp_deformation",
+      "subjectId": "sub_alevel_phys",
+      "front": "What does the area under a force-extension graph represent?",
+      "back": "The work done in deforming the material, which equals the strain energy (elastic potential energy) stored: W = ½Fx for a linear material."
+    },
+    {
+      "id": "fc_alp_def_09",
+      "unitId": "unit_alp_deformation",
+      "subjectId": "sub_alevel_phys",
+      "front": "Distinguish between brittle and ductile materials.",
+      "back": "Ductile: undergoes significant plastic deformation before fracturing (e.g. copper, mild steel; can be drawn into wires). Brittle: fractures with very little or no plastic deformation after the elastic limit (e.g. glass, cast iron)."
+    },
+    {
+      "id": "fc_alp_def_10",
+      "unitId": "unit_alp_deformation",
+      "subjectId": "sub_alevel_phys",
+      "front": "How do spring constants combine in series and parallel?",
+      "back": "In series: 1/k_total = 1/k₁ + 1/k₂ + ... (springs are softer). In parallel: k_total = k₁ + k₂ + ... (springs are stiffer)."
+    },
+    {
+      "id": "fc_alp_wav_01",
+      "unitId": "unit_alp_waves",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define a progressive wave.",
+      "back": "An oscillation or disturbance that transfers energy and momentum through a medium or vacuum without transferring matter."
+    },
+    {
+      "id": "fc_alp_wav_02",
+      "unitId": "unit_alp_waves",
+      "subjectId": "sub_alevel_phys",
+      "front": "Distinguish between transverse and longitudinal waves.",
+      "back": "Transverse: oscillations are perpendicular to the direction of wave propagation / energy transfer (e.g. electromagnetic waves, S-waves). Longitudinal: oscillations are parallel to the direction of wave propagation (e.g. sound waves, P-waves)."
+    },
+    {
+      "id": "fc_alp_wav_03",
+      "unitId": "unit_alp_waves",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define wavelength (λ), frequency (f), and period (T).",
+      "back": "Wavelength: shortest distance between two points on a wave in phase. Frequency: number of complete oscillations per unit time (Hz). Period: time for one complete oscillation (T = 1/f)."
+    },
+    {
+      "id": "fc_alp_wav_04",
+      "unitId": "unit_alp_waves",
+      "subjectId": "sub_alevel_phys",
+      "front": "State the wave equation.",
+      "back": "v = fλ, where v is wave speed (m s⁻¹), f is frequency (Hz), and λ is wavelength (m)."
+    },
+    {
+      "id": "fc_alp_wav_05",
+      "unitId": "unit_alp_waves",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define wave intensity (I) and state how it relates to amplitude.",
+      "back": "Intensity is the power transmitted per unit area perpendicular to the direction of wave propagation: I = P / A. Unit: W m⁻². Intensity is directly proportional to amplitude squared: I ∝ A²."
+    },
+    {
+      "id": "fc_alp_wav_06",
+      "unitId": "unit_alp_waves",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define phase difference and state how to calculate it.",
+      "back": "The fraction of a cycle by which one oscillation leads or lags another: Δφ = (2πΔx / λ) or (2πΔt / T) radians."
+    },
+    {
+      "id": "fc_alp_wav_07",
+      "unitId": "unit_alp_waves",
+      "subjectId": "sub_alevel_phys",
+      "front": "What is wave polarisation? Why can sound waves not be polarised?",
+      "back": "Polarisation is the restriction of transverse wave oscillations to a single plane perpendicular to the direction of propagation. Sound is longitudinal (oscillations are already along the line of propagation) and cannot be polarised."
+    },
+    {
+      "id": "fc_alp_wav_08",
+      "unitId": "unit_alp_waves",
+      "subjectId": "sub_alevel_phys",
+      "front": "State Malus's Law for plane polarised light passing through an analyser.",
+      "back": "I = I₀ cos² θ, where I₀ is the incident intensity of the polarised light, and θ is the angle between the transmission axis of the polariser and the analyser."
+    },
+    {
+      "id": "fc_alp_wav_09",
+      "unitId": "unit_alp_waves",
+      "subjectId": "sub_alevel_phys",
+      "front": "What is the Doppler effect?",
+      "back": "The observed change in frequency (or wavelength) of a wave when there is relative motion between the wave source and the observer: f_observed = f_source × v / (v ± v_source)."
+    },
+    {
+      "id": "fc_alp_wav_10",
+      "unitId": "unit_alp_waves",
+      "subjectId": "sub_alevel_phys",
+      "front": "List the electromagnetic spectrum in order of increasing frequency.",
+      "back": "Radio waves (<10⁹ Hz), Microwaves (10⁹–10¹¹ Hz), Infrared (10¹¹–4×10¹⁴ Hz), Visible light (4×10¹⁴–7.5×10¹⁴ Hz), Ultraviolet (7.5×10¹⁴–10¹⁶ Hz), X-rays (10¹⁶–10¹⁹ Hz), Gamma rays (>10¹⁹ Hz). All travel at c = 3.0 × 10⁸ m s⁻¹ in vacuum."
+    },
+    {
+      "id": "fc_alp_sup_01",
+      "unitId": "unit_alp_superposition",
+      "subjectId": "sub_alevel_phys",
+      "front": "State the Principle of Superposition.",
+      "back": "When two or more waves meet at a point, the resultant displacement is the algebraic sum of the individual displacements of the waves at that point."
+    },
+    {
+      "id": "fc_alp_sup_02",
+      "unitId": "unit_alp_superposition",
+      "subjectId": "sub_alevel_phys",
+      "front": "What is meant by coherent wave sources?",
+      "back": "Sources that emit waves with a constant phase difference and the same frequency."
+    },
+    {
+      "id": "fc_alp_sup_03",
+      "unitId": "unit_alp_superposition",
+      "subjectId": "sub_alevel_phys",
+      "front": "Conditions for constructive and destructive interference in terms of path difference.",
+      "back": "Constructive: Path difference = nλ (where n = 0, 1, 2...). Waves arrive in phase. Destructive: Path difference = (n + ½)λ. Waves arrive in antiphase (π radians / 180° out of phase)."
+    },
+    {
+      "id": "fc_alp_sup_04",
+      "unitId": "unit_alp_superposition",
+      "subjectId": "sub_alevel_phys",
+      "front": "State the Young's double-slit equation and define each variable.",
+      "back": "λ = ax / D, where λ is wavelength (m), a is slit separation (m), x is fringe spacing between adjacent bright fringes (m), and D is distance from slits to screen (m). Valid when a << D."
+    },
+    {
+      "id": "fc_alp_sup_05",
+      "unitId": "unit_alp_superposition",
+      "subjectId": "sub_alevel_phys",
+      "front": "What is a stationary (standing) wave? How does it differ from a progressive wave?",
+      "back": "The superposition of two progressive waves of equal frequency and amplitude travelling in opposite directions. Stationary waves store energy rather than transferring it net through space."
+    },
+    {
+      "id": "fc_alp_sup_06",
+      "unitId": "unit_alp_superposition",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define node and antinode on a stationary wave.",
+      "back": "Node: a point of zero amplitude (permanent destructive interference). Antinode: a point of maximum amplitude (permanent constructive interference). Distance between adjacent nodes = λ/2."
+    },
+    {
+      "id": "fc_alp_sup_07",
+      "unitId": "unit_alp_superposition",
+      "subjectId": "sub_alevel_phys",
+      "front": "Phase relationship of particles in a stationary wave.",
+      "back": "All particles between two adjacent nodes vibrate in phase with each other. Particles on opposite sides of a node vibrate in antiphase (180° / π rad out of phase)."
+    },
+    {
+      "id": "fc_alp_sup_08",
+      "unitId": "unit_alp_superposition",
+      "subjectId": "sub_alevel_phys",
+      "front": "State the diffraction grating equation and define each term.",
+      "back": "d sin θ = nλ, where d is the grating spacing (distance between adjacent slits, d = 1/N where N is lines per metre), θ is the diffraction angle, n is the order of diffraction (n = 0, 1, 2...), and λ is wavelength."
+    },
+    {
+      "id": "fc_alp_sup_09",
+      "unitId": "unit_alp_superposition",
+      "subjectId": "sub_alevel_phys",
+      "front": "Why does a diffraction grating produce sharper and brighter fringes than a double slit?",
+      "back": "A grating has thousands of slits. Multiple-beam interference produces very narrow, sharp principal maxima with zero intensity everywhere else due to destructive interference of non-matching phases."
+    },
+    {
+      "id": "fc_alp_sup_10",
+      "unitId": "unit_alp_superposition",
+      "subjectId": "sub_alevel_phys",
+      "front": "How do you find the maximum number of orders observable from a diffraction grating?",
+      "back": "Since sin θ cannot exceed 1, n_max = d / λ (rounded down to the nearest whole integer). The total number of visible maxima = 2n_max + 1 (including the central n=0 maximum)."
+    },
+    {
+      "id": "fc_alp_elc_01",
+      "unitId": "unit_alp_electricity",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define electric current (I) and the Coulomb (C).",
+      "back": "Electric current is the rate of flow of electric charge: I = ΔQ / Δt. One coulomb is the charge passing a point when a steady current of one ampere flows for one second: 1 C = 1 A s."
+    },
+    {
+      "id": "fc_alp_elc_02",
+      "unitId": "unit_alp_electricity",
+      "subjectId": "sub_alevel_phys",
+      "front": "State the drift velocity equation and define all symbols.",
+      "back": "I = nAvq, where I is current (A), n is number density of free charge carriers (m⁻³), A is cross-sectional area (m²), v is mean drift velocity (m s⁻¹), and q is the elementary charge (1.60 × 10⁻¹⁹ C for electrons)."
+    },
+    {
+      "id": "fc_alp_elc_03",
+      "unitId": "unit_alp_electricity",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define potential difference (p.d.) and electromotive force (e.m.f.).",
+      "back": "Potential difference: energy transferred from electrical energy to other forms per unit charge (V = W/Q). Electromotive force: energy transferred from chemical/other forms to electrical energy per unit charge by a power source."
+    },
+    {
+      "id": "fc_alp_elc_04",
+      "unitId": "unit_alp_electricity",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define electrical resistance (R) and the Ohm (Ω).",
+      "back": "Resistance is the ratio of potential difference across a component to the current flowing through it: R = V / I. 1 Ω = 1 V A⁻¹."
+    },
+    {
+      "id": "fc_alp_elc_05",
+      "unitId": "unit_alp_electricity",
+      "subjectId": "sub_alevel_phys",
+      "front": "State Ohm's Law.",
+      "back": "The current through a metallic conductor is directly proportional to the potential difference across it, provided physical conditions (especially temperature) remain constant."
+    },
+    {
+      "id": "fc_alp_elc_06",
+      "unitId": "unit_alp_electricity",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define electrical resistivity (ρ) and state its unit.",
+      "back": "ρ = RA / L, where R is resistance (Ω), A is cross-sectional area (m²), and L is length (m). Unit: Ω m. It is an intrinsic property of the material independent of geometry."
+    },
+    {
+      "id": "fc_alp_elc_07",
+      "unitId": "unit_alp_electricity",
+      "subjectId": "sub_alevel_phys",
+      "front": "Describe the I-V characteristic of a filament lamp and explain why it is non-ohmic.",
+      "back": "S-shaped curve symmetric about origin with decreasing gradient at higher voltages. As voltage increases, current increases, raising the filament temperature. Increased lattice vibrations cause more frequent electron collisions, increasing resistance."
+    },
+    {
+      "id": "fc_alp_elc_08",
+      "unitId": "unit_alp_electricity",
+      "subjectId": "sub_alevel_phys",
+      "front": "Describe the I-V characteristic of a semiconductor diode.",
+      "back": "In reverse bias: negligible leakage current. In forward bias: virtually zero current until threshold voltage (~0.6 V for silicon), beyond which current increases exponentially with very low dynamic resistance."
+    },
+    {
+      "id": "fc_alp_elc_09",
+      "unitId": "unit_alp_electricity",
+      "subjectId": "sub_alevel_phys",
+      "front": "What is an NTC thermistor and an LDR?",
+      "back": "NTC Thermistor (Negative Temperature Coefficient): resistance decreases as temperature rises due to the release of additional charge carriers. LDR (Light Dependent Resistor): resistance decreases as light intensity increases."
+    },
+    {
+      "id": "fc_alp_elc_10",
+      "unitId": "unit_alp_electricity",
+      "subjectId": "sub_alevel_phys",
+      "front": "State the formulas for electric power (P).",
+      "back": "P = IV = I²R = V² / R. Energy transferred W = Pt = IVt."
+    },
+    {
+      "id": "fc_alp_ckt_01",
+      "unitId": "unit_alp_circuits",
+      "subjectId": "sub_alevel_phys",
+      "front": "State Kirchhoff's First Law and the physical law it represents.",
+      "back": "The algebraic sum of currents entering any junction in a circuit is zero (Σ I_in = Σ I_out). It is a consequence of the Conservation of Electric Charge."
+    },
+    {
+      "id": "fc_alp_ckt_02",
+      "unitId": "unit_alp_circuits",
+      "subjectId": "sub_alevel_phys",
+      "front": "State Kirchhoff's Second Law and the physical law it represents.",
+      "back": "In any closed loop in a circuit, the sum of e.m.f.s is equal to the sum of the potential differences (Σ E = Σ IR). It is a consequence of the Conservation of Energy."
+    },
+    {
+      "id": "fc_alp_ckt_03",
+      "unitId": "unit_alp_circuits",
+      "subjectId": "sub_alevel_phys",
+      "front": "State the formulas for combining resistors in series and parallel.",
+      "back": "In series: R_total = R₁ + R₂ + R₃ + ... In parallel: 1/R_total = 1/R₁ + 1/R₂ + 1/R₃ + ..."
+    },
+    {
+      "id": "fc_alp_ckt_04",
+      "unitId": "unit_alp_circuits",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define internal resistance (r) of a cell.",
+      "back": "The resistance to electric current inside the cell/power source itself, causing a loss of potential difference (lost volts = Ir) when current is drawn."
+    },
+    {
+      "id": "fc_alp_ckt_05",
+      "unitId": "unit_alp_circuits",
+      "subjectId": "sub_alevel_phys",
+      "front": "State the equation relating e.m.f. (E), terminal p.d. (V), current (I), and internal resistance (r).",
+      "back": "E = V + Ir = I(R + r), where V = IR is the terminal potential difference across the external load R, and Ir represents the \"lost volts\"."
+    },
+    {
+      "id": "fc_alp_ckt_06",
+      "unitId": "unit_alp_circuits",
+      "subjectId": "sub_alevel_phys",
+      "front": "How do you determine E and r from a graph of terminal p.d. (V) against current (I)?",
+      "back": "From V = E − Ir: The graph is a straight line with negative gradient. y-intercept = e.m.f. (E), and gradient = −r (magnitude of slope gives internal resistance)."
+    },
+    {
+      "id": "fc_alp_ckt_07",
+      "unitId": "unit_alp_circuits",
+      "subjectId": "sub_alevel_phys",
+      "front": "State the potential divider equation.",
+      "back": "V_out = V_in × (R₂ / (R₁ + R₂)), where V_out is the p.d. taken across resistor R₂."
+    },
+    {
+      "id": "fc_alp_ckt_08",
+      "unitId": "unit_alp_circuits",
+      "subjectId": "sub_alevel_phys",
+      "front": "What is a potentiometer and why is it superior to a voltmeter for measuring e.m.f.?",
+      "back": "A continuously variable potential divider using a uniform resistance wire and sliding contact. At the null balance point, NO current is drawn from the test cell, so there are zero lost volts and the true e.m.f. is measured."
+    },
+    {
+      "id": "fc_alp_ckt_09",
+      "unitId": "unit_alp_circuits",
+      "subjectId": "sub_alevel_phys",
+      "front": "How does a potential divider circuit with a thermistor respond to a rise in temperature?",
+      "back": "If the thermistor is R₁ (top resistor) and fixed resistor is R₂ (output taken across R₂): as temperature rises, thermistor resistance drops, so R₂ forms a larger fraction of total resistance and V_out increases."
+    },
+    {
+      "id": "fc_alp_ckt_10",
+      "unitId": "unit_alp_circuits",
+      "subjectId": "sub_alevel_phys",
+      "front": "What is maximum power transfer theorem for a D.C. source?",
+      "back": "Maximum power is delivered to the external load when the load resistance equals the internal resistance of the source (R_load = r)."
+    },
+    {
+      "id": "fc_alp_nuc_01",
+      "unitId": "unit_alp_particles",
+      "subjectId": "sub_alevel_phys",
+      "front": "What are the constituent particles of the atom and their properties?",
+      "back": "Proton: mass ~1 u, charge +1e. Neutron: mass ~1 u, charge 0. Electron: mass ~1/1836 u, charge -1e. Protons and neutrons form the dense nucleus, surrounded by electrons in orbitals."
+    },
+    {
+      "id": "fc_alp_nuc_02",
+      "unitId": "unit_alp_particles",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define isotopes.",
+      "back": "Nuclei of the same chemical element with the same number of protons (same atomic number Z) but different numbers of neutrons (different mass number A)."
+    },
+    {
+      "id": "fc_alp_nuc_03",
+      "unitId": "unit_alp_particles",
+      "subjectId": "sub_alevel_phys",
+      "front": "What is a fundamental particle? Give examples.",
+      "back": "A particle that has no internal structure and cannot be broken down into smaller components. Examples: Quarks (up, down, etc.) and Leptons (electron, muon, neutrino)."
+    },
+    {
+      "id": "fc_alp_nuc_04",
+      "unitId": "unit_alp_particles",
+      "subjectId": "sub_alevel_phys",
+      "front": "What is a hadron? Distinguish between baryons and mesons.",
+      "back": "A hadron is a composite particle made of quarks that experiences the strong nuclear force. Baryons are made of 3 quarks (e.g. proton = uud, neutron = udd). Mesons are made of 1 quark and 1 antiquark (e.g. pion, kaon)."
+    },
+    {
+      "id": "fc_alp_nuc_05",
+      "unitId": "unit_alp_particles",
+      "subjectId": "sub_alevel_phys",
+      "front": "What are the charges of the up, down, and strange quarks?",
+      "back": "Up quark (u): +2/3 e. Down quark (d): -1/3 e. Strange quark (s): -1/3 e. Antiquarks have opposite charges (ū = -2/3 e, d̄ = +1/3 e)."
+    },
+    {
+      "id": "fc_alp_nuc_06",
+      "unitId": "unit_alp_particles",
+      "subjectId": "sub_alevel_phys",
+      "front": "What occurs at the quark level during beta-minus (β⁻) decay?",
+      "back": "A down quark inside a neutron converts into an up quark via the weak interaction: d → u + e⁻ + ν̄_e (emitting an electron and an electron antineutrino). The neutron becomes a proton."
+    },
+    {
+      "id": "fc_alp_nuc_07",
+      "unitId": "unit_alp_particles",
+      "subjectId": "sub_alevel_phys",
+      "front": "What occurs at the quark level during beta-plus (β⁺) decay?",
+      "back": "An up quark inside a proton converts into a down quark via the weak interaction: u → d + e⁺ + ν_e (emitting a positron and an electron neutrino). The proton becomes a neutron."
+    },
+    {
+      "id": "fc_alp_nuc_08",
+      "unitId": "unit_alp_particles",
+      "subjectId": "sub_alevel_phys",
+      "front": "List the 4 fundamental forces of nature in order of relative strength.",
+      "back": "1. Strong Nuclear Force (relative strength 1, range ~10⁻¹⁵ m). 2. Electromagnetic Force (~10⁻², infinite range). 3. Weak Nuclear Force (~10⁻⁶, range ~10⁻¹⁸ m). 4. Gravitational Force (~10⁻³⁸, infinite range)."
+    },
+    {
+      "id": "fc_alp_nuc_09",
+      "unitId": "unit_alp_particles",
+      "subjectId": "sub_alevel_phys",
+      "front": "Define mass defect (Δm) and binding energy (E_b).",
+      "back": "Mass defect: the difference between the total mass of the separated individual nucleons and the bound mass of the nucleus. Binding energy: minimum energy required to completely separate all nucleons in a nucleus to infinity (E_b = Δm c²)."
+    },
+    {
+      "id": "fc_alp_nuc_10",
+      "unitId": "unit_alp_particles",
+      "subjectId": "sub_alevel_phys",
+      "front": "Explain why energy is released in nuclear fission and nuclear fusion.",
+      "back": "Both processes result in daughter nuclei with a higher binding energy per nucleon than the reactants. Iron-56 (⁵⁶Fe) has the highest binding energy per nucleon (~8.8 MeV). Fusing lighter nuclei or splitting heavy nuclei moves products closer to ⁵⁶Fe, releasing mass-energy."
+    }
+  ],
+  "questions": [
+    {
+      "id": "q_alp_qty_01",
+      "unitId": "unit_alp_quantities",
+      "question": "Show that the equation v² = u² + 2as is homogeneous with respect to SI base units. [3 marks]",
+      "answer": "• v² has units (m s⁻¹)² = m² s⁻² [1 mark]\n• u² has units (m s⁻¹)² = m² s⁻² [½ mark]\n• 2as has units (m s⁻²)(m) = m² s⁻² [1 mark]\n• All terms have units m² s⁻², therefore the equation is homogeneous. [½ mark]"
+    },
+    {
+      "id": "q_alp_qty_02",
+      "unitId": "unit_alp_quantities",
+      "question": "The drag force on a sphere moving through a fluid is given by F = 6πηrv, where η is the viscosity, r is the radius, and v is the speed. Determine the SI base units of viscosity η. [3 marks]",
+      "answer": "• F = 6πηrv → η = F / (rv) [1 mark]\n• Units of F = kg m s⁻² [½ mark]\n• Units of rv = m × m s⁻¹ = m² s⁻¹ [½ mark]\n• Units of η = kg m s⁻² / m² s⁻¹ = kg m⁻¹ s⁻¹ [1 mark]"
+    },
+    {
+      "id": "q_alp_qty_03",
+      "unitId": "unit_alp_quantities",
+      "question": "State whether each of the following is a scalar or a vector quantity: (a) kinetic energy, (b) momentum, (c) electric potential, (d) weight, (e) density. [5 marks]",
+      "answer": "• (a) Kinetic energy — scalar (magnitude only) [1 mark]\n• (b) Momentum — vector (has direction of velocity) [1 mark]\n• (c) Electric potential — scalar [1 mark]\n• (d) Weight — vector (acts downward towards Earth's centre) [1 mark]\n• (e) Density — scalar [1 mark]"
+    },
+    {
+      "id": "q_alp_qty_04",
+      "unitId": "unit_alp_quantities",
+      "question": "A student measures the diameter of a wire as 0.38 ± 0.01 mm. Calculate the percentage uncertainty in the cross-sectional area of the wire. [3 marks]",
+      "answer": "• Percentage uncertainty in d = (0.01/0.38) × 100 = 2.63% [1 mark]\n• Area = π(d/2)² = πd²/4, so A ∝ d² [½ mark]\n• Percentage uncertainty in A = 2 × 2.63% = 5.3% [1½ marks]"
+    },
+    {
+      "id": "q_alp_qty_05",
+      "unitId": "unit_alp_quantities",
+      "question": "Two forces of 8.0 N and 6.0 N act on a point object. The angle between the forces is 90°. Calculate the magnitude and direction of the resultant force. [4 marks]",
+      "answer": "• Resultant = √(8.0² + 6.0²) [1 mark]\n• = √(64 + 36) = √100 = 10.0 N [1 mark]\n• tan θ = 6.0/8.0 [1 mark]\n• θ = tan⁻¹(0.75) = 36.9° from the 8.0 N force [1 mark]"
+    },
+    {
+      "id": "q_alp_qty_06",
+      "unitId": "unit_alp_quantities",
+      "question": "A force of 50 N acts at 30° above the horizontal. Calculate the horizontal and vertical components of this force. [2 marks]",
+      "answer": "• Horizontal component = 50 cos 30° = 43.3 N [1 mark]\n• Vertical component = 50 sin 30° = 25.0 N [1 mark]"
+    },
+    {
+      "id": "q_alp_qty_07",
+      "unitId": "unit_alp_quantities",
+      "question": "Explain why an equation that is dimensionally homogeneous may still be incorrect. Give an example. [2 marks]",
+      "answer": "• Homogeneity only checks units, not numerical constants or signs [1 mark]\n• Example: v² = u² + 4as is homogeneous (all terms are m² s⁻²) but incorrect — the constant should be 2, not 4. [1 mark]"
+    },
+    {
+      "id": "q_alp_qty_08",
+      "unitId": "unit_alp_quantities",
+      "question": "Estimate the order of magnitude of: (a) the mass of an adult human, (b) the height of a door, (c) the speed of sound in air. [3 marks]",
+      "answer": "• (a) ~70 kg → order of magnitude 10² kg [1 mark]\n• (b) ~2 m → order of magnitude 10⁰ m [1 mark]\n• (c) ~340 m s⁻¹ → order of magnitude 10² m s⁻¹ [1 mark]"
+    },
+    {
+      "id": "q_alp_qty_09",
+      "unitId": "unit_alp_quantities",
+      "question": "The period T of a pendulum is given by T = 2π√(l/g). A student measures l = 0.85 ± 0.01 m and g = 9.81 m s⁻². Calculate T and its absolute uncertainty. [4 marks]",
+      "answer": "• T = 2π√(0.85/9.81) = 2π × 0.2943 = 1.850 s [1 mark]\n• %Δl = (0.01/0.85) × 100 = 1.18% [1 mark]\n• T ∝ l^(1/2), so %ΔT = ½ × 1.18% = 0.59% [1 mark]\n• Absolute uncertainty = 0.0059 × 1.850 = ±0.011 s, so T = 1.85 ± 0.01 s [1 mark]"
+    },
+    {
+      "id": "q_alp_qty_10",
+      "unitId": "unit_alp_quantities",
+      "question": "Convert (a) 2.5 kWh to joules, (b) 15 μm to metres, (c) 340 m s⁻¹ to km h⁻¹. [3 marks]",
+      "answer": "• (a) 2.5 kWh = 2.5 × 10³ × 3600 = 9.0 × 10⁶ J [1 mark]\n• (b) 15 μm = 15 × 10⁻⁶ m = 1.5 × 10⁻⁵ m [1 mark]\n• (c) 340 m s⁻¹ = 340 × 3600/1000 = 1224 km h⁻¹ ≈ 1220 km h⁻¹ [1 mark]"
+    },
+    {
+      "id": "q_alp_qty_11",
+      "unitId": "unit_alp_quantities",
+      "question": "The energy stored in a capacitor is E = ½CV². Show that the farad can be expressed as kg⁻¹ m⁻² s⁴ A². [3 marks]",
+      "answer": "• E = ½CV² → C = 2E/V² [½ mark]\n• Units of E = J = kg m² s⁻² [½ mark]\n• Units of V = kg m² s⁻³ A⁻¹, so V² = kg² m⁴ s⁻⁶ A⁻² [1 mark]\n• C = kg m² s⁻² / (kg² m⁴ s⁻⁶ A⁻²) = kg⁻¹ m⁻² s⁴ A² [1 mark]"
+    },
+    {
+      "id": "q_alp_qty_12",
+      "unitId": "unit_alp_quantities",
+      "question": "A student records five measurements of the time for 20 oscillations of a pendulum: 28.4, 28.1, 28.6, 28.3, 28.5 s. (a) Calculate the mean period. (b) Calculate the uncertainty in the period. [4 marks]",
+      "answer": "• Mean total time = (28.4+28.1+28.6+28.3+28.5)/5 = 141.9/5 = 28.38 s [1 mark]\n• Mean period T = 28.38/20 = 1.419 s [1 mark]\n• Range = 28.6 – 28.1 = 0.5 s; half-range = 0.25 s [1 mark]\n• Uncertainty in T = 0.25/20 = ±0.013 s, so T = 1.42 ± 0.01 s [1 mark]"
+    },
+    {
+      "id": "q_alp_qty_13",
+      "unitId": "unit_alp_quantities",
+      "question": "Explain the difference between precision and accuracy with reference to a target analogy. [2 marks]",
+      "answer": "• Precision: how closely repeated measurements agree with each other (tight cluster) [1 mark]\n• Accuracy: how close measurements are to the true value (cluster near bullseye). A measurement can be precise but inaccurate (e.g. systematic error). [1 mark]"
+    },
+    {
+      "id": "q_alp_qty_14",
+      "unitId": "unit_alp_quantities",
+      "question": "A car travels 5.0 km north, then 12.0 km east. Calculate: (a) the total distance travelled, (b) the displacement. [3 marks]",
+      "answer": "• (a) Total distance = 5.0 + 12.0 = 17.0 km [1 mark]\n• (b) Displacement = √(5.0² + 12.0²) = √(25 + 144) = √169 = 13.0 km [1 mark]\n• Direction: θ = tan⁻¹(12.0/5.0) = 67.4° east of north (or bearing 067°) [1 mark]"
+    },
+    {
+      "id": "q_alp_qty_15",
+      "unitId": "unit_alp_quantities",
+      "question": "The pressure P at depth h in a liquid is given by P = ρgh. The percentage uncertainties are: ρ = 2%, h = 3%. Calculate the percentage uncertainty in P. [2 marks]",
+      "answer": "• P = ρgh, so %ΔP = %Δρ + %Δg + %Δh [1 mark]\n• g is a constant (zero uncertainty), so %ΔP = 2% + 0% + 3% = 5% [1 mark]"
+    },
+    {
+      "id": "q_alp_qty_16",
+      "unitId": "unit_alp_quantities",
+      "question": "A resultant force of 12 N acts at 25° below the horizontal on a 3.0 kg box on a rough surface. Calculate the normal contact force acting on the box. [3 marks]",
+      "answer": "• Vertical component of applied force (downward) = 12 sin 25° = 5.07 N [1 mark]\n• Weight of box = 3.0 × 9.81 = 29.4 N [½ mark]\n• Total downward force = 29.4 + 5.07 = 34.5 N [½ mark]\n• Normal contact force = 34.5 N (upward, balancing vertical forces) [1 mark]"
+    },
+    {
+      "id": "q_alp_qty_17",
+      "unitId": "unit_alp_quantities",
+      "question": "The gravitational potential energy is Ep = mgh. If m = 2.50 ± 0.05 kg, g = 9.81 m s⁻², and h = 1.20 ± 0.02 m, calculate Ep and its absolute uncertainty. [4 marks]",
+      "answer": "• Ep = 2.50 × 9.81 × 1.20 = 29.4 J [1 mark]\n• %Δm = (0.05/2.50) × 100 = 2.0% [½ mark]\n• %Δh = (0.02/1.20) × 100 = 1.67% [½ mark]\n• %ΔEp = 2.0 + 1.67 = 3.67% [1 mark]\n• Absolute uncertainty = 0.0367 × 29.4 = ±1.1 J → Ep = 29 ± 1 J [1 mark]"
+    },
+    {
+      "id": "q_alp_qty_18",
+      "unitId": "unit_alp_quantities",
+      "question": "Distinguish between a systematic error and a zero error. Give one way to reduce each. [4 marks]",
+      "answer": "• Systematic error: causes all readings to be shifted in one direction from the true value; may be due to faulty calibration or incorrect technique [1 mark]\n• Reduced by: recalibrating instrument, or comparing with a known standard [1 mark]\n• Zero error: the instrument gives a non-zero reading when the true value is zero; it is a type of systematic error [1 mark]\n• Reduced by: checking and recording the zero reading before use and subtracting it from all measurements [1 mark]"
+    },
+    {
+      "id": "q_alp_qty_19",
+      "unitId": "unit_alp_quantities",
+      "question": "Three coplanar forces of 5.0 N, 7.0 N, and 9.0 N act on a point. The 5.0 N acts north, the 7.0 N acts east, and the 9.0 N acts at 60° south of west. Determine whether the point is in equilibrium. [4 marks]",
+      "answer": "• Resolve horizontally: +7.0 + 9.0 cos(240°) = 7.0 – 4.5 = 2.5 N (east) [1 mark]\n• Resolve vertically: +5.0 + 9.0 sin(240°) = 5.0 – 7.79 = –2.79 N (south) [1 mark]\n• Resultant = √(2.5² + 2.79²) = √(6.25 + 7.78) = √14.03 = 3.7 N [1 mark]\n• The resultant is not zero, so the point is NOT in equilibrium. [1 mark]"
+    },
+    {
+      "id": "q_alp_qty_20",
+      "unitId": "unit_alp_quantities",
+      "question": "The speed v of a wave on a stretched string is given by v = √(T/μ), where T is tension and μ is mass per unit length. Determine the SI base units of μ and verify the equation is homogeneous. [3 marks]",
+      "answer": "• μ = mass/length, so units of μ = kg m⁻¹ [1 mark]\n• Units of T/μ = (kg m s⁻²)/(kg m⁻¹) = m² s⁻² [1 mark]\n• √(T/μ) has units √(m² s⁻²) = m s⁻¹ which matches units of v ✓ [1 mark]"
+    },
+    {
+      "id": "q_alp_kin_01",
+      "unitId": "unit_alp_kinematics",
+      "question": "A car accelerates uniformly from rest to 25 m s⁻¹ in 8.0 s. Calculate: (a) the acceleration, (b) the distance travelled. [4 marks]",
+      "answer": "• (a) a = (v − u)/t = (25 − 0)/8.0 = 3.1 m s⁻² [2 marks]\n• (b) s = ½(u + v)t = ½(0 + 25)(8.0) = 100 m [2 marks]"
+    },
+    {
+      "id": "q_alp_kin_02",
+      "unitId": "unit_alp_kinematics",
+      "question": "A ball is thrown vertically upward with a speed of 20 m s⁻¹. Taking g = 9.81 m s⁻², calculate: (a) the maximum height reached, (b) the total time of flight. [4 marks]",
+      "answer": "• (a) At max height, v = 0. Using v² = u² + 2as: 0 = 20² + 2(−9.81)s → s = 400/19.62 = 20.4 m [2 marks]\n• (b) Time to top: v = u + at → 0 = 20 − 9.81t → t = 2.04 s. Total flight = 2 × 2.04 = 4.08 s [2 marks]"
+    },
+    {
+      "id": "q_alp_kin_03",
+      "unitId": "unit_alp_kinematics",
+      "question": "A stone is dropped from rest from a cliff 45 m high. Calculate the time it takes to hit the ground and its speed just before impact. Ignore air resistance. [4 marks]",
+      "answer": "• s = ut + ½gt²: 45 = 0 + ½(9.81)t² → t² = 90/9.81 = 9.17 → t = 3.03 s [2 marks]\n• v = u + gt = 0 + 9.81 × 3.03 = 29.7 m s⁻¹ [2 marks]"
+    },
+    {
+      "id": "q_alp_kin_04",
+      "unitId": "unit_alp_kinematics",
+      "question": "A projectile is launched horizontally at 15 m s⁻¹ from the top of a 20 m tall building. Calculate: (a) the time to reach the ground, (b) the horizontal distance travelled, (c) the speed at impact. [6 marks]",
+      "answer": "• (a) Vertically: 20 = ½(9.81)t² → t = √(40/9.81) = 2.02 s [2 marks]\n• (b) Horizontal distance = 15 × 2.02 = 30.3 m [1 mark]\n• (c) vy = gt = 9.81 × 2.02 = 19.8 m s⁻¹; speed = √(15² + 19.8²) = √(225 + 392) = √617 = 24.8 m s⁻¹ [3 marks]"
+    },
+    {
+      "id": "q_alp_kin_05",
+      "unitId": "unit_alp_kinematics",
+      "question": "A velocity-time graph shows a straight line from (0, 4.0) to (6.0, 16.0) m s⁻¹. Calculate: (a) the acceleration, (b) the displacement in the first 6.0 s. [4 marks]",
+      "answer": "• (a) a = Δv/Δt = (16.0 − 4.0)/6.0 = 2.0 m s⁻² [2 marks]\n• (b) Displacement = area under graph = ½(4.0 + 16.0)(6.0) = 60 m (trapezium area) [2 marks]"
+    },
+    {
+      "id": "q_alp_kin_06",
+      "unitId": "unit_alp_kinematics",
+      "question": "A car travelling at 30 m s⁻¹ begins to brake with a uniform deceleration of 5.0 m s⁻². Calculate: (a) the stopping distance, (b) the stopping time. [4 marks]",
+      "answer": "• (a) v² = u² + 2as: 0 = 30² + 2(−5.0)s → s = 900/10 = 90 m [2 marks]\n• (b) v = u + at: 0 = 30 − 5.0t → t = 6.0 s [2 marks]"
+    },
+    {
+      "id": "q_alp_kin_07",
+      "unitId": "unit_alp_kinematics",
+      "question": "Explain why a displacement-time graph that curves upward (concave up) indicates increasing velocity. [2 marks]",
+      "answer": "• The gradient of a displacement-time graph gives the velocity [1 mark]\n• A curve that is concave upward has an increasing gradient, meaning the velocity is increasing with time (positive acceleration) [1 mark]"
+    },
+    {
+      "id": "q_alp_kin_08",
+      "unitId": "unit_alp_kinematics",
+      "question": "A motorcycle accelerates from 5.0 m s⁻¹ to 35 m s⁻¹ over a distance of 200 m. Calculate the acceleration and the time taken. [4 marks]",
+      "answer": "• v² = u² + 2as: 35² = 5² + 2a(200) → 1225 = 25 + 400a → a = 1200/400 = 3.0 m s⁻² [2 marks]\n• v = u + at: 35 = 5 + 3.0t → t = 30/3.0 = 10 s [2 marks]"
+    },
+    {
+      "id": "q_alp_kin_09",
+      "unitId": "unit_alp_kinematics",
+      "question": "A ball is thrown at 18 m s⁻¹ at an angle of 40° above the horizontal from ground level. Calculate: (a) the maximum height, (b) the range. [6 marks]",
+      "answer": "• Vertical component: uy = 18 sin 40° = 11.57 m s⁻¹ [1 mark]\n• Horizontal component: ux = 18 cos 40° = 13.79 m s⁻¹ [1 mark]\n• (a) At max height vy = 0: 0 = 11.57² − 2(9.81)h → h = 133.9/19.62 = 6.82 m [2 marks]\n• Time to top: t = 11.57/9.81 = 1.179 s; total flight = 2.358 s [1 mark]\n• (b) Range = ux × total time = 13.79 × 2.358 = 32.5 m [1 mark]"
+    },
+    {
+      "id": "q_alp_kin_10",
+      "unitId": "unit_alp_kinematics",
+      "question": "Describe and explain the motion of a skydiver from the moment they jump to landing, with reference to a velocity-time graph. [6 marks]",
+      "answer": "• Initially: weight >> air resistance, so large net downward force → large acceleration [1 mark]\n• As speed increases, air resistance increases → net force decreases → acceleration decreases [1 mark]\n• Eventually air resistance = weight → net force = 0 → terminal velocity (horizontal line on v-t graph) [1 mark]\n• Parachute opens: air resistance suddenly >> weight → net force upward → deceleration (speed drops) [1 mark]\n• New lower terminal velocity is reached (air resistance = weight at lower speed due to larger area) [1 mark]\n• On landing, velocity rapidly drops to zero [1 mark]"
+    },
+    {
+      "id": "q_alp_kin_11",
+      "unitId": "unit_alp_kinematics",
+      "question": "Two balls are released from the same height. Ball A is dropped from rest. Ball B is thrown horizontally at 10 m s⁻¹. Ignoring air resistance, compare the times for each to reach the ground. Explain your answer. [3 marks]",
+      "answer": "• Both balls reach the ground at the same time [1 mark]\n• Vertical motion is independent of horizontal motion [1 mark]\n• Both have the same initial vertical velocity (zero) and same vertical acceleration (g), so vertical displacement takes the same time [1 mark]"
+    },
+    {
+      "id": "q_alp_kin_12",
+      "unitId": "unit_alp_kinematics",
+      "question": "A train decelerates from 40 m s⁻¹ at 2.0 m s⁻² for 5.0 s, then travels at constant velocity for 10 s. Calculate the total distance. [4 marks]",
+      "answer": "• Phase 1: s₁ = ut + ½at² = 40(5) + ½(−2)(25) = 200 − 25 = 175 m [1 mark]\n• Velocity after braking: v = 40 − 2(5) = 30 m s⁻¹ [1 mark]\n• Phase 2: s₂ = 30 × 10 = 300 m [1 mark]\n• Total = 175 + 300 = 475 m [1 mark]"
+    },
+    {
+      "id": "q_alp_kin_13",
+      "unitId": "unit_alp_kinematics",
+      "question": "Explain the difference between speed and velocity. A car drives around a circular track at constant speed of 20 m s⁻¹. Is its velocity constant? [3 marks]",
+      "answer": "• Speed is a scalar — the rate of change of distance [1 mark]\n• Velocity is a vector — the rate of change of displacement (includes direction) [1 mark]\n• The car's velocity is NOT constant because its direction is continuously changing, even though its speed is constant [1 mark]"
+    },
+    {
+      "id": "q_alp_kin_14",
+      "unitId": "unit_alp_kinematics",
+      "question": "A helicopter is ascending vertically at 5.0 m s⁻¹ when a package is released at a height of 60 m. Calculate the time for the package to reach the ground. [4 marks]",
+      "answer": "• Taking upward as positive: u = +5.0 m s⁻¹, a = −9.81 m s⁻², s = −60 m [1 mark]\n• s = ut + ½at²: −60 = 5.0t − 4.905t² [1 mark]\n• 4.905t² − 5.0t − 60 = 0 → using quadratic formula: t = (5.0 + √(25 + 1177.2))/9.81 [1 mark]\n• t = (5.0 + 34.67)/9.81 = 4.04 s [1 mark]"
+    },
+    {
+      "id": "q_alp_kin_15",
+      "unitId": "unit_alp_kinematics",
+      "question": "From a displacement-time graph, explain how you would determine: (a) instantaneous velocity at a point, (b) average velocity over an interval. [4 marks]",
+      "answer": "• (a) Draw a tangent to the curve at the point of interest [1 mark]\n• Calculate the gradient of the tangent = Δs/Δt at that point [1 mark]\n• (b) Identify the displacement values at the start and end of the interval [1 mark]\n• Average velocity = (s₂ − s₁)/(t₂ − t₁), which is the gradient of the chord between the two points [1 mark]"
+    },
+    {
+      "id": "q_alp_kin_16",
+      "unitId": "unit_alp_kinematics",
+      "question": "An object is thrown vertically upward from the edge of a cliff 80 m high with an initial speed of 12 m s⁻¹. Find the speed with which it hits the sea below. [3 marks]",
+      "answer": "• Taking upward as positive: u = +12 m s⁻¹, a = −9.81 m s⁻², s = −80 m [1 mark]\n• v² = u² + 2as = 12² + 2(−9.81)(−80) = 144 + 1569.6 = 1713.6 [1 mark]\n• v = √1713.6 = 41.4 m s⁻¹ (downward) [1 mark]"
+    },
+    {
+      "id": "q_alp_kin_17",
+      "unitId": "unit_alp_kinematics",
+      "question": "A car accelerates uniformly from rest. It passes point A at time t = 2.0 s and point B at t = 5.0 s. The distance AB is 63 m. Calculate the acceleration and the distance from the start to point A. [5 marks]",
+      "answer": "• Distance to A: sₐ = ½a(2.0)² = 2a [1 mark]\n• Distance to B: s_b = ½a(5.0)² = 12.5a [1 mark]\n• AB = s_b − sₐ = 12.5a − 2a = 10.5a = 63 m [1 mark]\n• a = 63/10.5 = 6.0 m s⁻² [1 mark]\n• Distance to A = 2 × 6.0 = 12 m [1 mark]"
+    },
+    {
+      "id": "q_alp_kin_18",
+      "unitId": "unit_alp_kinematics",
+      "question": "A body's displacement is given by s = 3t² − 2t + 1 (in metres, where t is in seconds). Find: (a) the displacement at t = 3 s, (b) the velocity at t = 3 s, (c) the acceleration. [4 marks]",
+      "answer": "• (a) s = 3(9) − 2(3) + 1 = 27 − 6 + 1 = 22 m [1 mark]\n• (b) v = ds/dt = 6t − 2; at t = 3: v = 18 − 2 = 16 m s⁻¹ [1½ marks]\n• (c) a = dv/dt = 6 m s⁻² (constant) [1½ marks]"
+    },
+    {
+      "id": "q_alp_kin_19",
+      "unitId": "unit_alp_kinematics",
+      "question": "Explain why the SUVAT equations cannot be used to describe the motion of a ball thrown upward through air when air resistance is significant. [2 marks]",
+      "answer": "• SUVAT equations require constant (uniform) acceleration [1 mark]\n• With air resistance, the deceleration on the way up is greater than g (drag + gravity), and the acceleration on the way down is less than g (gravity − drag), so acceleration is not constant throughout [1 mark]"
+    },
+    {
+      "id": "q_alp_kin_20",
+      "unitId": "unit_alp_kinematics",
+      "question": "A boat travels due east at 4.0 m s⁻¹ across a river flowing due south at 3.0 m s⁻¹. Calculate the resultant velocity of the boat. [3 marks]",
+      "answer": "• Magnitude: v = √(4.0² + 3.0²) = √(16 + 9) = √25 = 5.0 m s⁻¹ [1 mark]\n• Direction: θ = tan⁻¹(3.0/4.0) = 36.9° south of east [1 mark]\n• Or bearing = 090° + 36.9° = 127° [1 mark]"
+    },
+    {
+      "id": "q_alp_dyn_01",
+      "unitId": "unit_alp_dynamics",
+      "question": "A 1200 kg car travelling at 15 m s⁻¹ collides with a stationary 800 kg car. They move off together. Calculate their common velocity after the collision. [3 marks]",
+      "answer": "• Conservation of momentum: m₁u₁ + m₂u₂ = (m₁ + m₂)v [1 mark]\n• 1200(15) + 800(0) = (1200 + 800)v [1 mark]\n• 18000 = 2000v → v = 9.0 m s⁻¹ [1 mark]"
+    },
+    {
+      "id": "q_alp_dyn_02",
+      "unitId": "unit_alp_dynamics",
+      "question": "For the collision in the previous question, determine whether the collision is elastic or inelastic. [3 marks]",
+      "answer": "• KE before = ½(1200)(15²) = 135,000 J [1 mark]\n• KE after = ½(2000)(9²) = 81,000 J [1 mark]\n• KE is not conserved (54,000 J lost), therefore the collision is inelastic [1 mark]"
+    },
+    {
+      "id": "q_alp_dyn_03",
+      "unitId": "unit_alp_dynamics",
+      "question": "A 0.16 kg ball moving at 20 m s⁻¹ hits a wall and rebounds at 15 m s⁻¹. The contact time is 0.02 s. Calculate: (a) the change in momentum, (b) the average force on the ball. [4 marks]",
+      "answer": "• (a) Taking initial direction as positive: Δp = mv − mu = 0.16(−15) − 0.16(20) = −2.4 − 3.2 = −5.6 kg m s⁻¹ [2 marks]\n• (b) F = Δp/Δt = 5.6/0.02 = 280 N (towards wall on ball, or away from wall depending on sign convention) [2 marks]"
+    },
+    {
+      "id": "q_alp_dyn_04",
+      "unitId": "unit_alp_dynamics",
+      "question": "A 70 kg person stands in a lift. The lift accelerates upward at 2.0 m s⁻². Calculate the normal contact force (apparent weight) experienced by the person. [3 marks]",
+      "answer": "• Resultant force = ma = 70 × 2.0 = 140 N (upward) [1 mark]\n• N − W = ma → N = mg + ma = 70(9.81 + 2.0) [1 mark]\n• N = 70 × 11.81 = 827 N [1 mark]"
+    },
+    {
+      "id": "q_alp_dyn_05",
+      "unitId": "unit_alp_dynamics",
+      "question": "A rocket ejects 50 kg of exhaust gas per second at a speed of 2000 m s⁻¹ relative to the rocket. Calculate the thrust produced. [2 marks]",
+      "answer": "• Thrust = rate of change of momentum = (Δm/Δt) × v [1 mark]\n• Thrust = 50 × 2000 = 100,000 N = 100 kN [1 mark]"
+    },
+    {
+      "id": "q_alp_dyn_06",
+      "unitId": "unit_alp_dynamics",
+      "question": "Explain, using Newton's third law, how a person walks forward. [3 marks]",
+      "answer": "• The person's foot pushes backward on the ground (action) [1 mark]\n• By Newton's third law, the ground pushes forward on the foot (reaction) [1 mark]\n• This forward force is the friction force that accelerates the person forward (it is the resultant force) [1 mark]"
+    },
+    {
+      "id": "q_alp_dyn_07",
+      "unitId": "unit_alp_dynamics",
+      "question": "A 2.0 kg trolley A moving at 3.0 m s⁻¹ collides head-on with a 1.0 kg trolley B moving at 2.0 m s⁻¹ in the opposite direction. After the collision, A moves at 1.0 m s⁻¹ in its original direction. Find the velocity of B after the collision. [4 marks]",
+      "answer": "• Taking A's initial direction as positive: [½ mark]\n• Total momentum before = 2.0(3.0) + 1.0(−2.0) = 6.0 − 2.0 = 4.0 kg m s⁻¹ [1 mark]\n• Total momentum after = 2.0(1.0) + 1.0(vB) = 2.0 + vB [1 mark]\n• 4.0 = 2.0 + vB → vB = +2.0 m s⁻¹ (in A's original direction) [1½ marks]"
+    },
+    {
+      "id": "q_alp_dyn_08",
+      "unitId": "unit_alp_dynamics",
+      "question": "A 5.0 kg box is on a rough horizontal surface. A horizontal force of 30 N is applied. The coefficient of friction is 0.40. Calculate the acceleration of the box. [4 marks]",
+      "answer": "• Normal force N = mg = 5.0 × 9.81 = 49.05 N [1 mark]\n• Friction force f = μN = 0.40 × 49.05 = 19.6 N [1 mark]\n• Net force = 30 − 19.6 = 10.4 N [1 mark]\n• a = F/m = 10.4/5.0 = 2.1 m s⁻² [1 mark]"
+    },
+    {
+      "id": "q_alp_dyn_09",
+      "unitId": "unit_alp_dynamics",
+      "question": "A force-time graph shows a triangular pulse: force rises linearly from 0 to 600 N over 0.01 s, then drops linearly back to 0 over the next 0.01 s. Calculate the impulse delivered and, if the object's mass is 0.50 kg, the change in velocity. [4 marks]",
+      "answer": "• Impulse = area under F-t graph = area of triangle = ½ × base × height [1 mark]\n• = ½ × 0.02 × 600 = 6.0 N s [1 mark]\n• Impulse = Δp = mΔv → Δv = 6.0/0.50 = 12 m s⁻¹ [2 marks]"
+    },
+    {
+      "id": "q_alp_dyn_10",
+      "unitId": "unit_alp_dynamics",
+      "question": "Explain why airbags reduce injury in car crashes, using the concepts of impulse and force. [3 marks]",
+      "answer": "• The change in momentum (impulse) of the driver is the same with or without an airbag [1 mark]\n• The airbag increases the time over which the momentum change occurs [1 mark]\n• Since F = Δp/Δt, a longer time means a smaller average force on the driver, reducing injury [1 mark]"
+    },
+    {
+      "id": "q_alp_dyn_11",
+      "unitId": "unit_alp_dynamics",
+      "question": "Two objects of mass 3.0 kg and 5.0 kg are connected by a light string over a frictionless pulley. Calculate: (a) the acceleration of the system, (b) the tension in the string. [4 marks]",
+      "answer": "• (a) Net force = (5.0 − 3.0) × 9.81 = 19.62 N; total mass = 8.0 kg [1 mark]\n• a = 19.62/8.0 = 2.45 m s⁻² [1 mark]\n• (b) For the 3.0 kg mass: T − 3.0g = 3.0a → T = 3.0(9.81 + 2.45) [1 mark]\n• T = 3.0 × 12.26 = 36.8 N [1 mark]"
+    },
+    {
+      "id": "q_alp_dyn_12",
+      "unitId": "unit_alp_dynamics",
+      "question": "A 4.0 kg block is on a smooth inclined plane at 30° to the horizontal. Calculate the component of weight along the plane and the acceleration of the block. [3 marks]",
+      "answer": "• Component along plane = mg sin θ = 4.0 × 9.81 × sin 30° [1 mark]\n• = 4.0 × 9.81 × 0.5 = 19.6 N [1 mark]\n• a = g sin θ = 9.81 × 0.5 = 4.9 m s⁻² [1 mark]"
+    },
+    {
+      "id": "q_alp_dyn_13",
+      "unitId": "unit_alp_dynamics",
+      "question": "State two conditions that must be satisfied for Newton's third law force pairs. Give an example identifying both forces in a pair. [4 marks]",
+      "answer": "• Equal in magnitude and opposite in direction [1 mark]\n• Act on different bodies and are of the same type [1 mark]\n• Example: The Earth pulls a book downward with gravitational force (weight) [1 mark]\n• The book pulls the Earth upward with an equal gravitational force [1 mark]"
+    },
+    {
+      "id": "q_alp_dyn_14",
+      "unitId": "unit_alp_dynamics",
+      "question": "A 0.50 kg ball falls vertically and hits the ground at 8.0 m s⁻¹. It bounces vertically upward at 6.0 m s⁻¹. The ball is in contact with the ground for 0.10 s. Calculate the average force exerted by the ground on the ball. [4 marks]",
+      "answer": "• Taking upward as positive: Δp = m(v − u) = 0.50(6.0 − (−8.0)) = 0.50 × 14 = 7.0 kg m s⁻¹ [2 marks]\n• Average net force = Δp/Δt = 7.0/0.10 = 70 N [1 mark]\n• Force from ground = net force + weight = 70 + (0.50 × 9.81) = 74.9 N ≈ 75 N upward [1 mark]"
+    },
+    {
+      "id": "q_alp_dyn_15",
+      "unitId": "unit_alp_dynamics",
+      "question": "A water jet hits a vertical wall horizontally at 12 m s⁻¹. 3.0 kg of water hits the wall every second and does not bounce back. Calculate the force on the wall. [3 marks]",
+      "answer": "• Rate of change of momentum = (Δm/Δt) × Δv [1 mark]\n• Δv = 12 − 0 = 12 m s⁻¹ (water comes to rest) [1 mark]\n• Force = 3.0 × 12 = 36 N [1 mark]"
+    },
+    {
+      "id": "q_alp_dyn_16",
+      "unitId": "unit_alp_dynamics",
+      "question": "Explain why a heavy truck causes more damage than a light car in a head-on collision, even at the same speed. [3 marks]",
+      "answer": "• The truck has greater momentum (p = mv) because of its larger mass [1 mark]\n• In the collision, the momentum change (impulse) experienced by the car is greater [1 mark]\n• This requires a greater force on the car (F = Δp/Δt), causing more damage [1 mark]"
+    },
+    {
+      "id": "q_alp_dyn_17",
+      "unitId": "unit_alp_dynamics",
+      "question": "A 60 kg person jumps from a height of 2.0 m. They bend their knees and come to rest in 0.50 s after landing. Calculate the average force on their feet during landing. [5 marks]",
+      "answer": "• Speed at landing: v = √(2gh) = √(2 × 9.81 × 2.0) = 6.26 m s⁻¹ [1 mark]\n• Momentum at landing = 60 × 6.26 = 375.8 kg m s⁻¹ [1 mark]\n• Impulse = Δp = 375.8 kg m s⁻¹ [½ mark]\n• Average net force = 375.8/0.50 = 751.6 N (upward) [1 mark]\n• Force on feet = net force + weight = 751.6 + (60 × 9.81) = 1340 N ≈ 1.3 kN [1½ marks]"
+    },
+    {
+      "id": "q_alp_dyn_18",
+      "unitId": "unit_alp_dynamics",
+      "question": "A 0.020 kg bullet travelling at 400 m s⁻¹ embeds itself in a 2.0 kg wooden block on a smooth surface. Calculate: (a) the velocity of the block+bullet, (b) the kinetic energy lost. [5 marks]",
+      "answer": "• (a) 0.020 × 400 = (0.020 + 2.0)v → 8.0 = 2.02v → v = 3.96 m s⁻¹ [2 marks]\n• (b) KE before = ½(0.020)(400²) = 1600 J [1 mark]\n• KE after = ½(2.02)(3.96²) = 15.8 J [1 mark]\n• KE lost = 1600 − 15.8 = 1584 J ≈ 1580 J (converted to heat and deformation) [1 mark]"
+    },
+    {
+      "id": "q_alp_dyn_19",
+      "unitId": "unit_alp_dynamics",
+      "question": "A 3.0 kg block is pushed along a horizontal surface by a force of 20 N at 25° below the horizontal. The kinetic friction coefficient is 0.30. Calculate the acceleration. [5 marks]",
+      "answer": "• Horizontal component of push = 20 cos 25° = 18.1 N [1 mark]\n• Vertical component of push (downward) = 20 sin 25° = 8.45 N [½ mark]\n• Normal force N = mg + F sin 25° = 29.4 + 8.45 = 37.9 N [1 mark]\n• Friction = μN = 0.30 × 37.9 = 11.4 N [1 mark]\n• Net horizontal force = 18.1 − 11.4 = 6.7 N → a = 6.7/3.0 = 2.2 m s⁻² [1½ marks]"
+    },
+    {
+      "id": "q_alp_dyn_20",
+      "unitId": "unit_alp_dynamics",
+      "question": "Two identical balls undergo a perfectly elastic head-on collision. Ball A has velocity u and ball B is stationary. Show that after the collision, ball A is stationary and ball B moves with velocity u. [4 marks]",
+      "answer": "• Conservation of momentum: mu + 0 = mvA + mvB → u = vA + vB ... (1) [1 mark]\n• Conservation of KE: ½mu² = ½mvA² + ½mvB² → u² = vA² + vB² ... (2) [1 mark]\n• From (1): u² = (vA + vB)² = vA² + 2vAvB + vB² [½ mark]\n• Comparing with (2): 2vAvB = 0, so either vA = 0 or vB = 0 [½ mark]\n• vB = 0 is trivial (no collision). Therefore vA = 0, and from (1): vB = u. ∎ [1 mark]"
+    },
+    {
+      "id": "q_alp_frc_01",
+      "unitId": "unit_alp_forces",
+      "question": "A uniform beam of length 4.0 m and weight 200 N is supported at both ends. A 500 N load is placed 1.0 m from the left end. Calculate the support forces at each end. [4 marks]",
+      "answer": "• Taking moments about the left end: R₂ × 4.0 = 500 × 1.0 + 200 × 2.0 [1 mark]\n• R₂ = (500 + 400)/4.0 = 225 N [1 mark]\n• Vertical equilibrium: R₁ + R₂ = 500 + 200 = 700 N [1 mark]\n• R₁ = 700 − 225 = 475 N [1 mark]"
+    },
+    {
+      "id": "q_alp_frc_02",
+      "unitId": "unit_alp_forces",
+      "question": "A diver is at a depth of 25 m in sea water of density 1025 kg m⁻³. Calculate the pressure due to the water at this depth. If atmospheric pressure is 101 kPa, what is the total pressure? [3 marks]",
+      "answer": "• p = ρgh = 1025 × 9.81 × 25 = 251,400 Pa ≈ 251 kPa [1 mark]\n• Total pressure = atmospheric + hydrostatic = 101 + 251 = 352 kPa [1 mark]\n• = 3.52 × 10⁵ Pa [1 mark]"
+    },
+    {
+      "id": "q_alp_frc_03",
+      "unitId": "unit_alp_forces",
+      "question": "A solid cube of side 0.10 m and mass 5.0 kg is fully submerged in water (density 1000 kg m⁻³). Calculate: (a) the upthrust on the cube, (b) the apparent weight of the cube in water. [4 marks]",
+      "answer": "• (a) Volume of cube = (0.10)³ = 1.0 × 10⁻³ m³ [½ mark]\n• Upthrust = ρ_water × g × V = 1000 × 9.81 × 1.0 × 10⁻³ = 9.81 N [1½ marks]\n• (b) Weight = mg = 5.0 × 9.81 = 49.05 N [1 mark]\n• Apparent weight = 49.05 − 9.81 = 39.2 N [1 mark]"
+    },
+    {
+      "id": "q_alp_frc_04",
+      "unitId": "unit_alp_forces",
+      "question": "A uniform plank of length 6.0 m and mass 20 kg rests on two supports. Support A is at one end and support B is 1.0 m from the other end. Calculate the force on each support. [4 marks]",
+      "answer": "• Weight acts at centre: 3.0 m from A. W = 20 × 9.81 = 196.2 N [½ mark]\n• Support B is at 5.0 m from A [½ mark]\n• Moments about A: R_B × 5.0 = 196.2 × 3.0 → R_B = 588.6/5.0 = 117.7 N [1½ marks]\n• R_A = 196.2 − 117.7 = 78.5 N [1½ marks]"
+    },
+    {
+      "id": "q_alp_frc_05",
+      "unitId": "unit_alp_forces",
+      "question": "An ice cube of mass 0.050 kg floats in water. Calculate the volume of ice above the water surface. (Density of ice = 920 kg m⁻³, water = 1000 kg m⁻³.) [4 marks]",
+      "answer": "• Volume of ice = m/ρ_ice = 0.050/920 = 5.43 × 10⁻⁵ m³ [1 mark]\n• When floating: weight = upthrust → mg = ρ_water × g × V_submerged [1 mark]\n• V_submerged = m/ρ_water = 0.050/1000 = 5.0 × 10⁻⁵ m³ [1 mark]\n• V_above = 5.43 × 10⁻⁵ − 5.0 × 10⁻⁵ = 4.3 × 10⁻⁶ m³ [1 mark]"
+    },
+    {
+      "id": "q_alp_frc_06",
+      "unitId": "unit_alp_forces",
+      "question": "A crane has a 3.0 m long horizontal arm. A counterweight of 2000 N is placed 1.0 m from the pivot. What is the maximum load that can be hung from the end of the arm? [3 marks]",
+      "answer": "• Principle of moments: clockwise moment = anticlockwise moment [1 mark]\n• Load × 3.0 = 2000 × 1.0 [1 mark]\n• Load = 2000/3.0 = 667 N [1 mark]"
+    },
+    {
+      "id": "q_alp_frc_07",
+      "unitId": "unit_alp_forces",
+      "question": "A hydraulic press has a small piston of area 5.0 × 10⁻⁴ m² and a large piston of area 0.020 m². A force of 50 N is applied to the small piston. Calculate the force on the large piston. [3 marks]",
+      "answer": "• Pressure is transmitted equally: p = F₁/A₁ = F₂/A₂ [1 mark]\n• p = 50/(5.0 × 10⁻⁴) = 1.0 × 10⁵ Pa [1 mark]\n• F₂ = p × A₂ = 1.0 × 10⁵ × 0.020 = 2000 N [1 mark]"
+    },
+    {
+      "id": "q_alp_frc_08",
+      "unitId": "unit_alp_forces",
+      "question": "A metal sphere of density 7800 kg m⁻³ and radius 0.05 m is submerged in oil of density 850 kg m⁻³. Calculate the tension in the string holding it below the surface. [5 marks]",
+      "answer": "• Volume of sphere = (4/3)π(0.05)³ = 5.24 × 10⁻⁴ m³ [1 mark]\n• Weight = ρ_metal × g × V = 7800 × 9.81 × 5.24 × 10⁻⁴ = 40.1 N [1 mark]\n• Upthrust = ρ_oil × g × V = 850 × 9.81 × 5.24 × 10⁻⁴ = 4.37 N [1 mark]\n• Since the sphere would sink, if string holds it UP: Tension + Upthrust = Weight [1 mark]\n• T = 40.1 − 4.37 = 35.7 N [1 mark]"
+    },
+    {
+      "id": "q_alp_frc_09",
+      "unitId": "unit_alp_forces",
+      "question": "Explain why the pressure at the bottom of a dam is greater than at the top of the dam. [2 marks]",
+      "answer": "• Pressure increases with depth: p = ρgh [1 mark]\n• At the bottom, h is greater, so the weight of the water column above creates a greater pressure [1 mark]"
+    },
+    {
+      "id": "q_alp_frc_10",
+      "unitId": "unit_alp_forces",
+      "question": "A see-saw of length 4.0 m has its pivot at the centre. A child of weight 300 N sits 1.5 m from the pivot. Where must a child of weight 450 N sit to balance? [2 marks]",
+      "answer": "• Moments: 300 × 1.5 = 450 × d [1 mark]\n• d = 450/450 = 1.0 m from the pivot [1 mark]"
+    },
+    {
+      "id": "q_alp_frc_11",
+      "unitId": "unit_alp_forces",
+      "question": "Define a couple and calculate the torque produced by two forces, each of 25 N, acting on a steering wheel of diameter 0.40 m. [3 marks]",
+      "answer": "• A couple is two equal and opposite parallel forces whose lines of action do not coincide [1 mark]\n• Torque of a couple = one force × perpendicular distance between forces [1 mark]\n• Torque = 25 × 0.40 = 10 N m [1 mark]"
+    },
+    {
+      "id": "q_alp_frc_12",
+      "unitId": "unit_alp_forces",
+      "question": "A gold bar has dimensions 25 cm × 5.0 cm × 5.0 cm. The density of gold is 19,300 kg m⁻³. Calculate the mass and weight of the bar. [3 marks]",
+      "answer": "• V = 0.25 × 0.05 × 0.05 = 6.25 × 10⁻⁴ m³ [1 mark]\n• m = ρV = 19300 × 6.25 × 10⁻⁴ = 12.1 kg [1 mark]\n• W = mg = 12.1 × 9.81 = 118.5 N ≈ 119 N [1 mark]"
+    },
+    {
+      "id": "q_alp_frc_13",
+      "unitId": "unit_alp_forces",
+      "question": "A uniform metre rule of weight 1.0 N is balanced at the 35 cm mark by a single weight W placed at the 5 cm mark. Calculate W. [3 marks]",
+      "answer": "• Centre of gravity of the rule is at the 50 cm mark [½ mark]\n• Moments about the pivot (35 cm mark): W × (35−5) = 1.0 × (50−35) [1 mark]\n• W × 30 = 1.0 × 15 → W = 0.50 N [1½ marks]"
+    },
+    {
+      "id": "q_alp_frc_14",
+      "unitId": "unit_alp_forces",
+      "question": "Explain why a wide base and a low centre of gravity make an object more stable. [3 marks]",
+      "answer": "• A low centre of gravity means the object must be tilted through a larger angle before the line of action of the weight falls outside the base [1 mark]\n• A wide base increases the area within which the weight can act without toppling [1 mark]\n• Both factors increase the moment needed to topple the object (restoring moment) [1 mark]"
+    },
+    {
+      "id": "q_alp_frc_15",
+      "unitId": "unit_alp_forces",
+      "question": "A U-tube manometer contains mercury (density 13600 kg m⁻³). One side is open to the atmosphere and the other is connected to a gas supply. The mercury level difference is 8.5 cm. Calculate the gas pressure above atmospheric pressure. [2 marks]",
+      "answer": "• Excess pressure = ρgh = 13600 × 9.81 × 0.085 [1 mark]\n• = 11,340 Pa ≈ 11.3 kPa above atmospheric [1 mark]"
+    },
+    {
+      "id": "q_alp_frc_16",
+      "unitId": "unit_alp_forces",
+      "question": "A sign of weight 80 N hangs from the end of a 1.5 m horizontal rod of weight 30 N, attached to a wall. A wire at 40° above the horizontal connects the end of the rod to the wall. Calculate the tension in the wire. [4 marks]",
+      "answer": "• Taking moments about the wall: T sin 40° × 1.5 = 80 × 1.5 + 30 × 0.75 [1 mark]\n• T × 1.5 × 0.643 = 120 + 22.5 = 142.5 [1 mark]\n• T × 0.964 = 142.5 [1 mark]\n• T = 147.8 N ≈ 148 N [1 mark]"
+    },
+    {
+      "id": "q_alp_frc_17",
+      "unitId": "unit_alp_forces",
+      "question": "A submarine operates at a depth of 300 m in seawater (ρ = 1025 kg m⁻³). Calculate the force on a circular hatch of diameter 0.80 m due to the water pressure. [4 marks]",
+      "answer": "• Hydrostatic pressure: p = ρgh = 1025 × 9.81 × 300 = 3,016,575 Pa [1 mark]\n• Area of hatch: A = π(0.40)² = 0.5027 m² [1 mark]\n• Force = pA = 3,016,575 × 0.5027 [1 mark]\n• = 1,516,000 N ≈ 1.52 MN [1 mark]"
+    },
+    {
+      "id": "q_alp_frc_18",
+      "unitId": "unit_alp_forces",
+      "question": "A ladder of weight 250 N and length 5.0 m leans against a smooth vertical wall at 60° to the horizontal. Its base rests on rough ground. Calculate the normal force from the wall. [4 marks]",
+      "answer": "• Moments about the base (eliminates ground reaction forces): [1 mark]\n• Wall force (horizontal) × 5.0 sin 60° = 250 × 2.5 cos 60° [1 mark]\n• F_wall × 4.33 = 250 × 1.25 = 312.5 [1 mark]\n• F_wall = 312.5/4.33 = 72.2 N [1 mark]"
+    },
+    {
+      "id": "q_alp_frc_19",
+      "unitId": "unit_alp_forces",
+      "question": "A wooden block of dimensions 0.20 m × 0.30 m × 0.10 m and mass 4.2 kg rests on a table. Calculate the maximum and minimum pressure it can exert on the table. [4 marks]",
+      "answer": "• Weight = 4.2 × 9.81 = 41.2 N [1 mark]\n• Minimum area (max pressure) = 0.20 × 0.10 = 0.020 m² → p = 41.2/0.020 = 2060 Pa [1 mark]\n• Maximum area (min pressure) = 0.20 × 0.30 = 0.060 m² → p = 41.2/0.060 = 687 Pa [1 mark]\n• [1 mark for correct identification of which face gives max/min pressure]"
+    },
+    {
+      "id": "q_alp_frc_20",
+      "unitId": "unit_alp_forces",
+      "question": "A boat of mass 500 kg floats in fresh water (ρ = 1000 kg m⁻³). Calculate the volume of water displaced by the boat. [3 marks]",
+      "answer": "• When floating: upthrust = weight → ρ_water × g × V_displaced = mg [1 mark]\n• 1000 × 9.81 × V = 500 × 9.81 [1 mark]\n• V = 500/1000 = 0.50 m³ [1 mark]"
+    },
+    {
+      "id": "q_alp_eng_01",
+      "unitId": "unit_alp_energy",
+      "question": "A sled is pulled across horizontal snow for 50 m by a force of 120 N acting at an angle of 35° above the horizontal. Calculate the work done by the pulling force. [3 marks]",
+      "answer": "• W = Fs cos θ [1 mark]\n• W = 120 × 50 × cos 35° [1 mark]\n• W = 6000 × 0.8192 = 4915 J ≈ 4.9 kJ [1 mark]"
+    },
+    {
+      "id": "q_alp_eng_02",
+      "unitId": "unit_alp_energy",
+      "question": "A 0.45 kg football is kicked vertically upward from ground level with an initial kinetic energy of 180 J. Assuming air resistance is negligible, calculate: (a) the initial speed of the ball, (b) the maximum height reached. [4 marks]",
+      "answer": "• (a) Ek = ½mv² → 180 = ½(0.45)v² → v² = 180 / 0.225 = 800 → v = 28.3 m s⁻¹ [2 marks]\n• (b) Conservation of energy: mgh = Ek → (0.45)(9.81)h = 180 [1 mark]\n• h = 180 / 4.4145 = 40.8 m [1 mark]"
+    },
+    {
+      "id": "q_alp_eng_03",
+      "unitId": "unit_alp_energy",
+      "question": "A car of mass 1400 kg travels up an incline of 1 in 20 (sin θ = 0.050) at a constant speed of 22 m s⁻¹. A resistive force of 450 N opposes the motion. Calculate the power developed by the car engine. [5 marks]",
+      "answer": "• Component of weight down slope = mg sin θ = 1400 × 9.81 × 0.050 = 686.7 N [2 marks]\n• Total forward driving force F = mg sin θ + F_resist = 686.7 + 450 = 1136.7 N [1 mark]\n• Power P = Fv [1 mark]\n• P = 1136.7 × 22 = 25,007 W ≈ 25.0 kW [1 mark]"
+    },
+    {
+      "id": "q_alp_eng_04",
+      "unitId": "unit_alp_energy",
+      "question": "An electric pump raises 1.2 m³ of water through a vertical height of 15 m in 60 seconds. The density of water is 1000 kg m⁻³. The electrical power input to the pump is 4.0 kW. Calculate: (a) the mass of water pumped, (b) the useful power output, (c) the efficiency of the pump. [5 marks]",
+      "answer": "• (a) Mass m = ρV = 1000 × 1.2 = 1200 kg [1 mark]\n• (b) Work done = mgh = 1200 × 9.81 × 15 = 176,580 J [1 mark]\n• Useful power output = W / t = 176,580 / 60 = 2943 W ≈ 2.94 kW [1 mark]\n• (c) Efficiency = (Useful power / Input power) × 100% [1 mark]\n• Efficiency = (2943 / 4000) × 100% = 73.6% [1 mark]"
+    },
+    {
+      "id": "q_alp_eng_05",
+      "unitId": "unit_alp_energy",
+      "question": "A 0.20 kg toy dart is loaded into a spring gun by compressing a spring of force constant k = 400 N m⁻¹ by a distance of 8.0 cm. The dart is fired horizontally from rest. Calculate its launch speed. [4 marks]",
+      "answer": "• Elastic strain energy stored = ½kx² [1 mark]\n• Ee = ½ × 400 × (0.080)² = 200 × 0.0064 = 1.28 J [1 mark]\n• Energy converted to kinetic energy: ½mv² = 1.28 J [1 mark]\n• ½(0.20)v² = 1.28 → 0.10v² = 1.28 → v² = 12.8 → v = 3.58 m s⁻¹ [1 mark]"
+    },
+    {
+      "id": "q_alp_eng_06",
+      "unitId": "unit_alp_energy",
+      "question": "A cyclist and bicycle have a combined mass of 85 kg. The cyclist freewheels down a hill of length 120 m sloping at 6.0° to the horizontal. If the speed at the top is 4.0 m s⁻¹ and the speed at the bottom is 14 m s⁻¹, calculate the work done against resistive forces during the descent. [5 marks]",
+      "answer": "• Vertical height descended h = 120 sin 6.0° = 120 × 0.1045 = 12.54 m [1 mark]\n• Initial total energy = mgh + ½mu² = 85 × 9.81 × 12.54 + ½(85)(4.0)² = 10,457 + 680 = 11,137 J [1 mark]\n• Final kinetic energy = ½mv² = ½(85)(14)² = 8330 J [1 mark]\n• Energy conservation: Initial energy = Final KE + Work against resistance [1 mark]\n• Work against friction = 11,137 − 8330 = 2807 J ≈ 2.8 kJ [1 mark]"
+    },
+    {
+      "id": "q_alp_eng_07",
+      "unitId": "unit_alp_energy",
+      "question": "A crate of mass 50 kg is pushed at constant speed up a 10 m ramp inclined at 30° to the horizontal by a force parallel to the ramp. The coefficient of friction is 0.25. Calculate the work done by the pushing force. [5 marks]",
+      "answer": "• Normal force N = mg cos 30° = 50 × 9.81 × 0.866 = 424.8 N [1 mark]\n• Frictional force f = μN = 0.25 × 424.8 = 106.2 N [1 mark]\n• Component of weight down slope = mg sin 30° = 50 × 9.81 × 0.5 = 245.3 N [1 mark]\n• Total pushing force F = 245.3 + 106.2 = 351.5 N [1 mark]\n• Work done W = F × d = 351.5 × 10 = 3515 J ≈ 3.52 kJ [1 mark]"
+    },
+    {
+      "id": "q_alp_eng_08",
+      "unitId": "unit_alp_energy",
+      "question": "A crane lifts a 2500 kg container vertically through 18 m in 25 s at constant speed. If the electric motor driving the crane is 80% efficient, calculate the electrical power supplied to the motor. [4 marks]",
+      "answer": "• Work done lifting container = mgh = 2500 × 9.81 × 18 = 441,450 J [1 mark]\n• Useful power output = 441,450 / 25 = 17,658 W = 17.66 kW [1 mark]\n• Efficiency = P_out / P_in → 0.80 = 17,658 / P_in [1 mark]\n• Electrical power input = 17,658 / 0.80 = 22,073 W ≈ 22.1 kW [1 mark]"
+    },
+    {
+      "id": "q_alp_eng_09",
+      "unitId": "unit_alp_energy",
+      "question": "A pile driver of mass 600 kg falls from rest through a vertical distance of 2.5 m onto a pile. The pile is driven 0.080 m into the ground. Calculate the average resistance force of the ground on the pile. [4 marks]",
+      "answer": "• Total vertical distance fallen = 2.5 + 0.080 = 2.58 m [1 mark]\n• Total loss of gravitational potential energy = mg(h + d) = 600 × 9.81 × 2.58 = 15,186 J [1 mark]\n• Work done against ground resistance = R × d [1 mark]\n• 15,186 = R × 0.080 → R = 15,186 / 0.080 = 189,825 N ≈ 1.9 × 10⁵ N (190 kN) [1 mark]"
+    },
+    {
+      "id": "q_alp_eng_10",
+      "unitId": "unit_alp_energy",
+      "question": "Explain why the maximum theoretical efficiency of any heat engine or practical energy converter cannot reach 100%. [3 marks]",
+      "answer": "• The Second Law of Thermodynamics dictates that in every real process, some energy is inevitably dissipated as non-useful thermal energy (entropy increases) [1 mark]\n• Mechanical friction, air resistance, and electrical resistance convert ordered mechanical or electrical energy into disordered internal energy of molecules [1 mark]\n• Useful energy output is therefore always strictly less than the total energy input [1 mark]"
+    },
+    {
+      "id": "q_alp_eng_11",
+      "unitId": "unit_alp_energy",
+      "question": "A bullet of mass 0.015 kg travelling at 420 m s⁻¹ strikes a wooden block and penetrates a depth of 0.12 m before coming to rest. Using the work-energy theorem, calculate the average stopping force exerted by the wood. [3 marks]",
+      "answer": "• Initial kinetic energy = ½mv² = ½(0.015)(420)² = 0.0075 × 176,400 = 1323 J [1 mark]\n• Work-energy theorem: Work done by stopping force = Loss in kinetic energy [1 mark]\n• F × s = 1323 → F × 0.12 = 1323 → F = 1323 / 0.12 = 11,025 N ≈ 11.0 kN [1 mark]"
+    },
+    {
+      "id": "q_alp_eng_12",
+      "unitId": "unit_alp_energy",
+      "question": "A hydroelectric power station has water falling through a vertical head of 160 m at a volume flow rate of 45 m³ s⁻¹. The overall efficiency of generation is 85%. Calculate the electrical power produced. (Density of water = 1000 kg m⁻³). [4 marks]",
+      "answer": "• Mass flow rate = ρ × (dV/dt) = 1000 × 45 = 45,000 kg s⁻¹ [1 mark]\n• Total input power = (dm/dt) × g × h = 45,000 × 9.81 × 160 [1 mark]\n• P_in = 70,632,000 W = 70.63 MW [1 mark]\n• Electrical power output = 0.85 × 70.63 MW = 60.0 MW [1 mark]"
+    },
+    {
+      "id": "q_alp_eng_13",
+      "unitId": "unit_alp_energy",
+      "question": "A 1000 kg rollercoaster carriage is travelling at 5.0 m s⁻¹ at the top of a 30 m high hill. It descends into a valley and climbs a second hill of height 18 m. Calculate its speed at the top of the second hill assuming negligible friction. [4 marks]",
+      "answer": "• Total mechanical energy at top of 1st hill = mgh₁ + ½mu₁² [1 mark]\n• E = 1000 × 9.81 × 30 + ½(1000)(5.0)² = 294,300 + 12,500 = 306,800 J [1 mark]\n• At top of 2nd hill: 306,800 = mgh₂ + ½mv₂² = 1000(9.81)(18) + 500v₂² [1 mark]\n• 306,800 = 176,580 + 500v₂² → 500v₂² = 130,220 → v₂² = 260.44 → v₂ = 16.1 m s⁻¹ [1 mark]"
+    },
+    {
+      "id": "q_alp_eng_14",
+      "unitId": "unit_alp_energy",
+      "question": "Show that for a constant power output P, the acceleration a of a vehicle of mass m travelling at speed v is inversely proportional to v. [3 marks]",
+      "answer": "• Power is given by P = Fv, where F is the driving force [1 mark]\n• Therefore F = P / v [1 mark]\n• From Newton's second law, F = ma → ma = P / v → a = P / (mv). Since P and m are constant, a ∝ 1/v [1 mark]"
+    },
+    {
+      "id": "q_alp_eng_15",
+      "unitId": "unit_alp_energy",
+      "question": "A force F acting on a particle varies with displacement x according to F = 10 + 4x (where F is in newtons and x is in metres). Calculate the work done in moving the particle from x = 0 to x = 5.0 m. [3 marks]",
+      "answer": "• Work done is the area under the F-x graph (trapezium) or integral ∫(10 + 4x)dx [1 mark]\n• W = [10x + 2x²] from 0 to 5.0 [1 mark]\n• W = 10(5.0) + 2(5.0)² = 50 + 50 = 100 J [1 mark]"
+    },
+    {
+      "id": "q_alp_eng_16",
+      "unitId": "unit_alp_energy",
+      "question": "A parachutist of mass 75 kg jumps from an aircraft. After falling 500 m, the parachutist reaches a terminal velocity of 52 m s⁻¹. Calculate the average rate at which energy is dissipated against air resistance at terminal velocity. [3 marks]",
+      "answer": "• At terminal velocity, net force = 0, so drag force D = weight = mg [1 mark]\n• D = 75 × 9.81 = 735.75 N [1 mark]\n• Rate of energy dissipation = Power against drag = Fv = 735.75 × 52 = 38,259 W ≈ 38.3 kW [1 mark]"
+    },
+    {
+      "id": "q_alp_eng_17",
+      "unitId": "unit_alp_energy",
+      "question": "A bow string is drawn back by 0.50 m with an average force that increases linearly from 0 to 160 N. An arrow of mass 0.040 kg is released. If 80% of the stored elastic energy is transferred to the arrow as kinetic energy, calculate the launch speed of the arrow. [4 marks]",
+      "answer": "• Elastic strain energy stored = area of triangle = ½ × F_max × x = ½ × 160 × 0.50 = 40 J [1 mark]\n• Kinetic energy transferred to arrow = 0.80 × 40 = 32 J [1 mark]\n• ½mv² = 32 → ½(0.040)v² = 32 [1 mark]\n• 0.020v² = 32 → v² = 1600 → v = 40 m s⁻¹ [1 mark]"
+    },
+    {
+      "id": "q_alp_eng_18",
+      "unitId": "unit_alp_energy",
+      "question": "A wind turbine has blades of length 30 m. Air of density 1.2 kg m⁻³ flows past the turbine at 12 m s⁻¹. (a) Calculate the mass of air passing through the blade area per second. (b) Calculate the total kinetic energy of this air per second. [4 marks]",
+      "answer": "• (a) Area swept by blades A = πr² = π(30)² = 2827.4 m² [1 mark]\n• Mass flow rate dm/dt = ρAv = 1.2 × 2827.4 × 12 = 40,715 kg s⁻¹ [1 mark]\n• (b) Kinetic energy per second (power in wind) = ½(dm/dt)v² [1 mark]\n• P_wind = ½(40,715)(12)² = 20,357.5 × 144 = 2,931,480 W ≈ 2.93 MW [1 mark]"
+    },
+    {
+      "id": "q_alp_eng_19",
+      "unitId": "unit_alp_energy",
+      "question": "A student claims that since a satellite in orbit moves at constant speed, no work is done on it by the gravitational force of the Earth. Evaluate this statement. [2 marks]",
+      "answer": "• The statement is correct [1 mark]\n• Work done W = Fs cos θ. For a circular orbit, the gravitational force is perpendicular to the instantaneous velocity (displacement vector) at every point (θ = 90°), so cos 90° = 0 and W = 0 [1 mark]"
+    },
+    {
+      "id": "q_alp_eng_20",
+      "unitId": "unit_alp_energy",
+      "question": "An elevator of mass 800 kg carrying passengers of total mass 350 kg ascends with an acceleration of 1.2 m s⁻². Calculate the power supplied by the hoisting motor when the speed is 3.5 m s⁻¹. [4 marks]",
+      "answer": "• Total mass m = 800 + 350 = 1150 kg [½ mark]\n• Equation of motion: T − mg = ma → T = m(g + a) [1 mark]\n• T = 1150 × (9.81 + 1.2) = 1150 × 11.01 = 12,661.5 N [1½ marks]\n• Instantaneous power = Tv = 12,661.5 × 3.5 = 44,315 W ≈ 44.3 kW [1 mark]"
+    },
+    {
+      "id": "q_alp_def_01",
+      "unitId": "unit_alp_deformation",
+      "question": "A steel wire of length 2.4 m and circular cross-section of radius 0.40 mm is stretched by a hanging weight of 80 N. The Young modulus of steel is 2.0 × 10¹¹ Pa. Calculate: (a) the cross-sectional area, (b) the tensile stress, (c) the extension of the wire. [5 marks]",
+      "answer": "• (a) Area A = πr² = π(0.40 × 10⁻³)² = 5.03 × 10⁻⁷ m² [1 mark]\n• (b) Stress σ = F / A = 80 / (5.03 × 10⁻⁷) = 1.59 × 10⁸ Pa [2 marks]\n• (c) E = (F × L) / (A × ΔL) → ΔL = (F × L) / (A × E) [1 mark]\n• ΔL = (80 × 2.4) / (5.03 × 10⁻⁷ × 2.0 × 10¹¹) = 192 / 1.006 × 10⁵ = 1.91 × 10⁻³ m (1.91 mm) [1 mark]"
+    },
+    {
+      "id": "q_alp_def_02",
+      "unitId": "unit_alp_deformation",
+      "question": "A spring has an unstretched length of 15.0 cm. When a load of 4.5 N is hung from it, its length becomes 21.0 cm. (a) Calculate the spring constant. (b) Calculate the energy stored in the spring. [4 marks]",
+      "answer": "• (a) Extension x = 21.0 − 15.0 = 6.0 cm = 0.060 m [1 mark]\n• k = F / x = 4.5 / 0.060 = 75 N m⁻¹ [1 mark]\n• (b) Elastic strain energy E = ½kx² = ½(75)(0.060)² [1 mark]\n• E = ½ × 75 × 0.0036 = 0.135 J [1 mark]"
+    },
+    {
+      "id": "q_alp_def_03",
+      "unitId": "unit_alp_deformation",
+      "question": "Two identical springs, each of spring constant k = 120 N m⁻¹, are connected (a) in series, (b) in parallel. A 6.0 N load is suspended from each combination. Calculate the extension for each arrangement. [4 marks]",
+      "answer": "• (a) Series: 1/k_s = 1/120 + 1/120 = 2/120 → k_s = 60 N m⁻¹ [1 mark]\n• Extension x_s = F / k_s = 6.0 / 60 = 0.10 m (10 cm) [1 mark]\n• (b) Parallel: k_p = 120 + 120 = 240 N m⁻¹ [1 mark]\n• Extension x_p = F / k_p = 6.0 / 240 = 0.025 m (2.5 cm) [1 mark]"
+    },
+    {
+      "id": "q_alp_def_04",
+      "unitId": "unit_alp_deformation",
+      "question": "A copper wire of original length 3.0 m stretches by 2.4 mm under tension. Calculate the tensile strain in the wire and express it as a percentage. [2 marks]",
+      "answer": "• Strain ε = ΔL / L = (2.4 × 10⁻³) / 3.0 = 8.0 × 10⁻⁴ [1 mark]\n• Percentage strain = 8.0 × 10⁻⁴ × 100% = 0.080% [1 mark]"
+    },
+    {
+      "id": "q_alp_def_05",
+      "unitId": "unit_alp_deformation",
+      "question": "Describe the main features of a stress-strain graph for a typical ductile metal like copper up to its breaking point. [5 marks]",
+      "answer": "• Straight line from origin up to limit of proportionality: stress ∝ strain (Hooke's law holds) [1 mark]\n• Elastic limit: beyond this point, plastic deformation occurs and the wire does not return to original length [1 mark]\n• Yield point: large increase in strain with little or no increase in stress as atomic planes slide [1 mark]\n• Ultimate tensile strength (UTS): maximum stress the material can withstand before necking occurs [1 mark]\n• Breaking (fracture) point: where the material snaps [1 mark]"
+    },
+    {
+      "id": "q_alp_def_06",
+      "unitId": "unit_alp_deformation",
+      "question": "A rubber band is stretched and then allowed to contract. Sketch the force-extension graph for loading and unloading, and explain what the enclosed area (hysteresis loop) represents. [4 marks]",
+      "answer": "• The loading curve is non-linear and lies above the unloading curve [1 mark]\n• The unloading curve returns to or near the origin along a lower path [1 mark]\n• Area under loading curve = work done in stretching the rubber [1 mark]\n• Enclosed area between loading and unloading curves represents mechanical energy dissipated as thermal energy (heat) during the cycle [1 mark]"
+    },
+    {
+      "id": "q_alp_def_07",
+      "unitId": "unit_alp_deformation",
+      "question": "A wire of diameter 1.2 mm and length 2.0 m snaps when subjected to a tension of 450 N. Calculate the ultimate tensile stress (breaking stress) of the material. [3 marks]",
+      "answer": "• Radius r = 0.60 mm = 6.0 × 10⁻⁴ m [½ mark]\n• Area A = πr² = π(6.0 × 10⁻⁴)² = 1.131 × 10⁻⁶ m² [1 mark]\n• Breaking stress σ_break = F / A = 450 / (1.131 × 10⁻⁶) [½ mark]\n• σ_break = 3.98 × 10⁸ Pa ≈ 4.0 × 10⁸ Pa (400 MPa) [1 mark]"
+    },
+    {
+      "id": "q_alp_def_08",
+      "unitId": "unit_alp_deformation",
+      "question": "A cylindrical pillar of concrete of cross-sectional area 0.25 m² and height 4.0 m supports a compressive load of 1.5 × 10⁶ N. Young modulus of concrete = 3.0 × 10¹⁰ Pa. Calculate the decrease in height of the pillar. [4 marks]",
+      "answer": "• Stress σ = F / A = (1.5 × 10⁶) / 0.25 = 6.0 × 10⁶ Pa [1 mark]\n• Strain ε = σ / E = (6.0 × 10⁶) / (3.0 × 10¹⁰) = 2.0 × 10⁻⁴ [1 mark]\n• ΔL = ε × L [1 mark]\n• ΔL = 2.0 × 10⁻⁴ × 4.0 = 8.0 × 10⁻⁴ m = 0.80 mm [1 mark]"
+    },
+    {
+      "id": "q_alp_def_09",
+      "unitId": "unit_alp_deformation",
+      "question": "Show that the strain energy stored per unit volume of a material obeying Hooke's law is given by ½ × stress × strain. [3 marks]",
+      "answer": "• Strain energy stored in a wire W = ½FΔL [1 mark]\n• Volume of the wire V = A × L [½ mark]\n• Energy per unit volume = W / V = (½FΔL) / (AL) = ½(F/A)(ΔL/L) [1 mark]\n• Since stress σ = F/A and strain ε = ΔL/L, Energy / Volume = ½σε [½ mark]"
+    },
+    {
+      "id": "q_alp_def_10",
+      "unitId": "unit_alp_deformation",
+      "question": "Explain why glass is classified as a brittle material, using terms such as elastic limit, plastic deformation, and crack propagation. [3 marks]",
+      "answer": "• Glass obeys Hooke's law elastically right up to its breaking point without undergoing any plastic deformation [1 mark]\n• When subjected to tensile stress, microscopic surface cracks act as stress concentrators [1 mark]\n• The stress at the crack tip exceeds the atomic bond strength, causing rapid crack propagation and catastrophic fracture without warning [1 mark]"
+    },
+    {
+      "id": "q_alp_def_11",
+      "unitId": "unit_alp_deformation",
+      "question": "A wire X has length L and diameter d. A wire Y of the same material has length 2L and diameter 2d. If both wires are subjected to the same tensile force F within their proportional limits, compare their extensions. [4 marks]",
+      "answer": "• Extension ΔL = (FL) / (AE) where A = πd²/4, so ΔL = (4FL) / (πd²E) [1 mark]\n• For wire X: ΔL_X ∝ L / d² [1 mark]\n• For wire Y: ΔL_Y ∝ (2L) / (2d)² = 2L / 4d² = ½(L / d²) [1 mark]\n• Therefore ΔL_Y = ½ ΔL_X (wire Y extends half as much as wire X) [1 mark]"
+    },
+    {
+      "id": "q_alp_def_12",
+      "unitId": "unit_alp_deformation",
+      "question": "A 50 kg mass is suspended from two parallel steel wires of length 2.0 m. Wire A has radius 0.50 mm and wire B has radius 0.75 mm. Determine the fraction of the total weight supported by wire A. [4 marks]",
+      "answer": "• Both wires have the same length L, same Young modulus E, and must undergo the same extension ΔL since they are in parallel [1 mark]\n• From ΔL = FL / (AE), F = (EAΔL)/L, so tension is directly proportional to area: F ∝ A = πr² [1 mark]\n• A_A / A_B = (r_A / r_B)² = (0.50 / 0.75)² = (2/3)² = 4/9 [1 mark]\n• Fraction supported by A = A_A / (A_A + A_B) = 4 / (4 + 9) = 4/13 ≈ 0.308 (30.8%) [1 mark]"
+    },
+    {
+      "id": "q_alp_def_13",
+      "unitId": "unit_alp_deformation",
+      "question": "A metal wire is loaded beyond its elastic limit to point P and then the load is gradually removed. Explain the appearance of the unloading line on a force-extension graph. [3 marks]",
+      "answer": "• The unloading line is a straight line parallel to the initial elastic loading line [1 mark]\n• This is because unloading represents the recovery of the elastic strain (bonds contract with the original spring constant) [1 mark]\n• The line intercepts the extension axis at a positive non-zero value, which represents the permanent plastic deformation [1 mark]"
+    },
+    {
+      "id": "q_alp_def_14",
+      "unitId": "unit_alp_deformation",
+      "question": "A nylon climbing rope of unstretched length 45 m and diameter 10 mm stretches by 3.2 m when holding a fallen climber of mass 70 kg. Calculate the Young modulus of the nylon. [4 marks]",
+      "answer": "• Weight F = mg = 70 × 9.81 = 686.7 N [½ mark]\n• Radius r = 5.0 × 10⁻³ m → Area A = π(5.0 × 10⁻³)² = 7.854 × 10⁻⁵ m² [1 mark]\n• Stress σ = 686.7 / (7.854 × 10⁻⁵) = 8.743 × 10⁶ Pa [1 mark]\n• Strain ε = 3.2 / 45 = 0.0711 [½ mark]\n• Young modulus E = σ / ε = 8.743 × 10⁶ / 0.0711 = 1.23 × 10⁸ Pa (123 MPa) [1 mark]"
+    },
+    {
+      "id": "q_alp_def_15",
+      "unitId": "unit_alp_deformation",
+      "question": "A spring of stiffness k = 250 N m⁻¹ is compressed by 0.12 m. It launches a 0.050 kg ball vertically into the air. Calculate the maximum height reached by the ball above the release point. [4 marks]",
+      "answer": "• Elastic strain energy stored = ½kx² = ½(250)(0.12)² = 125 × 0.0144 = 1.80 J [1 mark]\n• By conservation of energy: Elastic PE = Gravitational PE at max height [1 mark]\n• mgh = 1.80 J [1 mark]\n• (0.050)(9.81)h = 1.80 → 0.4905h = 1.80 → h = 3.67 m [1 mark]"
+    },
+    {
+      "id": "q_alp_def_16",
+      "unitId": "unit_alp_deformation",
+      "question": "State two reasons why an engineer needs to know both the Young modulus and the tensile strength of an alloy before using it in a bridge truss. [2 marks]",
+      "answer": "• Young modulus determines the stiffness (how much the truss will flex or deflect under load in the elastic region) [1 mark]\n• Tensile strength determines the maximum stress the truss can withstand before catastrophic failure or yielding [1 mark]"
+    },
+    {
+      "id": "q_alp_def_17",
+      "unitId": "unit_alp_deformation",
+      "question": "A copper wire has Young modulus 1.1 × 10¹¹ Pa. A tensile stress of 8.8 × 10⁷ Pa is applied. Calculate the energy stored per unit volume in the wire. [3 marks]",
+      "answer": "• Strain ε = σ / E = (8.8 × 10⁷) / (1.1 × 10¹¹) = 8.0 × 10⁻⁴ [1 mark]\n• Energy per unit volume = ½ × σ × ε [1 mark]\n• Energy / V = ½ × (8.8 × 10⁷) × (8.0 × 10⁻⁴) = 35,200 J m⁻³ (3.52 × 10⁴ J m⁻³) [1 mark]"
+    },
+    {
+      "id": "q_alp_def_18",
+      "unitId": "unit_alp_deformation",
+      "question": "A composite cable consists of a steel core surrounded by six aluminium strands of equal cross-sectional area. Explain why both materials undergo the same strain when the cable is in tension, and describe how the stresses in the two materials compare. [3 marks]",
+      "answer": "• Because the strands are clamped together at both ends and have the same initial length, any extension ΔL is identical for both, meaning strain ε = ΔL/L is the same for steel and aluminium [1 mark]\n• Stress σ = Eε. Since the Young modulus of steel is greater than that of aluminium (E_steel ≈ 3 × E_aluminium), the stress in the steel core is significantly higher than in the aluminium strands [2 marks]"
+    },
+    {
+      "id": "q_alp_def_19",
+      "unitId": "unit_alp_deformation",
+      "question": "A force of 15 N produces an extension of 4.0 mm in a wire. Assuming Hooke's law applies, calculate the work done in extending the wire: (a) from 0 to 4.0 mm, (b) from 4.0 mm to 8.0 mm. [4 marks]",
+      "answer": "• (a) W₁ = ½Fx = ½ × 15 × (4.0 × 10⁻³) = 0.030 J (30 mJ) [2 marks]\n• (b) Spring constant k = 15 / 0.004 = 3750 N m⁻¹ [½ mark]\n• Total work to 8.0 mm: W_tot = ½k(x₂)² = ½ × 3750 × (0.008)² = 0.120 J [1 mark]\n• Work from 4 to 8 mm = 0.120 − 0.030 = 0.090 J (90 mJ) [½ mark]"
+    },
+    {
+      "id": "q_alp_def_20",
+      "unitId": "unit_alp_deformation",
+      "question": "In a laboratory experiment to measure the Young modulus of a wire, describe how you would minimize and account for: (a) parallax error in reading extension, (b) thermal expansion of the wire due to room temperature changes. [3 marks]",
+      "answer": "• (a) Use a travelling microscope or vernier scale aligned directly against a marker on the wire to read extensions, viewing perpendicularly to the scale [1½ marks]\n• (b) Use a reference wire of the same material and length suspended from the same support alongside the test wire (Searle's apparatus), measuring relative extension between the two [1½ marks]"
+    },
+    {
+      "id": "q_alp_wav_01",
+      "unitId": "unit_alp_waves",
+      "question": "A radio station transmits at a frequency of 98.5 MHz. Calculate the wavelength of the radio waves in a vacuum. [2 marks]",
+      "answer": "• c = fλ → λ = c / f [1 mark]\n• λ = (3.00 × 10⁸) / (98.5 × 10⁶) = 3.05 m [1 mark]"
+    },
+    {
+      "id": "q_alp_wav_02",
+      "unitId": "unit_alp_waves",
+      "question": "The amplitude of a sound wave is increased from 1.5 mm to 4.5 mm. Calculate the factor by which the intensity of the sound wave increases. [2 marks]",
+      "answer": "• Intensity is proportional to amplitude squared: I ∝ A² [1 mark]\n• I₂ / I₁ = (A₂ / A₁)² = (4.5 / 1.5)² = (3)² = 9. The intensity increases by a factor of 9 [1 mark]"
+    },
+    {
+      "id": "q_alp_wav_03",
+      "unitId": "unit_alp_waves",
+      "question": "Two points on a progressive wave of wavelength 0.60 m are separated by a distance of 0.15 m along the direction of propagation. Calculate the phase difference between the oscillations at these two points in: (a) radians, (b) degrees. [3 marks]",
+      "answer": "• Phase difference Δφ = (2π / λ) × Δx [1 mark]\n• (a) Δφ = (2π / 0.60) × 0.15 = 2π / 4 = π/2 rad (1.57 rad) [1 mark]\n• (b) Δφ = (π/2) × (180°/π) = 90° [1 mark]"
+    },
+    {
+      "id": "q_alp_wav_04",
+      "unitId": "unit_alp_waves",
+      "question": "A police car with a siren emitting sound at 800 Hz approaches a stationary observer at a speed of 30 m s⁻¹. Speed of sound in air is 340 m s⁻¹. Calculate the frequency heard by the observer. [3 marks]",
+      "answer": "• Doppler formula for approaching source: f_obs = f_s × v / (v − v_s) [1 mark]\n• f_obs = 800 × 340 / (340 − 30) = 800 × 340 / 310 [1 mark]\n• f_obs = 272,000 / 310 = 877 Hz [1 mark]"
+    },
+    {
+      "id": "q_alp_wav_05",
+      "unitId": "unit_alp_waves",
+      "question": "Unpolarised light of intensity 40 W m⁻² is incident on a Polaroid filter. The transmitted beam then passes through a second filter whose transmission axis is at 60° to the first. Calculate the intensity of the light emerging from: (a) the first filter, (b) the second filter. [4 marks]",
+      "answer": "• (a) A polariser transmits half the intensity of unpolarised light: I₁ = ½I₀ = ½ × 40 = 20 W m⁻² [2 marks]\n• (b) Using Malus's Law for polarised light: I₂ = I₁ cos² θ [1 mark]\n• I₂ = 20 × cos²(60°) = 20 × (0.5)² = 20 × 0.25 = 5.0 W m⁻² [1 mark]"
+    },
+    {
+      "id": "q_alp_wav_06",
+      "unitId": "unit_alp_waves",
+      "question": "Explain why sound waves can bend around doorways (diffract) easily in a house, while light waves travelling into the same doorway produce sharp shadows. [3 marks]",
+      "answer": "• Significant diffraction occurs only when the wavelength of the wave is comparable to or larger than the width of the gap [1 mark]\n• Sound waves have wavelengths ranging from roughly 0.02 m to 10 m, which is comparable to the doorway width (~0.8 m), causing wide spreading [1 mark]\n• Visible light has wavelengths of order 10⁻⁷ m, which is vastly smaller than the doorway, so diffraction is negligibly small, casting sharp shadows [1 mark]"
+    },
+    {
+      "id": "q_alp_wav_07",
+      "unitId": "unit_alp_waves",
+      "question": "A red star emits light of wavelength 656.3 nm (hydrogen-alpha line). When observed from Earth, this spectral line is shifted to 660.1 nm. (a) State whether the star is approaching or receding. (b) Calculate the radial speed of the star relative to Earth. [4 marks]",
+      "answer": "• (a) The observed wavelength has increased (redshift), so the star is receding from Earth [1 mark]\n• (b) Fractional shift: Δλ / λ = v / c [1 mark]\n• Δλ = 660.1 − 656.3 = 3.8 nm [½ mark]\n• v = (Δλ / λ) × c = (3.8 / 656.3) × (3.00 × 10⁸) [½ mark]\n• v = 0.00579 × 3.00 × 10⁸ = 1.74 × 10⁶ m s⁻¹ (1740 km s⁻¹) [1 mark]"
+    },
+    {
+      "id": "q_alp_wav_08",
+      "unitId": "unit_alp_waves",
+      "question": "A laser emits a cylindrical beam of light with a diameter of 2.0 mm and a power of 5.0 mW. Calculate: (a) the cross-sectional area of the beam, (b) the intensity of the laser beam. [4 marks]",
+      "answer": "• (a) Radius r = 1.0 mm = 1.0 × 10⁻³ m [½ mark]\n• Area A = πr² = π(1.0 × 10⁻³)² = 3.142 × 10⁻⁶ m² [1½ marks]\n• (b) Intensity I = P / A [1 mark]\n• I = (5.0 × 10⁻³) / (3.142 × 10⁻⁶) = 1591 W m⁻² ≈ 1.6 × 10³ W m⁻² [1 mark]"
+    },
+    {
+      "id": "q_alp_wav_09",
+      "unitId": "unit_alp_waves",
+      "question": "Describe an experiment using microwaves to demonstrate the transverse nature of electromagnetic waves by polarisation. [4 marks]",
+      "answer": "• Set up a microwave transmitter producing polarised microwaves (usually polarised vertically) and place a microwave receiver at a distance connected to a meter [1 mark]\n• Rotate the receiver about the axis joining transmitter and receiver; observe that detected signal drops to zero when receiver is rotated by 90° [1 mark]\n• Alternatively, place a metal grille (grid of parallel metal rods) between transmitter and receiver [1 mark]\n• When rods are parallel to electric field oscillations, electrons move along rods and absorb/reflect the wave (zero transmission); when rods are perpendicular, waves pass freely. Longitudinal waves cannot exhibit this behaviour [1 mark]"
+    },
+    {
+      "id": "q_alp_wav_10",
+      "unitId": "unit_alp_waves",
+      "question": "A loudspeaker radiates sound uniformly in all directions at a power of 25 W. Assuming no reflections or absorption, calculate the intensity of the sound at a distance of 8.0 m from the speaker. [3 marks]",
+      "answer": "• The sound spreads over the surface of a sphere of radius r: A = 4πr² [1 mark]\n• A = 4π(8.0)² = 4π × 64 = 804.25 m² [1 mark]\n• I = P / A = 25 / 804.25 = 0.0311 W m⁻² (31.1 mW m⁻²) [1 mark]"
+    },
+    {
+      "id": "q_alp_wav_11",
+      "unitId": "unit_alp_waves",
+      "question": "A sinusoidal wave travels to the right along a rope with a speed of 12 m s⁻¹. Its frequency is 4.0 Hz and amplitude is 0.050 m. Write an expression for the displacement y(x, t) and find the displacement at x = 0.75 m when t = 0.10 s (assume y = 0 at x = 0, t = 0). [4 marks]",
+      "answer": "• Wavelength λ = v / f = 12 / 4.0 = 3.0 m [1 mark]\n• Angular frequency ω = 2πf = 8π rad s⁻¹; wave number k = 2π/λ = 2π/3.0 rad m⁻¹ [1 mark]\n• General form: y = A sin(ωt − kx) = 0.050 sin(8πt − 2πx/3) [1 mark]\n• At x = 0.75 m, t = 0.10 s: angle = 8π(0.10) − 2π(0.75)/3 = 0.8π − 0.5π = 0.3π rad\n• y = 0.050 sin(0.3π) = 0.050 × 0.8090 = 0.0405 m (4.05 cm) [1 mark]"
+    },
+    {
+      "id": "q_alp_wav_12",
+      "unitId": "unit_alp_waves",
+      "question": "State two similarities and two differences between sound waves and light waves. [4 marks]",
+      "answer": "• Similarities: Both transfer energy without transferring matter; both obey the wave equation v = fλ; both undergo reflection, refraction, and diffraction [2 marks for any two]\n• Differences: Sound is longitudinal whereas light is transverse; sound requires a material medium to propagate whereas light can travel through a vacuum; light travels vastly faster (~3×10⁸ m s⁻¹ vs ~340 m s⁻¹ in air); light can be polarised while sound cannot [2 marks for any two]"
+    },
+    {
+      "id": "q_alp_wav_13",
+      "unitId": "unit_alp_waves",
+      "question": "A boat rocks up and down on sea waves. It takes 4.0 s to rise from its lowest point to its highest point, which are separated vertically by 1.8 m. The crests are 24 m apart. Calculate: (a) the amplitude, (b) the period, (c) the wave speed. [4 marks]",
+      "answer": "• (a) Amplitude is half the crest-to-trough distance: A = 1.8 / 2 = 0.90 m [1 mark]\n• (b) Time from trough to crest is half the period: T = 2 × 4.0 = 8.0 s [1 mark]\n• (c) Frequency f = 1 / T = 1 / 8.0 = 0.125 Hz [1 mark]\n• Wave speed v = fλ = 0.125 × 24 = 3.0 m s⁻¹ [1 mark]"
+    },
+    {
+      "id": "q_alp_wav_14",
+      "unitId": "unit_alp_waves",
+      "question": "Explain how Polaroid sunglasses reduce glare from wet roads or water surfaces. [3 marks]",
+      "answer": "• Light reflected from horizontal surfaces (water, road) undergoes partial or complete horizontal polarisation [1 mark]\n• The Polaroid lenses have their transmission axes arranged vertically [1 mark]\n• The vertically oriented filter absorbs the horizontally polarised reflected light, eliminating glare while allowing vertically polarised light to pass [1 mark]"
+    },
+    {
+      "id": "q_alp_wav_15",
+      "unitId": "unit_alp_waves",
+      "question": "An ambulance siren produces a frequency of 650 Hz. As the ambulance speeds away from an observer, the frequency heard is 590 Hz. Calculate the speed of the ambulance. (Speed of sound = 340 m s⁻¹). [4 marks]",
+      "answer": "• Receding source formula: f_obs = f_s × v / (v + v_s) [1 mark]\n• 590 = 650 × 340 / (340 + v_s) [1 mark]\n• 590(340 + v_s) = 221,000 → 200,600 + 590v_s = 221,000 [1 mark]\n• 590v_s = 20,400 → v_s = 34.6 m s⁻¹ [1 mark]"
+    },
+    {
+      "id": "q_alp_wav_16",
+      "unitId": "unit_alp_waves",
+      "question": "The critical angle for total internal reflection at a glass-air boundary is 42°. Calculate the speed of light in this glass. [3 marks]",
+      "answer": "• sin c = 1 / n → n = 1 / sin 42° = 1 / 0.6691 = 1.494 [1 mark]\n• Refractive index n = c / v [1 mark]\n• v = c / n = (3.00 × 10⁸) / 1.494 = 2.01 × 10⁸ m s⁻¹ [1 mark]"
+    },
+    {
+      "id": "q_alp_wav_17",
+      "unitId": "unit_alp_waves",
+      "question": "Explain what is meant by continuous spectrum, emission line spectrum, and absorption line spectrum in the context of electromagnetic radiation. [3 marks]",
+      "answer": "• Continuous spectrum: all wavelengths/frequencies are present without interruption over a broad range (e.g. from hot dense filament or blackbody) [1 mark]\n• Emission line spectrum: specific bright discrete wavelengths emitted by excited gas atoms as electrons de-excite to lower energy levels [1 mark]\n• Absorption line spectrum: dark lines at specific wavelengths across a continuous spectrum, caused by gas atoms absorbing photons that match energy level transitions [1 mark]"
+    },
+    {
+      "id": "q_alp_wav_18",
+      "unitId": "unit_alp_waves",
+      "question": "A light beam of wavelength 589 nm in air enters a block of transparent plastic of refractive index 1.55. Calculate: (a) the speed of light in the plastic, (b) the wavelength of the light inside the plastic, (c) the frequency of the light inside the plastic. [4 marks]",
+      "answer": "• (a) v = c / n = (3.00 × 10⁸) / 1.55 = 1.94 × 10⁸ m s⁻¹ [1 mark]\n• (b) λ_medium = λ_air / n = 589 / 1.55 = 380 nm [1 mark]\n• (c) Frequency is determined by the source and does not change when crossing boundaries [1 mark]\n• f = c / λ_air = (3.00 × 10⁸) / (589 × 10⁻⁹) = 5.09 × 10¹⁴ Hz [1 mark]"
+    },
+    {
+      "id": "q_alp_wav_19",
+      "unitId": "unit_alp_waves",
+      "question": "Two polarising filters are placed with their transmission axes perpendicular to each other. A third filter is inserted between them with its axis at 45° to both. Explain why light now passes through the system, and calculate the fraction of incident unpolarised light transmitted. [4 marks]",
+      "answer": "• Without the middle filter, the second filter absorbs 100% of light transmitted by the first (cross-polarised) [1 mark]\n• The 45° middle filter resolves the electric field from filter 1 into components along its 45° axis, so some component passes through [1 mark]\n• Filter 3 now receives light at 45° to its axis, so another component passes [1 mark]\n• Transmission: Unpolarised → Filter 1: ½I₀. Filter 1 → Filter 2: (½I₀) cos² 45° = ¼I₀. Filter 2 → Filter 3: (¼I₀) cos² 45° = ⅛I₀ (12.5% of original intensity) [1 mark]"
+    },
+    {
+      "id": "q_alp_wav_20",
+      "unitId": "unit_alp_waves",
+      "question": "An ultrasound pulse of frequency 2.5 MHz travels through human soft tissue at 1540 m s⁻¹. Calculate the wavelength of the ultrasound in tissue and explain why higher frequencies provide higher resolution in medical scans. [3 marks]",
+      "answer": "• λ = v / f = 1540 / (2.5 × 10⁶) = 6.16 × 10⁻⁴ m = 0.616 mm [1 mark]\n• Resolution depends on the wavelength: features smaller than roughly one wavelength cannot be resolved due to diffraction [1 mark]\n• Higher frequency gives shorter wavelength, enabling finer anatomical structures to be resolved [1 mark]"
+    },
+    {
+      "id": "q_alp_sup_01",
+      "unitId": "unit_alp_superposition",
+      "question": "In a Young's double-slit experiment, monochromatic light of wavelength 632.8 nm passes through slits separated by 0.25 mm. The interference fringes are viewed on a screen 1.80 m away. Calculate the fringe separation on the screen. [3 marks]",
+      "answer": "• Formula: x = λD / a [1 mark]\n• x = (632.8 × 10⁻⁹ × 1.80) / (0.25 × 10⁻³) [1 mark]\n• x = (1.139 × 10⁻⁶) / (2.5 × 10⁻⁴) = 4.56 × 10⁻³ m = 4.56 mm [1 mark]"
+    },
+    {
+      "id": "q_alp_sup_02",
+      "unitId": "unit_alp_superposition",
+      "question": "A diffraction grating has 500 lines per mm. Light of wavelength 540 nm is incident normally on the grating. Calculate: (a) the grating spacing d, (b) the angle of the second-order maximum. [4 marks]",
+      "answer": "• (a) d = 1 / N = 1 / (500 × 10³ m⁻¹) = 2.0 × 10⁻⁶ m [1 mark]\n• (b) Formula: d sin θ = nλ [1 mark]\n• For n = 2: 2.0 × 10⁻⁶ sin θ = 2 × (540 × 10⁻⁹) = 1.08 × 10⁻⁶ [1 mark]\n• sin θ = 1.08 × 10⁻⁶ / 2.0 × 10⁻⁶ = 0.540 → θ = sin⁻¹(0.540) = 32.7° [1 mark]"
+    },
+    {
+      "id": "q_alp_sup_03",
+      "unitId": "unit_alp_superposition",
+      "question": "Calculate the maximum number of spectral orders that can be observed when light of wavelength 600 nm illuminates a grating with 4.0 × 10⁵ lines per metre. [3 marks]",
+      "answer": "• Grating spacing d = 1 / (4.0 × 10⁵) = 2.50 × 10⁻⁶ m [1 mark]\n• d sin θ = nλ → n = (d sin θ) / λ [½ mark]\n• For maximum order, sin θ ≤ 1: n_max ≤ d / λ = (2.50 × 10⁻⁶) / (600 × 10⁻⁹) = 4.17 [1 mark]\n• Since n must be an integer, n_max = 4 (orders 1, 2, 3, 4 are visible on each side) [½ mark]"
+    },
+    {
+      "id": "q_alp_sup_04",
+      "unitId": "unit_alp_superposition",
+      "question": "A stationary sound wave is set up in an organ pipe of length 0.85 m open at both ends. Speed of sound in air is 340 m s⁻¹. Calculate: (a) the wavelength of the fundamental mode, (b) the fundamental frequency. [4 marks]",
+      "answer": "• (a) For a pipe open at both ends, there is an antinode at each end and one node at the centre for the fundamental mode [1 mark]\n• Length L = λ / 2 → λ = 2L = 2 × 0.85 = 1.70 m [1 mark]\n• (b) Fundamental frequency f₁ = v / λ [1 mark]\n• f₁ = 340 / 1.70 = 200 Hz [1 mark]"
+    },
+    {
+      "id": "q_alp_sup_05",
+      "unitId": "unit_alp_superposition",
+      "question": "In a double-slit experiment, describe the effect on the fringe pattern of: (a) increasing the slit separation a, (b) moving the screen further away (increasing D), (c) replacing red light with blue light. [3 marks]",
+      "answer": "• (a) Increasing a decreases fringe separation x (fringes become closer together, since x ∝ 1/a) [1 mark]\n• (b) Increasing D increases fringe separation x (fringes become wider apart, since x ∝ D) [1 mark]\n• (c) Blue light has a shorter wavelength than red light (λ_blue < λ_red), so the fringes become closer together (x decreases) [1 mark]"
+    },
+    {
+      "id": "q_alp_sup_06",
+      "unitId": "unit_alp_superposition",
+      "question": "A stationary wave is formed on a stretched string of length 1.20 m fixed at both ends. It vibrates with three antinodes (third harmonic). The frequency of vibration is 150 Hz. Calculate: (a) the wavelength, (b) the speed of the progressive waves on the string. [4 marks]",
+      "answer": "• (a) For 3 antinodes (3 loops), length L = 3(λ/2) = 1.5λ [1 mark]\n• 1.20 = 1.5λ → λ = 1.20 / 1.5 = 0.80 m [1 mark]\n• (b) Wave speed v = fλ [1 mark]\n• v = 150 × 0.80 = 120 m s⁻¹ [1 mark]"
+    },
+    {
+      "id": "q_alp_sup_07",
+      "unitId": "unit_alp_superposition",
+      "question": "Two coherent microwave transmitters T₁ and T₂ emit waves of wavelength 3.0 cm in phase. A detector placed at point P is 48.0 cm from T₁ and 55.5 cm from T₂. Determine whether constructive or destructive interference occurs at P. [3 marks]",
+      "answer": "• Path difference = |T₂P − T₁P| = 55.5 − 48.0 = 7.5 cm [1 mark]\n• Express path difference in terms of wavelength λ: 7.5 / 3.0 = 2.5 = 2½λ [1 mark]\n• Since path difference = (2 + ½)λ, the waves arrive in antiphase (phase difference π rad), producing destructive interference (a minimum signal) [1 mark]"
+    },
+    {
+      "id": "q_alp_sup_08",
+      "unitId": "unit_alp_superposition",
+      "question": "Explain how a stationary wave is formed by reflection in a resonance tube closed at one end, and state the condition for resonance in terms of tube length L and wavelength λ. [4 marks]",
+      "answer": "• Sound waves from the tuning fork travel down the tube and reflect from the closed water boundary with a phase change of π radians [1 mark]\n• The incident and reflected waves have the same frequency, wavelength, and speed and superpose to form a stationary wave [1 mark]\n• The closed end must be a displacement node (air cannot move), while the open end is approximately an antinode [1 mark]\n• Resonance occurs when the tube length L = (2n − 1)λ / 4 where n = 1, 2, 3... (i.e. L = λ/4, 3λ/4, 5λ/4...) [1 mark]"
+    },
+    {
+      "id": "q_alp_sup_09",
+      "unitId": "unit_alp_superposition",
+      "question": "White light is incident normally on a diffraction grating. Describe the appearance of: (a) the central maximum (zero order), (b) the first-order spectrum. [3 marks]",
+      "answer": "• (a) Central maximum is a sharp white fringe because path difference is zero for all wavelengths, so all colours arrive in phase and combine to form white light [1 mark]\n• (b) First-order spectrum is dispersed into a rainbow of colours [1 mark]\n• Violet light has the shortest wavelength and diffracts at the smallest angle (closest to center), whereas red light has the longest wavelength and diffracts at the largest angle [1 mark]"
+    },
+    {
+      "id": "q_alp_sup_10",
+      "unitId": "unit_alp_superposition",
+      "question": "A string clamped at both ends has a fundamental frequency of 110 Hz. Calculate the frequencies of the next two higher harmonics. [2 marks]",
+      "answer": "• For a string fixed at both ends, all integer harmonics exist: f_n = n × f₁ [1 mark]\n• 2nd harmonic: f₂ = 2 × 110 = 220 Hz; 3rd harmonic: f₃ = 3 × 110 = 330 Hz [1 mark]"
+    },
+    {
+      "id": "q_alp_sup_11",
+      "unitId": "unit_alp_superposition",
+      "question": "In a double-slit experiment, white light is used instead of monochromatic light. Describe the observed fringe pattern. [3 marks]",
+      "answer": "• Central fringe is pure white with black borders [1 mark]\n• The fringes on either side are coloured spectra, with violet on the inside (closest to the central fringe) and red on the outside [1 mark]\n• At larger distances from the centre, the different coloured fringes overlap and wash out into uniform white illumination [1 mark]"
+    },
+    {
+      "id": "q_alp_sup_12",
+      "unitId": "unit_alp_superposition",
+      "question": "A transmission grating produces a second-order line at an angle of 35.0° for a wavelength of 580 nm. At what angle will the second-order line appear if the wavelength is changed to 500 nm? [4 marks]",
+      "answer": "• From d sin θ = nλ, d = nλ₁ / sin θ₁ [1 mark]\n• d = (2 × 580 × 10⁻⁹) / sin 35.0° = (1.16 × 10⁻⁶) / 0.5736 = 2.022 × 10⁻⁶ m [1 mark]\n• For λ₂ = 500 nm: sin θ₂ = nλ₂ / d = (2 × 500 × 10⁻⁹) / (2.022 × 10⁻⁶) [1 mark]\n• sin θ₂ = 1.000 × 10⁻⁶ / 2.022 × 10⁻⁶ = 0.4945 → θ₂ = sin⁻¹(0.4945) = 29.6° [1 mark]"
+    },
+    {
+      "id": "q_alp_sup_13",
+      "unitId": "unit_alp_superposition",
+      "question": "Explain why it is impossible to set up an interference pattern using light from two independent filament lamps. [3 marks]",
+      "answer": "• Interference requires coherent light sources [1 mark]\n• Independent filament lamps emit light through random, independent thermal de-excitations of billions of atoms [1 mark]\n• The phase of the emitted light changes randomly every ~10⁻⁹ s, so the phase difference between the two lamps fluctuates rapidly, averaging out any interference pattern to uniform brightness [1 mark]"
+    },
+    {
+      "id": "q_alp_sup_14",
+      "unitId": "unit_alp_superposition",
+      "question": "The distance between the 2nd node and the 6th node in a stationary wave on a string is 48 cm. Calculate: (a) the distance between adjacent nodes, (b) the wavelength of the wave. [3 marks]",
+      "answer": "• Number of node-to-node intervals between 2nd and 6th node = 6 − 2 = 4 intervals [1 mark]\n• Distance between adjacent nodes = 48 / 4 = 12 cm [1 mark]\n• Distance between adjacent nodes = λ / 2 → λ = 2 × 12 = 24 cm [1 mark]"
+    },
+    {
+      "id": "q_alp_sup_15",
+      "unitId": "unit_alp_superposition",
+      "question": "A laser of wavelength 532 nm shines on two narrow slits. The fringe spacing on a screen 2.50 m away is 3.8 mm. Calculate the slit separation a. [3 marks]",
+      "answer": "• Formula: a = λD / x [1 mark]\n• a = (532 × 10⁻⁹ × 2.50) / (3.8 × 10⁻³) [1 mark]\n• a = (1.33 × 10⁻⁶) / (3.8 × 10⁻³) = 3.50 × 10⁻⁴ m = 0.35 mm [1 mark]"
+    },
+    {
+      "id": "q_alp_sup_16",
+      "unitId": "unit_alp_superposition",
+      "question": "A pipe has one open end and one closed end. The fundamental frequency is 165 Hz. If the speed of sound is 330 m s⁻¹, calculate: (a) the length of the pipe, (b) the frequency of the first overtone (next resonant frequency). [4 marks]",
+      "answer": "• (a) For a closed pipe, fundamental length L = λ / 4 → λ = 4L [1 mark]\n• λ = v / f = 330 / 165 = 2.0 m → L = 2.0 / 4 = 0.50 m [1 mark]\n• (b) In a pipe closed at one end, only odd harmonics exist (n = 1, 3, 5...) [1 mark]\n• First overtone is the 3rd harmonic: f₃ = 3 × f₁ = 3 × 165 = 495 Hz [1 mark]"
+    },
+    {
+      "id": "q_alp_sup_17",
+      "unitId": "unit_alp_superposition",
+      "question": "State three differences between progressive waves and stationary waves. [3 marks]",
+      "answer": "• Energy transfer: progressive waves transfer energy in the direction of wave travel; stationary waves store energy without net transfer [1 mark]\n• Amplitude: all particles in a progressive wave have the same amplitude; in a stationary wave, amplitude varies from zero at nodes to maximum at antinodes [1 mark]\n• Phase: in a progressive wave, phase varies continuously with position; in a stationary wave, all particles between adjacent nodes are in phase, and particles across a node are in antiphase [1 mark]"
+    },
+    {
+      "id": "q_alp_sup_18",
+      "unitId": "unit_alp_superposition",
+      "question": "A diffraction grating has 600 lines per mm. Light containing two distinct wavelengths, 589.0 nm and 589.6 nm (sodium doublet), is incident normally. Calculate the angular separation between the two first-order lines. [4 marks]",
+      "answer": "• Grating spacing d = 1 / (600 × 10³) = 1.667 × 10⁻⁶ m [1 mark]\n• sin θ₁ = λ₁ / d = (589.0 × 10⁻⁹) / (1.667 × 10⁻⁶) = 0.35339 → θ₁ = 20.693° [1 mark]\n• sin θ₂ = λ₂ / d = (589.6 × 10⁻⁹) / (1.667 × 10⁻⁶) = 0.35375 → θ₂ = 20.716° [1 mark]\n• Angular separation Δθ = 20.716° − 20.693° = 0.023° (approx 1.4 arcminutes) [1 mark]"
+    },
+    {
+      "id": "q_alp_sup_19",
+      "unitId": "unit_alp_superposition",
+      "question": "In a double slit experiment, if one of the two slits is covered with an opaque shield, describe what happens to: (a) the interference fringes, (b) the overall pattern on the screen. [3 marks]",
+      "answer": "• (a) The fine two-slit interference fringes completely disappear [1 mark]\n• (b) A single-slit diffraction pattern is observed instead [1 mark]\n• The pattern consists of a broad central bright maximum with much lower intensity secondary maxima on either side, instead of regularly spaced sharp fringes [1 mark]"
+    },
+    {
+      "id": "q_alp_sup_20",
+      "unitId": "unit_alp_superposition",
+      "question": "Explain why the intensity at an antinode in a stationary wave formed by reflection from an imperfect reflector is not strictly zero at the nodes. [3 marks]",
+      "answer": "• A perfect standing wave requires two counter-propagating waves of identical amplitude [1 mark]\n• If the reflector is imperfect, some energy is absorbed or transmitted, so the reflected wave has a smaller amplitude than the incident wave (A_reflected < A_incident) [1 mark]\n• At the \"nodes\", destructive interference is incomplete (resultant amplitude = A_incident − A_reflected > 0), so the node has non-zero amplitude [1 mark]"
+    },
+    {
+      "id": "q_alp_elc_01",
+      "unitId": "unit_alp_electricity",
+      "question": "A copper wire of diameter 1.4 mm carries a current of 3.5 A. The free electron density of copper is 8.5 × 10²⁸ m⁻³. Calculate the mean drift velocity of the electrons. (Elementary charge e = 1.60 × 10⁻¹⁹ C). [4 marks]",
+      "answer": "• Radius r = 0.70 mm = 7.0 × 10⁻⁴ m [½ mark]\n• Area A = πr² = π(7.0 × 10⁻⁴)² = 1.539 × 10⁻⁶ m² [1 mark]\n• Formula: I = nAve → v = I / (nAe) [1 mark]\n• v = 3.5 / (8.5 × 10²⁸ × 1.539 × 10⁻⁶ × 1.60 × 10⁻¹⁹) [½ mark]\n• v = 3.5 / 20,930 = 1.67 × 10⁻⁴ m s⁻¹ (approx 0.17 mm s⁻¹) [1 mark]"
+    },
+    {
+      "id": "q_alp_elc_02",
+      "unitId": "unit_alp_electricity",
+      "question": "Distinguish clearly between electromotive force (e.m.f.) and potential difference (p.d.) in terms of energy transfers. [3 marks]",
+      "answer": "• Both are measured in volts (joules per coulomb) [1 mark]\n• e.m.f. is the energy converted from other forms (e.g. chemical in a battery, mechanical in a generator) into electrical energy per unit charge [1 mark]\n• p.d. is the electrical energy converted into other forms (e.g. thermal, light, sound) per unit charge as charge flows through a component [1 mark]"
+    },
+    {
+      "id": "q_alp_elc_03",
+      "unitId": "unit_alp_electricity",
+      "question": "A 12 V car battery delivers a steady current of 45 A for 8.0 seconds to start the engine. Calculate: (a) the total charge that passes through the starter motor, (b) the total energy transferred by the battery. [3 marks]",
+      "answer": "• (a) Q = It = 45 × 8.0 = 360 C [1 mark]\n• (b) W = QV or W = VIt [1 mark]\n• W = 12 × 360 = 4320 J = 4.32 kJ [1 mark]"
+    },
+    {
+      "id": "q_alp_elc_04",
+      "unitId": "unit_alp_electricity",
+      "question": "A heating element made of nichrome wire has a power rating of 1200 W when connected to a 230 V mains supply. Calculate: (a) the resistance of the element, (b) the current flowing through it. [3 marks]",
+      "answer": "• (a) P = V² / R → R = V² / P [1 mark]\n• R = 230² / 1200 = 52,900 / 1200 = 44.1 Ω [1 mark]\n• (b) I = P / V = 1200 / 230 = 5.22 A [1 mark]"
+    },
+    {
+      "id": "q_alp_elc_05",
+      "unitId": "unit_alp_electricity",
+      "question": "A uniform resistance wire of length 1.80 m and diameter 0.35 mm has a resistance of 9.20 Ω. Calculate the resistivity of the material. [4 marks]",
+      "answer": "• Radius r = 0.175 mm = 1.75 × 10⁻⁴ m [½ mark]\n• Area A = πr² = π(1.75 × 10⁻⁴)² = 9.621 × 10⁻⁸ m² [1 mark]\n• Formula: ρ = RA / L [1 mark]\n• ρ = (9.20 × 9.621 × 10⁻⁸) / 1.80 = 8.851 × 10⁻⁷ / 1.80 [½ mark]\n• ρ = 4.92 × 10⁻⁷ Ω m [1 mark]"
+    },
+    {
+      "id": "q_alp_elc_06",
+      "unitId": "unit_alp_electricity",
+      "question": "Explain in terms of lattice ions and conduction electrons why the electrical resistance of a metallic conductor increases when its temperature increases. [3 marks]",
+      "answer": "• In a metal, current is carried by free conduction electrons moving through a lattice of positive metal ions [1 mark]\n• As temperature increases, the lattice ions gain thermal energy and vibrate with greater amplitude [1 mark]\n• The moving electrons collide more frequently with the vibrating ions, increasing resistance to drift and decreasing drift velocity for a given p.d. [1 mark]"
+    },
+    {
+      "id": "q_alp_elc_07",
+      "unitId": "unit_alp_electricity",
+      "question": "Explain why the resistance of an intrinsic semiconductor (e.g. thermistor) decreases when its temperature rises, in contrast to a metal. [3 marks]",
+      "answer": "• In a semiconductor, conduction electrons are normally held in valence bonds [1 mark]\n• Increasing temperature provides sufficient thermal energy to break valence bonds, promoting electrons into the conduction band [1 mark]\n• The number density of charge carriers n increases exponentially with temperature, outweighing the minor effect of increased lattice collisions, so resistance falls sharply [1 mark]"
+    },
+    {
+      "id": "q_alp_elc_08",
+      "unitId": "unit_alp_electricity",
+      "question": "A light-dependent resistor (LDR) has a resistance of 12 kΩ in dim light and 800 Ω in bright sunlight. Explain what causes this change in resistance at the atomic level. [3 marks]",
+      "answer": "• Incident photons of light are absorbed by the semiconductor material [1 mark]\n• If the photon energy exceeds the bandgap energy, electrons are excited from the valence band into the conduction band (generating electron-hole pairs) [1 mark]\n• The number density of mobile charge carriers n increases with light intensity, dramatically increasing electrical conductivity and lowering resistance [1 mark]"
+    },
+    {
+      "id": "q_alp_elc_09",
+      "unitId": "unit_alp_electricity",
+      "question": "A cylindrical wire has resistance R. It is stretched uniformly so that its length increases by 10% while its volume remains constant. Calculate the new resistance of the wire in terms of R. [4 marks]",
+      "answer": "• New length L' = 1.10L [1 mark]\n• Since volume V = AL is constant: A'L' = AL → A' = AL / 1.10L = A / 1.10 [1 mark]\n• R' = ρL' / A' = ρ(1.10L) / (A / 1.10) = 1.10² (ρL / A) [1 mark]\n• R' = 1.21R (the resistance increases by 21%) [1 mark]"
+    },
+    {
+      "id": "q_alp_elc_10",
+      "unitId": "unit_alp_electricity",
+      "question": "A lightning strike transfers a total charge of 25 C between a cloud and ground in a duration of 1.5 ms. The potential difference is 1.2 × 10⁸ V. Calculate: (a) the average current during the discharge, (b) the total electrical energy released. [3 marks]",
+      "answer": "• (a) I = Q / t = 25 / (1.5 × 10⁻³) = 16,667 A ≈ 16.7 kA [1½ marks]\n• (b) W = QV = 25 × (1.2 × 10⁸) = 3.0 × 10⁹ J = 3.0 GJ [1½ marks]"
+    },
+    {
+      "id": "q_alp_elc_11",
+      "unitId": "unit_alp_electricity",
+      "question": "Sketch the I-V characteristic for a filament lamp. Explain the shape of the graph with reference to Ohm's law. [4 marks]",
+      "answer": "• Graph passes through origin (0,0) and is symmetric in 1st and 3rd quadrants [1 mark]\n• At small V: initial straight line (conforms to Ohm's law at constant room temp) [1 mark]\n• As |V| increases: curve bends toward the voltage axis (gradient dI/dV decreases) [1 mark]\n• Because higher current raises temperature, increasing resistance (R = V/I increases), showing it does not obey Ohm's law [1 mark]"
+    },
+    {
+      "id": "q_alp_elc_12",
+      "unitId": "unit_alp_electricity",
+      "question": "An electric kettle connected to a 240 V supply takes 3.0 minutes to heat 1.5 kg of water from 20°C to 100°C. The specific heat capacity of water is 4200 J kg⁻¹ K⁻¹. Assuming 90% efficiency, calculate the current drawn by the kettle. [4 marks]",
+      "answer": "• Heat energy required = mcΔT = 1.5 × 4200 × (100 − 20) = 1.5 × 4200 × 80 = 504,000 J [1 mark]\n• Total electrical energy input = 504,000 / 0.90 = 560,000 J [1 mark]\n• Time in seconds = 3.0 × 60 = 180 s → Electrical power P = 560,000 / 180 = 3111 W [1 mark]\n• Current I = P / V = 3111 / 240 = 13.0 A [1 mark]"
+    },
+    {
+      "id": "q_alp_elc_13",
+      "unitId": "unit_alp_electricity",
+      "question": "A wire of resistance 6.0 Ω is cut into three equal pieces, which are then connected in parallel. Calculate the equivalent resistance of the combination. [3 marks]",
+      "answer": "• Each piece has length L/3, so resistance of each piece R₁ = 6.0 / 3 = 2.0 Ω [1 mark]\n• Three 2.0 Ω resistors in parallel: 1/R_eq = 1/2.0 + 1/2.0 + 1/2.0 = 3/2.0 [1 mark]\n• R_eq = 2.0 / 3 = 0.67 Ω [1 mark]"
+    },
+    {
+      "id": "q_alp_elc_14",
+      "unitId": "unit_alp_electricity",
+      "question": "Explain what is meant by superconductivity, and state two practical applications of superconducting electromagnets. [3 marks]",
+      "answer": "• Superconductivity is the phenomenon where certain materials exhibit exactly zero electrical resistance when cooled below a critical transition temperature (Tc) [1 mark]\n• Applications: Strong magnetic fields in MRI body scanners [1 mark]\n• Particle accelerators (e.g. Large Hadron Collider beam steering) or Maglev trains [1 mark]"
+    },
+    {
+      "id": "q_alp_elc_15",
+      "unitId": "unit_alp_electricity",
+      "question": "Two wires A and B are made of the same metal. Wire A has twice the length and half the diameter of wire B. If the current through both wires is the same, calculate the ratio of the mean drift velocities v_A / v_B. [3 marks]",
+      "answer": "• Formula: I = nAvq → v = I / (nAq) [1 mark]\n• Since I, n, and q are identical for both wires: v ∝ 1/A = 1/d² (independent of length) [1 mark]\n• d_A = ½d_B → A_A = ¼A_B → v_A / v_B = A_B / A_A = 4. The drift velocity in A is 4 times that in B [1 mark]"
+    },
+    {
+      "id": "q_alp_elc_16",
+      "unitId": "unit_alp_electricity",
+      "question": "A diode has a reverse saturation leakage current of 1.0 μA. In forward bias, it requires 0.65 V to conduct a current of 25 mA. Calculate the resistance of the diode in: (a) reverse bias at 5.0 V, (b) forward bias at 0.65 V. [3 marks]",
+      "answer": "• (a) In reverse bias: R_rev = V / I = 5.0 / (1.0 × 10⁻⁶) = 5.0 × 10⁶ Ω = 5.0 MΩ [1½ marks]\n• (b) In forward bias: R_fwd = V / I = 0.65 / (25 × 10⁻³) = 26 Ω [1½ marks]"
+    },
+    {
+      "id": "q_alp_elc_17",
+      "unitId": "unit_alp_electricity",
+      "question": "A 100 W incandescent bulb and a 12 W LED bulb both produce the same luminous flux (light output). Explain why the LED bulb is significantly more energy efficient. [3 marks]",
+      "answer": "• The incandescent bulb produces light by heating a tungsten filament to ~2500°C, so >90% of electrical energy is dissipated as non-useful thermal infrared radiation [1 mark]\n• The LED produces light via direct electron-hole recombination across a semiconductor bandgap, with direct photon emission [1 mark]\n• Very little energy is wasted as heat, achieving the same useful light output with only 12% of the input power [1 mark]"
+    },
+    {
+      "id": "q_alp_elc_18",
+      "unitId": "unit_alp_electricity",
+      "question": "Calculate the number of conduction electrons that pass through the cross-section of a 60 W, 240 V lamp per minute. (e = 1.60 × 10⁻¹⁹ C). [4 marks]",
+      "answer": "• Current I = P / V = 60 / 240 = 0.25 A [1 mark]\n• Charge in 60 s: Q = It = 0.25 × 60 = 15 C [1 mark]\n• Number of electrons N = Q / e [1 mark]\n• N = 15 / (1.60 × 10⁻¹⁹) = 9.38 × 10¹⁹ electrons [1 mark]"
+    },
+    {
+      "id": "q_alp_elc_19",
+      "unitId": "unit_alp_electricity",
+      "question": "A high-voltage transmission line delivers 20 MW of electrical power at 400 kV over a distance of 80 km. The cable has total resistance 4.0 Ω. (a) Calculate the current in the cable. (b) Calculate the power loss in the cable. (c) Explain why electricity is transmitted at high voltage. [4 marks]",
+      "answer": "• (a) I = P / V = (20 × 10⁶) / (400 × 10³) = 50 A [1 mark]\n• (b) Power loss P_loss = I²R = (50)² × 4.0 = 2500 × 4.0 = 10,000 W = 10 kW (0.05% loss) [1 mark]\n• (c) For a given transmission power P = IV, higher voltage means much lower current [1 mark]\n• Since Joule heating losses depend on I²R, reducing current by a factor of k reduces power losses by k², dramatically improving efficiency [1 mark]"
+    },
+    {
+      "id": "q_alp_elc_20",
+      "unitId": "unit_alp_electricity",
+      "question": "The resistance of a platinum resistance thermometer is 100.0 Ω at 0°C and 138.5 Ω at 100°C. Assuming linear variation of resistance with temperature, calculate the temperature when the resistance is 115.4 Ω. [3 marks]",
+      "answer": "• Rate of change of resistance = (138.5 − 100.0) / 100 = 0.385 Ω °C⁻¹ [1 mark]\n• Resistance increase ΔR = 115.4 − 100.0 = 15.4 Ω [1 mark]\n• Temperature T = ΔR / 0.385 = 15.4 / 0.385 = 40.0°C [1 mark]"
+    },
+    {
+      "id": "q_alp_ckt_01",
+      "unitId": "unit_alp_circuits",
+      "question": "A cell of e.m.f. 6.0 V and internal resistance 0.80 Ω is connected across an external resistor of 4.2 Ω. Calculate: (a) the current in the circuit, (b) the terminal potential difference, (c) the lost volts inside the cell. [4 marks]",
+      "answer": "• (a) Total resistance R_tot = R + r = 4.2 + 0.80 = 5.0 Ω [1 mark]\n• Current I = E / R_tot = 6.0 / 5.0 = 1.20 A [1 mark]\n• (b) Terminal p.d. V = IR = 1.20 × 4.2 = 5.04 V [1 mark]\n• (c) Lost volts = Ir = 1.20 × 0.80 = 0.96 V (note: 5.04 + 0.96 = 6.00 V) [1 mark]"
+    },
+    {
+      "id": "q_alp_ckt_02",
+      "unitId": "unit_alp_circuits",
+      "question": "In a potential divider circuit, a 12.0 V power supply is connected across a fixed 4.0 kΩ resistor in series with an LDR. When light shines on the LDR, its resistance is 2.0 kΩ. Calculate the output voltage taken across the LDR. [3 marks]",
+      "answer": "• Formula: V_out = V_in × (R_LDR / (R_fixed + R_LDR)) [1 mark]\n• V_out = 12.0 × (2.0 / (4.0 + 2.0)) = 12.0 × (2.0 / 6.0) [1 mark]\n• V_out = 12.0 × (1/3) = 4.0 V [1 mark]"
+    },
+    {
+      "id": "q_alp_ckt_03",
+      "unitId": "unit_alp_circuits",
+      "question": "When a cell is connected to an external load of 3.0 Ω, the current is 1.5 A. When connected to an external load of 8.0 Ω, the current is 0.75 A. Calculate the e.m.f. E and the internal resistance r of the cell. [5 marks]",
+      "answer": "• Using E = I(R + r): [1 mark]\n• Case 1: E = 1.5(3.0 + r) = 4.5 + 1.5r ... (1) [1 mark]\n• Case 2: E = 0.75(8.0 + r) = 6.0 + 0.75r ... (2) [1 mark]\n• Equating (1) and (2): 4.5 + 1.5r = 6.0 + 0.75r → 0.75r = 1.5 → r = 2.0 Ω [1 mark]\n• Substitute into (1): E = 4.5 + 1.5(2.0) = 4.5 + 3.0 = 7.5 V [1 mark]"
+    },
+    {
+      "id": "q_alp_ckt_04",
+      "unitId": "unit_alp_circuits",
+      "question": "Three resistors of 6.0 Ω, 12.0 Ω, and 4.0 Ω are connected in parallel. This parallel combination is connected in series with a 5.0 Ω resistor and a 14.0 V battery of negligible internal resistance. Calculate the current through the 12.0 Ω resistor. [5 marks]",
+      "answer": "• Parallel combination: 1/R_p = 1/6.0 + 1/12.0 + 1/4.0 = 2/12 + 1/12 + 3/12 = 6/12 → R_p = 2.0 Ω [2 marks]\n• Total circuit resistance = R_p + 5.0 = 2.0 + 5.0 = 7.0 Ω [1 mark]\n• Total current from battery I = V / R_tot = 14.0 / 7.0 = 2.0 A [½ mark]\n• Potential difference across parallel block V_p = I × R_p = 2.0 × 2.0 = 4.0 V [½ mark]\n• Current through 12.0 Ω resistor = V_p / 12.0 = 4.0 / 12.0 = 0.33 A [1 mark]"
+    },
+    {
+      "id": "q_alp_ckt_05",
+      "unitId": "unit_alp_circuits",
+      "question": "A potentiometer wire AB of length 1.00 m has a resistance of 5.0 Ω. It is connected in series with a 2.0 V driver cell of negligible internal resistance. A standard cell of e.m.f. 1.40 V gives a balance length of 70.0 cm. An unknown cell gives a balance length of 55.0 cm. Calculate the e.m.f. of the unknown cell. [3 marks]",
+      "answer": "• In a potentiometer, e.m.f. is directly proportional to balance length: E ∝ L [1 mark]\n• E_unknown / E_standard = L_unknown / L_standard [1 mark]\n• E_unknown = 1.40 × (55.0 / 70.0) = 1.40 × 0.7857 = 1.10 V [1 mark]"
+    },
+    {
+      "id": "q_alp_ckt_06",
+      "unitId": "unit_alp_circuits",
+      "question": "Explain why connecting a high-resistance voltmeter directly across a high-resistance circuit can cause a significant loading effect (error in measurement). [3 marks]",
+      "answer": "• An ideal voltmeter has infinite resistance and draws zero current [1 mark]\n• A real voltmeter has finite resistance R_v. When placed in parallel with a circuit resistor R, the effective resistance becomes R_eq = (R × R_v) / (R + R_v) < R [1 mark]\n• If R is comparable to R_v, the circuit resistance drops significantly, reducing the actual p.d. being measured [1 mark]"
+    },
+    {
+      "id": "q_alp_ckt_07",
+      "unitId": "unit_alp_circuits",
+      "question": "A battery has e.m.f. 9.0 V and internal resistance 1.5 Ω. Calculate: (a) the short-circuit current, (b) the maximum power that can be delivered to an external load resistor. [4 marks]",
+      "answer": "• (a) Short circuit means R_load = 0: I_sc = E / r = 9.0 / 1.5 = 6.0 A [2 marks]\n• (b) Maximum power occurs when R_load = r = 1.5 Ω [1 mark]\n• P_max = I²R = (E / (2r))² × r = E² / (4r) = 9.0² / (4 × 1.5) = 81 / 6.0 = 13.5 W [1 mark]"
+    },
+    {
+      "id": "q_alp_ckt_08",
+      "unitId": "unit_alp_circuits",
+      "question": "Use Kirchhoff's laws to find the currents I₁, I₂, and I₃ in a two-loop circuit where Loop 1 has E₁ = 6.0 V and R₁ = 2.0 Ω, Loop 2 has E₂ = 4.0 V and R₂ = 3.0 Ω, and they share a central branch with R₃ = 4.0 Ω. [6 marks]",
+      "answer": "• Junction rule: I₁ + I₂ = I₃ [1 mark]\n• Loop 1: 6.0 − 2.0I₁ − 4.0I₃ = 0 → 6.0 = 2.0I₁ + 4.0(I₁ + I₂) = 6.0I₁ + 4.0I₂ ... (1) [2 marks]\n• Loop 2: 4.0 − 3.0I₂ − 4.0I₃ = 0 → 4.0 = 3.0I₂ + 4.0(I₁ + I₂) = 4.0I₁ + 7.0I₂ ... (2) [2 marks]\n• From (1): 3.0 = 3.0I₁ + 2.0I₂ → I₁ = (3.0 − 2.0I₂) / 3.0\n• Substitute into (2): 4.0 = 4.0(1 − 0.667I₂) + 7.0I₂ = 4.0 − 2.667I₂ + 7.0I₂ → 4.333I₂ = 0 → I₂ = 0 A\n• I₁ = 1.0 A, I₂ = 0.0 A, I₃ = 1.0 A [1 mark]"
+    },
+    {
+      "id": "q_alp_ckt_09",
+      "unitId": "unit_alp_circuits",
+      "question": "A sensor circuit uses a 9.0 V supply, an NTC thermistor, and a 1.2 kΩ resistor in series to sound an alarm when temperature drops. The alarm triggers when V_out exceeds 6.0 V. Should the alarm be connected across the thermistor or the fixed resistor? Justify your answer. [4 marks]",
+      "answer": "• As temperature drops, the resistance of an NTC thermistor increases [1 mark]\n• In a potential divider, the p.d. across a component is proportional to its resistance [1 mark]\n• To make V_out increase as temperature drops, the output MUST be taken across the thermistor [1 mark]\n• At the trigger point: 6.0 = 9.0 × (R_th / (R_th + 1200)) → R_th = 2.4 kΩ [1 mark]"
+    },
+    {
+      "id": "q_alp_ckt_10",
+      "unitId": "unit_alp_circuits",
+      "question": "A voltmeter connected across the terminals of a cell reads 1.54 V on open circuit and drops to 1.35 V when a 4.5 Ω resistor is connected. Calculate the internal resistance of the cell. [3 marks]",
+      "answer": "• Open circuit reading is the e.m.f.: E = 1.54 V [1 mark]\n• Terminal p.d. V = 1.35 V across R = 4.5 Ω → Current I = V / R = 1.35 / 4.5 = 0.30 A [1 mark]\n• Lost volts = E − V = 1.54 − 1.35 = 0.19 V = Ir → r = 0.19 / 0.30 = 0.63 Ω [1 mark]"
+    },
+    {
+      "id": "q_alp_ckt_11",
+      "unitId": "unit_alp_circuits",
+      "question": "State two advantages of using a potential divider instead of a simple variable resistor (rheostat) to control the voltage applied to a low-voltage lamp. [2 marks]",
+      "answer": "• A potential divider can adjust the voltage continuously all the way down to zero (from 0 V to V_supply) [1 mark]\n• A rheostat in series can only reduce the voltage to a non-zero minimum determined by the ratio of rheostat resistance to lamp resistance [1 mark]"
+    },
+    {
+      "id": "q_alp_ckt_12",
+      "unitId": "unit_alp_circuits",
+      "question": "Five identical 10 Ω resistors are available. Draw a circuit diagram or describe the arrangement needed to produce an overall equivalent resistance of 15 Ω. [3 marks]",
+      "answer": "• Connect two 10 Ω resistors in parallel → R_p1 = 5.0 Ω [1 mark]\n• Connect another pair of 10 Ω resistors in parallel → R_p2 = 5.0 Ω [1 mark]\n• Connect R_p1, R_p2, and the remaining 10 Ω resistor all in series: 5.0 + 5.0 + 10.0 = 20 Ω (incorrect)\n• Correct combination: Connect two 10 Ω resistors in parallel (5.0 Ω) in series with a single 10 Ω resistor = 5.0 + 10.0 = 15.0 Ω (using 3 resistors) [1 mark]"
+    },
+    {
+      "id": "q_alp_ckt_13",
+      "unitId": "unit_alp_circuits",
+      "question": "Explain why Kirchhoff's second law is equivalent to the conservation of energy. [3 marks]",
+      "answer": "• The e.m.f. represents electrical energy supplied per coulomb of charge by sources around a complete loop [1 mark]\n• The p.d. (IR) terms represent electrical energy converted into other forms per coulomb of charge across components [1 mark]\n• Since a charge returning to its starting point must have the same electrical potential energy, total energy gained = total energy lost, hence Σ E = Σ IR [1 mark]"
+    },
+    {
+      "id": "q_alp_ckt_14",
+      "unitId": "unit_alp_circuits",
+      "question": "A 24 V power supply drives a circuit with two branches in parallel. Branch 1 has two 8.0 Ω resistors in series. Branch 2 has a 6.0 Ω resistor in series with a 12.0 Ω resistor. Calculate the potential difference between the midpoints of the two branches. [4 marks]",
+      "answer": "• Branch 1 midpoint p.d. (between the two equal 8.0 Ω resistors) = ½ × 24 = 12.0 V [1 mark]\n• Branch 2: total R = 6.0 + 12.0 = 18.0 Ω [1 mark]\n• p.d. across the 6.0 Ω resistor = 24 × (6.0 / 18.0) = 24 × (1/3) = 8.0 V [1 mark]\n• Potential difference between midpoints = |12.0 − 8.0| = 4.0 V [1 mark]"
+    },
+    {
+      "id": "q_alp_ckt_15",
+      "unitId": "unit_alp_circuits",
+      "question": "A car headlamp requires 12 V and draws 4.5 A. If the battery internal resistance is 0.080 Ω, calculate the percentage of total electrical energy dissipated inside the battery itself. [4 marks]",
+      "answer": "• Terminal p.d. V = 12 V, current I = 4.5 A [½ mark]\n• Lost volts inside battery = Ir = 4.5 × 0.080 = 0.36 V [1 mark]\n• Total e.m.f. E = V + Ir = 12 + 0.36 = 12.36 V [1 mark]\n• Power dissipated in battery = I²r = (4.5)² × 0.080 = 1.62 W [½ mark]\n• Total power produced = EI = 12.36 × 4.5 = 55.62 W [½ mark]\n• Percentage wasted = (1.62 / 55.62) × 100% = 2.91% [½ mark]"
+    },
+    {
+      "id": "q_alp_ckt_16",
+      "unitId": "unit_alp_circuits",
+      "question": "Explain how a Wheatstone bridge circuit can be used to measure an unknown resistance with high precision. [3 marks]",
+      "answer": "• The bridge consists of four resistors arranged in two parallel branches with a sensitive galvanometer connected across their midpoints [1 mark]\n• One known resistor is adjusted until the galvanometer reads zero (null condition: bridge is balanced) [1 mark]\n• At balance, R₁/R₂ = R₃/R_unknown → R_unknown = R₃(R₂/R₁). Because no current flows through the detector at balance, lead resistance and meter calibration errors are eliminated [1 mark]"
+    },
+    {
+      "id": "q_alp_ckt_17",
+      "unitId": "unit_alp_circuits",
+      "question": "A student plots a graph of terminal p.d. V against current I for a solar cell. The line intersects the V-axis at 3.6 V and the I-axis at 1.8 A. Determine: (a) the e.m.f., (b) the internal resistance. [3 marks]",
+      "answer": "• (a) The V-axis intercept (when I = 0) gives the open-circuit e.m.f. E = 3.6 V [1 mark]\n• (b) From V = E − Ir, gradient = −r [1 mark]\n• Slope magnitude r = ΔV / ΔI = 3.6 / 1.8 = 2.0 Ω [1 mark]"
+    },
+    {
+      "id": "q_alp_ckt_18",
+      "unitId": "unit_alp_circuits",
+      "question": "Two identical cells, each of e.m.f. 1.5 V and internal resistance 0.40 Ω, are connected in: (a) series, (b) parallel across a 3.0 Ω resistor. Calculate the current through the resistor in each case. [4 marks]",
+      "answer": "• (a) Series: E_tot = 1.5 + 1.5 = 3.0 V; r_tot = 0.40 + 0.40 = 0.80 Ω [1 mark]\n• I_series = 3.0 / (3.0 + 0.80) = 3.0 / 3.80 = 0.789 A ≈ 0.79 A [1 mark]\n• (b) Parallel: E_tot = 1.5 V; r_tot = 0.40 / 2 = 0.20 Ω [1 mark]\n• I_parallel = 1.5 / (3.0 + 0.20) = 1.5 / 3.20 = 0.469 A ≈ 0.47 A [1 mark]"
+    },
+    {
+      "id": "q_alp_ckt_19",
+      "unitId": "unit_alp_circuits",
+      "question": "In a potential divider, explain why the output voltage under load is always lower than the open-circuit output voltage. [3 marks]",
+      "answer": "• On open circuit, no current is drawn from the output terminals, so V_out = V_in × (R₂ / (R₁ + R₂)) [1 mark]\n• When an external load resistor R_L is connected across R₂, the effective lower resistance becomes the parallel combination R_parallel = (R₂ × R_L)/(R₂ + R_L) < R₂ [1 mark]\n• Since R_parallel is smaller than R₂, it drops a smaller fraction of the input voltage, causing V_out to decrease [1 mark]"
+    },
+    {
+      "id": "q_alp_ckt_20",
+      "unitId": "unit_alp_circuits",
+      "question": "A light sensor circuit is designed to turn on a garden light when it becomes dark. The circuit uses an operational amplifier comparator with reference voltage 4.5 V, connected to a potential divider with a 10 kΩ resistor in series with an LDR. Explain how the circuit works. [4 marks]",
+      "answer": "• In daylight, the LDR has very low resistance (e.g. 500 Ω) compared to the 10 kΩ fixed resistor [1 mark]\n• As darkness falls, the LDR resistance rises significantly (e.g. to 50 kΩ) [1 mark]\n• If the LDR is the lower component, the voltage across it rises as ambient light fades [1 mark]\n• When this voltage exceeds the 4.5 V reference voltage, the comparator output switches HIGH, activating a transistor or relay to switch on the lamp [1 mark]"
+    },
+    {
+      "id": "q_alp_nuc_01",
+      "unitId": "unit_alp_particles",
+      "question": "Show that the charge of a proton is +1e and the charge of a neutron is 0 by using their quark compositions. [2 marks]",
+      "answer": "• Proton composition is uud: Charge = (+⅔e) + (+⅔e) + (−⅓e) = +1e [1 mark]\n• Neutron composition is udd: Charge = (+⅔e) + (−⅓e) + (−⅓e) = 0 [1 mark]"
+    },
+    {
+      "id": "q_alp_nuc_02",
+      "unitId": "unit_alp_particles",
+      "question": "Write the complete nuclear decay equation for the beta-minus decay of Carbon-14 (¹⁴₆C) into Nitrogen-14, explicitly including all emitted particles. [3 marks]",
+      "answer": "• ¹⁴₆C → ¹⁴₇N + ⁰₋₁e + ν̄_e [2 marks]\n• Conservation check: nucleon numbers: 14 = 14 + 0 + 0; proton numbers: 6 = 7 + (−1) + 0 [½ mark]\n• Emits an electron antineutrino (ν̄_e) to conserve lepton number [½ mark]"
+    },
+    {
+      "id": "q_alp_nuc_03",
+      "unitId": "unit_alp_particles",
+      "question": "The mass of a helium-4 nucleus (⁴₂He) is 4.0015 u. The mass of a free proton is 1.00728 u and that of a free neutron is 1.00866 u. (1 u = 931.5 MeV/c²). Calculate: (a) the mass defect of the nucleus in u, (b) the total binding energy in MeV, (c) the binding energy per nucleon. [5 marks]",
+      "answer": "• (a) Total mass of constituents = 2(1.00728) + 2(1.00866) = 2.01456 + 2.01732 = 4.03188 u [1 mark]\n• Mass defect Δm = 4.03188 − 4.00150 = 0.03038 u [1 mark]\n• (b) Total binding energy = 0.03038 × 931.5 MeV = 28.30 MeV [1 mark]\n• (c) Binding energy per nucleon = Total BE / Mass number A [1 mark]\n• BE / A = 28.30 / 4 = 7.08 MeV per nucleon [1 mark]"
+    },
+    {
+      "id": "q_alp_nuc_04",
+      "unitId": "unit_alp_particles",
+      "question": "State which fundamental interaction (force) is responsible for: (a) beta decay, (b) holding nucleons together inside an atomic nucleus, (c) electron orbiting a nucleus, (d) holding the solar system in orbit. [4 marks]",
+      "answer": "• (a) Beta decay: Weak nuclear interaction [1 mark]\n• (b) Holding nucleons together: Strong nuclear interaction (residual strong force) [1 mark]\n• (c) Electron orbital: Electromagnetic interaction [1 mark]\n• (d) Solar system orbit: Gravitational interaction [1 mark]"
+    },
+    {
+      "id": "q_alp_nuc_05",
+      "unitId": "unit_alp_particles",
+      "question": "Explain why an antineutrino must be emitted in beta-minus decay in terms of the conservation of lepton number. [3 marks]",
+      "answer": "• Before decay: the neutron is a baryon (lepton number L = 0) [1 mark]\n• After decay: the proton is a baryon (L = 0), and the beta-particle is an electron which is a lepton (L = +1) [1 mark]\n• For lepton number to be conserved (initial L = final L), an antilepton with L = −1 must be produced; this is the electron antineutrino (ν̄_e) [1 mark]"
+    },
+    {
+      "id": "q_alp_nuc_06",
+      "unitId": "unit_alp_particles",
+      "question": "A radioactive isotope has a half-life of 4.5 hours. A sample initially has an activity of 640 Bq. Calculate: (a) the decay constant λ, (b) the activity of the sample after 18 hours. [4 marks]",
+      "answer": "• (a) Decay constant λ = ln(2) / t_½ = 0.69315 / (4.5 × 3600 s) = 4.28 × 10⁻⁵ s⁻¹ (or 0.154 h⁻¹) [2 marks]\n• (b) Number of half-lives elapsed n = 18 / 4.5 = 4 half-lives [1 mark]\n• Activity A = A₀ × (½)⁴ = 640 × (1/16) = 40 Bq [1 mark]"
+    },
+    {
+      "id": "q_alp_nuc_07",
+      "unitId": "unit_alp_particles",
+      "question": "In a nuclear fission reaction, a Uranium-235 nucleus absorbs a thermal neutron and splits according to: ²³⁵₉₂U + ¹₀n → ¹⁴¹₅₆Ba + ⁹²₃₆Kr + x ¹₀n. Determine the number x of released neutrons. [3 marks]",
+      "answer": "• Conservation of nucleon number: 235 + 1 = 141 + 92 + x(1) [1 mark]\n• 236 = 233 + x [1 mark]\n• x = 236 − 233 = 3 neutrons [1 mark]"
+    },
+    {
+      "id": "q_alp_nuc_08",
+      "unitId": "unit_alp_particles",
+      "question": "Explain why high temperatures and high pressures are required to achieve nuclear fusion in a tokamak reactor or the core of a star. [4 marks]",
+      "answer": "• Nuclei to be fused (e.g. deuterium and tritium) are both positively charged [1 mark]\n• As they approach, they experience a formidable electrostatic repulsive force (Coulomb barrier) [1 mark]\n• High temperature gives nuclei high kinetic energy (speed) to overcome this electrostatic repulsion and approach within ~10⁻¹⁵ m [1 mark]\n• High pressure/density ensures a sufficiently high collision frequency for fusion reactions to sustain energy output [1 mark]"
+    },
+    {
+      "id": "q_alp_nuc_09",
+      "unitId": "unit_alp_particles",
+      "question": "A stationary pion (π⁺) with mass 139.6 MeV/c² decays into an antimuon (μ⁺) with mass 105.7 MeV/c² and a muon neutrino (ν_μ, mass ≈ 0). Calculate the total kinetic energy released in this decay. [3 marks]",
+      "answer": "• Mass defect in energy units ΔE = m_pion − (m_muon + m_neutrino) [1 mark]\n• ΔE = 139.6 − (105.7 + 0) = 33.9 MeV [1 mark]\n• By conservation of mass-energy, the mass defect is converted entirely into the kinetic energy of the products: KE_tot = 33.9 MeV [1 mark]"
+    },
+    {
+      "id": "q_alp_nuc_10",
+      "unitId": "unit_alp_particles",
+      "question": "Describe the nature, charge, mass, penetrating power, and ionising ability of alpha (α), beta-minus (β⁻), and gamma (γ) radiation. [6 marks]",
+      "answer": "• Alpha (α): Helium-4 nucleus (2p, 2n); charge +2e; mass 4 u; very high ionising power; low penetration (stopped by a sheet of paper or 5 cm of air) [2 marks]\n• Beta-minus (β⁻): Fast-moving electron; charge −1e; mass 1/1836 u; moderate ionising power; moderate penetration (stopped by 3–5 mm of aluminium) [2 marks]\n• Gamma (γ): High-energy electromagnetic photon; charge 0; rest mass 0; low ionising power; very high penetration (attenuated by several cm of lead or concrete) [2 marks]"
+    },
+    {
+      "id": "q_alp_nuc_11",
+      "unitId": "unit_alp_particles",
+      "question": "A sample of Radon-222 gas contains 4.0 × 10¹² radioactive nuclei. The decay constant λ is 2.1 × 10⁻⁶ s⁻¹. Calculate the initial activity of the sample. [2 marks]",
+      "answer": "• Activity A = λN [1 mark]\n• A = (2.1 × 10⁻⁶ s⁻¹) × (4.0 × 10¹²) = 8.4 × 10⁶ Bq = 8.4 MBq [1 mark]"
+    },
+    {
+      "id": "q_alp_nuc_12",
+      "unitId": "unit_alp_particles",
+      "question": "Sketch a graph of binding energy per nucleon against nucleon number A. Mark on the graph the position of Iron-56 (⁵⁶Fe), and explain how the graph accounts for energy release in fission and fusion. [5 marks]",
+      "answer": "• Graph starts at low values for light nuclei (H-2 ~ 1.1 MeV), rises steeply to a sharp peak at A ≈ 56 (Fe-56, ~8.8 MeV per nucleon), and gently decreases for heavy nuclei (U-238 ~ 7.6 MeV) [2 marks]\n• Peak at Fe-56 represents the most stable nucleus [1 mark]\n• Fusion of light nuclei (A < 56) moves up the steep curve toward Fe-56, causing a large increase in binding energy per nucleon and releasing massive energy [1 mark]\n• Fission of heavy nuclei (A > 56) splits large nuclei into two intermediate nuclei closer to the peak, also increasing binding energy per nucleon and releasing energy [1 mark]"
+    },
+    {
+      "id": "q_alp_nuc_13",
+      "unitId": "unit_alp_particles",
+      "question": "Classify the following particles as either a baryon, meson, or lepton: (a) proton, (b) electron, (c) pion, (d) neutron, (e) muon, (f) kaon. [3 marks]",
+      "answer": "• Baryons: (a) proton, (d) neutron [1 mark]\n• Mesons: (c) pion, (f) kaon [1 mark]\n• Leptons: (b) electron, (e) muon [1 mark]"
+    },
+    {
+      "id": "q_alp_nuc_14",
+      "unitId": "unit_alp_particles",
+      "question": "A positron and an electron undergo mutual annihilation at rest, producing two identical gamma-ray photons. Calculate the frequency of each photon. (Electron mass m_e = 9.11 × 10⁻³¹ kg, Planck constant h = 6.63 × 10⁻³⁴ J s). [4 marks]",
+      "answer": "• Rest energy of each particle E = m_e c² = (9.11 × 10⁻³¹)(3.00 × 10⁸)² = 8.199 × 10⁻¹⁴ J [1 mark]\n• By conservation of momentum (initial p = 0), two identical photons are emitted in opposite directions, each carrying the energy of one particle: E_photon = 8.199 × 10⁻¹⁴ J [1 mark]\n• E = hf → f = E / h [1 mark]\n• f = (8.199 × 10⁻¹⁴) / (6.63 × 10⁻³⁴) = 1.24 × 10²⁰ Hz [1 mark]"
+    },
+    {
+      "id": "q_alp_nuc_15",
+      "unitId": "unit_alp_particles",
+      "question": "State the law of conservation of baryon number and check whether the following proposed reaction is allowed: p + p → p + n + π⁺. [3 marks]",
+      "answer": "• Baryon number B is conserved in all fundamental interactions (quarks have B = +⅓, antiquarks B = −⅓) [1 mark]\n• Left side: proton (B = +1) + proton (B = +1) → Total B = +2 [1 mark]\n• Right side: proton (+1) + neutron (+1) + pion (meson, B = 0) → Total B = +2. The reaction is allowed [1 mark]"
+    },
+    {
+      "id": "q_alp_nuc_16",
+      "unitId": "unit_alp_particles",
+      "question": "Explain why Rutherford's alpha particle scattering experiment provided evidence for a nuclear model of the atom rather than Thomson's \"plum pudding\" model. [4 marks]",
+      "answer": "• Most alpha particles passed straight through the gold foil with little or no deflection, proving that the atom is mostly empty space [1 mark]\n• A small fraction (~1 in 8000) was deflected through large angles (>90°, backscattered) [1 mark]\n• Under the plum pudding model, positive charge was diffuse and could not exert sufficient electrostatic force to turn an alpha particle back [1 mark]\n• This proved the positive charge and most of the mass must be concentrated in a tiny, dense central core (the nucleus) [1 mark]"
+    },
+    {
+      "id": "q_alp_nuc_17",
+      "unitId": "unit_alp_particles",
+      "question": "Calculate the approximate radius of a Gold-197 (¹⁹⁷₇₉Au) nucleus using the empirical formula R = r₀ A^(1/3), where r₀ = 1.2 × 10⁻¹⁵ m. [2 marks]",
+      "answer": "• A = 197 → A^(1/3) = (197)^(1/3) = 5.819 [1 mark]\n• R = (1.2 × 10⁻¹⁵) × 5.819 = 6.98 × 10⁻¹⁵ m ≈ 7.0 fm [1 mark]"
+    },
+    {
+      "id": "q_alp_nuc_18",
+      "unitId": "unit_alp_particles",
+      "question": "A radioactive tracer with a half-life of 6.0 hours is injected into a patient. The initial count rate is 1200 counts per second. Calculate the time taken for the activity to fall to 75 counts per second. [3 marks]",
+      "answer": "• Ratio A / A₀ = 75 / 1200 = 1/16 [1 mark]\n• (½)ⁿ = 1/16 = (½)⁴ → n = 4 half-lives [1 mark]\n• Total time elapsed t = 4 × 6.0 = 24 hours [1 mark]"
+    },
+    {
+      "id": "q_alp_nuc_19",
+      "unitId": "unit_alp_particles",
+      "question": "Explain what is meant by the range and exchange particle (gauge boson) of a fundamental force, and name the exchange particles for the electromagnetic and weak interactions. [4 marks]",
+      "answer": "• A fundamental force is mediated by the continuous exchange of virtual gauge bosons between interacting particles [1 mark]\n• The range of the force is inversely related to the mass of the exchange boson (massless bosons produce infinite range) [1 mark]\n• Electromagnetic interaction: virtual photon (γ) [1 mark]\n• Weak interaction: W⁺, W⁻, and Z⁰ bosons [1 mark]"
+    },
+    {
+      "id": "q_alp_nuc_20",
+      "unitId": "unit_alp_particles",
+      "question": "A nuclear power reactor produces 900 MW of electrical output at an efficiency of 32%. Each U-235 fission releases 200 MeV of energy. Calculate the mass of U-235 consumed per day. (1 eV = 1.60 × 10⁻¹⁹ J, molar mass of U-235 = 235 g mol⁻¹, N_A = 6.02 × 10²³ mol⁻¹). [5 marks]",
+      "answer": "• Total thermal power required = 900 MW / 0.32 = 2812.5 MW = 2.8125 × 10⁹ J s⁻¹ [1 mark]\n• Energy per fission = 200 × 10⁶ × 1.60 × 10⁻¹⁹ = 3.20 × 10⁻¹¹ J [1 mark]\n• Number of fissions per second = 2.8125 × 10⁹ / 3.20 × 10⁻¹¹ = 8.789 × 10¹⁹ fissions s⁻¹ [1 mark]\n• Total fissions per day (86,400 s) = 8.789 × 10¹⁹ × 86,400 = 7.594 × 10²⁴ fissions [1 mark]\n• Mass = (7.594 × 10²⁴ / 6.02 × 10²³) × 0.235 kg = 12.61 × 0.235 = 2.96 kg of U-235 per day [1 mark]"
+    }
+  ]
+}

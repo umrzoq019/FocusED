@@ -1,0 +1,12 @@
+.panel { margin-top: 1.25rem; display: grid; gap: .75rem; font-size: .9rem; }
+.divider { display: flex; gap: .65rem; align-items: center; color: var(--text-secondary); }
+.divider::before, .divider::after { content: ''; height: 1px; flex: 1; background: var(--border-subtle); }
+.providers { display: flex; gap: .5rem; flex-wrap: wrap; }
+.providers button { flex: 1; min-height: 44px; }
+.google { font-weight: 800; color: var(--brand-primary); }
+.phone { border: 1px solid var(--border-subtle); border-radius: 12px; padding: .8rem; }
+.phone summary { cursor: pointer; font-weight: 600; }
+.phone p, .panel small { color: var(--text-secondary); line-height: 1.5; }
+.form { margin-top: .8rem; display: grid; gap: .5rem; }
+.error { color: var(--error, #dc2626); }
+.notice { color: var(--text-secondary); }

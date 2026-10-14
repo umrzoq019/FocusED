@@ -1,0 +1,48 @@
+export const libraryCopy={
+ en:{
+  eyebrow:'Your preparation library',title:'Understand it. Practise it. Be ready.',introduction:'Build a method in a lesson, apply it to a topic, then put it to the test with official papers.',browseCourses:'Browse courses',
+  guestStart:'You can browse the library as a guest. ',createAccount:'Create an account',guestEnd:' to save your study progress.',find:'Find an exam or subject',searchPlaceholder:'Search SAT, Physics, IELTS…',
+  steps:[['Learn the method','Readable lessons, clear mathematics and worked examples.'],['Practise by topic','Write an answer, compare the solution and flag what needs another look.'],['Try an official paper','Released papers and official samples with their answer resources.']],
+  loadingLibrary:'Loading the preparation library…',choose:'Choose your preparation',moreQualifications:'More qualifications',otherRoutes:'Other preparation routes',noMatching:'No matching preparation route. Try another subject or exam.',noSubjects:'No subjects published yet.',
+  subjects:'{count} subjects',topics:'{count} topics',resources:'{count} study resources',papers:'{count} official papers / samples',explore:'Explore preparation',
+  checkerTitle:'Review a practice paper',checkerDescription:'Use a mark scheme with typed answers or files. Objective answers can be checked directly; AI feedback is provisional and needs review.',closeChecker:'Close paper checker',openChecker:'Open paper checker',createPaper:'Create a paper',loadingChecker:'Loading paper checker…',
+  labels:{SAT:'Digital SAT',AP:'Advanced Placement',IELTS:'IELTS Academic',IGCSE:'IGCSE','A-level':'AS and A level',IB:'IB Diploma',Duolingo:'Duolingo English Test',DTM:'Uzbekistan entrance preparation',Presidential:'Presidential school preparation'},
+ },
+ uz:{
+  eyebrow:'Imtihonga tayyorgarlik kutubxonangiz',title:'Tushuning. Mashq qiling. Tayyor bo‘ling.',introduction:'Darsda usulni o‘rganing, mavzu bo‘yicha qo‘llang, so‘ng rasmiy imtihon materiallari bilan sinab ko‘ring.',browseCourses:'Kurslarni ko‘rish',
+  guestStart:'Kutubxonani mehmon sifatida ko‘rishingiz mumkin. ',createAccount:'Hisob yarating',guestEnd:' va o‘qishdagi yutuqlaringizni saqlang.',find:'Imtihon yoki fanni topish',searchPlaceholder:'SAT, fizika, IELTS bo‘yicha qidirish…',
+  steps:[['Usulni o‘rganing','O‘qishga qulay darslar, aniq matematik ifodalar va yechilgan misollar.'],['Mavzu bo‘yicha mashq qiling','Javob yozing, yechim bilan solishtiring va qayta ko‘rish kerak bo‘lgan savollarni belgilang.'],['Rasmiy imtihon materialini ishlang','E’lon qilingan imtihon variantlari va rasmiy namunalar, ularga tegishli javob materiallari bilan.']],
+  loadingLibrary:'Tayyorgarlik kutubxonasi yuklanmoqda…',choose:'Tayyorgarlik yo‘nalishini tanlang',moreQualifications:'Boshqa xalqaro imtihonlar',otherRoutes:'Boshqa tayyorgarlik yo‘nalishlari',noMatching:'Mos yo‘nalish topilmadi. Boshqa fan yoki imtihonni qidiring.',noSubjects:'Hozircha fanlar e’lon qilinmagan.',
+  subjects:'{count} ta fan',topics:'{count} ta mavzu',resources:'{count} ta o‘quv materiali',papers:'{count} ta rasmiy variant / namuna',explore:'Tayyorgarlikni ko‘rish',
+  checkerTitle:'Mashq imtihonini tekshirish',checkerDescription:'Yozilgan javoblar yoki fayllarni baholash mezoni bilan tekshiring. Aniq javobli savollar bevosita tekshirilishi mumkin; AI fikr-mulohazasi dastlabki bo‘lib, qayta ko‘rib chiqishni talab qiladi.',closeChecker:'Tekshirish oynasini yopish',openChecker:'Tekshirish oynasini ochish',createPaper:'Imtihon yaratish',loadingChecker:'Imtihon tekshiruvchisi yuklanmoqda…',
+  labels:{SAT:'Raqamli SAT',AP:'Advanced Placement (AP)',IELTS:'Akademik IELTS',IGCSE:'IGCSE','A-level':'AS va A level',IB:'IB Diploma',Duolingo:'Duolingo English Test',DTM:'O‘zbekiston kirish imtihonlariga tayyorgarlik',Presidential:'Prezident maktabiga tayyorgarlik'},
+ },
+ ru:{
+  eyebrow:'Ваша библиотека подготовки',title:'Разберитесь. Практикуйтесь. Будьте готовы.',introduction:'Изучите метод на уроке, примените его к теме, затем проверьте себя на официальных экзаменационных материалах.',browseCourses:'Посмотреть курсы',
+  guestStart:'Библиотеку можно просматривать без регистрации. ',createAccount:'Создайте аккаунт',guestEnd:', чтобы сохранять учебный прогресс.',find:'Найти экзамен или предмет',searchPlaceholder:'Поиск: SAT, физика, IELTS…',
+  steps:[['Изучите метод','Удобные для чтения уроки, понятная математическая запись и разобранные примеры.'],['Практикуйтесь по темам','Запишите ответ, сравните его с решением и отметьте то, к чему нужно вернуться.'],['Решите официальный вариант','Опубликованные экзаменационные варианты и официальные образцы с материалами для проверки.']],
+  loadingLibrary:'Загрузка библиотеки подготовки…',choose:'Выберите направление подготовки',moreQualifications:'Другие квалификации',otherRoutes:'Другие направления подготовки',noMatching:'Подходящее направление не найдено. Попробуйте другой предмет или экзамен.',noSubjects:'Предметы пока не опубликованы.',
+  subjects:'Предметы: {count}',topics:'Темы: {count}',resources:'Учебные материалы: {count}',papers:'Официальные варианты / образцы: {count}',explore:'Перейти к подготовке',
+  checkerTitle:'Проверьте тренировочную работу',checkerDescription:'Используйте схему оценивания для введённых ответов или файлов. Ответы с однозначным ключом можно проверять напрямую; обратная связь ИИ предварительная и требует проверки.',closeChecker:'Закрыть проверку работ',openChecker:'Открыть проверку работ',createPaper:'Создать работу',loadingChecker:'Загрузка проверки работ…',
+  labels:{SAT:'Цифровой SAT',AP:'Advanced Placement (AP)',IELTS:'Академический IELTS',IGCSE:'IGCSE','A-level':'AS и A level',IB:'Диплом IB',Duolingo:'Duolingo English Test',DTM:'Подготовка к поступлению в Узбекистане',Presidential:'Подготовка в президентскую школу'},
+ },
+ ko:{
+  eyebrow:'나의 시험 준비 라이브러리',title:'이해하고, 연습하고, 준비하세요.',introduction:'수업에서 풀이 방법을 배우고 주제별로 적용한 뒤 공식 시험 자료로 실력을 점검하세요.',browseCourses:'강좌 둘러보기',
+  guestStart:'비회원도 라이브러리를 둘러볼 수 있습니다. ',createAccount:'계정을 만들고',guestEnd:' 학습 진도를 저장하세요.',find:'시험 또는 과목 찾기',searchPlaceholder:'SAT, 물리, IELTS 검색…',
+  steps:[['풀이 방법 익히기','읽기 편한 수업, 명확한 수학 표기와 풀이 예제.'],['주제별 연습하기','답안을 작성하고 풀이와 비교한 뒤 다시 볼 문제를 표시하세요.'],['공식 시험 자료 풀기','공개된 기출 자료와 공식 예시를 해당 정답·채점 자료와 함께 활용하세요.']],
+  loadingLibrary:'시험 준비 라이브러리를 불러오는 중…',choose:'준비할 시험 선택',moreQualifications:'다른 자격시험',otherRoutes:'기타 준비 과정',noMatching:'일치하는 준비 과정이 없습니다. 다른 과목이나 시험을 검색하세요.',noSubjects:'아직 공개된 과목이 없습니다.',
+  subjects:'과목 {count}개',topics:'주제 {count}개',resources:'학습 자료 {count}개',papers:'공식 기출 / 예시 {count}개',explore:'시험 준비 둘러보기',
+  checkerTitle:'연습 답안 검토',checkerDescription:'입력한 답안이나 파일을 채점 기준과 함께 확인하세요. 정답이 명확한 문항은 직접 확인할 수 있으며, AI 피드백은 잠정적이므로 검토가 필요합니다.',closeChecker:'답안 검토 닫기',openChecker:'답안 검토 열기',createPaper:'시험지 만들기',loadingChecker:'답안 검토 도구를 불러오는 중…',
+  labels:{SAT:'디지털 SAT',AP:'대학 선이수 과정 (AP)',IELTS:'IELTS Academic',IGCSE:'IGCSE','A-level':'AS 및 A level',IB:'IB 디플로마',Duolingo:'Duolingo English Test',DTM:'우즈베키스탄 대학 입시 준비',Presidential:'대통령 학교 입학 준비'},
+ },
+ zh:{
+  eyebrow:'你的备考资料库',title:'理解方法。分题练习。充分准备。',introduction:'先在课程中掌握方法，再按主题练习，最后用官方试题检验学习成果。',browseCourses:'浏览课程',
+  guestStart:'游客也可以浏览资料库。',createAccount:'创建账号',guestEnd:'即可保存学习进度。',find:'查找考试或科目',searchPlaceholder:'搜索 SAT、物理、IELTS…',
+  steps:[['掌握方法','便于阅读的课程、清晰的数学排版与完整例题解析。'],['按主题练习','写出答案，对照解析，并标记需要再次复习的题目。'],['练习官方试题','使用已公开的考试试题和官方样题，以及各自对应的答案与评分资料。']],
+  loadingLibrary:'正在加载备考资料库…',choose:'选择备考方向',moreQualifications:'更多资格考试',otherRoutes:'其他备考方向',noMatching:'没有匹配的备考方向。请尝试其他科目或考试。',noSubjects:'暂未发布科目。',
+  subjects:'{count} 个科目',topics:'{count} 个主题',resources:'{count} 份学习资料',papers:'{count} 份官方试题 / 样题',explore:'浏览备考内容',
+  checkerTitle:'检查练习答卷',checkerDescription:'结合评分标准检查输入的答案或上传的文件。标准答案明确的题目可直接核对；AI 反馈仅供初步参考，需要进一步审核。',closeChecker:'关闭答卷检查',openChecker:'打开答卷检查',createPaper:'创建试卷',loadingChecker:'正在加载答卷检查工具…',
+  labels:{SAT:'数字 SAT',AP:'大学先修课程（AP）',IELTS:'学术类 IELTS',IGCSE:'IGCSE','A-level':'AS 与 A level',IB:'IB 文凭',Duolingo:'Duolingo English Test',DTM:'乌兹别克斯坦大学入学准备',Presidential:'总统学校入学准备'},
+ },
+};
+export function libraryCount(template,count){return template.replace('{count}',String(count));}

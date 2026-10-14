@@ -1,1 +1,58 @@
-# codex-FocusED
+# FocusED
+
+FocusED brings university preparation, international qualification preparation, structured courses, online classrooms, practice-paper generation and grading into one educational workspace.
+
+The 13 October delivery adds a redesigned homepage, a next-step dashboard for learners/teachers/parents, local fonts, five-language appearance/navigation, approved public groups and notices, styled profile tags, private admissions records, sourced university facts and contact inbox. Fourteen new course sequences contain 86 detailed teaching lessons, 349 answered practice items and 258 flashcards. See [delivery and current verification](docs/ui-and-international-delivery.md) and [the complete published unit/topic map](docs/international-curriculum.md). Google/phone activation and automatic email delivery remain deferred as requested. Further work deepens these existing units without introducing more certificate subjects or syllabus topics.
+
+## Run locally
+
+Use Node.js 20.9 or newer. Install the locked dependencies with `npm ci`, configure `.env.local`, then open `Start-Platform.bat` or run `npm run dev`. The development server uses webpack to avoid expensive Turbopack disk-cache writes on this workspace's drive.
+
+If npm is unavailable but dependencies are already installed:
+
+`node node_modules/next/dist/bin/next dev --webpack --hostname 127.0.0.1`
+
+For production use `npm run build`, then `npm start`. A development server's first-route compilation time does not represent production performance.
+
+## Configuration
+
+Browser configuration is limited to `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Server routes also require `SUPABASE_SERVICE_ROLE_KEY`; keep it out of browser code and source control. The connected project is `ibizdudgcrimzqmhzpui`.
+
+AI uses the protected admin configuration, with environment fallbacks `GOOGLE_GENERATIVE_AI_API_KEY` and optionally `OPENAI_API_KEY`. The currently verified Google model is `gemini-3.5-flash-lite`. Administrators can discover current models, validate configuration and test the connection without reading stored credentials. `ENCRYPTION_KEY` is only used by the legacy account migration script. Telegram integrations additionally need `TELEGRAM_BOT_TOKEN`.
+
+Configure Supabase Auth's site URL and allowed password-reset redirect URLs for the actual deployment, including `/reset-password`. Five existing members have incompatible legacy credentials and must use password recovery; their profiles and educational records are preserved. SMTP delivery requires the project's mail configuration.
+
+## Administration and learning
+
+The admin panel manages accounts, role permissions, courses and their lesson hierarchy, preparation subjects/units/resources/questions/flashcards, universities, classrooms, assessments, saved papers, community posts, family access, announcements, enrollment limits, subscription prices/contact links, promos and AI settings. Records are checked against the actual database shape; imports are reviewed before writing.
+
+Authorized administrators can disable and restore account access while preserving the member's educational records. The member directory includes disabled accounts and their status. Access changes update both the platform profile and native Auth ban; partial failures are reported. Administrators cannot disable, demote or restrict themselves, and restricted administrators cannot change administrator accounts or promote members to administrator.
+
+Students have a learning dashboard, searchable courses with persistent lesson progress, a cloud preparation library, classroom assessments, private notes and file sharing, community discussions and university planning. Parent access is requested in the parent portal and approved or revoked by the student from their profile. It exposes course progress and released classroom results.
+
+Classroom teachers and authorized administrators can create, edit, cancel and delete scheduled sessions with external meeting links. Enrolled learners can view the schedule, join available sessions and review session history. The platform controls classroom access to these records; the meeting provider handles conferencing and its own admission controls.
+
+Exact multiple-choice answers can be marked without an AI request. Subjective AI grading is provisional, uses the stored rubric and submitted work, and respects teacher-controlled result release. A failed provider response never creates a guessed score.
+
+## Database history
+
+The connected cloud project already contains the applied changes: 26 migrations, 43 public tables with row-level security and 37 current routines. Canonical exported history is in `supabase/migrations`; see its README, then `supabase/final_cloud_routines.sql` for the current routines and grants that include later repairs. These are records of changes to an existing base schema, **not a standalone empty-project bootstrap**. They do not export member data, Auth accounts, stored files or credentials. Do not rerun older permissive setup scripts over the secured live project.
+
+`node scripts/seed-curriculum.mjs` previews the source-backed Physics/Chemistry curriculum import. `--apply` writes it with deterministic IDs and preserves existing records; it is not run on client startup. Other qualification catalogs remain editable, and their material coverage varies.
+
+`node scripts/seed-local-prep.mjs` validates and previews the original DTM/BMB and Presidential starter library offline: 104 records comprising 4 subjects, 10 units, 20 resources, 40 worked questions and 30 flashcards. `--check-cloud` checks the stable IDs without writes; `--apply` inserts only missing rows and preserves administrator edits. The original exercises include official context links and explicit starter labels. They are not official past-paper copies or a complete curriculum.
+
+## Verification
+
+Run `npm run check` and `npm test`. The earlier 12 October focused suite passed 109 checks across nine suites covering CMS/import rules, note synchronization, exam/rubric validation, objective grading, safe AI failures, scheduled classroom sessions, administrator account access and controls, and the local preparation import. Eight controlled Auth session-race checks are reported separately. The audit and live-cloud evidence are summarized in `docs/platform-audit.md`.
+
+The 12 October production browser continuation passed 14 checks for teacher, learner and administrator workflows. Guarded cleanup removed its three temporary QA accounts; independent verification preserved all six original members and confirmed that the 104 shared starter records remained present. The successful production build is available locally at `http://127.0.0.1:3000`; publication and production Auth configuration remain release work.
+
+`scripts/verify-*.mjs` use disposable QA accounts and require their ignored credential file; they are not production user scripts. Cleanup verifies QA ownership before removing fixtures and accounts. Credentials and diagnostic captures remain under ignored `.codex-temp`; original file backups are under ignored `.codex-backup`.
+
+## Current boundaries
+
+Online classrooms currently provide membership, messaging, assignments, assessments and scheduled external meeting links. The platform does not host live video; conferencing runs through the selected external provider. Native conferencing, payment checkout and issuing externally accredited certificates need their respective service integrations. PDF/image inputs are supported by the configured model, but real scanned-paper recognition accuracy still needs a representative teacher-reviewed sample set. Subscription and enrollment access are administered through the platform; the UI does not promise purchases that it cannot process.
+
+The current configured local suite contains 24 scripts. All passed on 14 October, including the earlier community, applicant workspace, contact/provider, international content, dashboard, login-return and course/deadline checks plus the shared shell, structured reader, classroom screen, question workspace and guest unit loading. See [the usability delivery](docs/usability-refinement.md) for production browser evidence and cleanup status. The international-content command is `node scripts/seed-international-prep.mjs --all` for offline validation/preview; append `--check-cloud` for read-only verification or `--apply` for missing-row publication that preserves administrator edits. Do not run the old destructive university seeding SQL.
+

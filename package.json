@@ -1,0 +1,30 @@
+{
+  "name": "focused",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "dev": "next dev --webpack --hostname 0.0.0.0",
+    "build": "next build --webpack",
+    "start": "next start --hostname 0.0.0.0",
+    "bot": "node scripts/bot.mjs",
+    "check": "node scripts/check-syntax.mjs",
+    "test": "node scripts/test-admin-model.mjs && node scripts/test-exam-validation.mjs && node scripts/test-objective-grading.mjs && node scripts/test-ai-errors.mjs && node scripts/test-notes-sync.mjs && node scripts/test-classroom-sessions.mjs && node scripts/test-admin-account-access.mjs && node scripts/test-admin-account-controls.mjs && node scripts/test-local-prep.mjs && node scripts/test-university-journey.mjs && node scripts/test-university-explorer.mjs && node scripts/test-community.mjs && node scripts/test-community-resource.mjs && node scripts/test-applicant-workspace.mjs && node scripts/test-contact-auth.mjs && node scripts/test-international-prep.mjs && node scripts/test-learning-navigation.mjs && node scripts/test-dashboard-view.mjs && node scripts/test-login-return.mjs && node scripts/test-workspace-shell.mjs && node scripts/test-lesson-reading.mjs && node scripts/test-classes-workspace.mjs && node scripts/test-practice-workspace.mjs && node scripts/test-prep-unit-loading.mjs && node scripts/test-exam-workspace.mjs && node scripts/test-focused-depth.mjs && node scripts/test-prep-navigation.mjs && node scripts/test-study-resources.mjs && node scripts/test-prep-route.mjs"
+  },
+  "dependencies": {
+    "@ai-sdk/google": "^3.0.36",
+    "@ai-sdk/react": "^3.0.105",
+    "@google/generative-ai": "^0.24.1",
+    "@supabase/supabase-js": "2.97.0",
+    "ai": "^6.0.103",
+    "dotenv": "^17.3.1",
+    "katex": "0.19.0",
+    "next": "16.4.0",
+    "node-telegram-bot-api": "2.1.0",
+    "openai": "6.25.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
