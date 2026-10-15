@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { apiRequest, authFetch } from '../lib/api-client';
 import { universityJourneyPayload } from '../lib/university-journey.mjs';
 import { isSharedWorkspaceRoute } from '../lib/workspace-routes.mjs';
+import { createScopedReadCache, dataReadDependencies } from '../lib/scoped-read-cache.mjs';
 
 const DataContext = createContext(null);
 
@@ -42,7 +43,8 @@ export function DataProvider({ children }) {
      const { user, loading: authLoading } = useAuth();
     const pathname = usePathname() || '/';
     const permissionsFingerprint = JSON.stringify(user?.adminPermissions || null);
-    const cache = useRef(new Map());
+    const cache = useRef(null);
+    if (!cache.current) cache.current = createScopedReadCache();
     const loadVersion = useRef(0);
     const actor = useRef(null);
     const actorGeneration = useRef(0);
@@ -103,7 +105,7 @@ export function DataProvider({ children }) {
 
 // Load the catalog separately from heavy lesson/question content. Cache rows per
     // authenticated profile, never use bundled samples as replacement cloud records.
-    const loadAll = useCallback(async (force = true, background = false) => {
+    const loadAll = useCallback(async (force = true, background = false, changedTables = null) => {
         if (authLoading) return;
         const version = ++loadVersion.current;
         const actorKey = (user?.id || 'public') + ':' + (user?.role || 'guest') + ':' + permissionsFingerprint;
@@ -116,16 +118,16 @@ export function DataProvider({ children }) {
                 setMistakeLogs, setExams, setBin, setUserCourses, setUserCredits,
                 setRolePermissions, setSystemSettings, setUniJourneys, setPrepFlashcards, setFlashcardProgress, setParentLinks].forEach(set => set([]));
         }
-        const appPage = !['/', '/login', '/register', '/reset', '/forgot-password', '/reset-password', '/auth/callback', '/contact', '/community', '/notices'].includes(pathname) && !pathname.startsWith('/members/');
+        if (force) cache.current.invalidate(changedTables);
+        const appPage = !['/', '/login', '/register', '/reset', '/forgot-password', '/reset-password', '/auth/callback'].includes(pathname) && !isSharedWorkspaceRoute(pathname) && !pathname.startsWith('/members/');
         if (!appPage && !(user && isSharedWorkspaceRoute(pathname))) { setLoading(false); return; }
         if (!background) { setLoading(true); setConnectionStatus('checking'); }
         const failures = [];
         const live = () => version === loadVersion.current;
         const read = async (table, build = query => query, key = table) => {
             const cacheKey = actorKey + ':' + key;
-            const saved = cache.current.get(cacheKey);
-            if (!force && saved && Date.now() - saved.time < 45000) return saved.rows;
             try {
+                return await cache.current.read(cacheKey, dataReadDependencies(table), async () => {
                 const bounded = ['messages','uni_posts'].includes(table);
                 const rows = [];
                 let offset = 0;
@@ -139,11 +141,11 @@ export function DataProvider({ children }) {
                     if (bounded || (data || []).length < 500) break;
                     offset += 500;
                 } while (true);
-                cache.current.set(cacheKey, { rows, time: Date.now() });
                 return rows;
+                });
             } catch (error) {
                 failures.push({ table, message: error.message || 'Could not load data.' });
-                return saved?.rows || [];
+                return cache.current.peek(cacheKey) || [];
             }
         };
         const camel = row => Object.fromEntries(Object.entries(row).map(([key, value]) =>
@@ -157,7 +159,7 @@ export function DataProvider({ children }) {
             if (!failures.length) setLastSyncedAt(new Date().toISOString());
             setLoading(false); return;
         }
-        const wantPrep = manage || ['/exam-prep', '/flashcards', '/exam-creator'].some(route => pathname.startsWith(route));
+        const wantPrep = manage || pathname.startsWith('/exam-prep');
         const wantCourses = manage || pathname.startsWith('/courses');
         const wantCommunity = manage || ['/university', '/messages', '/classes', '/classroom'].some(route => pathname.startsWith(route));
         const wantHistory = manage || ['/dashboard', '/metrics', '/study-room', '/study-archive', '/mistake-log', '/exam-creator', '/study-plans', '/profile'].some(route => pathname.startsWith(route));
@@ -176,8 +178,10 @@ export function DataProvider({ children }) {
         if (manage) tasks.push(read('university_facts').then(rows => assign(setUniversityFacts, rows)));
         if (wantPrep) tasks.push(
             read('prep_materials').then(rows => assign(setPrepMaterials, rows)));
-        if (wantPrep && (manage || ['/flashcards','/exam-creator'].some(route => pathname.startsWith(route)))) tasks.push(
-            read('prep_questions').then(rows => assign(setPrepQuestions, rows)),
+        // Topic practice reads its selected unit directly. Flashcards and the
+        // paper creator do not consume the complete answer bank.
+        if (manage) tasks.push(read('prep_questions').then(rows => assign(setPrepQuestions, rows)));
+        if (manage || pathname.startsWith('/flashcards')) tasks.push(
             read('prep_flashcards').then(rows => assign(setPrepFlashcards, rows)));
         if (user) {
             if (pathname === '/flashcards') tasks.push(read('flashcard_progress', q => q.eq('user_id', user.id)).then(rows => assign(setFlashcardProgress, rows)));
@@ -191,17 +195,20 @@ export function DataProvider({ children }) {
                 const ids = rows.map(row => row.id);
                 if (!ids.length) { if (live()) setClasses([]); return; }
                 const [students, protectedData] = await Promise.all([
-                    read('class_students', q => q.in('class_id', ids)),
+                    read('class_students', q => q.in('class_id', ids), 'class_students:' + [...ids].sort().join(',')),
                     (async () => {
                         try {
                             const selectedClass = pathname.match(/^\/classroom\/([^/]+)/)?.[1];
                             const query = new URLSearchParams();
                             if (!manage && !selectedClass) query.set('summary', '1');
                             if (selectedClass) query.set('classId', decodeURIComponent(selectedClass));
-                            const response = await authFetch('/api/classroom-data?' + query.toString());
-                            const result = await response.json();
-                            if (!response.ok) throw new Error(result.error || 'Classroom data could not be loaded.');
-                            return result;
+                            return await cache.current.read(actorKey + ':classroom:' + query.toString(),
+                                ['classes', 'class_students', 'parent_student_links', 'summatives', 'student_papers'], async () => {
+                                    const response = await authFetch('/api/classroom-data?' + query.toString());
+                                    const result = await response.json();
+                                    if (!response.ok) throw new Error(result.error || 'Classroom data could not be loaded.');
+                                    return result;
+                                });
                         } catch (error) { failures.push({ table:'classroom', message:error.message }); return {summatives:[],studentPapers:[]}; }
                     })(),
                 ]);
@@ -264,15 +271,23 @@ export function DataProvider({ children }) {
     useEffect(() => {
         if (!user) return;
         let debounce;
-        const refresh = () => {
+        const changed = new Set();
+        const refresh = table => {
+            changed.add(table);
+            cache.current.invalidate([table]);
             clearTimeout(debounce);
-            debounce = setTimeout(() => { if (document.visibilityState === 'visible') loadAll(true, true); }, 600);
+            debounce = setTimeout(() => {
+                if (document.visibilityState === 'visible') {
+                    const tables = [...changed]; changed.clear();
+                    loadAll(true, true, tables);
+                }
+            }, 600);
         };
         const shared = ['system_settings', 'role_permissions', 'courses', 'course_subtopics', 'course_lectures', 'prep_subjects', 'prep_units', 'prep_materials', 'prep_questions', 'prep_flashcards', 'classes', 'class_students', 'summatives', 'student_papers', 'parent_student_links'];
         if (user.role === 'admin' || ['/messages', '/university', '/classroom', '/classes'].some(route => pathname.startsWith(route))) shared.push('messages', 'uni_posts', 'post_comments', 'community_groups', 'community_group_members');
         let channel = supabase.channel('focused-data-' + user.id);
-        shared.forEach(table => { channel = channel.on('postgres_changes', { event: '*', schema: 'public', table }, refresh); });
-        ['user_courses', 'user_credits', 'uni_journeys'].forEach(table => { channel = channel.on('postgres_changes', { event: '*', schema: 'public', table, filter: 'user_id=eq.' + user.id }, refresh); });
+        shared.forEach(table => { channel = channel.on('postgres_changes', { event: '*', schema: 'public', table }, () => refresh(table)); });
+        ['user_courses', 'user_credits', 'uni_journeys'].forEach(table => { channel = channel.on('postgres_changes', { event: '*', schema: 'public', table, filter: 'user_id=eq.' + user.id }, () => refresh(table)); });
         channel.subscribe();
         return () => { clearTimeout(debounce); supabase.removeChannel(channel); };
     }, [user?.id, user?.role, pathname, loadAll]);

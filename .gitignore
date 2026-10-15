@@ -46,3 +46,17 @@ next-env.d.ts
 /desktop/dist/
 /desktop/release/
 !.env.example
+
+# Local signing identities and generated distribution files
+*.keystore
+*.jks
+*.p12
+*.pfx
+/android/.gradle/
+/android/**/build/
+/android/local.properties
+/marketing/dist/
+/marketing/video/captures/
+/marketing/video/cards/
+/marketing/video/dist/
+/marketing/video/scripts/__pycache__/

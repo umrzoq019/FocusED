@@ -200,6 +200,7 @@ export default function ExamTypePage() {
     },[params.type,actor,selectedSubjectId,selectedUnitId,viewMode,navigationReady,dataReady,loading]);
     useEffect(() => { setFlashcardIndex(0); setFlashcardFlipped(false); }, [selectedUnitId, actor, flashcards.length]);
     const subjects = prepSubjects.filter(subject => subject.examType === examTypeKey);
+    const availableSubjects = subjects.filter(subject => prepUnits.some(unit => unit.subjectId === subject.id));
     const units = selectedSubjectId ? prepUnits.filter(unit => unit.subjectId === selectedSubjectId).sort((a, b) => (a.ord || 0) - (b.ord || 0) || a.name.localeCompare(b.name, undefined, { numeric: true })) : [];
     const subject = subjects.find(item => item.id === selectedSubjectId);
     const unit = units.find(item => item.id === selectedUnitId);
@@ -220,8 +221,8 @@ export default function ExamTypePage() {
         <header className={styles.header}><div><span className={styles.eyebrow}>{examTypeKey} · {copy.prep}</span><h1>{unit?.name || subject?.name || copy.chooseSubject}</h1><p>{selectedUnitId ? copy.practiceIntro : copy.subjectIntro}</p>{language !== 'en' && <small>{copy.englishContent}</small>}</div></header>
         {locationError && <p className={styles.error} role="status">{copy.locationUnavailable}</p>}
         {!selectedSubjectId && <div className={styles.subjectGrid}>
-            {!subjects.length && <p className={styles.empty}>{copy.noSubjects}</p>}
-            {subjects.map(item => <button type="button" key={item.id} className={styles.subjectCard} onClick={() => {setSelectedSubjectId(item.id);setUnitSearch('');}}><ProductIcon name={examTypeKey==='IELTS'?'headphones':'book'} size={25}/><span className={styles.eyebrow}>{copy.subject}</span><h2>{item.name}</h2><span>{prepUnits.filter(value => value.subjectId === item.id).length} {copy.units.toLowerCase()} <b aria-hidden="true">→</b></span></button>)}
+            {!availableSubjects.length && <p className={styles.empty}>{copy.noSubjects}</p>}
+            {availableSubjects.map(item => <button type="button" key={item.id} className={styles.subjectCard} onClick={() => {setSelectedSubjectId(item.id);setUnitSearch('');}}><ProductIcon name={examTypeKey==='IELTS'?'headphones':'book'} size={25}/><span className={styles.eyebrow}>{copy.subject}</span><h2>{item.name}</h2><span>{prepUnits.filter(value => value.subjectId === item.id).length} {copy.units.toLowerCase()} <b aria-hidden="true">→</b></span></button>)}
         </div>}
         {selectedSubjectId && !selectedUnitId && <section aria-label={copy.chooseUnit}>
             <div className={styles.sectionHeading}><h2>{copy.chooseUnit}</h2><button type="button" className={styles.textButton} onClick={() => setSelectedSubjectId(null)}>← {copy.backSubjects}</button></div>

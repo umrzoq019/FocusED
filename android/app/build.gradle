@@ -1,0 +1,58 @@
+plugins {
+    id 'com.android.application'
+}
+
+def signingEnvironment = ['FOCUSED_ANDROID_KEYSTORE_PATH', 'FOCUSED_ANDROID_STORE_PASSWORD', 'FOCUSED_ANDROID_KEY_PASSWORD', 'FOCUSED_ANDROID_KEY_ALIAS']
+def signingAvailable = signingEnvironment.every { System.getenv(it)?.trim() }
+
+android {
+    namespace 'education.focused.android'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+
+    defaultConfig {
+        applicationId 'education.focused.android'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+        resValue 'string', 'asset_statements', '[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"web","site":"https://focused-edu.vercel.app"}}]'
+    }
+    signingConfigs {
+        if (signingAvailable) {
+            release {
+                storeFile file(System.getenv('FOCUSED_ANDROID_KEYSTORE_PATH'))
+                storeType 'PKCS12'
+                storePassword System.getenv('FOCUSED_ANDROID_STORE_PASSWORD')
+                keyAlias System.getenv('FOCUSED_ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('FOCUSED_ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (signingAvailable) signingConfig signingConfigs.release
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint {
+        abortOnError true
+        checkReleaseBuilds true
+    }
+}
+
+gradle.taskGraph.whenReady { graph ->
+    if (!signingAvailable && graph.allTasks.any { it.name.toLowerCase().contains('release') }) {
+        throw new GradleException('Release signing is unavailable. Configure the four FOCUSED_ANDROID signing environment variables; never commit a keystore.')
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.7.4'
+    testImplementation 'junit:junit:4.13.2'
+}

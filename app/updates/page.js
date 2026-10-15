@@ -1,0 +1,48 @@
+import Link from 'next/link';
+import PublicFooter from '../components/PublicFooter';
+import { ProductIcon } from '../components/AppIcons';
+import styles from './updates.module.css';
+
+export const metadata = {
+    title: 'Platform updates | FocusED',
+    description: 'See what is new in FocusED: clearer study lessons, original topic practice, connected assessments, university planning and community.',
+    alternates: { canonical: '/updates' },
+    openGraph: { title: 'A clearer way to study | FocusED', description: 'Explore the latest FocusED learning workspace.', url: '/updates', type: 'website', images: [{ url: '/updates/opengraph-image', width: 1200, height: 630, alt: 'FocusED: a clearer way to study, practise and plan your next step' }] },
+    twitter: { card: 'summary_large_image', title: 'A clearer way to study | FocusED', description: 'Explore the latest FocusED learning workspace.', images: ['/updates/opengraph-image'] },
+};
+
+const changes = [
+    ['book', 'A reader built around studying', 'Move between an explanation, worked examples and recall practice. Follow a course lesson into its preparation topic.'],
+    ['calculator', 'More practice where it matters', 'The latest expansion develops existing A-level Mathematics, IELTS and AP Calculus AB/BC units with original answered questions and workshops.'],
+    ['document', 'Assessment that stays editable', 'Build and edit papers, set marks and rubrics, and print student and markscheme versions separately.'],
+];
+
+export default function UpdatesPage() {
+    return <div className={styles.page} lang="en">
+        <div className={styles.container}>
+            <header className={styles.indexHeader}>
+                <p className={styles.eyebrow}>From the FocusED team</p>
+                <h1>A better place to make progress.</h1>
+                <p>Practical improvements to studying, teaching and planning your next step. Here is what has changed, and how to use it.</p>
+            </header>
+            <article className={styles.featured} aria-labelledby="release-title">
+                <div className={styles.featuredCopy}>
+                    <div className={styles.meta}><span>Learning &amp; platform</span><time dateTime="2026-10-15">15 October 2026</time></div>
+                    <h2 id="release-title"><Link href="/updates/focused-learning-workspace">Meet FocusED: a clearer way to study and plan your next step</Link></h2>
+                    <p>Go from understanding an idea to trying it yourself. Explore the new study reader, deeper existing preparation topics and the tools that connect study with classrooms and university preparation.</p>
+                    <Link href="/updates/focused-learning-workspace" className={styles.primaryButton}>Read the update<ProductIcon name="arrowRight" size={18} /></Link>
+                </div>
+                <div className={styles.studyPath} aria-label="A study session: read, examine an example, then practise">
+                    <p className={styles.eyebrow}>One topic. A clear next step.</p>
+                    {[['01', 'Read', 'Understand the idea'], ['02', 'Examples & models', 'See the reasoning'], ['03', 'Recall & practise', 'Try it, then review']].map(([number, title, detail]) => <div className={styles.pathStep} key={number}><span>{number}</span><div><strong>{title}</strong><p>{detail}</p></div><ProductIcon name={number === '03' ? 'checkCircle' : 'arrowRight'} size={20} /></div>)}
+                    <span className={styles.pathFooter}>A-level Mathematics · IELTS · AP Calculus AB/BC</span>
+                </div>
+            </article>
+            <section className={styles.changeGrid} aria-label="Highlights in this update">
+                {changes.map(([icon, title, text]) => <div className={styles.changeCard} key={title}><span className={styles.icon}><ProductIcon name={icon} size={24} /></span><h2>{title}</h2><p>{text}</p></div>)}
+            </section>
+            <section className={styles.bottomCallout} aria-labelledby="explore-title"><div><h2 id="explore-title">Start with one useful study session.</h2><p>Choose your qualification, open a topic and work through an example.</p></div><Link href="/exam-prep" className={styles.primaryButton}>Explore preparation<ProductIcon name="arrowRight" size={18} /></Link></section>
+        </div>
+        <PublicFooter />
+    </div>;
+}

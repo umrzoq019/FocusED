@@ -1,0 +1,26 @@
+export default function manifest() {
+    return {
+        id: '/',
+        name: 'FocusED',
+        short_name: 'FocusED',
+        description: 'Exam preparation, classrooms and university applications in one learning workspace.',
+        start_url: '/dashboard',
+        scope: '/',
+        display: 'standalone',
+        background_color: '#0d1420',
+        theme_color: '#385bcb',
+        lang: 'en',
+        categories: ['education', 'productivity'],
+        icons: [
+            { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+            { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+        shortcuts: [
+            { name: 'Study', url: '/exam-prep', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+            { name: 'My classrooms', url: '/classes', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+            { name: 'University hub', url: '/university', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+        ],
+        prefer_related_applications: false,
+    };
+}

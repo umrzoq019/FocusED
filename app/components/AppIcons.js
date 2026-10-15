@@ -2,6 +2,8 @@
 
 // Shared decorative SVGs: the surrounding link or control owns its label.
 const SHAPES = {
+ phone: <><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 5h4M11 19h2"/></>,
+ monitor: <><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></>,
  book: <><path d="M12 5.5C9 3.5 5.5 3.2 2.5 4.2v15c3-1 6.5-.7 9.5 1.3 3-2 6.5-2.3 9.5-1.3v-15c-3-1-6.5-.7-9.5 1.3Z"/><path d="M12 5.5v15M6 8h2.5M6 12h2.5M15.5 8H18M15.5 12H18"/></>,
  dashboard: <><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></>,
  document: <><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></>,

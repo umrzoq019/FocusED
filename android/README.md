@@ -1,0 +1,25 @@
+# FocusED for Android
+
+Android installs **`.apk`** packages; the desktop `FocusED.app` is for macOS. This project is a small release-signed [Trusted Web Activity](https://developer.android.com/develop/ui/views/layout/webapps/trusted-web-activities) for the existing **https://focused-edu.vercel.app/** platform. It uses Google's Android Browser Helper **2.7.4**, published to Google Maven on 6 October 2026. Android **7.0 / API 24** or newer is required; the package targets **API 36**. A compatible browser and internet connection are required.
+
+The browser renders the live platform with its normal authentication, uploads and permission controls. There is no WebView, JavaScript-to-native bridge, analytics SDK, server credential, second database or offline copy of private course/account data in the Android package. Launcher deep links accept only the exact production HTTPS origin; local URLs, user-info URLs, custom schemes and other origins are rejected. Unverified origins retain browser chrome. Native file-sharing delegation is disabled; platform uploads use the browser's own picker. Browser storage may be shared with the browser selected by Android.
+
+The web app also has a manifest, platform-sized icons, `/install` instructions in all five interface languages, a browser install button when supported, and a public reconnect screen. Its service worker caches **only `/offline.html`**. It never caches lesson pages, account records, login responses, messages, documents or API responses. This installation does not promise offline studying.
+
+## Build and signing
+
+Use **JDK 17**, **Gradle 8.13**, Android SDK platform **36** and build tools **36.0.0**. The wrapper pins the official Gradle distribution checksum. Run `./gradlew testDebugUnitTest lintRelease assembleRelease bundleRelease` (Windows: `gradlew.bat ...`). Release tasks fail unless all four variables are configured:
+
+- `FOCUSED_ANDROID_KEYSTORE_PATH`: absolute path to the publisher's private PKCS12 keystore.
+- `FOCUSED_ANDROID_STORE_PASSWORD` and `FOCUSED_ANDROID_KEY_PASSWORD`: private signing passwords.
+- `FOCUSED_ANDROID_KEY_ALIAS`: the configured signing identity alias.
+
+Do not put any key or password in Git, Gradle properties, an issue, a log or chat. Keep a private backup: Android updates require the same signing key and an increasing `versionCode`. The public certificate fingerprint in `signing-identity.json` and `public/.well-known/assetlinks.json` is safe to commit. It proves the association between package `education.focused.android` and the existing production origin. If Google Play is used later with Play App Signing, add the Play application-signing certificate fingerprint before distributing that build.
+
+The GitHub workflow builds only on a verified manual dispatch from `main` or when `android/release-ready.json` changes on `main`. Its marker uses the same five public fields as the desktop release gate: `deploymentVerified`, `platformUrl`, `deploymentId`, `webBuildId`, `verifiedAt`. The intended web deployment must have passed production checks within seven days. `scripts/check-release.cjs` compares the live HTML's Vercel deployment identity with the marker and fetches the public Android association to verify its package and certificate. Protected pages, redirects, stale evidence and a different live release stop packaging. The marker should be created only after web deployment verification.
+
+Repository secrets are `FOCUSED_ANDROID_KEYSTORE_BASE64`, `FOCUSED_ANDROID_STORE_PASSWORD`, `FOCUSED_ANDROID_KEY_PASSWORD`, and `FOCUSED_ANDROID_KEY_ALIAS`. The workflow writes the private key only to the temporary runner folder and removes it in an unconditional cleanup step. It has read-only repository permissions, runs unit tests and Android Lint, and verifies the resulting APK signature, public certificate, package identity, SDK levels, launcher, non-debuggable status and allowed native permissions. It verifies the bundle signature as well. Verified outputs and SHA256 checksums are uploaded as build artifacts; they are not automatically published to an app store. No paid service is required.
+
+Run `node --test android/test/*.test.cjs` from the repository root for offline-cache/privacy, icon/association and release-gate checks. Run `node android/scripts/generate-icons.cjs` after changing the existing SVG brand mark (requires the web project's Sharp dependency). `node scripts/verify-artifacts.cjs` from this folder checks real built artifacts; it does not replace testing on an Android phone. A physical-device browser/TWA smoke test and app-store listing review must be reported separately from build/signature verification.
+
+References: [Android Browser Helper source and releases](https://github.com/GoogleChrome/android-browser-helper), [Chrome TWA setup and Digital Asset Links](https://developer.chrome.com/docs/android/trusted-web-activity/quick-start), [Android signing](https://developer.android.com/studio/publish/app-signing), [Android Gradle Plugin 8.13 compatibility](https://developer.android.com/build/releases/agp-8-13-0-release-notes), [Gradle distribution checksums](https://gradle.org/release-checksums/).

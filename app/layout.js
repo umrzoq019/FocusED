@@ -3,11 +3,19 @@ import './interface-fonts.css';
 import './globals.css';
 import 'katex/dist/katex.min.css';
 import { THEME_BOOTSTRAP } from './lib/appearance.mjs';
+import InstallSupport from './components/InstallSupport';
 
 export const metadata = {
+  metadataBase: new URL('https://focused-edu.vercel.app'),
   title: 'FocusED | The All-in-One Educational Platform',
   description: 'AI exam creator, exam prep, university admissions, and classroom management.',
+  manifest: '/manifest.webmanifest',
+  applicationName: 'FocusED',
+  appleWebApp: { capable: true, title: 'FocusED', statusBarStyle: 'default' },
+  icons: { apple: '/icons/apple-touch-icon.png' },
 };
+
+export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#385bcb' };
 
 export default function RootLayout({ children }) {
   return (
@@ -15,10 +23,10 @@ export default function RootLayout({ children }) {
       <head>
         <meta charSet="utf-8" />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
       </head>
       <body>
+        <InstallSupport />
         <ClientProviders>
           {children}
         </ClientProviders>
