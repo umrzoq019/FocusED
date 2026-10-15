@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { courseHref, courseLocation, orderedCourseLessons, nextIncompleteLesson, resolveCourseLocation, dashboardCourses, dashboardAssignments } from '../app/lib/learning-navigation.mjs';
-import { isPaperSubmitted, canViewExamResults } from '../app/lib/exam-validation.mjs';
+import { isPaperSubmitted, canViewExamResults, reviewedPaperProjection } from '../app/lib/exam-validation.mjs';
 import { DASHBOARD_COPY } from '../app/lib/dashboard-copy.mjs';
 
 const topics = [{id:'second',courseId:'course-a',ord:2},{id:'first',courseId:'course-a',ord:1},{id:'other',courseId:'course-b',ord:0}];
@@ -88,7 +88,7 @@ async function summaryRoute(role='student') {
     const query=table=>({select(columns){selections.push({table,columns});return this;},in(){return this;},then(resolve){return Promise.resolve({data:table==='classes'?[{id:'class-a',teacher_id:'teacher'}]:table==='summatives'?exams:papers,error:null}).then(resolve);}});
     const auth={profile:{id:role==='teacher'?'teacher':'learner',role},supabase:{from:query},admin:{from:query}};
     const module={exports:{}};
-    vm.runInNewContext(code,{module,exports:module.exports,URL,Date,Set,require:name=>name==='next/server'?{NextResponse:{json:(body,options)=>({body,...options})}}:name.endsWith('serverAuth')?{requireAuth:async()=>auth,authErrorResponse:()=>({status:401})}:{isPaperSubmitted,canViewExamResults}});
+    vm.runInNewContext(code,{module,exports:module.exports,URL,Date,Set,require:name=>name==='next/server'?{NextResponse:{json:(body,options)=>({body,...options})}}:name.endsWith('serverAuth')?{requireAuth:async()=>auth,authErrorResponse:()=>({status:401})}:{isPaperSubmitted,canViewExamResults,reviewedPaperProjection}});
     return {response:await module.exports.GET({url:'http://localhost/api/classroom-data?summary=1'}),selections};
 }
 test('Actual classroom summary identifies written submissions while withholding file paths and unreleased grades', async () => {
