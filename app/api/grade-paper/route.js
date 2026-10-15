@@ -80,12 +80,13 @@ Return ONLY JSON: {"results":[{"questionId":1,"marksAwarded":2,"marksAvailable":
         if (assignment) {
             const { error } = await auth.admin.from('student_papers').upsert({
                 class_id: assignment.cls.id, summative_id: assignment.exam.id,
-                student_id: assignment.studentId, answers: body.studentAnswers || {}, mark: grade.totalAwarded,
+                student_id: assignment.studentId, answers: body.studentAnswers || {}, mark: grade.gradingMethod === 'ai' ? null : grade.totalAwarded,
                 total_marks: grade.totalAvailable, feedback: grade.overallFeedback, grading_results: grade,
                 is_ai_submission: grade.gradingMethod === 'ai',
             }, { onConflict: 'summative_id,student_id' });
             if (error) throw new ExamValidationError('Grading completed but the result could not be saved. Ask your teacher to review the submission.', 503);
-            if (!canViewExamResults(assignment.exam, assignment.storedPaper, assignment.teacher)) {
+            const reviewedPaper = { ...assignment.storedPaper, grading_results: grade, is_ai_submission: grade.gradingMethod === 'ai' };
+            if (!canViewExamResults(assignment.exam, reviewedPaper, assignment.teacher)) {
                 return NextResponse.json({ submitted: true, reviewRequired: true, resultsPending: true });
             }
         }

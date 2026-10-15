@@ -1,6 +1,8 @@
 # FocusED — 42-second product demonstration
 
-Production script and storyboard, not an already rendered or published video. Latest naming instruction: display **FocusED** and **https://focused-edu.vercel.app/**. Free production and organic distribution only.
+The two finished 42-second masters are rendered locally under `marketing/video/dist/`: a 1080 × 1920 vertical cut and a separately composed 1920 × 1080 landscape cut, both at 30 fps. They use real deployed FocusED screens, motion, large on-screen titles and an original synthesized music track. There is no spoken narration in these exports. Actual-export contact sheets, posters, hashes and audio measurements are recorded in [the video verification record](../../marketing/video/VERIFICATION.md).
+
+Display exact **FocusED** and **https://focused-edu.vercel.app/**. The full URL remains visible during the final seven-second scene. Free production and organic distribution only. Rendering does not establish external publication.
 
 ## Creative direction
 
@@ -19,14 +21,16 @@ Record only public content or designated demonstration accounts. Label demo reco
 | 00:10–00:16 | Switch to Examples & models. Show an actual original worked solution, not publisher paper text. | See the reasoning. | “Follow a worked example, then try an original practice question.” |
 | 00:16–00:23 | Switch to Recall & practise. Enter a small demo answer or reveal the worked answer after a visible attempt. | Try. Check. Review. | “Compare your reasoning with the answer, and revisit the steps that need work.” |
 | 00:23–00:28 | Open the official-resource view, keep its source label visible. Do not display copyrighted publisher paper contents in the promotional video. | Official resources, clearly labelled. | “Find official paper links, clearly separated from FocusED practice.” |
-| 00:28–00:35 | Two calm cuts: a demo classroom assessment with a separate markscheme control, then a clean university roadmap. No private records. | Classrooms. University planning. | “Keep classroom work and university planning alongside your preparation.” |
+| 00:28–00:35 | Two calm cuts: the real paper builder, then the loaded university admissions roadmap. Designated demo account; no saved assessment, private document or checklist write. | Create your practice paper. / Plan your university path. | Optional future narration: “Keep your practice papers and university planning alongside your preparation.” |
 | 00:35–00:42 | End card with FocusED, exact web URL and a small clean real reader crop. Hold the URL for the full seven seconds. | FocusED / Choose one topic. Start studying. / https://focused-edu.vercel.app/ | “Choose one topic and start studying with FocusED.” |
 
-## Complete voiceover
+## Optional voiceover script for a future narrated version
 
-Preparing for A levels, IELTS or AP Calculus? FocusED brings your study into one workspace. Start with a clear topic explanation. Follow a worked example, then try an original practice question. Compare your reasoning with the answer, and revisit the steps that need work. Find official paper links, clearly separated from FocusED practice. Keep classroom work and university planning alongside your preparation. Choose one topic and start studying with FocusED.
+The finished masters use original music and on-screen titles, without this voiceover. The accompanying SRT is a future narration script, not a transcript of speech in the current video. Do not label it as the current video's spoken captions.
 
-At 70 words, the voiceover allows comfortable pauses in a 42-second cut. Do not accelerate it to fill every second. Use the accompanying [SRT captions](video-42s.srt), then inspect line wrapping and alignment against the rendered video. If there is no suitable free voice tool or authorized human recording, the same cut can use captions and on-screen text without claiming it has narration.
+Preparing for A levels, IELTS or AP Calculus? FocusED brings your study into one workspace. Start with a clear topic explanation. Follow a worked example, then try an original practice question. Compare your reasoning with the answer, and revisit the steps that need work. Find official paper links, clearly separated from FocusED practice. Keep your practice papers and university planning alongside your preparation. Choose one topic and start studying with FocusED.
+
+This short script leaves space for pauses in a future 42-second narration. Do not accelerate it to fill every second. If narration is added, retime the accompanying [optional SRT script](video-42s.srt) to the actual recording and inspect line wrapping and alignment on the new export.
 
 ## Shot fallback
 

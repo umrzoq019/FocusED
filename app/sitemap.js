@@ -3,7 +3,7 @@ const origin = 'https://focused-edu.vercel.app';
 export default function sitemap() {
     const publicPaths = [
         '/', '/exam-prep', '/exam-prep/a-level', '/exam-prep/ielts', '/exam-prep/ap', '/exam-prep/sat',
-        '/exam-prep/igcse', '/contact', '/install', '/updates',
+        '/exam-prep/igcse', '/contact', '/install', '/updates', '/terms', '/privacy', '/responsible-ai',
     ];
     return [
         ...publicPaths.map(path => ({ url: origin + path })),

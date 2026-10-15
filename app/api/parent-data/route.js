@@ -21,7 +21,7 @@ export async function GET(req) {
         const [classes,exams,papers,courses]=await Promise.all([
             classIds.length ? query(auth.admin.from('classes').select('id,name,subject,teacher_name').in('id',classIds)) : [],
             classIds.length ? query(auth.admin.from('summatives').select('id,class_id,name,total_marks,results_visible,results_mode,available_until,exam_type').in('class_id',classIds)) : [],
-            classIds.length ? query(auth.admin.from('student_papers').select('student_id,class_id,summative_id,mark,total_marks,submitted_at').in('class_id',classIds).in('student_id',ids)) : [],
+            classIds.length ? query(auth.admin.from('student_papers').select('student_id,class_id,summative_id,mark,total_marks,submitted_at,is_ai_submission,grading_method:grading_results->>gradingMethod').in('class_id',classIds).in('student_id',ids)) : [],
             courseIds.length ? query(auth.admin.from('courses').select('id,name').in('id',courseIds)) : [],
         ]);
         return NextResponse.json({students:students.map(student=>({

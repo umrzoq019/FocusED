@@ -21,6 +21,7 @@ export default function AppFrame({ children }) {
     const appPage = requiresWorkspaceAuth(pathname);
     const workspaceShell = usesWorkspaceShell(pathname, user);
     const guestPage = pathname.startsWith('/exam-prep');
+    const pageHasFooter = pathname === '/' || pathname === '/updates' || pathname.startsWith('/updates/');
     useEffect(() => {
         if (appPage && !guestPage && !authLoading && !user) {
             const returnPath = pathname + window.location.search + window.location.hash;
@@ -38,11 +39,12 @@ export default function AppFrame({ children }) {
                     <button className="btn btn-outline btn-sm" onClick={() => refreshAll()} disabled={loading}>Retry</button>
                 </div>}
                 {(!appPage || allowed) ? children : <div className="container-fluid"><div className="dashboard-widget"><h1>Access is currently disabled</h1><p>Your administrator has disabled this section for your role.</p><Link className="btn btn-primary" href="/dashboard">Go to dashboard</Link></div></div>}
+                {!pageHasFooter && <PublicFooter compact />}
             </main>
         </div> : <>
             {!isAuthRoute(pathname) && <Navbar />}
             <main className="public-content" id="main-content">{children}</main>
-            {['/contact', '/notices'].includes(pathname) && <PublicFooter />}
+            {!pageHasFooter && <PublicFooter compact={isAuthRoute(pathname)} />}
         </>}
         {user && allowed && canAccess(user, rolePermissions, '/assistant') && !['/messages', '/community', '/assistant', '/admin', '/contact', '/courses', '/exam-prep', '/classes', '/notices'].some(route => pathname.startsWith(route)) && !/^\/classroom\/.*\/summative\//.test(pathname) && <Chatbot />}
     </>;

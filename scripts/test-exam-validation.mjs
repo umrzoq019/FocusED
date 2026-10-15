@@ -1,7 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { needsAIGradeReview, reviewedPaperProjection } from '../app/lib/exam-validation.mjs';
 import { normalizeExam, normalizeGrade, normalizeAnswers, parseAIJSON, validateAttachments, getExamDeadline, canViewExamResults, isPaperSubmitted } from '../app/lib/exam-validation.mjs';
 const questions = [{ id: 1, type: 'mcq', text: 'What is 2 + 2?', marks: 1, options: ['A) 3', 'B) 4'] }, { id: 2, type: 'structured', text: 'Explain respiration', marks: 3, parts: [{ label: '(a)', text: 'Name a reactant.', marks: 1 }, { label: '(b)', text: 'Explain energy transfer.', marks: 2 }] }];
+test('AI marks require teacher review before release and never enter confirmed averages', () => {
+    const paper = { mark: 8, submitted_at: '2026-01-01', is_ai_submission: true, grading_results: { gradingMethod: 'ai', totalAwarded: 8 } };
+    assert.equal(needsAIGradeReview(paper), true);
+    assert.equal(canViewExamResults({ results_visible: true, results_mode: 'immediate' }, paper), false);
+    assert.equal(canViewExamResults({ results_visible: true }, paper, true), true);
+    assert.equal(reviewedPaperProjection(paper).mark, null);
+    assert.equal(reviewedPaperProjection(paper).provisional_mark, 8);
+    assert.equal(paper.mark, 8);
+    const reviewed = { ...paper, is_ai_submission: false, grading_results: null };
+    assert.equal(canViewExamResults({ results_visible: true }, reviewed), true);
+    assert.equal(reviewedPaperProjection(reviewed).mark, 8);
+    assert.equal(canViewExamResults({ results_mode: 'immediate' }, { ...reviewed, grading_method: 'ai' }), false);
+});
 const markScheme = [{ questionId: 1, answers: 'B) 4', totalMarks: 1 }, { questionId: 2, answers: 'Glucose or oxygen. Chemical energy is transferred.', totalMarks: 3 }];
 test('exam totals derive from validated questions, not hallucinated totals', () => {
     const exam = normalizeExam({ title: 'Practice', questions, markScheme, totalMarks: 999 }, { expectedCount: 2 });

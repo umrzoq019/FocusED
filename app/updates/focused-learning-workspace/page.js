@@ -39,6 +39,16 @@ export default function LearningWorkspaceArticle() {
                 </header>
                 <div className={styles.articleLayout}>
                     <div className={styles.articleBody}>
+                        <section aria-labelledby="video-title">
+                            <h2 id="video-title">Watch FocusED in 42 seconds</h2>
+                            <video controls playsInline preload="none" poster="/media/focused-launch-poster.jpg" style={{ width: '100%', height: 'auto', borderRadius: 16 }} aria-label="FocusED product walkthrough with original instrumental music">
+                                <source src="/media/focused-launch-landscape.mp4" type="video/mp4" />
+                                <track kind="captions" src="/media/focused-launch.vtt" srcLang="en" label="English" default />
+                                <a href="/media/focused-launch-landscape.mp4">Download the FocusED walkthrough</a>
+                            </video>
+                            <p><a href="/media/focused-launch-vertical.mp4" download>Download the vertical version for mobile</a> · <a href="/media/focused-launch-landscape.mp4" download>Download the widescreen version</a></p>
+                            <details><summary>Video description</summary><p>With original instrumental music and on-screen text, the walkthrough shows an AP Calculus explanation, worked reasoning, a self-check answer, links to official papers, the exam workspace and a loaded university roadmap. The final card displays FocusED and https://focused-edu.vercel.app/. The screens use a disposable demonstration account.</p></details>
+                        </section>
                         <section id="study" aria-labelledby="study-title">
                             <h2 id="study-title">A clearer study session</h2>
                             <p>Preparing for an exam takes more than collecting questions. You need an explanation you can follow, a worked solution that shows the reasoning, and a chance to check your own understanding. The FocusED reader gives each part of that work a clear place.</p>

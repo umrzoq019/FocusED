@@ -1,0 +1,10 @@
+.page{max-width:900px;margin:0 auto;padding:64px 28px 40px;color:var(--text-primary)}
+.eyebrow{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--brand-primary);margin-bottom:14px}
+.page h1{font-size:clamp(2rem,5vw,3rem);line-height:1.15;margin-bottom:14px}
+.updated{font-size:.82rem;color:var(--text-tertiary);margin-bottom:20px}
+.summary{font-size:1.08rem;line-height:1.8;color:var(--text-secondary);max-width:760px}
+.navigation{display:flex;flex-wrap:wrap;gap:12px 24px;margin:30px 0;padding:18px 0;border-top:1px solid var(--border-light);border-bottom:1px solid var(--border-light)}
+.navigation a,.content a{color:var(--brand-primary);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.navigation a:focus-visible,.content a:focus-visible{outline:3px solid var(--brand-primary);outline-offset:4px}
+.content section{margin:30px 0}.content h2{font-size:1.2rem;margin-bottom:10px}.content p{font-size:.96rem;line-height:1.85;color:var(--text-secondary);margin:10px 0}
+@media(max-width:600px){.page{padding:36px 20px 24px}.content section{margin:24px 0}}

@@ -87,8 +87,19 @@ export function normalizeGrade(data, questions = null, totalMarks = null) {
     const totalAwarded = results.reduce((sum, r) => sum + r.marksAwarded, 0);
     return { results, totalAwarded, totalAvailable, percentage: Math.round(totalAwarded / totalAvailable * 1000) / 10, grade: null, overallFeedback: String(data.overallFeedback || 'Review each question with your teacher.'), reviewRequired: true };
 }
+export function needsAIGradeReview(paper) {
+    return paper?.is_ai_submission === true || paper?.isAIExamSubmission === true ||
+        (paper?.grading_results?.gradingMethod || paper?.grading_method) === 'ai';
+}
+// Keep historical AI totals available to the teacher without treating them as
+// confirmed marks in tables, averages or exports. No stored record is changed.
+export function reviewedPaperProjection(paper) {
+    if (!needsAIGradeReview(paper)) return paper;
+    return { ...paper, mark: null, provisional_mark: paper.grading_results?.totalAwarded ?? paper.mark ?? null };
+}
 export function canViewExamResults(summative, paper, isTeacher = false, now = Date.now()) {
     if (isTeacher) return true;
+    if (needsAIGradeReview(paper)) return false;
     if (!isPaperSubmitted(paper)) return false;
     if (summative?.results_visible || summative?.resultsVisible) return true;
     if (summative?.results_mode === 'immediate') return true;

@@ -40,7 +40,8 @@ export default function StudentSummativePage() {
     const upcoming = !!exam?.available_from && now < new Date(exam.available_from).getTime();
     const submitted = isPaperSubmitted(paper);
     const total = Number(exam?.totalMarks || exam?.total_marks || 100);
-    useEffect(() => { setMark(paper?.mark ?? ''); setFeedback(paper?.feedback || ''); }, [paper?.mark, paper?.feedback]);
+    const displayMark = teacher ? paper?.provisional_mark ?? paper?.mark : paper?.mark;
+    useEffect(() => { setMark(displayMark ?? ''); setFeedback(paper?.feedback || ''); }, [displayMark, paper?.feedback]);
     useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, []);
 
     const grade = async files => {
@@ -98,7 +99,7 @@ export default function StudentSummativePage() {
     try { if (paper?.answers && exam.questions?.length) answerList = normalizeAnswers(paper.answers, exam.questions); } catch {}
     return <div className="page-enter"><div className="container" style={{ maxWidth: '950px', padding: 'var(--space-xl) var(--space-lg)' }}>
         <Link href={`/classroom/${classId}/summative/${summativeId}`} style={{ color: 'var(--text-secondary)' }}>← {exam.name}</Link>
-        <div style={{ margin: '24px 0', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}><div><h1>{teacher ? `${student.name}'s paper` : 'My assessment paper'}</h1><p style={{ color: 'var(--text-secondary)', marginTop: '8px' }}>{exam.name} · {total} marks</p></div>{visible && paper?.mark != null && <div className="card" style={{ padding: '16px 24px' }}><span style={{ color: 'var(--text-secondary)' }}>{paper.grading_results?.reviewRequired ? paper.grading_results.gradingMethod === 'objective' ? 'Provisional answer-key mark' : 'Provisional AI mark' : 'Teacher mark'}</span><h2>{paper.mark} / {total}</h2></div>}</div>
+        <div style={{ margin: '24px 0', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}><div><h1>{teacher ? `${student.name}'s paper` : 'My assessment paper'}</h1><p style={{ color: 'var(--text-secondary)', marginTop: '8px' }}>{exam.name} · {total} marks</p></div>{visible && displayMark != null && <div className="card" style={{ padding: '16px 24px' }}><span style={{ color: 'var(--text-secondary)' }}>{paper.provisional_mark != null ? 'Provisional AI mark — confirm in teacher review' : paper.grading_results?.reviewRequired ? paper.grading_results.gradingMethod === 'objective' ? 'Provisional answer-key mark' : 'Provisional AI mark' : 'Teacher mark'}</span><h2>{displayMark} / {total}</h2></div>}</div>
         {error && <p role="alert" style={{ color: 'var(--color-red)', margin: '16px 0' }}>{error}</p>}
         {notice && <p role="status" style={{ margin: '16px 0' }}>{notice}</p>}
         {submitted && <p style={{ marginBottom: '20px' }}>Submission saved{paper?.mark == null ? ' — awaiting teacher review.' : '.'}</p>}

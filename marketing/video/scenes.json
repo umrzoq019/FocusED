@@ -1,0 +1,119 @@
+[
+  {
+    "id": "intro",
+    "at": 0,
+    "duration": 4,
+    "label": "A CLEARER STUDY PATH",
+    "title": [
+      "Your ambition.",
+      "A clearer path."
+    ],
+    "image": "home",
+    "note": "A levels  /  IELTS  /  AP Calculus",
+    "detail": "One focused learning workspace."
+  },
+  {
+    "id": "read",
+    "at": 4,
+    "duration": 6,
+    "label": "01  /  UNDERSTAND",
+    "title": [
+      "Understand",
+      "the topic."
+    ],
+    "image": "read",
+    "note": "Start with the explanation.",
+    "detail": "Real AP Calculus AB lesson"
+  },
+  {
+    "id": "examples",
+    "at": 10,
+    "duration": 6,
+    "label": "02  /  FOLLOW THE METHOD",
+    "title": [
+      "See the",
+      "reasoning."
+    ],
+    "image": "examples",
+    "note": "Work through an example.",
+    "detail": "Original FocusED worked examples"
+  },
+  {
+    "id": "attempt",
+    "at": 16,
+    "duration": 3.5,
+    "label": "03  /  TRY IT YOURSELF",
+    "title": [
+      "Try. Check.",
+      "Review."
+    ],
+    "image": "recall-attempt",
+    "note": "Write your own reasoning first.",
+    "detail": "Demonstration answer \u00b7 self-check practice"
+  },
+  {
+    "id": "answer",
+    "at": 19.5,
+    "duration": 3.5,
+    "label": "03  /  COMPARE YOUR WORK",
+    "title": [
+      "Find your",
+      "next step."
+    ],
+    "image": "recall-answer",
+    "note": "Compare the steps. Revisit the method.",
+    "detail": "Self-review, rather than an exam score"
+  },
+  {
+    "id": "papers",
+    "at": 23,
+    "duration": 5,
+    "label": "04  /  KNOW YOUR SOURCES",
+    "title": [
+      "Official links.",
+      "Clear labels."
+    ],
+    "image": "papers",
+    "note": "Official resources. Original practice.",
+    "detail": "Publisher papers are linked, not rehosted."
+  },
+  {
+    "id": "exam",
+    "at": 28,
+    "duration": 3.5,
+    "label": "YOUR WORKSPACE",
+    "title": [
+      "Create your",
+      "practice paper."
+    ],
+    "image": "exam-creator",
+    "note": "Bring your practice together.",
+    "detail": "Designated demonstration account"
+  },
+  {
+    "id": "university",
+    "at": 31.5,
+    "duration": 3.5,
+    "label": "BEYOND THE NEXT EXAM",
+    "title": [
+      "Plan your",
+      "university path."
+    ],
+    "image": "university",
+    "note": "Give your applications a direction.",
+    "detail": "Designated demonstration account"
+  },
+  {
+    "id": "end",
+    "at": 35,
+    "duration": 7,
+    "label": "CHOOSE ONE TOPIC. START STUDYING.",
+    "title": [
+      "Make your next",
+      "step a focused one."
+    ],
+    "image": "read",
+    "note": "https://focused-edu.vercel.app/",
+    "detail": "FocusED"
+  }
+]
