@@ -45,6 +45,13 @@ function removeTemporary(directory) {
     fs.rmSync(actual, { recursive: true, force: true });
 }
 
+function containedRealPath(directory, file) {
+    // macOS's temporary root commonly resolves from /var to /private/var.
+    const root = fs.realpathSync(directory), actual = fs.realpathSync(file);
+    assert.ok(actual.startsWith(root + path.sep), 'Executable resolves outside the app.');
+    return actual;
+}
+
 function verifyArtifacts(platform, architecture, directory = path.resolve(__dirname, '..')) {
     assert.ok(platform === 'win' && architecture === 'x64' || platform === 'mac' && ['x64', 'arm64'].includes(architecture), 'Choose win/x64, mac/x64 or mac/arm64.');
     assert.equal(process.platform, platform === 'win' ? 'win32' : 'darwin', 'Artifact verification must run on the target operating system.');
@@ -73,8 +80,7 @@ function verifyArtifacts(platform, architecture, directory = path.resolve(__dirn
             assert.equal(plist('CFBundleExecutable'), 'FocusED');
             assert.equal(plist('CFBundleShortVersionString'), settings.version);
             for (const relative of ['Contents/MacOS/FocusED', 'Contents/Frameworks/Electron Framework.framework/Electron Framework']) {
-                const executable = fs.realpathSync(path.join(application, relative));
-                assert.ok(executable.startsWith(application + path.sep), 'Executable resolves outside the app.');
+                const executable = containedRealPath(application, path.join(application, relative));
                 assert.ok(fs.statSync(executable).mode & 0o111, 'The macOS executable is not executable.');
                 const actual = execFileSync('/usr/bin/lipo', ['-archs', executable], { encoding: 'utf8' }).trim();
                 assert.equal(actual, architecture === 'x64' ? 'x86_64' : 'arm64', 'The macOS executable has the wrong architecture.');
@@ -97,4 +103,4 @@ if (require.main === module) {
     try { verifyArtifacts(process.argv[process.argv.indexOf('--platform') + 1], process.argv[process.argv.indexOf('--arch') + 1]); }
     catch (error) { console.error(error.message); process.exitCode = 1; }
 }
-module.exports = { peArchitecture, checkArchiveEntries, checkPackagedSources, verifyArtifacts, removeTemporary };
+module.exports = { peArchitecture, checkArchiveEntries, checkPackagedSources, verifyArtifacts, removeTemporary, containedRealPath };
