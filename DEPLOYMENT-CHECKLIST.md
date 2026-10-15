@@ -1,6 +1,6 @@
 # FocusED deployment checklist
 
-Updated: 14 October 2026. Release the current application connected to Supabase project `ibizdudgcrimzqmhzpui` to the existing Vercel `edumark-pro` project. The user authorizes the GitHub push and production release. A local build alone does not establish a published deployment; record actual verification in the release audit.
+Updated: 15 October 2026. The current source is pushed to the private GitHub repository and deployed to the existing Vercel `edumark-pro` project at `https://focused-edu.vercel.app/`, connected to Supabase project `ibizdudgcrimzqmhzpui`. Deployment `dpl_HkBGAqrac9A1C2nB3YhvhcFxCVNy` is READY and its production alias mapping completed. The public HTML confirms that deployment ID. See [the current release audit](docs/study-and-assessment-release.md) for the exact verification and cleanup status. The checklist below remains a reusable operational checklist; unchecked integration items must not be interpreted as verified.
 
 ## 1. Confirm the connected cloud state
 
@@ -12,7 +12,7 @@ Identity now comes from native Supabase Auth JWTs and `users.auth_user_id`. Prot
 
 ## 2. Configure the deployment environment
 
-Use Node.js 20.9 or newer and the locked dependencies. Set the required configuration before building and make server secrets available to the running server.
+Use Node.js 20.9 or newer and the locked dependencies. The verified Vercel release uses Node.js 24.x and Next.js 16.4.0. Production public Supabase configuration and the sensitive server service-role variable target the intended project; preview environments must be checked separately. Set the required configuration before building and make server secrets available to the running server.
 
 | Variable | Release requirement |
 | --- | --- |
@@ -32,6 +32,8 @@ Use Node.js 20.9 or newer and the locked dependencies. Set the required configur
 - [ ] Configure production email delivery/SMTP and verify recovery delivery with a disposable account at the deployed origin. Follow the official [redirect URL](https://supabase.com/docs/guides/auth/redirect-urls) and [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) guidance.
 - [ ] Arrange password recovery for the five original members with incompatible legacy credentials while preserving their existing profiles and educational records. Development did not send their recovery emails or change their passwords. An authorized administrator can also set a new native password through the account editor.
 - [ ] Resolve or explicitly record the remaining project advisor item: disabled leaked-password protection. Review [Supabase password security](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection) and enable the protection where available for the project plan.
+
+Google/phone activation and automatic contact-email delivery remain deferred by the user. Development did not send password recovery mail, contact mail or SMS. Existing password sign-in is tested separately from delivery-dependent recovery.
 
 ## 4. Verify protected AI and request limits
 
