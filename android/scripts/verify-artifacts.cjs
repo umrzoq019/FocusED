@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
+const { verifySdkMetadata } = require('../artifact-metadata.cjs');
 const root = path.resolve(__dirname, '..');
 const identity = JSON.parse(fs.readFileSync(path.join(root, 'signing-identity.json'), 'utf8'));
 const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT;
@@ -18,7 +19,7 @@ if (!/Verified using v2 scheme.*:\s*true/i.test(signature)) throw new Error('APK
 const badging = run(executable('aapt2'), ['dump', 'badging', apk]);
 console.log('APK SDK metadata:', badging.split(/\r?\n/).filter(line => /sdkVersion|targetSdkVersion|minSdkVersion/i.test(line)).join('; '));
 if (!badging.includes(`package: name='${identity.packageName}' versionCode='1' versionName='1.0.0'`)) throw new Error('APK application identity/version mismatch.');
-if (!badging.includes("sdkVersion:'24'") || !badging.includes("targetSdkVersion:'36'")) throw new Error('APK Android SDK targets differ from the tested release.');
+const sdkMetadata = verifySdkMetadata(badging);
 if (!/launchable-activity: name='education\.focused\.android\.FocusEDLauncherActivity'/.test(badging)) throw new Error('APK is missing the FocusED launcher.');
 if (badging.includes('application-debuggable')) throw new Error('A debuggable APK cannot be distributed.');
 const permissions = [...badging.matchAll(/uses-permission: name='([^']+)'/g)].map(match => match[1]);
@@ -38,7 +39,7 @@ for (const [source, name] of [[apk, 'FocusED-1.0.0-android.apk'], [aab, 'FocusED
     fs.copyFileSync(source, path.join(output, name));
     results.push({ name, bytes: bytes.length, sha256: crypto.createHash('sha256').update(bytes).digest('hex') });
 }
-const report = { checkedAt: new Date().toISOString(), packageName: identity.packageName, platformOrigin: identity.platformOrigin, certificateSha256: identity.certificateSha256, minSdk: 24, targetSdk: 36, versionCode: 1, versionName: '1.0.0', apkSignatureVerified: true, bundleSignatureVerified: true, nativeDeviceSmokeTested: false, files: results };
+const report = { checkedAt: new Date().toISOString(), packageName: identity.packageName, platformOrigin: identity.platformOrigin, certificateSha256: identity.certificateSha256, ...sdkMetadata, versionCode: 1, versionName: '1.0.0', apkSignatureVerified: true, bundleSignatureVerified: true, nativeDeviceSmokeTested: false, files: results };
 fs.writeFileSync(path.join(output, 'artifact-verification.json'), JSON.stringify(report, null, 2) + '\n');
 fs.writeFileSync(path.join(output, 'SHA256SUMS'), results.map(file => `${file.sha256}  ${file.name}`).join('\n') + '\n');
 console.log(JSON.stringify(report, null, 2));
