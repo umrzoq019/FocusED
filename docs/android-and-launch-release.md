@@ -33,4 +33,16 @@ Four explicitly guarded example accounts cover student, teacher, administrator a
 
 ## Final delivery status
 
-In progress: integrated build and deployment, APK/AAB generation, rendered promotional video, final browser checks and disposable-account cleanup. Do not describe these as completed until their actual results are recorded here.
+The integrated web release is live on the existing origin, deployment `dpl_H93Uw6N7HKAk9WREPpn9Wr9eCDpi`, source `4715d8c8f5c2130f013f0af298d4e59c6abbaf8e`. Its nine final public browser scenarios passed, with zero recorded runtime/HTTP errors or business-write attempts. Further production reads confirmed administrator classroom summaries, the provisional AI grading boundary, footer contact/development credit and both public MP4s. The next web delivery adds the verified Android download and exact username lookup correction; record its actual deployment below after promotion.
+
+Both 42-second promotional exports are complete: vertical 1080×1920 and landscape 1920×1080, with original instrumental audio, real platform views and the current domain. Both decode through all 1,260 frames and are available from the [public launch page](https://focused-edu.vercel.app/updates/focused-learning-workspace). Verification and sources are in `marketing/video/VERIFICATION.md`.
+
+Signed Android release [CI run 38750074487](https://github.com/umrzoq019/codex-FocusED/actions/runs/38750074487) succeeded at source `69f268352b5bd744a288fcf4999a2998757da5cf`: JVM tests, release lint, APK/AAB packaging, APK v2 signature, both certificate fingerprints, package/version, SDK targets, launcher, debuggability and permission checks passed. The API 36 tools renamed the minimum-SDK badging field; its parser now verifies that field explicitly with old/new-format and rejection regressions. No signing or permission check was removed.
+
+The APK is 3,772,763 bytes, SHA-256 `1f021912ce867b878c3cbe162a1514e9884e37aeaf0f19bd4f982ce9c1b58cb4`; the AAB is 3,617,481 bytes, SHA-256 `a9b46aa89e987e105875926e4d1dbc76bc033e9e20b3dcdfb13b30e69930403f`. Downloaded GitHub artifact 11980851935 matched its archive digest and both verified package hashes. **No physical-device or emulator smoke test has been performed.** The Android application is a signed online Trusted Web Activity; the macOS `.app` previews do not run on Android. Windows/macOS distribution limitations remain in the earlier audit.
+
+All four tracked disposable example accounts and their native Auth identities have been removed. The after-cleanup audit preserves all six original members, finds zero QA identities/credential files, zero owned records across 43 checked scopes and zero objects across nine storage buckets. Production provider configuration and administrator edits are retained.
+
+Source, both videos and the three desktop previews are backed up in private draft GitHub release 413848387. Final Android assets and the latest source archive will be appended with their verification manifest. The repository remains private.
+
+One free external marketing submission was completed at Startup Collections; its form confirmed receipt. It is **pending review**, not an accepted public listing. See [the submission receipt](launch/submission-receipt.md). No social account was connected, no social post is claimed, and no paid queue upgrade or advertisement was purchased.

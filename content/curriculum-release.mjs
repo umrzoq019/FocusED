@@ -1,6 +1,6 @@
 // Reviewed release coverage. A new course is published only after its whole
 // declared sequence is authored and the release count is deliberately added.
-export const CURRICULUM_RELEASE_DATE = '2026-10-13';
+export const CURRICULUM_RELEASE_DATE = '2026-10-15';
 export const RELEASED_UNIT_COUNTS = {
     'sat-mathematics':4,
     'sat-reading-writing':4,
@@ -16,4 +16,6 @@ export const RELEASED_UNIT_COUNTS = {
     'statistics':5,
     'computer-science-a':4,
     'physics-1':8,
+    // The declared release is Chapter 1 only, not the full 9618 qualification.
+    'cambridge-9618-information-representation':3,
 };

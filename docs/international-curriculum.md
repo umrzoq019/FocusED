@@ -1,6 +1,6 @@
 # FocusED international preparation coverage
 
-Published release: 13 October 2026. 14 courses, 86 ordered teaching units, 86 detailed lessons, 349 answered practice items and 258 flashcards. Each lesson contains at least 650 teaching words. Course introductions are additional to these lesson counts.
+Published release: 2026-10-15. 15 courses, 89 ordered teaching units, 91 detailed lessons, 373 answered practice items and 273 flashcards. Each lesson contains at least 650 teaching words. Course introductions are additional to these lesson counts.
 
 This document lists the authored release; it does not claim exhaustive coverage of every examination board, subject, sub-objective or question difficulty. Worked examples and practice are original FocusED material. English is the teaching language; the surrounding interface supports English, Uzbek, Russian, Korean and Chinese.
 
@@ -223,6 +223,41 @@ Official scope and format references:
 
 - [IELTS: official Academic Speaking format](https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-speaking)
 - [IELTS: official Academic sample questions](https://ielts.org/take-a-test/preparation-resources/sample-test-questions/academic-test)
+
+## A-level: Computer Science 9618 · Chapter 1: Information representation
+
+Cambridge International · 9618 · 2027–2029 (syllabus version 2)
+
+First published chapter of the Cambridge 9618 AS/A Level pathway: sections 1.1, 1.2 and 1.3, with five original detailed lessons, 24 answered question sets and 15 flashcards. This is Chapter 1 only, not a complete AS or A Level preparation course. Later AS chapters 2–12 and A Level chapters 13–20, programming practice and full-paper preparation remain to be authored. Continue in syllabus order as chapters are completed. Questions and worked examples are original FocusED material, not official past-paper questions or examiner-endorsed mark schemes. The 2027–2029 syllabus applies to those examination years; candidates sitting in 2026 must consult their separate official specification.
+
+### 1.1 Data representation
+
+- 9618 1.1: binary and decimal magnitudes
+- 9618 1.1: number bases, BCD, signed integers and overflow
+- 9618 1.1: character sets and internal representation
+
+Teaching: Binary, hexadecimal, BCD and signed arithmetic; Storage magnitudes and character encoding. Practice: 8 answered items; 5 flashcards.
+
+### 1.2 Multimedia: graphics and sound
+
+- 9618 1.2: bitmap and vector representation
+- 9618 1.2: image quality and storage calculations
+- 9618 1.2: sampled sound and storage calculations
+
+Teaching: Bitmap pixels, vector objects and image storage; Sampled sound: rate, resolution and file size. Practice: 8 answered items; 5 flashcards.
+
+### 1.3 Compression
+
+- 9618 1.3: lossless and lossy methods
+- 9618 1.3: text, image, vector and sound use cases
+- 9618 1.3: run-length encoding and storage comparisons
+
+Teaching: Lossless recovery, lossy trade-offs and run-length encoding. Practice: 8 answered items; 5 flashcards.
+
+Official scope and format references:
+
+- [Cambridge 9618: official 2027–2029 syllabus, version 2](https://www.cambridgeinternational.org/Images/721397-2027-2029-syllabus.pdf)
+- [Cambridge 9618: official past papers and specimens (external)](https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-international-as-and-a-level-computer-science-9618/past-papers/)
 
 ## A-level: Mathematics 9709 · AS Pure 1 + Statistics 1
 

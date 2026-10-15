@@ -2,7 +2,7 @@
 
 User steering on 13 October 2026: finish the current fixes and verification, then continue improving existing course content. **Do not add new international-certificate subjects or syllabus topics.** Prioritize UI, user service quality, the university hub, community and messaging.
 
-Keep the published 14-course/86-unit scope intact. Further content work should improve explanations, worked solutions, practice depth and usability within these existing units. The earlier additional-subject/alternate-route backlog is paused under this instruction.
+Latest steering on 15 October explicitly authorizes **A-level Computer Science** next, after the outstanding release and account-access checks. Preserve the original 14 courses and 86 units. The named addition starts with Cambridge 9618 Chapter 1, sections 1.1–1.3, and must clearly state its limited coverage. Other additional-subject/alternate-route work remains paused. See [the chapter audit](computer-science-chapter-one.md) and [original account verification](account-access-verification.md).
 
 Latest verified delivery: [the 15 October study and assessment release](study-and-assessment-release.md). The new reader, SVG icons, deeper focus-unit practice and assessment workspace are live at `https://focused-edu.vercel.app/`; source is pushed to the private GitHub repository. Local tests, native assessment checks and public production workflows pass. Guarded final cleanup preserves all six original members and removes all tracked QA identities, owned rows, storage and credentials. Desktop packaging follows the verified web release; consult that audit for actual artifact status. Earlier audits below retain historical evidence.
 

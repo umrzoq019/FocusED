@@ -4,12 +4,13 @@ import {createClient} from '@supabase/supabase-js';
 import {SAT_IELTS_SUBJECTS} from '../content/sat-ielts-curriculum.mjs';
 import {buildInternationalTables,inspectInternationalImport,applyInternationalImport,INTERNATIONAL_TABLE_ORDER} from './lib/international-prep-import.mjs';
 
-const args=process.argv.slice(2),allowed=new Set(['--apply','--check-cloud','--all','--help']);
+const args=process.argv.slice(2),allowed=new Set(['--apply','--check-cloud','--all','--computer-science','--help']);
 try {
-    if(args.some(arg=>!allowed.has(arg)) || args.includes('--apply') && args.includes('--check-cloud')) throw new Error('Use node scripts/seed-international-prep.mjs [--all] [--apply | --check-cloud | --help].');
-    if(args.includes('--help')) console.log('No flag: validate and preview completed SAT/IELTS content offline. --all also validates Cambridge/AP modules, and refuses unfinished content. --apply inserts missing stable records only; --check-cloud verifies without writes. Cloud modes require the project service key in .env.local. No users, settings, schema or existing content are replaced.');
+    if(args.some(arg=>!allowed.has(arg)) || args.includes('--apply') && args.includes('--check-cloud') || args.includes('--all') && args.includes('--computer-science')) throw new Error('Use node scripts/seed-international-prep.mjs [--all | --computer-science] [--apply | --check-cloud | --help].');
+    if(args.includes('--help')) console.log('No flag: offline SAT/IELTS preview. --all includes all released courses. --computer-science selects only the explicitly declared first 9618 chapter. --apply inserts missing stable records only; --check-cloud verifies without writes. Cloud modes require the project service key in .env.local. No users, settings, schema or existing content are replaced.');
     else {
         let subjects=[...SAT_IELTS_SUBJECTS];
+        if(args.includes('--computer-science')) subjects=(await import('../content/cambridge-computer-science.mjs')).CAMBRIDGE_COMPUTER_SCIENCE_SUBJECTS;
         if(args.includes('--all')) {const [cambridge,ap]=await Promise.all([import('../content/cambridge-curriculum.mjs'),import('../content/ap-curriculum.mjs')]);subjects.push(...cambridge.CAMBRIDGE_SUBJECTS,...ap.AP_SUBJECTS);}
         const tables=buildInternationalTables(subjects);
         const counts=Object.fromEntries(INTERNATIONAL_TABLE_ORDER.map(table=>[table,tables[table].length]));

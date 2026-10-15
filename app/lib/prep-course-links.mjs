@@ -52,6 +52,15 @@ export const COURSE_PREP_LINKS = Object.freeze({
       "b0c3d552-9309-8569-b7f7-0d605a7e5073": "focused-international-v1-unit-ielts-academic-speaking-long-turn-discussion"
     }
   },
+  "d6a4494d-5dfb-89fe-bd82-80c7a0770745": {
+    "type": "a-level",
+    "subjectId": "focused-international-v1-subject-cambridge-9618-information-representation",
+    "units": {
+      "14cd6f75-939e-8f4f-8b13-1c3dda73b36c": "focused-international-v1-unit-cambridge-9618-information-representation-data-representation",
+      "156d3558-6d1a-8c10-acb0-70d7a9a6ade7": "focused-international-v1-unit-cambridge-9618-information-representation-multimedia",
+      "6c737d86-822f-89ce-9d87-ddd6b4846090": "focused-international-v1-unit-cambridge-9618-information-representation-compression"
+    }
+  },
   "09d8d8a8-52e9-854c-a899-54509fd0d4f2": {
     "type": "a-level",
     "subjectId": "focused-international-v1-subject-cambridge-9709-as-mathematics",

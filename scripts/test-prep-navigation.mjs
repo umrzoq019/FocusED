@@ -47,7 +47,7 @@ test('Unknown tabs and unavailable topics offer scoped selection instead of acti
     assert.deepEqual(resolvePrepLocation('ielts',{subjectId:'ielts-reading',view:'papers'},{subjects,units:[]}),{subjectId:'ielts-reading',unitId:null,view:'study'});
 });
 
-test('All 14 native courses and 86 unit links match real stable preparation identifiers without browser crypto',()=>{
+test('All 15 native courses and 89 unit links match real stable preparation identifiers without browser crypto',()=>{
     const types={'SAT':'sat','IELTS':'ielts','A-level':'a-level','AP':'ap','IGCSE':'igcse'};let total=0;
     for(const subject of [...SAT_IELTS_SUBJECTS,...CAMBRIDGE_SUBJECTS,...AP_SUBJECTS]) {
         const courseId=curriculumUUID('course',subject.key),subjectId='focused-international-v1-subject-'+subject.key;
@@ -59,7 +59,7 @@ test('All 14 native courses and 86 unit links match real stable preparation iden
             assert.deepEqual(parsePrepLocation(url.search),{subjectId,unitId,view:'practice'});total++;
         }
     }
-    assert.equal(Object.keys(COURSE_PREP_LINKS).length,14);assert.equal(total,86);
+    assert.equal(Object.keys(COURSE_PREP_LINKS).length,15);assert.equal(total,89);
 });
 
 test('Custom courses, unknown course units and object-prototype names never receive guessed links',()=>{

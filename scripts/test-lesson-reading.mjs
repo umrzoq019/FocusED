@@ -11,7 +11,7 @@ import { renderStudyMath, splitStudyMath } from '../app/lib/study-math.mjs';
 import { buildDepthTables } from './lib/focused-practice-import.mjs';
 const { lessonInlineSegments, lessonSelfChecks, lessonWorkedExamples, lessonRecallCards, parseLessonContent } = lessonReading;
 
-test('All 86 published teaching units retain every authored source character in order', () => {
+test('All 91 published teaching lessons retain every authored source character in order', () => {
     let lessons = 0;
     for (const subject of [...SAT_IELTS_SUBJECTS, ...CAMBRIDGE_SUBJECTS, ...AP_SUBJECTS]) {
         for (const unit of subject.units) for (const lesson of unit.lessons) {
@@ -28,7 +28,7 @@ test('All 86 published teaching units retain every authored source character in 
             lessons += 1;
         }
     }
-    assert.equal(lessons, 86);
+    assert.equal(lessons, 91);
 });
 
 test('The pictured Computer Science A lesson separates examples, mistakes and all five answered checks', () => {
@@ -144,7 +144,7 @@ test('The actual React reader escapes untrusted content and keeps answers availa
     }
 });
 
-test('All 86 authored lessons expose their existing answered checks without inventing answers', () => {
+test('All 91 authored lessons expose their existing answered checks without inventing answers', () => {
     let count = 0, lessons = 0;
     for (const subject of [...SAT_IELTS_SUBJECTS, ...CAMBRIDGE_SUBJECTS, ...AP_SUBJECTS]) for (const unit of subject.units) for (const lesson of unit.lessons) {
         const document = parseLessonContent(lesson.body), checks = lessonRecallCards(document);
@@ -156,7 +156,7 @@ test('All 86 authored lessons expose their existing answered checks without inve
         }
         count += checks.length; lessons += 1;
     }
-    assert.equal(lessons, 86); assert.ok(count > 300);
+    assert.equal(lessons, 91); assert.ok(count > 300);
 });
 
 test('All 52 depth workshops retain their teaching, expose each original task/answer and include the worked solution in example view', () => {
