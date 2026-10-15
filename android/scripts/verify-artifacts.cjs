@@ -16,6 +16,7 @@ const actualCertificate = signature.match(/Signer #1 certificate SHA-256 digest:
 if (actualCertificate !== identity.certificateSha256.replaceAll(':', '')) throw new Error('APK signer differs from the public FocusED signing identity.');
 if (!/Verified using v2 scheme.*:\s*true/i.test(signature)) throw new Error('APK Signature Scheme v2 verification did not pass.');
 const badging = run(executable('aapt2'), ['dump', 'badging', apk]);
+console.log('APK SDK metadata:', badging.split(/\r?\n/).filter(line => /sdkVersion|targetSdkVersion|minSdkVersion/i.test(line)).join('; '));
 if (!badging.includes(`package: name='${identity.packageName}' versionCode='1' versionName='1.0.0'`)) throw new Error('APK application identity/version mismatch.');
 if (!badging.includes("sdkVersion:'24'") || !badging.includes("targetSdkVersion:'36'")) throw new Error('APK Android SDK targets differ from the tested release.');
 if (!/launchable-activity: name='education\.focused\.android\.FocusEDLauncherActivity'/.test(badging)) throw new Error('APK is missing the FocusED launcher.');
