@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, Menu, dialog, protocol, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, protocol, shell, session: electronSession } = require('electron');
 const path = require('node:path');
 const { PLATFORM_URL, isPlatformURL, externalURL, permissionAllowed, WEB_PREFERENCES } = require('./policy.cjs');
 
@@ -22,7 +22,9 @@ async function openExternal(raw) {
 async function loadPlatform() {
     if (!mainWindow || mainWindow.isDestroyed()) return;
     try { await mainWindow.loadURL(PLATFORM_URL); }
-    catch { if (!mainWindow.isDestroyed()) await mainWindow.loadURL('focused://offline/').catch(() => {}); }
+    // did-fail-load owns the fallback. A second load here can race that
+    // navigation, or replace a later navigation after an earlier load aborts.
+    catch { /* Main-frame failures are handled by did-fail-load below. */ }
 }
 
 function createWindow() {
@@ -56,7 +58,7 @@ if (!lock) app.quit();
 else {
     app.on('second-instance', () => { if (mainWindow) { if (mainWindow.isMinimized()) mainWindow.restore(); mainWindow.focus(); } });
     app.whenReady().then(() => {
-        protocol.handle('focused', request => new Response(request.url === 'focused://offline/' ? offlineHTML : 'Not found', { status: request.url === 'focused://offline/' ? 200 : 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'" } }));
+        electronSession.fromPartition(WEB_PREFERENCES.partition).protocol.handle('focused', request => new Response(request.url === 'focused://offline/' ? offlineHTML : 'Not found', { status: request.url === 'focused://offline/' ? 200 : 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'" } }));
         createWindow();
     });
     app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });

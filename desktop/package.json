@@ -39,7 +39,7 @@
           ]
         }
       ],
-      "signAndEditExecutable": false
+      "signExecutable": false
     },
     "mac": {
       "target": "zip",
