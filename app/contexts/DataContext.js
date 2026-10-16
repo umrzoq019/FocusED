@@ -8,6 +8,7 @@ import { apiRequest, authFetch } from '../lib/api-client';
 import { universityJourneyPayload } from '../lib/university-journey.mjs';
 import { isSharedWorkspaceRoute } from '../lib/workspace-routes.mjs';
 import { createScopedReadCache, dataReadDependencies } from '../lib/scoped-read-cache.mjs';
+import { canManageClassroom } from '../lib/classroom-controls.mjs';
 
 const DataContext = createContext(null);
 
@@ -70,6 +71,7 @@ export function DataProvider({ children }) {
      const [prepSubjects, setPrepSubjects] = useState([]);
      const [prepUnits, setPrepUnits] = useState([]);
      const [prepFlashcards, setPrepFlashcards] = useState([]);
+     const [coursePrepSubjects, setCoursePrepSubjects] = useState([]);
      const [flashcardProgress, setFlashcardProgress] = useState([]);
      const [universities, setUniversities] = useState([]);
      const [universityFacts, setUniversityFacts] = useState([]);
@@ -116,7 +118,7 @@ export function DataProvider({ children }) {
             cache.current.clear(); actor.current = actorKey;
             [setClasses, setClassSessions, setUniversityFacts, setMessages, setUniPosts, setCommunityGroups, setStudySessions,
                 setMistakeLogs, setExams, setBin, setUserCourses, setUserCredits,
-                setRolePermissions, setSystemSettings, setUniJourneys, setPrepFlashcards, setFlashcardProgress, setParentLinks].forEach(set => set([]));
+                setRolePermissions, setSystemSettings, setUniJourneys, setPrepFlashcards, setCoursePrepSubjects, setFlashcardProgress, setParentLinks].forEach(set => set([]));
         }
         if (force) cache.current.invalidate(changedTables);
         const appPage = !['/', '/login', '/register', '/reset', '/forgot-password', '/reset-password', '/auth/callback'].includes(pathname) && !isSharedWorkspaceRoute(pathname) && !pathname.startsWith('/members/');
@@ -134,7 +136,7 @@ export function DataProvider({ children }) {
                 do {
                     const columns = table === 'course_lectures' ? 'id,subtopic_id,title,video_url,ord,created_at' : table === 'prep_materials' ? 'id,unit_id,title,type,sort_order,created_at' : '*';
                     let query = build(supabase.from(table).select(columns));
-                    if (!bounded) query = query.order(table === 'flashcard_progress' ? 'flashcard_id' : table === 'system_settings' ? 'key' : table === 'uni_journeys' || table === 'user_courses' || table === 'user_credits' ? 'user_id' : 'id').range(offset, offset + 499);
+                    if (!bounded) query = query.order(table === 'flashcard_progress' ? 'flashcard_id' : table === 'course_prep_subjects' ? 'course_id' : table === 'system_settings' ? 'key' : table === 'uni_journeys' || table === 'user_courses' || table === 'user_credits' ? 'user_id' : 'id').range(offset, offset + 499);
                     const { data, error } = await query;
                     if (error) throw error;
                     rows.push(...(data || []));
@@ -183,6 +185,8 @@ export function DataProvider({ children }) {
         if (manage) tasks.push(read('prep_questions').then(rows => assign(setPrepQuestions, rows)));
         if (manage || pathname.startsWith('/flashcards')) tasks.push(
             read('prep_flashcards').then(rows => assign(setPrepFlashcards, rows)));
+        if (user && (manage || pathname.startsWith('/flashcards') || pathname.startsWith('/exam-prep'))) tasks.push(
+            read('course_prep_subjects', query => query.order('subject_id')).then(rows => assign(setCoursePrepSubjects, rows)));
         if (user) {
             if (pathname === '/flashcards') tasks.push(read('flashcard_progress', q => q.eq('user_id', user.id)).then(rows => assign(setFlashcardProgress, rows)));
             tasks.push(
@@ -203,7 +207,7 @@ export function DataProvider({ children }) {
                             if (!manage && !selectedClass) query.set('summary', '1');
                             if (selectedClass) query.set('classId', decodeURIComponent(selectedClass));
                             return await cache.current.read(actorKey + ':classroom:' + query.toString(),
-                                ['classes', 'class_students', 'parent_student_links', 'summatives', 'student_papers'], async () => {
+                                ['classes', 'class_students', 'class_teachers', 'parent_student_links', 'summatives', 'student_papers'], async () => {
                                     const response = await authFetch('/api/classroom-data?' + query.toString());
                                     const result = await response.json();
                                     if (!response.ok) throw new Error(result.error || 'Classroom data could not be loaded.');
@@ -228,7 +232,7 @@ export function DataProvider({ children }) {
                     assignments.get(row.class_id).push({ ...row, ...camel(row), isAIExam: row.is_ai_exam,
                         studentPapers: submissions.get(row.id) || {} });
                 }
-                assign(setClasses, rows, row => ({ ...camel(row), students: members.get(row.id) || [], summatives: assignments.get(row.id) || [] }));
+                assign(setClasses, rows, row => ({ ...camel(row), students: members.get(row.id) || [], teachers: (protectedData.teachers || []).filter(member => member.class_id === row.id).map(camel), summatives: assignments.get(row.id) || [] }));
             })());
             if (wantHistory) tasks.push(
                 read('study_sessions', q => q.eq('user_id', user.id).order('created_at', { ascending: false })).then(rows => assign(setStudySessions, rows)),
@@ -283,7 +287,7 @@ export function DataProvider({ children }) {
                 }
             }, 600);
         };
-        const shared = ['system_settings', 'role_permissions', 'courses', 'course_subtopics', 'course_lectures', 'prep_subjects', 'prep_units', 'prep_materials', 'prep_questions', 'prep_flashcards', 'classes', 'class_students', 'summatives', 'student_papers', 'parent_student_links'];
+        const shared = ['system_settings', 'role_permissions', 'courses', 'course_subtopics', 'course_lectures', 'prep_subjects', 'prep_units', 'prep_materials', 'prep_questions', 'prep_flashcards', 'course_prep_subjects', 'classes', 'class_students', 'class_teachers', 'summatives', 'student_papers', 'parent_student_links'];
         if (user.role === 'admin' || ['/messages', '/university', '/classroom', '/classes'].some(route => pathname.startsWith(route))) shared.push('messages', 'uni_posts', 'post_comments', 'community_groups', 'community_group_members');
         let channel = supabase.channel('focused-data-' + user.id);
         shared.forEach(table => { channel = channel.on('postgres_changes', { event: '*', schema: 'public', table }, () => refresh(table)); });
@@ -338,6 +342,15 @@ export function DataProvider({ children }) {
         await loadAll();
     };
 
+    const updateClassroom = async (classId, action, values = {}) => {
+        const result = await apiRequest('/api/classroom-controls', { classId, action, ...values });
+        if (!result?.success) throw new Error(result?.error || 'Classroom settings could not be saved.');
+        if (['delete', 'leave'].includes(action)) {
+            cache.current.invalidate(['classes', 'class_students', 'class_teachers', 'community_groups', 'community_group_members', 'messages']);
+        } else await loadAll(true, true);
+        return result;
+    };
+
     const removeStudent = async (classId, studentUserId) => {
         const cls = classes.find(c => c.id === classId);
 
@@ -355,27 +368,7 @@ export function DataProvider({ children }) {
         await loadAll();
     };
 
-    const deleteClass = async (classId) => {
-        const cls = classes.find(c => c.id === classId);
-        if (!cls) return;
-        const response = await authFetch('/api/classroom-data?classId=' + encodeURIComponent(classId));
-        const full = await response.json();
-        if (!response.ok) throw new Error(full.error || 'The classroom could not be archived.');
-        const liveSessions = [];
-        for (let offset = 0; ; offset += 500) {
-            const rows = await checked(supabase.from('class_sessions').select('*').eq('class_id', classId).order('id').range(offset, offset + 499));
-            liveSessions.push(...rows);
-            if (rows.length < 500) break;
-        }
-        const snapshot = { ...cls, liveSessions, summatives: (full.summatives || []).map(exam => ({ ...exam,
-            studentPapers: Object.fromEntries((full.studentPapers || []).filter(paper => paper.summative_id === exam.id).map(paper => [paper.student_id, paper])) })) };
-        await checked(supabase.from('bin').insert({ id: uid('bin'), owner_id: user.id, type: 'class', data: snapshot }));
-        await checked(supabase.from('classes').delete().eq('id', classId));
-
-        // Preserve private discussions and their audience while the classroom is archived.
-
-        await loadAll();
-    };
+    const deleteClass = async (classId, confirmation) => updateClassroom(classId, 'delete', { confirmation });
 
     const restoreFromBin = async itemId => {
         const item = bin.find(row => row.id === itemId);
@@ -415,7 +408,7 @@ export function DataProvider({ children }) {
         } else if(item.type === 'exam') {
             await checked(supabase.from('exams').upsert({id:originalId,user_id:user.id,...native(item,['title','subject','difficulty','total_marks','questions','mark_scheme','metadata','created_at'])}));
         } else {
-            const tables={subject:['prep_subjects',['exam_type','name']],unit:['prep_units',['subject_id','name']],material:['prep_materials',['unit_id','title','type','url','content']],question:['prep_questions',['unit_id','question','answer']],flashcard:['prep_flashcards',['unit_id','subject_id','front','back','user_id']]};
+            const tables={subject:['prep_subjects',['exam_type','name']],unit:['prep_units',['subject_id','name']],material:['prep_materials',['unit_id','title','type','url','content','sort_order']],question:['prep_questions',['unit_id','question','answer']],flashcard:['prep_flashcards',['unit_id','subject_id','front','back','user_id']]};
             const definition=tables[item.type];
             if(!definition)throw new Error('This archive type needs administrator review. It has been kept in the recycle bin.');
             await checked(supabase.from(definition[0]).upsert({id:originalId,...native(item,definition[1])}));
@@ -434,6 +427,7 @@ export function DataProvider({ children }) {
         if (!user) return [];
         return classes.filter(c =>
             c.teacherId === user.id ||
+            c.teachers?.some(member => member.userId === user.id) ||
             c.students.some(s => s.userId === user.id)
         );
     };
@@ -452,7 +446,7 @@ export function DataProvider({ children }) {
 
     const assignExam = async (classId, exam) => {
         const cls = classes.find(c => c.id === classId);
-        if (!cls || (cls.teacherId !== user?.id && user?.role !== 'admin')) throw new Error('You cannot assign an exam to this class.');
+        if (!canManageClassroom(cls, user)) throw new Error('You cannot assign an exam to this class.');
         const id = uid('sum');
         const total = (exam.questions || []).reduce((sum, q) => sum + Number(q.marks || 0), 0) || Number(exam.totalMarks || 100);
         const row = { id, class_id: classId, name: exam.title || 'Practice exam', total_marks: total,
@@ -583,6 +577,7 @@ export function DataProvider({ children }) {
         if (!toUserId || (!clean.trim() && !files.length)) throw new Error('Write a message or attach a file.');
         const id = uid('msg');
         const now = new Date().toISOString();
+        const generation = actorGeneration.current;
         const isGroup = communityGroups.some(group => group.id === toUserId) || classes.some(cls => cls.groupChatId === toUserId);
 
         const newMsg = {
@@ -597,6 +592,7 @@ export function DataProvider({ children }) {
             read: false,
             timestamp: now,
             attachments: files,
+            pending: true,
         };
 
         // Optimistic update - instant UI response
@@ -613,21 +609,42 @@ export function DataProvider({ children }) {
             read: false,
             timestamp: now,
             attachments: files,
-        })); } catch (error) { setMessages(prev => prev.filter(message => message.id !== id)); throw error; }
+        })); } catch (error) { if (generation === actorGeneration.current) setMessages(prev => prev.filter(message => message.id !== id)); throw error; }
+        cache.current.invalidate(['messages']);
+        if (generation === actorGeneration.current) setMessages(prev => prev.map(message => message.id === id ? { ...message, pending: false } : message));
         return { success: true, id };
     };
 
     const editMessage = async (msgId, newText) => {
-        if (!user) return;
+        if (!user) throw new Error('Please sign in.');
         const clean = sanitize(newText);
-        await checked(supabase.from('messages').update({ text: clean, edited: true }).eq('id', msgId).select('id').single());
-        setMessages(prev => prev.map(m => m.id === msgId ? { ...m, text: clean, edited: true } : m));
+        const previous = messages.find(message => message.id === msgId && message.fromId === user.id);
+        if (!previous || !clean.trim() && !previous.attachments?.length) throw new Error('Choose your message and enter text or keep its attachment.');
+        const generation = actorGeneration.current, operation = uid('edit');
+        setMessages(rows => rows.map(message => message.id === msgId ? { ...message, text: clean, edited: true, pendingOperation: operation } : message));
+        try {
+            await checked(supabase.from('messages').update({ text: clean, edited: true }).eq('id', msgId).eq('from_id', user.id).select('id').single());
+            cache.current.invalidate(['messages']);
+            if (generation === actorGeneration.current) setMessages(rows => rows.map(message => message.pendingOperation === operation ? { ...message, pendingOperation: null } : message));
+        } catch (error) {
+            if (generation === actorGeneration.current) setMessages(rows => rows.map(message => message.pendingOperation === operation ? previous : message));
+            throw error;
+        }
     };
 
     const deleteMessage = async (msgId) => {
-        if (!user) return;
-        await checked(supabase.from('messages').delete().eq('id', msgId).select('id').single());
-        setMessages(prev => prev.filter(m => m.id !== msgId));
+        if (!user) throw new Error('Please sign in.');
+        const previous = messages.find(message => message.id === msgId && message.fromId === user.id);
+        if (!previous) throw new Error('Only your own messages can be deleted.');
+        const generation = actorGeneration.current;
+        setMessages(rows => rows.filter(message => message.id !== msgId));
+        try {
+            await checked(supabase.from('messages').delete().eq('id', msgId).eq('from_id', user.id).select('id').single());
+            cache.current.invalidate(['messages']);
+        } catch (error) {
+            if (generation === actorGeneration.current) setMessages(rows => rows.some(message => message.id === msgId) ? rows : [...rows, previous].sort((first, second) => new Date(first.timestamp) - new Date(second.timestamp)));
+            throw error;
+        }
     };
 
     const getConversations = () => {
@@ -817,22 +834,36 @@ export function DataProvider({ children }) {
 
     const addPrepFlashcard = async (data) => {
         if (!user) throw new Error('Sign in to create a flashcard.');
-        await checked(supabase.from('prep_flashcards').insert({ id: uid('fc'), unit_id: data.unitId || null, subject_id: data.subjectId || null, front: data.front, back: data.back, user_id: user.id }));
-        await loadAll();
+        const generation = actorGeneration.current;
+        const row = { id: uid('fc'), unit_id: data.unitId || null, subject_id: data.subjectId || null, front: data.front, back: data.back, user_id: user.id };
+        await checked(supabase.from('prep_flashcards').insert(row));
+        cache.current.invalidate(['prep_flashcards']);
+        if (generation === actorGeneration.current) setPrepFlashcards(rows => [...rows, { id: row.id, unitId: row.unit_id, subjectId: row.subject_id, front: row.front, back: row.back, userId: row.user_id }]);
     };
 
     const ratePrepFlashcard = async (cardId, status) => {
         if (!user || !['new', 'notSure', 'good', 'mastered'].includes(status)) throw new Error('Select a valid flashcard rating.');
         const card = prepFlashcards.find(item => item.id === cardId && (!item.userId || item.userId === user.id));
         if (!card) throw new Error('This flashcard is unavailable. Refresh your deck.');
-        await checked(supabase.from('flashcard_progress').upsert({ user_id: user.id, flashcard_id: cardId, status, updated_at: new Date().toISOString() }, { onConflict: 'user_id,flashcard_id' }).select().single());
-        await loadAll();
+        const generation = actorGeneration.current, updatedAt = new Date().toISOString();
+        await checked(supabase.from('flashcard_progress').upsert({ user_id: user.id, flashcard_id: cardId, status, updated_at: updatedAt }, { onConflict: 'user_id,flashcard_id' }).select().single());
+        cache.current.invalidate(['flashcard_progress']);
+        if (generation === actorGeneration.current) setFlashcardProgress(rows => [...rows.filter(item => item.flashcardId !== cardId), { userId: user.id, flashcardId: cardId, status, updatedAt }]);
     };
 
-    const resetFlashcardProgress = async () => {
+    const resetFlashcardProgress = async cardIds => {
         if (!user) throw new Error('Sign in to reset your flashcards.');
-        await checked(supabase.from('flashcard_progress').delete().eq('user_id', user.id));
-        await loadAll();
+        const allowedIds = new Set(prepFlashcards.map(card => card.id));
+        const selectedIds = [...new Set(Array.isArray(cardIds) ? cardIds : [...allowedIds])];
+        if (!selectedIds.length) return;
+        if (selectedIds.length > 5000 || selectedIds.some(id => !allowedIds.has(id))) throw new Error('Choose cards from your available decks.');
+        const generation = actorGeneration.current;
+        for (let index = 0; index < selectedIds.length; index += 100) {
+            await checked(supabase.from('flashcard_progress').delete().eq('user_id', user.id).in('flashcard_id', selectedIds.slice(index, index + 100)));
+        }
+        cache.current.invalidate(['flashcard_progress']);
+        const selected = new Set(selectedIds);
+        if (generation === actorGeneration.current) setFlashcardProgress(rows => rows.filter(item => !selected.has(item.flashcardId)));
     };
 
 const deletePrepItem = async (type, id) => {
@@ -880,6 +911,11 @@ const deletePrepItem = async (type, id) => {
     const adminUpdate = async (type, id, updates, isDelete = false, options = {}) => {
         if (user?.role !== 'admin') throw new Error('Administrator access is required.');
         const table = adminTable(type);
+        if (table === 'classes' && isDelete) {
+            await updateClassroom(id, 'delete', { confirmation: options.confirmation });
+            await loadAll(true, true);
+            return { id };
+        }
         if (['class_sessions', 'university_facts'].includes(table) && !isDelete) updates = { ...updates, updated_at: new Date().toISOString() };
         const key = table === 'system_settings' ? 'key' : 'id';
         if (table === 'system_settings' && /^(api_|secret|token|password)/i.test(String(id))) throw new Error('API credentials are managed on the server.');
@@ -1056,6 +1092,7 @@ const deletePrepItem = async (type, id) => {
     // ─── PROGRESS & METRICS ───────────────────────────────────────────────────
     const addStudySession = async (data) => {
         if (!user) throw new Error('Sign in to save your study activity.');
+        const generation = actorGeneration.current;
         const saved = await checked(supabase.from('study_sessions').insert({
                 user_id: user.id,
                 type: data.type || 'general',
@@ -1063,7 +1100,11 @@ const deletePrepItem = async (type, id) => {
                 questions_count: data.questionsCount || 0,
                 notes: data.notes || [],
             }).select().single());
-        await loadAll();
+        cache.current.invalidate(['study_sessions']);
+        if (saved && generation === actorGeneration.current) {
+            const row = Object.fromEntries(Object.entries(saved).map(([key, value]) => [key.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase()), value]));
+            setStudySessions(rows => [...rows.filter(session => session.id !== row.id), row]);
+        }
         return saved;
     };
 
@@ -1116,6 +1157,7 @@ const deletePrepItem = async (type, id) => {
           prepSubjects, setPrepSubjects,
           prepUnits, setPrepUnits,
           prepFlashcards, setPrepFlashcards,
+          coursePrepSubjects,
           flashcardProgress,
           universities, setUniversities,
           universityFacts,
@@ -1139,7 +1181,7 @@ const deletePrepItem = async (type, id) => {
           // Loading
           refreshAll, refreshData: refreshAll, connectionStatus, dataErrors, lastSyncedAt,
           // Classes
-          createClass, joinClass, addClass_student, removeStudent, deleteClass, restoreFromBin, permanentDelete, getClass, getMyClasses,
+          createClass, joinClass, addClass_student, removeStudent, deleteClass, updateClassroom, restoreFromBin, permanentDelete, getClass, getMyClasses,
           // Summatives
           addSummative, assignExam, updateSummative, updateMarkScheme, uploadStudentPaper, updateStudentMark, saveStudentPaper, submitAIExam,
           // Messages

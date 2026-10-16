@@ -45,11 +45,26 @@ export default function CommunityPage() {
     event?.preventDefault(); if (!draft.trim()) return;
     const expected = selected;
     const result = await action.run(editing ? { action: 'message_edit', id: editing.id, body: draft } : { action: 'send', groupId: selected, body: draft, replyTo: reply?.id || null }, { method: editing ? 'PATCH' : 'POST' });
-    if (result && currentGroup.current === expected) { setDraft(''); setReply(null); setEditing(null); chat.refresh(); setTimeout(() => bottom.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 150); }
+    if (result && currentGroup.current === expected) {
+      const saved = result.message;
+      if (saved?.id) {
+        chat.apply(previous => previous ? { ...previous, messages: [...previous.messages.filter(message => message.id !== saved.id), saved] } : previous);
+        setOlder(rows => rows.map(message => message.id === saved.id ? saved : message));
+      } else chat.refresh();
+      setDraft(''); setReply(null); setEditing(null); setTimeout(() => bottom.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 150);
+    }
   }
   async function createGroup(event) {
     event.preventDefault(); const result = await action.run({ kind: 'group_create', payload: groupForm }, { success: groups.data?.canModerate ? 'Group opened.' : 'Your group request was sent to the administrators.' });
     if (result) { setCreate(false); setGroupForm({ name: '', description: '' }); if (result.createdId) setSelected(result.createdId); groups.refresh(); }
+  }
+  async function removeMessage() {
+    if (!remove) return;
+    const expected = selected, id = remove.id;
+    const result = await action.run({ action: 'message_remove', id }, { method: 'PATCH', success: 'Message removed.' });
+    if (!result || currentGroup.current !== expected) return;
+    chat.apply(previous => previous ? { ...previous, messages: previous.messages.filter(message => message.id !== id) } : previous);
+    setOlder(rows => rows.filter(message => message.id !== id)); setRemove(null);
   }
   async function requestAccess(event) {
     event.preventDefault(); const result = await action.run({ kind: 'group_join', groupId: selected, payload: { reason } }, { success: 'Your access request is waiting for administrator review.' });
@@ -83,7 +98,7 @@ export default function CommunityPage() {
     {groups.data?.requests.some(request => request.kind === 'group_create') && <section className={styles.section} style={{ marginTop:20 }}><h2>{c("Your group requests")}</h2>{groups.data.requests.filter(request => request.kind === 'group_create').slice(0,5).map(request => <div key={request.id} className={styles.request}><div className={styles.row}><strong>{request.payload.name}</strong><span className={styles.chip}>{request.status}</span></div>{request.review_note && <p className={styles.muted}>{request.review_note}</p>}</div>)}</section>}
     {create && <CommunityDialog title={groups.data?.canModerate ? c("Open a study group") : c("Request a study group")} busy={action.busy} onClose={() => setCreate(false)}><p className={styles.muted}>{c("Approved groups are open for everyone to read. Administrators approve who may post.")}</p><form className={styles.form} onSubmit={createGroup}><label>{c("Group name")}<input className="form-input" required maxLength={80} value={groupForm.name} onChange={event => setGroupForm({ ...groupForm, name:event.target.value })} /></label><label>{c("Description")}<textarea className="form-input" rows={4} maxLength={2000} value={groupForm.description} onChange={event => setGroupForm({ ...groupForm, description:event.target.value })} /></label>{action.error && <p role="alert" className={styles.error}>{action.error}</p>}<button className="btn btn-primary" disabled={action.busy}>{action.busy ? c("Sending…") : groups.data?.canModerate ? c("Open group") : c("Send group request")}</button></form></CommunityDialog>}
     {access && <CommunityDialog title={c("Request group access")} busy={action.busy} onClose={() => setAccess(false)}><form className={styles.form} onSubmit={requestAccess}><p className={styles.muted}>{c("An administrator will review your membership. You can keep reading while you wait.")}</p><label>{c("Message to the administrators (optional)")}<textarea className="form-input" rows={3} maxLength={1000} value={reason} onChange={event => setReason(event.target.value)} /></label>{action.error && <p role="alert" className={styles.error}>{action.error}</p>}<button className="btn btn-primary" disabled={action.busy}>{action.busy ? c("Sending…") : c("Send access request")}</button></form></CommunityDialog>}
-    {remove && <CommunityDialog title={c("Remove message")} busy={action.busy} onClose={() => setRemove(null)}><p className={styles.muted}>{c("This message will disappear from the open conversation.")}</p>{action.error && <p role="alert" className={styles.error}>{action.error}</p>}<div className={styles.actions} style={{ marginTop:18 }}><button className="btn btn-outline" disabled={action.busy} onClick={() => setRemove(null)}>{c("Keep message")}</button><button className="btn btn-primary" disabled={action.busy} onClick={async () => { if (await action.run({ action:'message_remove',id:remove.id }, { method:'PATCH',success:'Message removed.' })) { setOlder(rows => rows.filter(row => row.id !== remove.id)); setRemove(null); chat.refresh(); } }}>{c("Confirm remove")}</button></div></CommunityDialog>}
+    {remove && <CommunityDialog title={c("Remove message")} busy={action.busy} onClose={() => setRemove(null)}><p className={styles.muted}>{c("This message will disappear from the open conversation.")}</p>{action.error && <p role="alert" className={styles.error}>{action.error}</p>}<div className={styles.actions} style={{ marginTop:18 }}><button className="btn btn-outline" disabled={action.busy} onClick={() => setRemove(null)}>{c("Keep message")}</button><button className="btn btn-primary" disabled={action.busy} onClick={removeMessage}>{c("Confirm remove")}</button></div></CommunityDialog>}
     {viewProfile && <PublicProfile userId={viewProfile} onClose={() => setViewProfile(null)} />}
   </div>;
 }

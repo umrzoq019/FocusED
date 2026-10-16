@@ -86,9 +86,9 @@ await test('Unrestricted admin directory retains disabled accounts with normaliz
 await test('A permitted restricted admin can view disabled accounts for restoration', async () => {
     const h = providerHarness({ ...actor, admin_permissions: { can_manage_users: true } }); try { await flush(); assert.ok(h.value.users.find(row => row.id === member.id)?.disabledAt); } finally { h.destroy(); }
 });
-await test('Unpermitted admins and learners use the safe directory instead of privileged member rows', async () => {
+await test('Unpermitted admins and learners retain their own profile without downloading a member directory', async () => {
     for (const profile of [{ ...actor, admin_permissions: {} }, { ...actor, role: 'student', admin_permissions: null }]) {
-        const h = providerHarness(profile); try { await flush(); assert.ok(h.calls.some(call => call.kind === 'rpc' && call.name === 'user_directory')); assert.equal(h.calls.some(call => call.kind === 'users'), false); assert.equal(h.value.users.some(row => row.id === member.id), false); } finally { h.destroy(); }
+        const h = providerHarness(profile); try { await flush(); assert.equal(h.calls.some(call => call.kind === 'rpc' && call.name === 'user_directory'), false); assert.equal(h.calls.some(call => call.kind === 'users'), false); assert.equal(h.value.users.length, 1); assert.equal(h.value.users[0].id, profile.id); assert.equal(h.value.users.some(row => row.id === member.id), false); } finally { h.destroy(); }
     }
 });
 await test('A disabled signed-in profile cannot populate the authenticated workspace', async () => {

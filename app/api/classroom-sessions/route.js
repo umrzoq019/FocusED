@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireAuth, requireFeature, authErrorResponse, AuthError } from '../../lib/serverAuth';
 import { CLASS_SESSION_COLUMNS, CLASS_SESSION_PAGE_SIZE, ClassSessionError, sessionRecordId, normalizeClassSession, canManageClassSessions } from '../../lib/classroom-sessions.mjs';
+import { managesClassroom } from '../../lib/classroom-access';
 
 export const dynamic = 'force-dynamic';
 const response = (body, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
@@ -22,7 +23,7 @@ async function access(req, classId, writing = false) {
     const { data: classroom, error } = await auth.supabase.from('classes').select('id,teacher_id').eq('id', sessionRecordId(classId, 'Classroom')).maybeSingle();
     if (error) throw new Error('Classroom access could not be verified.');
     if (!classroom) throw unavailable();
-    let canManage = canManageClassSessions(auth.profile, classroom);
+    let canManage = canManageClassSessions(auth.profile, classroom) || await managesClassroom(auth, classroom);
     if (canManage && auth.profile.role === 'teacher') {
         try { await requireFeature(auth, 'can_create_class'); }
         catch (failure) {

@@ -11,13 +11,12 @@ import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 
 export default function ProfilePage() {
-    const { user, isAuthenticated, loading, updateUser, logout, users } = useAuth();
+    const { user, isAuthenticated, loading, updateUser, logout } = useAuth();
     const { getMyClasses, redeemPromocode, uploadFile, systemSettings } = useData();
     const { t } = useLanguage();
     const router = useRouter();
     const configuredContact = systemSettings.find(setting => setting.key === 'subscription_contact_url')?.value;
     const contactURL = typeof configuredContact === 'string' && /^https:\/\//.test(configuredContact) ? configuredContact : null;
-    const supportAdmin = users.find(person => person.role === 'admin');
     const [editing, setEditing] = useState(false);
     const [form, setForm] = useState({ firstName: '', surname: '', email: '', username: '', avatarUrl: '', bio: '' });
     const [mounted, setMounted] = useState(false);
@@ -276,7 +275,7 @@ export default function ProfilePage() {
                                 </div>
                             </div>
                         </a>}
-                        <button onClick={() => router.push('/messages' + (supportAdmin ? '?to=' + encodeURIComponent(supportAdmin.id) : ''))} style={{ background: 'none', border: 'none', padding: 0, textAlign: 'left', width: '100%', cursor: 'pointer' }}>
+                        <button onClick={() => router.push('/messages?support=1')} style={{ background: 'none', border: 'none', padding: 0, textAlign: 'left', width: '100%', cursor: 'pointer' }}>
                             <div className="card hover-lift" style={{ padding: '12px', display: 'flex', alignItems: 'center', gap: '12px', background: 'var(--brand-primary-bg)', border: '1px solid var(--brand-primary-light)' }}>
                                 <ProductIcon name="mail" size={24} />
                                 <div>

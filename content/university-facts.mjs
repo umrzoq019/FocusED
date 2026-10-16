@@ -1,4 +1,5 @@
-// Checked against the named primary pages on 12 October 2026. Import adds missing IDs only.
+import { UNIVERSITY_DIRECTORY_FACTS } from './university-directory.mjs';
+// Original source IDs retain their provenance. New records add missing IDs only.
 const verified_at = '2026-10-12T00:00:00Z';
 const qs = 'https://www.topuniversities.com/qs-top-uni-wur';
 const fact = (university_id, suffix, metric, value_text, numeric_value, unit, period, provider, source_url, notes = '') => ({ id: `focused_fact_${university_id}_${suffix}`, university_id, metric, value_text, numeric_value, unit, period, provider, source_url, verified_at, notes, published: true });
@@ -20,5 +21,13 @@ export const UNIVERSITY_FACTS = [
     fact('uni_stanford','apply2026','admissions_url','First-year requirements and deadlines',null,'','Checked October 2026','Stanford Undergraduate Admission','https://admission.stanford.edu/apply/first-year/index.html','Institution page dated October 2025; confirm the chosen application cycle.'),
     fact('uni_oxford','apply2026','admissions_url','Undergraduate application guide',null,'','2027 entry','University of Oxford','https://www.ox.ac.uk/admissions/undergraduate/applying/guide-for-applicants'),
     fact('uni_nus','apply2026','admissions_url','Admissions routes',null,'','Checked October 2026','National University of Singapore','https://www.nus.edu.sg/oam/admissions'),
-    ...[['uni_mit','United States'],['uni_harvard','United States'],['uni_stanford','United States'],['uni_oxford','United Kingdom'],['uni_nus','Singapore']].map(([id,country]) => fact(id,'country2027','country',country,null,'','2027','QS World University Rankings',qs))
+    ...[['uni_mit','United States'],['uni_harvard','United States'],['uni_stanford','United States'],['uni_oxford','United Kingdom'],['uni_nus','Singapore']].map(([id,country]) => fact(id,'country2027','country',country,null,'','2027','QS World University Rankings',qs)),
+    ...[
+        fact('uni_mit','cost202627','total_cost','$92,760 before financial aid',92760,'USD','2026–2027 academic year','MIT Admissions','https://mitadmissions.org/afford/cost-aid-basics/access-affordability/','Published cost of attendance before aid. Confirm personal travel and other additional costs with Student Financial Services.'),
+        fact('uni_mit','aid20261016','financial_aid_url','Financial aid and cost guidance',null,'','Checked October 2026','MIT Admissions','https://mitadmissions.org/afford/cost-aid-basics/access-affordability/','Need-blind admissions and aid based on demonstrated financial need; individual awards are determined by MIT.'),
+        fact('uni_harvard','tuition202627','tuition','$62,226 tuition only',62226,'USD','2026–2027 academic year','Harvard College','https://college.harvard.edu/financial-aid/how-aid-works','Tuition excludes fees, housing, food, books, personal expenses, transport and any additional required insurance.'),
+        fact('uni_harvard','cost202627','total_cost','$95,134–$100,134 before aid; insurance may be extra',null,'USD','2026–2027 academic year','Harvard College','https://college.harvard.edu/financial-aid/how-aid-works','Published billed and unbilled cost range includes variable transportation. Required health insurance is additional unless waived; a single total is not inferred.'),
+        fact('uni_harvard','aid20261016','financial_aid_url','Financial aid eligibility and cost guidance',null,'','Checked October 2026','Harvard College','https://college.harvard.edu/financial-aid/how-aid-works','International students are eligible for the same need-based aid as American students. Individual financial circumstances determine awards.'),
+    ].map(row => ({ ...row, verified_at: '2026-10-16T00:00:00Z' })),
+    ...UNIVERSITY_DIRECTORY_FACTS,
 ];

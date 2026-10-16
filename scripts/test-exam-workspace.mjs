@@ -10,6 +10,7 @@ import { CURRICULUM_SUBJECTS } from '../app/lib/exam-curricula.mjs';
 import { examCheckerCopy } from '../app/lib/exam-checker-copy.mjs';
 import { interfaceCopy } from '../app/locales/interface.mjs';
 import * as blueprint from '../app/lib/exam-blueprint.mjs';
+import * as classroomControls from '../app/lib/classroom-controls.mjs';
 
 const require = createRequire(import.meta.url), swc = require('next/dist/build/swc');
 await swc.loadBindings();
@@ -24,7 +25,7 @@ const same = (a, b) => a && b && a.length === b.length && a.every((v, i) => Obje
 const text = node => node == null || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props?.children) : String(node);
 const nodes = node => node == null || typeof node !== 'object' ? [] : Array.isArray(node) ? node.flatMap(nodes) : [node, ...nodes(node.props?.children)];
 
-function uiHarness({ checker = false, assessment = null, language = 'en', role = 'teacher', saved = [] } = {}) {
+function uiHarness({ checker = false, assessment = null, language = 'en', role = 'teacher', saved = [], classrooms = null } = {}) {
     let actor = 'actor-a', tree, index = 0, scheduled = false, dead = false;
     const hooks = [], effects = [], requests = [], saves = [], assignments = [], downloads = [], snapshots = [];
     const schedule = () => { if (!scheduled && !dead) { scheduled = true; queueMicrotask(() => { scheduled = false; render(); }); } };
@@ -45,7 +46,7 @@ function uiHarness({ checker = false, assessment = null, language = 'en', role =
             if (name === 'next/dynamic') return { __esModule: true, default: () => 'lazy-checker' };
             if (name.endsWith('/AuthContext')) return { useAuth: () => ({ isAuthenticated: !!actor, user: actor ? { id: actor, role } : null }) };
             if (name.endsWith('/LanguageContext')) return { useLanguage: () => ({ language, ui: interfaceCopy[language] }) };
-            if (name.endsWith('/DataContext')) return { useData: () => ({ exams: saved, dataReady: true, getMyClasses: () => [{ id: 'class-a', teacherId: actor, name: 'QA class', subject: 'Mathematics' }], saveExam: async value => { saves.push(value); return { success: true, id: 'saved-new' }; }, assignExam: async (id, value) => { assignments.push({ id, value }); return { success: true }; }, deleteExam: async () => {} }) };
+            if (name.endsWith('/DataContext')) return { useData: () => ({ exams: saved, dataReady: true, getMyClasses: () => classrooms ?? [{ id: 'class-a', teacherId: actor, name: 'QA class', subject: 'Mathematics' }], saveExam: async value => { saves.push(value); return { success: true, id: 'saved-new' }; }, assignExam: async (id, value) => { assignments.push({ id, value }); return { success: true }; }, deleteExam: async () => {} }) };
             if (name.endsWith('/api-client')) return { apiRequest: (url, body) => { const gate = deferred(); requests.push({ url, body, ...gate }); return gate.promise; }, authFetch: (url, options) => { const gate = deferred(); requests.push({ url, body: JSON.parse(options.body), ...gate }); return gate.promise; } };
             if (name.endsWith('/exam-files')) return { readExamFiles: async value => value };
             if (name.endsWith('/exam-workspace.mjs')) return workspace;
@@ -53,6 +54,7 @@ function uiHarness({ checker = false, assessment = null, language = 'en', role =
             if (name.endsWith('/objective-grading.mjs')) return objective;
             if (name.endsWith('/exam-curricula.mjs')) return { CURRICULUM_SUBJECTS };
             if (name.endsWith('/exam-blueprint.mjs')) return blueprint;
+            if (name.endsWith('/classroom-controls.mjs')) return classroomControls;
             if (name.endsWith('/ExamScopePicker')) return { __esModule: true, default: 'course-scope-picker' };
             if (name.endsWith('/exam-checker-copy.mjs')) return { examCheckerCopy };
             if (name.endsWith('/AppIcons')) return { ProductIcon: 'svg' };
@@ -98,6 +100,25 @@ test('editing a saved paper creates a copy and leaves the original object unchan
     const original = { ...clone(exam), id: 'old-saved' }, before = JSON.stringify(original), h = uiHarness({ saved: [original] });
     try { await flush(); h.click('Saved assessments (1)'); await flush(); h.click('Open & review'); await flush(); assert.equal(h.button('Saved').props.disabled, true); h.fill('Title', 'Revised derivative practice'); await flush(); assert.equal(h.button('Save assessment').props.disabled, false); await h.click('Save assessment'); await flush(); assert.equal(h.saves[0].id, undefined); assert.equal(h.saves[0].title, 'Revised derivative practice'); assert.equal(JSON.stringify(original), before); } finally { h.destroy(); }
 });
+
+test('Classroom-specific student teachers can assign papers only to their managed classrooms', async () => {
+    const teachingClass = { id: 'class-teaching', teacherId: 'owner', name: 'Teaching class', subject: 'Mathematics', teachers: [{ userId: 'actor-a' }] };
+    const learningClass = { id: 'class-learning', teacherId: 'another-owner', name: 'Learning class', subject: 'Physics', students: [{ userId: 'actor-a' }] };
+    const screen = uiHarness({ role: 'student', saved: [{ ...clone(exam), id: 'saved-paper' }], classrooms: [teachingClass, learningClass] });
+    try {
+        await flush(); screen.click('Saved assessments (1)'); await flush(); screen.click('Open & review'); await flush();
+        const options = nodes(screen.input('Classroom')).filter(node => node.type === 'option');
+        assert.deepEqual(options.map(node => node.props.value), ['', 'class-teaching']);
+        screen.fill('Classroom', 'class-teaching'); await flush(); await screen.click('Publish assessment'); await flush();
+        assert.equal(screen.assignments.length, 1); assert.equal(screen.assignments[0].id, 'class-teaching');
+    } finally { screen.destroy(); }
+    const learner = uiHarness({ role: 'student', saved: [{ ...clone(exam), id: 'saved-paper' }], classrooms: [learningClass] });
+    try {
+        await flush(); learner.click('Saved assessments (1)'); await flush(); learner.click('Open & review'); await flush();
+        assert.equal(learner.allText.includes('Assign to a classroom'), false);
+        assert.equal(learner.assignments.length, 0);
+    } finally { learner.destroy(); }
+});
 test('structured editor derives total from parts and validates question relationships', async () => {
     const h = uiHarness(); try { await flush(); h.click('Build my own paper'); await flush(); h.fill('Type', 'structured'); await flush(); h.fill('Question text', 'Differentiate, then find a tangent.'); await flush(); h.fill('Part (a)', 'Differentiate x².'); await flush(); h.click('Add part'); await flush(); h.fill('Part (b)', 'Find the derivative at x=2.'); await flush(); h.fill('Expected answer', '(a) 2x; (b) 4.'); await flush(); h.fill('Mark allocation', 'One mark for each correct answer.'); await flush(); assert.ok(h.allText.includes('2 marks')); assert.equal(h.button('Save assessment').props.disabled, false); await h.click('Save assessment'); await flush(); assert.deepEqual(Array.from(h.saves[0].questions[0].parts, p => p.label), ['(a)', '(b)']); assert.equal(h.saves[0].totalMarks, 2); } finally { h.destroy(); }
 });
@@ -130,6 +151,7 @@ function apiHarness(code, output, { scope = null, review = null } = {}) {
         if (name.endsWith('/exam-curricula.mjs')) return { CURRICULUM_SUBJECTS };
         if (name.endsWith('/exam-output-schema.mjs')) return { examOutputSchema: () => ({}) };
         if (name.endsWith('/exam-blueprint.mjs')) return blueprint;
+        if (name.endsWith('/classroom-access')) return { managesClassroom: async () => false };
         if (name.endsWith('/exam-course-scope')) return { loadExamCourseScope: async () => scope };
         throw new Error('Unexpected API dependency ' + name);
     } });

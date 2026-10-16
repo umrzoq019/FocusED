@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import * as workspaceRoutes from '../app/lib/workspace-routes.mjs';
 import * as scopedReadCache from '../app/lib/scoped-read-cache.mjs';
+import * as classroomControls from '../app/lib/classroom-controls.mjs';
 
 // Compile and run the actual provider, journey screen and its form components.
 // Service boundaries are in-memory fakes: these checks never connect to Supabase,
@@ -154,6 +155,7 @@ function providerHarness(initialUser = learner, initialPath = '/university') {
             if (name.endsWith('/university-journey.mjs')) return journeyHelpers;
             if (name.endsWith('/workspace-routes.mjs')) return workspaceRoutes;
             if (name.endsWith('/scoped-read-cache.mjs')) return scopedReadCache;
+            if (name.endsWith('/classroom-controls.mjs')) return classroomControls;
             if (name.endsWith('/api-client')) return { apiRequest: () => { throw new Error('Unexpected API call'); }, authFetch: () => { throw new Error('Unexpected API call'); } };
             throw new Error('Unexpected provider dependency: ' + name);
         },

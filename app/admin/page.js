@@ -10,6 +10,7 @@ import AccountAccess from './AccountAccess';
 import dynamic from 'next/dynamic';
 const CommunityReview = dynamic(() => import('./CommunityReview'), { loading: () => <p role="status">Loading requests…</p> });
 const SupportInbox = dynamic(() => import('./SupportInbox'), { loading: () => <p role="status">Loading support…</p> });
+const CourseDeckLinks = dynamic(() => import('./CourseDeckLinks'), { loading: () => <p role="status">Loading course connections…</p> });
 import { ADMIN_PERMISSIONS, CMS, SECTIONS, SETTING_PRESETS, canManage, fieldValue, isSecretSetting, labelFor, validateDraft, validateImport } from './model.mjs';
 import styles from './admin.module.css';
 import { supabase } from '../lib/supabase';
@@ -175,7 +176,7 @@ export default function AdminHub() {
     const accountAccessSaved = result => { setEditor(null); setNotice({ message: [result.message || 'Account access saved.', result.warning].filter(Boolean).join(' '), type: 'success' }); };
     const confirmDelete = () => run(async () => {
         if (deletion.table === 'users') return auth.adminDeleteUser(deletion.row.id);
-        return data.adminUpdate(deletion.table, deletion.row[CMS[deletion.table].pk || 'id'], {}, true, deletion.table === 'system_settings' && deletion.row.updated_at ? { expectedUpdatedAt: deletion.row.updated_at } : {});
+        return data.adminUpdate(deletion.table, deletion.row[CMS[deletion.table].pk || 'id'], {}, true, deletion.table === 'classes' ? { confirmation } : deletion.table === 'system_settings' && deletion.row.updated_at ? { expectedUpdatedAt: deletion.row.updated_at } : {});
     }, deletion?.table === 'users' ? 'Account disabled. Learning records have been preserved.' : 'Record deleted.', () => setDeletion(null));
     const loadImport = async event => {
         const file = event.target.files?.[0]; event.target.value = '';
@@ -210,6 +211,7 @@ export default function AdminHub() {
                 </> : <>
                     <div className={styles.sectionTitle}><div><h2>{activeSection.label}</h2><p>{activeSection.hint}. Edit a record to update the information learners see.</p></div>{!(section !== 'users' && schema.noCreate) && <button className={styles.primaryButton} onClick={() => openEditor(null)} disabled={busy}>+ Add {section === 'users' ? 'account' : schema.singular}</button>}</div>
                     {activeSection.tables?.length > 1 && <div className={styles.tabs} role="tablist" aria-label={`${activeSection.label} content`}>{activeSection.tables.filter(t => canManage(user, CMS[t].permission)).map(t => <button key={t} role="tab" aria-selected={table === t} className={table === t ? styles.activeTab : styles.tab} onClick={() => { setTable(t); setQuery(''); }}>{CMS[t].label}<span>{(collections[CMS[t].collection] || []).length}</span></button>)}</div>}
+                    {['courses', 'prep'].includes(activeSection.key) && <CourseDeckLinks actor={user} />}
                     <div className={styles.toolbar}><div className={styles.searchBox}><label htmlFor="admin-search" className={styles.srOnly}>Search {section === 'users' ? 'users' : schema.label}</label><input id="admin-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={`Search ${section === 'users' ? 'name, username or email' : schema.label.toLowerCase()}…`} /></div>
                         {section === 'users' && <select aria-label="Filter users by role" value={roleFilter} onChange={event => setRoleFilter(event.target.value)}><option value="">All roles</option>{['student', 'teacher', 'parent', 'admin'].map(role => <option key={role}>{role}</option>)}</select>}
                         {section === 'prep' && <><select aria-label="Filter by certificate" value={examFilter} onChange={e => { setExamFilter(e.target.value); setSubjectFilter(''); setUnitFilter(''); }}><option value="">All certificates</option>{[...new Set((data.prepSubjects || []).map(s => s.examType ?? s.exam_type))].sort().map(type => <option key={type}>{type}</option>)}</select>{table !== 'prep_subjects' && <select aria-label="Filter by subject" value={subjectFilter} onChange={e => { setSubjectFilter(e.target.value); setUnitFilter(''); }}><option value="">All subjects</option>{selectedSubjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select>}{!['prep_subjects', 'prep_units'].includes(table) && <select aria-label="Filter by prep unit" value={unitFilter} onChange={e => setUnitFilter(e.target.value)}><option value="">All units</option>{selectedUnits.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select>}</>}

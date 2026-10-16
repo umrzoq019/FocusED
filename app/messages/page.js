@@ -5,9 +5,11 @@ import { useRouter } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
 import AttachmentList from '../components/AttachmentList';
 import { ProductIcon } from '../components/AppIcons';
+import { authFetch, apiRequest } from '../lib/api-client';
+import { exactMessageUsername, visibleConversations, messageAttachmentName } from '../lib/message-conversations.mjs';
 
 export default function MessagesPage() {
-    const { user, isAuthenticated, loading, getAllUsers } = useAuth();
+    const { user, isAuthenticated, loading } = useAuth();
     const { getConversations, getConversation, sendMessage, editMessage, deleteMessage, uploadFile, messages = [], communityGroups = [] } = useData();
     const router = useRouter();
     const [selectedUserId, setSelectedUserId] = useState(null);
@@ -23,18 +25,47 @@ export default function MessagesPage() {
     const [searchQuery, setSearchQuery] = useState('');
     const messagesEndRef = useRef(null);
     const [mounted, setMounted] = useState(false);
+    const [hidden, setHidden] = useState([]);
+    const [contact, setContact] = useState(null);
+    const [knownContacts, setKnownContacts] = useState([]);
+    const [administrator, setAdministrator] = useState(null);
+    const [lookingUp, setLookingUp] = useState(false);
+    const [contactError, setContactError] = useState('');
+    const [preferencesError, setPreferencesError] = useState('');
+    const currentActor = useRef(user?.id);
+    currentActor.current = user?.id;
 
     useEffect(() => { setMounted(true); }, []);
     useEffect(() => { if (mounted && !loading && !isAuthenticated) router.push('/login'); }, [mounted, loading, isAuthenticated, router]);
     useEffect(() => { messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [getConversation, selectedUserId]);
     useEffect(() => {
-        drafts.current.clear(); setSelectedUserId(null); setMessageText(''); setAttachment(null); setUploadedAttachment(null); setError('');
+        drafts.current.clear(); sending.current = false; setIsUploading(false); setLookingUp(false); setSelectedUserId(null); setMessageText(''); setAttachment(null); setUploadedAttachment(null); setError('');
+        setHidden([]); setContact(null); setKnownContacts([]); setAdministrator(null); setContactError(''); setPreferencesError('');
         linkedRecipient.current = new URLSearchParams(window.location.search).get('to');
+        if (!user?.id) return;
+        const controller = new AbortController();
+        const load = async (url, accept) => {
+            try {
+                const response = await authFetch(url, { signal: controller.signal });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || 'Contacts could not be loaded.');
+                if (!controller.signal.aborted) accept(result);
+            } catch (failure) { if (!controller.signal.aborted) setPreferencesError(failure.message); }
+        };
+        load('/api/conversations', result => setHidden(result.hidden || []));
+        load('/api/message-directory', result => { const admin = result.contacts?.[0] || null; setAdministrator(admin); if (admin && new URLSearchParams(window.location.search).get('support') === '1') setSelectedUserId(admin.id); });
+        load('/api/message-directory?view=conversations', result => setKnownContacts(previous => [...previous, ...(result.contacts || []).filter(person => !previous.some(existing => existing.id === person.id))]));
+        if (linkedRecipient.current) load('/api/message-directory?recipientId=' + encodeURIComponent(linkedRecipient.current), result => { const person = result.contacts?.[0]; if (person) { setKnownContacts(previous => [...previous.filter(existing => existing.id !== person.id), person]); setSelectedUserId(person.id); } linkedRecipient.current = null; });
+        return () => controller.abort();
     }, [user?.id]);
     useEffect(() => {
-        const id = linkedRecipient.current;
-        if (user && id && id !== user.id && getAllUsers().some(person => person.id === id)) { setSelectedUserId(id); linkedRecipient.current = null; }
-    }, [user?.id, getAllUsers]);
+        if (!user?.id || !selectedUserId || selectedUserId === contact?.id || selectedUserId === administrator?.id || communityGroups.some(group => group.id === selectedUserId) || knownContacts.some(person => person.id === selectedUserId)) return;
+        const controller = new AbortController();
+        authFetch('/api/message-directory?recipientId=' + encodeURIComponent(selectedUserId), { signal: controller.signal }).then(response => response.ok ? response.json() : { contacts: [] }).then(result => {
+            if (!controller.signal.aborted && result.contacts?.[0]) setKnownContacts(rows => [...rows.filter(person => person.id !== result.contacts[0].id), result.contacts[0]]);
+        }).catch(() => {});
+        return () => controller.abort();
+    }, [user?.id, selectedUserId, contact?.id, administrator?.id, communityGroups, knownContacts]);
 
     if (!mounted || loading || !user) return (
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}><div className="spinner" /></div>
@@ -45,28 +76,30 @@ export default function MessagesPage() {
         userId: group.id, name: `${group.name} (Group)`, isGroup: true, avatar: null,
         lastMessage: [...messages].filter(message => message.toId === group.id).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0] || { text: 'Group conversation', timestamp: group.createdAt },
     }));
-    const conversations = [...baseConversations, ...groupConversations].sort((a, b) => new Date(b.lastMessage.timestamp) - new Date(a.lastMessage.timestamp));
-    const selectedGroup = communityGroups.some(group => group.id === selectedUserId);
+    const conversations = visibleConversations([...baseConversations, ...groupConversations], hidden, selectedUserId).sort((a, b) => new Date(b.lastMessage.timestamp) - new Date(a.lastMessage.timestamp));
+    const selectedGroup = communityGroups.some(group => group.id === selectedUserId) || baseConversations.some(conversation => conversation.userId === selectedUserId && conversation.isGroup);
     const activeConv = selectedUserId ? selectedGroup ? messages.filter(message => message.toId === selectedUserId).sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp)) : getConversation(selectedUserId) : [];
-    const allUsers = getAllUsers().filter(u => u.id !== user.id);
-    const filteredUsers = allUsers.filter(u => `${u.firstName} ${u.surname}`.toLowerCase().includes(searchQuery.toLowerCase()));
-
-    const selectedUserInfo = allUsers.find(u => u.id === selectedUserId) || conversations.find(c => c.userId === selectedUserId);
+    const selectedUserInfo = [contact, administrator, ...knownContacts].find(person => person?.id === selectedUserId) || conversations.find(c => c.userId === selectedUserId);
 
     const handleSend = async () => {
         if (sending.current || !selectedUserId || (!messageText.trim() && !attachment)) return;
+        const ownerId = user.id, target = selectedUserId;
         sending.current = true; setIsUploading(true); setError('');
         try {
             let uploaded = uploadedAttachment;
             if (attachment && !uploaded) {
                 uploaded = await uploadFile('attachments', 'messages', attachment);
                 if (!uploaded?.path) throw new Error('The file could not be uploaded. Try again.');
+                if (currentActor.current !== ownerId) return;
                 setUploadedAttachment(uploaded);
             }
-            await sendMessage(selectedUserId, messageText.trim(), uploaded ? [uploaded] : []);
-            setMessageText(''); setAttachment(null); setUploadedAttachment(null); drafts.current.delete(selectedUserId);
-        } catch (failure) { setError(failure.message || 'The message could not be sent. Your draft is ready to retry.'); }
-        finally { sending.current = false; setIsUploading(false); }
+            if (currentActor.current !== ownerId) return;
+            await sendMessage(target, messageText.trim(), uploaded ? [uploaded] : []);
+            if (currentActor.current !== ownerId) return;
+            setHidden(rows => rows.filter(row => row.conversation_id !== target));
+            setMessageText(''); setAttachment(null); setUploadedAttachment(null); drafts.current.delete(target);
+        } catch (failure) { if (currentActor.current === ownerId) setError(failure.message || 'The message could not be sent. Your draft is ready to retry.'); }
+        finally { if (currentActor.current === ownerId) { sending.current = false; setIsUploading(false); } }
     };
     const changeChat = userId => {
         if (sending.current) return;
@@ -76,15 +109,53 @@ export default function MessagesPage() {
     };
     const mutateMessage = async action => {
         if (sending.current) return;
+        const ownerId = user.id;
         sending.current = true; setIsUploading(true); setError('');
         try { await action(); }
-        catch (failure) { setError(failure.message || 'The message could not be updated. Try again.'); }
-        finally { sending.current = false; setIsUploading(false); }
+        catch (failure) { if (currentActor.current === ownerId) setError(failure.message || 'The message could not be updated. Try again.'); }
+        finally { if (currentActor.current === ownerId) { sending.current = false; setIsUploading(false); } }
     };
     const startChat = (userId) => {
         changeChat(userId);
         setShowNewChat(false);
         setSearchQuery('');
+        if (hidden.some(row => row.conversation_id === userId)) {
+            const ownerId = user.id;
+            apiRequest('/api/conversations', { action: 'restore', conversationId: userId }).then(() => {
+                if (currentActor.current === ownerId) setHidden(rows => rows.filter(row => row.conversation_id !== userId));
+            }).catch(failure => { if (currentActor.current === ownerId) setPreferencesError(failure.message); });
+        }
+    };
+    const findContact = async event => {
+        event.preventDefault();
+        if (lookingUp) return;
+        setContactError(''); setContact(null);
+        let username;
+        try { username = exactMessageUsername(searchQuery); } catch (failure) { setContactError(failure.message); return; }
+        const ownerId = user.id;
+        setLookingUp(true);
+        try {
+            const response = await authFetch('/api/message-directory?username=' + encodeURIComponent(username));
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || 'Contact lookup failed.');
+            if (currentActor.current !== ownerId) return;
+            if (!result.contacts?.length) throw new Error('No active account has that exact username.');
+            setContact(result.contacts[0]);
+        } catch (failure) { if (currentActor.current === ownerId) setContactError(failure.message); }
+        finally { if (currentActor.current === ownerId) setLookingUp(false); }
+    };
+    const hideConversation = async () => {
+        if (sending.current || !selectedUserId) return;
+        if (!window.confirm('Remove this conversation from your list? The other person keeps their messages. New messages make the chat appear again.')) return;
+        const target = selectedUserId, ownerId = user.id;
+        sending.current = true; setIsUploading(true); setError('');
+        try {
+            const result = await apiRequest('/api/conversations', { action: 'hide', conversationId: target });
+            if (currentActor.current !== ownerId) return;
+            setHidden(rows => [...rows.filter(row => row.conversation_id !== target), { conversation_id: target, hidden_through: result.hiddenThrough }]);
+            drafts.current.delete(target); setSelectedUserId(null); setMessageText(''); setAttachment(null); setUploadedAttachment(null);
+        } catch (failure) { if (currentActor.current === ownerId) setError(failure.message); }
+        finally { sending.current = false; if (currentActor.current === ownerId) setIsUploading(false); }
     };
 
     return (
@@ -104,19 +175,21 @@ export default function MessagesPage() {
                     {/* New Chat Search */}
                     {showNewChat && (
                         <div style={{ padding: 'var(--space-md)', borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-glass)' }}>
-                            <input className="form-input" placeholder="Search users..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} autoFocus style={{ fontSize: '0.85rem' }} />
+                            <form onSubmit={findContact} style={{ display: 'flex', gap: 6 }}><input className="form-input" aria-label="Exact username" placeholder="Enter full @username" value={searchQuery} onChange={e => { setSearchQuery(e.target.value); setContact(null); setContactError(''); }} autoFocus maxLength={21} style={{ fontSize: '0.85rem', minWidth: 0 }} /><button className="btn btn-secondary btn-sm" disabled={lookingUp || !searchQuery.trim()}>{lookingUp ? 'Finding…' : 'Find'}</button></form>
+                            <p style={{ fontSize: '.75rem', color: 'var(--text-secondary)', marginTop: 8 }}>Enter someone’s exact username to message them.</p>
+                            {contactError && <p role="alert" style={{ color: 'var(--color-red)', fontSize: '.8rem' }}>{contactError}</p>}
                             <div style={{ maxHeight: '200px', overflowY: 'auto', marginTop: 'var(--space-sm)' }}>
-                                {filteredUsers.map(u => (
+                                {(contact ? [contact] : administrator ? [administrator] : []).map(u => (
                                     <button key={u.id} onClick={() => startChat(u.id)} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-sm)', padding: '8px', width: '100%', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-primary)', fontFamily: 'var(--font-body)', fontSize: '0.85rem', borderRadius: 'var(--radius-sm)', transition: 'background var(--transition-fast)' }}>
                                         <div className="avatar avatar-sm" style={{ background: 'var(--gradient-primary)' }}>{u.avatar}</div>
-                                        <span>{u.firstName} {u.surname}</span>
-                                        <span className="badge badge-blue" style={{ marginLeft: 'auto', fontSize: '0.65rem' }}>{u.role}</span>
+                                        <span>{u.firstName} {u.surname}<small style={{ display: 'block', opacity: .7 }}>@{u.username}</small></span>
+                                        <span className="badge badge-blue" style={{ marginLeft: 'auto', fontSize: '0.65rem' }}>{contact ? 'Open chat' : 'Contact admin'}</span>
                                     </button>
                                 ))}
-                                {filteredUsers.length === 0 && <p style={{ fontSize: '0.8rem', color: 'var(--text-tertiary)', padding: '8px' }}>No users found</p>}
                             </div>
                         </div>
                     )}
+                    {preferencesError && <p role="alert" style={{ padding: '8px 16px', color: 'var(--color-red)', fontSize: '.8rem' }}>{preferencesError}</p>}
 
                     {/* Conversations List */}
                     <div style={{ flex: 1, overflowY: 'auto' }}>
@@ -137,7 +210,7 @@ export default function MessagesPage() {
                                         {conv.isGroup ? <ProductIcon name="users" size={18} /> : (conv.lastMessage?.fromAvatar || conv.name?.[0] || '?')}
                                     </div>
                                     <div style={{ flex: 1, minWidth: 0 }}>
-                                        <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{conv.name || conv.lastMessage?.fromName || 'User'}</div>
+                                        <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{(() => { const person = [contact, administrator, ...knownContacts].find(member => member?.id === conv.userId); return person ? `${person.firstName} ${person.surname}` : conv.name || conv.lastMessage?.fromName || 'User'; })()}</div>
                                         <div style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                             {conv.lastMessage?.text || (conv.lastMessage?.attachments?.length ? <><ProductIcon name="attachment" size={12} /> Attachment</> : '')}
                                         </div>
@@ -163,6 +236,7 @@ export default function MessagesPage() {
                                 <div>
                                     <strong>{selectedUserInfo?.firstName ? `${selectedUserInfo.firstName} ${selectedUserInfo.surname}` : selectedUserInfo?.name || 'User'}</strong>
                                 </div>
+                                {(activeConv.length > 0 || selectedGroup) && <button className="btn btn-ghost btn-sm" style={{ marginLeft: 'auto' }} disabled={isUploading} onClick={hideConversation} title="Remove from your conversation list; other members keep their messages" aria-label="Remove conversation"><ProductIcon name="delete" size={17} /> Remove chat</button>}
                             </div>
 
                             <div className="chat-messages">
@@ -210,6 +284,7 @@ export default function MessagesPage() {
                                                 </div>
                                                 <div className="chat-time" style={{ textAlign: msg.fromId === user.id ? 'right' : 'left', marginTop: '2px' }}>
                                                     {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                    {(msg.pending || msg.pendingOperation) && <span role="status"> · {msg.pending ? 'Sending…' : 'Saving…'}</span>}
                                                 </div>
                                             </div>
                                         )
@@ -229,7 +304,7 @@ export default function MessagesPage() {
                                 <div style={{ display: 'flex', gap: 'var(--space-sm)', width: '100%' }}>
                                     <label className="btn btn-ghost" style={{ cursor: 'pointer', padding: '8px', display: 'flex', alignItems: 'center' }}>
                                         <ProductIcon name="attachment" size={18} /> <span style={{ marginLeft: 4 }}>Attach</span>
-                                        <input type="file" aria-label="Attach a file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.webp" style={{ display: 'none' }} disabled={isUploading} onChange={e => { setAttachment(e.target.files?.[0] || null); setUploadedAttachment(null); e.target.value = ''; }} />
+                                        <input type="file" aria-label="Attach a file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.webp" style={{ display: 'none' }} disabled={isUploading} onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; try { messageAttachmentName(file); setError(''); setAttachment(file); setUploadedAttachment(null); } catch (failure) { setError(failure.message); } }} />
                                     </label>
                                     <input
                                         className="form-input"

@@ -6,6 +6,7 @@ import { useAuth } from '../../../../contexts/AuthContext';
 import { useData } from '../../../../contexts/DataContext';
 import { readExamFiles } from '../../../../lib/exam-files';
 import { canViewExamResults, getExamDeadline, isPaperSubmitted } from '../../../../lib/exam-validation.mjs';
+import { canManageClassroom } from '../../../../lib/classroom-controls.mjs';
 
 const toLocalInput = value => {
     if (!value) return '';
@@ -19,7 +20,7 @@ export default function SummativePage() {
     const { getClass, loading: dataLoading, updateSummative, updateMarkScheme, submitAIExam, saveStudentPaper, refreshAll } = useData();
     const cls = getClass(classId);
     const exam = cls?.summatives?.find(item => item.id === summativeId);
-    const teacher = user?.role === 'admin' || (user?.role === 'teacher' && cls?.teacherId === user.id);
+    const teacher = canManageClassroom(cls, user);
     const enrolled = cls?.students?.some(student => student.userId === user?.id);
     const paper = exam?.studentPapers?.[user?.id];
     const submitted = isPaperSubmitted(paper);

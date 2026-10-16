@@ -7,19 +7,18 @@ import { useState, useEffect } from 'react';
 import { canViewExamResults } from '../../lib/exam-validation.mjs';
 import dynamic from 'next/dynamic';
 import { ProductIcon } from '../../components/AppIcons';
+import { canManageClassroom, classroomMemberRole } from '../../lib/classroom-controls.mjs';
 
 const ClassroomSessions = dynamic(() => import('../../components/ClassroomSessions'), { loading: () => <p role="status">Loading live lessons…</p> });
+const ClassroomSettings = dynamic(() => import('../../components/ClassroomSettings'), { loading: () => <p role="status">Loading classroom settings…</p> });
 
 export default function ClassroomPage() {
     const params = useParams();
-    const { user, users, isAuthenticated, loading: authLoading } = useAuth();
-    const { getClass, addClass_student, removeStudent, addSummative, loading: dataLoading } = useData();
+    const { user, isAuthenticated, loading: authLoading } = useAuth();
+    const { getClass, addSummative, loading: dataLoading } = useData();
     const router = useRouter();
     const [activeTab, setActiveTab] = useState('overview');
-    const [showAddStudent, setShowAddStudent] = useState(false);
     const [showAddSummative, setShowAddSummative] = useState(false);
-    const [studentUserId, setStudentUserId] = useState('');
-    const [studentSearch, setStudentSearch] = useState('');
     const [summativeName, setSummativeName] = useState('');
     const [summativeMarks, setSummativeMarks] = useState('100');
     const [mounted, setMounted] = useState(false);
@@ -29,9 +28,9 @@ export default function ClassroomPage() {
     useEffect(() => { setMounted(true); }, []);
 
     const cls = getClass(params.classId);
-    const isTeacherOwner = user?.role === 'admin' || (user?.role === 'teacher' && cls?.teacherId === user?.id);
+    const isTeacherOwner = canManageClassroom(cls, user);
     const isTeacher = isTeacherOwner;
-    const isStudent = (user?.role === 'student' || user?.role === 'admin') && cls?.students?.some(s => s.userId === user?.id);
+    const isStudent = classroomMemberRole(cls, user) === 'student';
 
     useEffect(() => {
         if (mounted && !authLoading && !isAuthenticated) router.push('/login');
@@ -51,18 +50,6 @@ export default function ClassroomPage() {
     );
     if (!cls || (!isTeacherOwner && !isStudent)) return <div className="container" style={{ padding: 'var(--space-2xl)' }}><h1>Classroom unavailable</h1><p style={{ margin: '16px 0' }}>This classroom was removed, or your account is not enrolled.</p><Link href="/classes" className="btn btn-primary">Go to my classes</Link></div>;
 
-    const handleAddStudent = async () => {
-        if (!studentUserId) return;
-        setBusy(true); setError('');
-        try {
-        await addClass_student(cls.id, studentUserId);
-        setStudentUserId('');
-        setStudentSearch('');
-        setShowAddStudent(false);
-        } catch (err) { setError(err.message); }
-        finally { setBusy(false); }
-    };
-
     const handleAddSummative = async () => {
         if (!summativeName.trim()) return;
         if (!Number.isInteger(Number(summativeMarks)) || Number(summativeMarks) < 1 || Number(summativeMarks) > 1000) { setError('Total marks must be between 1 and 1,000.'); return; }
@@ -80,16 +67,13 @@ export default function ClassroomPage() {
     const freshClass = getClass(params.classId);
     const students = freshClass?.students || [];
     const summatives = freshClass?.summatives || [];
-    const availableStudents = users.filter(member => member.role === 'student' && !member.disabledAt && !students.some(student => student.userId === member.id));
-    const matchingStudents = availableStudents.filter(member => `${member.firstName} ${member.surname} ${member.username}`.toLowerCase().includes(studentSearch.trim().toLowerCase()))
-        .sort((a, b) => `${a.firstName} ${a.surname}`.localeCompare(`${b.firstName} ${b.surname}`));
 
     return (
         <div className="classroom-page page-enter">
             <div className="container-lg" style={{ padding: 'var(--space-xl) var(--space-lg)' }}>
                 {/* Breadcrumb */}
                 <div style={{ marginBottom: 'var(--space-lg)' }}>
-                    <Link href="/dashboard" style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>← Dashboard</Link>
+                    <Link href="/classes" style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>← My classes</Link>
                 </div>
 
                 {/* Header */}
@@ -113,10 +97,12 @@ export default function ClassroomPage() {
                     <button className={`tab ${activeTab === 'summatives' ? 'active' : ''}`} onClick={() => setActiveTab('summatives')}>Summatives</button>
                     <button className={`tab ${activeTab === 'marks' ? 'active' : ''}`} onClick={() => setActiveTab('marks')}>Marks Table</button>
                     <button className={`tab ${activeTab === 'community' ? 'active' : ''}`} onClick={() => setActiveTab('community')}>Community</button>
+                    <button className={`tab ${activeTab === 'settings' ? 'active' : ''}`} onClick={() => setActiveTab('settings')}>Settings</button>
                 </div>
 
                 {/* Overview Tab */}
                 {activeTab === 'sessions' && <ClassroomSessions classId={cls.id} canManage={isTeacherOwner} />}
+                {activeTab === 'settings' && <ClassroomSettings key={`${cls.id}:${user.id}`} classroom={freshClass} user={user} />}
                 {activeTab === 'overview' && (
                     <div className="overview-layout" style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: 'var(--space-lg)' }}>
                         {/* Summatives List */}
@@ -168,7 +154,7 @@ export default function ClassroomPage() {
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-lg)' }}>
                                 <h3><ProductIcon name="users" size={20} /> Students</h3>
                                 {isTeacherOwner && (
-                                    <button className="btn btn-secondary btn-sm" onClick={() => { setStudentUserId(''); setStudentSearch(''); setError(''); setShowAddStudent(true); }}>+ Add</button>
+                                    <button className="btn btn-secondary btn-sm" onClick={() => setActiveTab('settings')}>+ Add by username</button>
                                 )}
                             </div>
                             {students.length === 0 ? (
@@ -188,7 +174,7 @@ export default function ClassroomPage() {
                                                 <span style={{ fontSize: '0.9rem' }}>{student.name}</span>
                                             </div>
                                             {isTeacher && (
-                                                <button aria-label={`Remove ${student.name}`} style={{ background: 'none', border: 'none', color: 'var(--text-tertiary)', cursor: 'pointer', fontSize: '0.8rem' }} onClick={async () => { if (!confirm(`Remove ${student.name} from this class?`)) return; try { await removeStudent(cls.id, student.userId); } catch (err) { setError(err.message); } }}><ProductIcon name="close" size={16} /></button>
+                                                <button aria-label={`Manage ${student.name}`} style={{ background: 'none', border: 'none', color: 'var(--text-tertiary)', cursor: 'pointer', fontSize: '0.8rem' }} onClick={() => setActiveTab('settings')}>Manage</button>
                                             )}
                                         </div>
                                     ))}
@@ -249,41 +235,16 @@ export default function ClassroomPage() {
                         <div className="glass-card-static" style={{ padding: 'var(--space-lg)' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-lg)' }}>
                                 <h3><ProductIcon name="message" size={20} /> Community</h3>
-                                <Link href="/university" className="btn btn-primary btn-sm">Open Community Hub</Link>
+                                <Link href="/university/community" className="btn btn-primary btn-sm">Open class community</Link>
                             </div>
                             <p style={{ color: 'var(--text-secondary)' }}>
                                 To discuss with your class, please visit the Community Hub and select your class group on the left.
-                                The Community Hub acts identically to Google Classroom stream, allowing you to share posts, resources, and announcements!
+                                Share posts, resources and announcements with your classroom members.
                             </p>
                             <div style={{ marginTop: 'var(--space-lg)', padding: 'var(--space-md)', background: 'var(--bg-glass)', borderRadius: 'var(--radius-md)', display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
                                 <strong><ProductIcon name="info" size={16} /> Note:</strong>
-                                <span style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>Classrooms automatically have a group chat generated. By navigating to the university hub, you will see a list of communities you are part of, including your class group.</span>
+                                <span style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>Your classroom community is private. Classroom members can open it from the Community page.</span>
                             </div>
-                        </div>
-                    </div>
-                )}
-
-                {/* Add Student Modal */}
-                {showAddStudent && (
-                    <div className="modal-backdrop" onClick={() => { if (!busy) setShowAddStudent(false); }}>
-                        <div className="modal-content" role="dialog" aria-modal="true" aria-labelledby="add-student-title" onClick={e => e.stopPropagation()}>
-                            <div className="modal-header">
-                                <h3 id="add-student-title">Add Student</h3>
-                                <button className="btn btn-ghost btn-icon" aria-label="Close add student" disabled={busy} onClick={() => setShowAddStudent(false)}><ProductIcon name="close" size={18} /></button>
-                            </div>
-                            <p style={{ color: 'var(--text-secondary)', marginBottom: 'var(--space-md)' }}>Choose a registered student to give them access to this classroom and its community. Students can also join with class code <strong>{freshClass.code}</strong>.</p>
-                            <div className="form-group" style={{ marginBottom: 'var(--space-lg)' }}>
-                                <label className="form-label" htmlFor="class-student-search">Find a student</label>
-                                <input id="class-student-search" className="form-input" placeholder="Search name or username" value={studentSearch} onChange={e => { setStudentSearch(e.target.value); setStudentUserId(''); }} disabled={busy} autoFocus />
-                                <label className="form-label" htmlFor="class-student-choice" style={{ marginTop: 'var(--space-md)' }}>Registered student</label>
-                                <select id="class-student-choice" className="form-input" value={studentUserId} onChange={e => setStudentUserId(e.target.value)} disabled={busy || matchingStudents.length === 0}>
-                                    <option value="">Select a student</option>
-                                    {matchingStudents.map(member => <option key={member.id} value={member.id}>{[member.firstName, member.surname].filter(Boolean).join(' ') || member.username}{member.username ? ` (@${member.username})` : ''}</option>)}
-                                </select>
-                                {matchingStudents.length === 0 && <p style={{ color: 'var(--text-secondary)', marginTop: 'var(--space-sm)' }}>{availableStudents.length ? 'No students match your search.' : 'All registered students are already enrolled. Invite new students to create an account, then share the class code.'}</p>}
-                            </div>
-                            {error && <p role="alert" style={{ color: 'var(--color-red)' }}>{error}</p>}
-                            <button className="btn btn-primary w-full" onClick={handleAddStudent} disabled={busy || !studentUserId}>{busy ? 'Adding…' : 'Add Student'}</button>
                         </div>
                     </div>
                 )}

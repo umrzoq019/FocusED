@@ -7,6 +7,7 @@ import { useData } from '../../../../../../contexts/DataContext';
 import { apiRequest, authFetch } from '../../../../../../lib/api-client';
 import { readExamFiles } from '../../../../../../lib/exam-files';
 import { canViewExamResults, isPaperSubmitted, normalizeAnswers } from '../../../../../../lib/exam-validation.mjs';
+import { canManageClassroom } from '../../../../../../lib/classroom-controls.mjs';
 
 function downloadFile(file) {
     if (!file.base64) return;
@@ -21,7 +22,7 @@ export default function StudentSummativePage() {
     const { user, loading: authLoading } = useAuth();
     const { getClass, loading: dataLoading, uploadStudentPaper, updateStudentMark, saveStudentPaper, refreshAll } = useData();
     const cls = getClass(classId), exam = cls?.summatives?.find(item => item.id === summativeId);
-    const teacher = user?.role === 'admin' || (user?.role === 'teacher' && cls?.teacherId === user.id);
+    const teacher = canManageClassroom(cls, user);
     const student = cls?.students?.find(item => item.userId === studentId);
     const ownPaper = studentId === user?.id && !!student;
     const paper = exam?.studentPapers?.[studentId];

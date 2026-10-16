@@ -1,7 +1,7 @@
-const GROUP_ACCESS = ['community_groups', 'community_group_members', 'classes', 'class_students'];
+const GROUP_ACCESS = ['community_groups', 'community_group_members', 'classes', 'class_students', 'class_teachers'];
 export function dataReadDependencies(table) {
-    if (table === 'classes') return ['classes', 'class_students', 'parent_student_links'];
-    if (table === 'class_students') return ['classes', 'class_students', 'parent_student_links'];
+    if (table === 'prep_flashcards' || table === 'flashcard_progress') return [table, 'user_courses', 'course_prep_subjects', 'prep_units'];
+    if (['classes', 'class_students', 'class_teachers'].includes(table)) return ['classes', 'class_students', 'class_teachers', 'parent_student_links'];
     if (['messages', 'uni_posts', 'post_comments', 'community_groups', 'community_group_members'].includes(table)) return [...new Set([table, ...GROUP_ACCESS])];
     return [table];
 }

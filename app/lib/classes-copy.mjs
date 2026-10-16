@@ -54,7 +54,7 @@ export const classesCopy = {
 };
 
 export function classroomOverview(classroom, user, now = Date.now()) {
-    const teaching = classroom.teacherId === user.id;
+    const teaching = classroom.teacherId === user.id || classroom.teachers?.some(member => member.userId === user.id) === true;
     const date = value => { const parsed = Date.parse(value); return Number.isFinite(parsed) ? parsed : null; };
     const assignments = Array.isArray(classroom.summatives) ? classroom.summatives : [];
     const open = assignments.filter(assignment => {
@@ -66,7 +66,7 @@ export function classroomOverview(classroom, user, now = Date.now()) {
     return {
         ...classroom, teaching, memberCount: Array.isArray(classroom.students) ? classroom.students.length : 0,
         assignmentCount: assignments.length, readyCount: ready.length, upcomingCount: open.length - ready.length, nextDue: due,
-        canSeeCode: !!classroom.code && ((teaching && ['teacher', 'admin'].includes(user.role)) ||
+        canSeeCode: !!classroom.code && ((teaching && ['student', 'teacher', 'admin'].includes(user.role)) ||
             (user.role === 'admin' && (user.adminPermissions == null || user.adminPermissions.can_manage_classes === true))),
     };
 }

@@ -36,13 +36,14 @@ export async function GET(req) {
       const cursor = messageCursor(params.get('before'));
       let query = auth.admin.from('community_messages').select('id,group_id,author_id,body,reply_to,created_at,updated_at').eq('group_id', groupId).is('removed_at', null);
       if (cursor) query = query.or(`created_at.lt.${cursor.time},and(created_at.eq.${cursor.time},id.lt.${cursor.id})`);
-      const fetched = checked(await query.order('created_at', { ascending: false }).order('id', { ascending: false }).limit(COMMUNITY_PAGE_SIZE + 1), 'Messages');
+      const [messageResult, membershipResult, accessResult] = await Promise.all([
+        query.order('created_at', { ascending: false }).order('id', { ascending: false }).limit(COMMUNITY_PAGE_SIZE + 1),
+        auth.profile ? auth.admin.from('community_memberships').select('role').eq('group_id', groupId).eq('user_id', auth.profile.id).maybeSingle() : { data: null },
+        auth.profile ? auth.admin.from('community_requests').select('id,status,review_note').eq('group_id', groupId).eq('requester_id', auth.profile.id).eq('kind', 'group_join').order('created_at', { ascending: false }).limit(1).maybeSingle() : { data: null },
+      ]);
+      const fetched = checked(messageResult, 'Messages');
       const messages = fetched.slice(0, COMMUNITY_PAGE_SIZE).reverse();
-      const oldest = messages[0]; let membership = null, accessRequest = null;
-      if (auth.profile) {
-        membership = checked(await auth.admin.from('community_memberships').select('role').eq('group_id', groupId).eq('user_id', auth.profile.id).maybeSingle(), 'Group membership');
-        accessRequest = checked(await auth.admin.from('community_requests').select('id,status,review_note').eq('group_id', groupId).eq('requester_id', auth.profile.id).eq('kind', 'group_join').order('created_at', { ascending: false }).limit(1).maybeSingle(), 'Access request');
-      }
+      const oldest = messages[0], membership = checked(membershipResult, 'Group membership'), accessRequest = checked(accessResult, 'Access request');
       const canPost = Boolean(membership || canModerate(auth.profile));
       return response({ success: true, group, messages, profiles: await publicProfiles(auth.admin, messages.map(message => message.author_id)), membership, accessRequest, canPost, canModerate: canModerate(auth.profile) || ['owner', 'moderator'].includes(membership?.role), hasMore: fetched.length > COMMUNITY_PAGE_SIZE, before: oldest ? `${oldest.created_at.replace(/\+00:00$/, 'Z')}|${oldest.id}` : null });
     }
@@ -106,14 +107,17 @@ export async function PATCH(req) {
     if (body.action === 'message_edit' || body.action === 'message_remove') {
       const id = recordId(body.id), message = checked(await auth.admin.from('community_messages').select('id,group_id,author_id').eq('id', id).is('removed_at', null).maybeSingle());
       if (!message) return response({ success: false, error: 'The message is unavailable.' }, 404);
-      await approvedGroup(auth, message.group_id);
-      const membership = checked(await auth.admin.from('community_memberships').select('role').eq('group_id', message.group_id).eq('user_id', auth.profile.id).maybeSingle());
+      const [, membershipResult] = await Promise.all([
+        approvedGroup(auth, message.group_id),
+        auth.admin.from('community_memberships').select('role').eq('group_id', message.group_id).eq('user_id', auth.profile.id).maybeSingle(),
+      ]);
+      const membership = checked(membershipResult);
       const staff = canModerate(auth.profile) || ['owner', 'moderator'].includes(membership?.role);
       if (!staff && (!membership || message.author_id !== auth.profile.id) || body.action === 'message_edit' && message.author_id !== auth.profile.id) return response({ success: false, error: 'You cannot change this message.' }, 403);
       const updates = body.action === 'message_remove' ? { removed_at: new Date().toISOString() } : { body: text(body.body, 'Message', 4000), updated_at: new Date().toISOString() };
-      const saved = checked(await auth.admin.from('community_messages').update(updates).eq('id', id).is('removed_at', null).select('id').maybeSingle());
+      const saved = checked(await auth.admin.from('community_messages').update(updates).eq('id', id).is('removed_at', null).select('id,group_id,author_id,body,reply_to,created_at,updated_at,removed_at').maybeSingle());
       if (!saved) return response({ success: false, error: 'This message has already changed. Refresh and retry.' }, 409);
-      return response({ success: true });
+      return response({ success: true, message: saved });
     }
     if (body.action === 'leave') {
       const groupId = recordId(body.groupId, 'Group');

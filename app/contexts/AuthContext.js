@@ -42,9 +42,8 @@ export function AuthProvider({ children }) {
     if (!isCurrentAuth(generation, target?.authUserId)) return;
     if (!target) { setUsers([]); return; }
     const canManageUsers = target.role === 'admin' && (target.adminPermissions == null || target.adminPermissions.can_manage_users === true);
-    const { data, error } = canManageUsers
-      ? await supabase.from('users').select(PROFILE_COLUMNS).order('created_at', { ascending: false })
-      : await supabase.rpc('user_directory');
+    if (!canManageUsers) { setUsers([target]); return; }
+    const { data, error } = await supabase.from('users').select(PROFILE_COLUMNS).order('created_at', { ascending: false });
     if (!isCurrentAuth(generation, target.authUserId)) return;
     if (error) throw new Error('The member directory could not be loaded.');
     let rows = data || [];

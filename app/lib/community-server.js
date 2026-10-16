@@ -28,8 +28,11 @@ export function checked(result, label = 'Community data') {
 }
 export async function publicProfiles(admin, ids, ownId = null) {
   const unique = [...new Set(ids.filter(Boolean))]; if (!unique.length) return [];
-  const people = checked(await admin.from('users').select('id,first_name,surname,username,avatar,bio').in('id', unique).is('disabled_at', null), 'Profile information');
-  const extensions = checked(await admin.from('community_profiles').select('user_id,social_links,share_links,tag').in('user_id', unique), 'Profile details');
+  const [peopleResult, extensionsResult] = await Promise.all([
+    admin.from('users').select('id,first_name,surname,username,avatar,bio').in('id', unique).is('disabled_at', null),
+    admin.from('community_profiles').select('user_id,social_links,share_links,tag').in('user_id', unique),
+  ]);
+  const people = checked(peopleResult, 'Profile information'), extensions = checked(extensionsResult, 'Profile details');
   const extras = new Map(extensions.map(row => [row.user_id, row]));
   return people.map(person => {
     const extra = extras.get(person.id);

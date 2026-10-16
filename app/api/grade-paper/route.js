@@ -4,6 +4,7 @@ import { gradeLimiter } from '../../lib/rate-limit';
 import { generateExamJSON } from '../../lib/exam-ai';
 import { ExamValidationError, normalizeExam, normalizeAnswers, normalizeGrade, validateAttachments, getExamDeadline, canViewExamResults } from '../../lib/exam-validation.mjs';
 import { gradeObjectiveAnswers } from '../../lib/objective-grading.mjs';
+import { managesClassroom } from '../../lib/classroom-access';
 export const maxDuration = 60;
 export async function POST(req) {
     try {
@@ -24,8 +25,8 @@ export async function POST(req) {
             const { data: cls, error: clsError } = await auth.admin.from('classes').select('id, teacher_id').eq('id', body.classId).maybeSingle();
             if (clsError) throw new ExamValidationError('Could not load the classroom.', 503);
             if (!cls) throw new ExamValidationError('Classroom not found.', 404);
-            const teacher = auth.profile.role === 'admin' || cls.teacher_id === auth.profile.id;
-            if (teacher) await requireFeature(auth, 'can_upload_paper');
+            const teacher = await managesClassroom(auth, cls);
+            if (teacher && auth.profile.role !== 'student') await requireFeature(auth, 'can_upload_paper');
             const studentId = body.studentId || auth.profile.id;
             if (!teacher && studentId !== auth.profile.id) throw new ExamValidationError('You can only grade your own submission.', 403);
             const { data: member, error: memberError } = await auth.admin.from('class_students').select('user_id').eq('class_id', cls.id).eq('user_id', studentId).maybeSingle();

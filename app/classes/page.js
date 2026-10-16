@@ -56,11 +56,12 @@ export default function ClassesPage() {
     const [busy, setBusy] = useState(false);
     const [refreshing, setRefreshing] = useState(false);
     const [copyStatus, setCopyStatus] = useState('');
+    const [notice, setNotice] = useState('');
     const actor = `${user?.id || ''}:${user?.role || ''}:${JSON.stringify(user?.adminPermissions ?? null)}`;
     const actorRef = useRef(actor), operation = useRef(0), busyRef = useRef(false), copyTimer = useRef(null);
     actorRef.current = actor;
 
-    useEffect(() => { setMounted(true); return () => { operation.current += 1; clearTimeout(copyTimer.current); }; }, []);
+    useEffect(() => { setMounted(true); if (typeof window !== 'undefined') setNotice(new URLSearchParams(window.location?.search || '').get('notice') || ''); return () => { operation.current += 1; clearTimeout(copyTimer.current); }; }, []);
     useEffect(() => {
         operation.current += 1; busyRef.current = false;
         setModal(null); setName(''); setNewSubject(''); setCode(''); setError(''); setBusy(false); setCopyStatus(''); setRefreshing(false);
@@ -126,6 +127,8 @@ export default function ClassesPage() {
             <div className={styles.actions}><button type="button" className="btn btn-outline" onClick={() => showDialog('join')}>{copy.join}</button>{canCreate && <button type="button" className="btn btn-primary" onClick={() => showDialog('create')}><span aria-hidden="true">＋</span>{copy.create}</button>}</div>
         </header>
         <div className={styles.summary}><span><strong>{classrooms.length}</strong> {copy.classrooms}</span>{teachingCount > 0 && <span><strong>{teachingCount}</strong> {copy.teaching.toLocaleLowerCase()}</span>}{joinedCount > 0 && <span><strong>{joinedCount}</strong> {copy.joined.toLocaleLowerCase()}</span>}</div>
+        {notice === 'classroom-deleted' && <p role="status">The classroom was deleted for everyone, including its assessments and private community.</p>}
+        {notice === 'classroom-left' && <p role="status">You left the classroom. Your access to its private community has ended.</p>}
         {failures.length > 0 && <div className={styles.error} role="alert"><span>{copy.loadError}</span><button type="button" className="btn btn-outline btn-sm" onClick={refresh} disabled={refreshing || dataLoading}>{refreshing || dataLoading ? copy.refreshing : copy.retry}</button></div>}
         <p className={styles.copyStatus} role="status" aria-live="polite">{copyStatus}</p>
         {classrooms.length > 0 ? <>

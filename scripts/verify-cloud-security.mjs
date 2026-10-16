@@ -50,7 +50,7 @@ try{
     check(role+' mapped profile readable',!ownError&&own?.id===profile.profileId);
     const {error:hashError}=await client.from('users').select('password_hash').eq('id',profile.profileId);check(role+' credential read denied',!!hashError);
     const {data:secrets,error:secretError}=await client.from('system_settings').select('key,value').in('key',secretKeys);check(role+' arbitrary secret settings unavailable',!secretError&&secrets?.length===0);
-    const {data:directory,error:directoryError}=await client.rpc('user_directory');check(role+' safe member directory',!directoryError&&directory?.length===profiles.filter(row=>!row.disabled_at).length&&!directory.some(row=>'email' in row||'password_hash' in row));
+    const {data:directory,error:directoryError}=await client.rpc('user_directory');check(role+' scoped member directory',!directoryError&&directory?.length===(role==='admin'?profiles.filter(row=>!row.disabled_at).length:1)&&(role==='admin'||directory.every(row=>row.id===profile.profileId))&&!directory.some(row=>'email' in row||'password_hash' in row));
   }
   const {data:others}=await student.from('users').select('id').neq('id',securityId);check('Student cannot read other private profiles',others?.length===0);
   for(const [column,value] of [['role','admin'],['is_premium',true],['xp',9999],['admin_permissions',{can_manage_users:true}]]){

@@ -218,7 +218,7 @@ function PracticeQuestions({ questions, unitId, actor, copy, onStudy, active }) 
 export default function ExamTypePage() {
     const params = useParams();
     const queryString = useSearchParams().toString();
-    const { prepSubjects, prepUnits, loading, dataReady, dataErrors=[] } = useData();
+    const { prepSubjects, prepUnits, userCourses=[], coursePrepSubjects=[], loading, dataReady, dataErrors=[] } = useData();
     const { user } = useAuth();
     const { language } = useLanguage();
     const copy = COPY[language] || COPY.en;
@@ -236,6 +236,17 @@ export default function ExamTypePage() {
     const unitContent = usePrepUnit(selectedUnitId);
     const { materials, questions, flashcards, flashcardsRequireSignIn } = unitContent;
     const flashcardsSignInHref = '/login?next=' + encodeURIComponent(prepHref(params.type,selectedSubjectId,selectedUnitId,'flashcards'));
+    const subjectCourseLinks = coursePrepSubjects.filter(link => link.subjectId === selectedSubjectId);
+    const flashcardCourseId = (subjectCourseLinks.find(link => userCourses.some(enrollment => enrollment.courseId === link.courseId)) || subjectCourseLinks[0])?.courseId;
+    const flashcardsRequireEnrollment = Boolean(user && user.role !== 'admin' && !subjectCourseLinks.some(link => userCourses.some(enrollment => enrollment.courseId === link.courseId)));
+    const flashcardAccessKey = JSON.stringify([userCourses.map(enrollment => enrollment.courseId).sort(), subjectCourseLinks.map(link => link.courseId).sort()]);
+    const previousFlashcardAccess = useRef(null);
+    useEffect(() => {
+        const previous = previousFlashcardAccess.current;
+        if (previous?.actor === actor && previous.unitId === selectedUnitId && previous.key !== flashcardAccessKey && selectedUnitId) unitContent.retry();
+        previousFlashcardAccess.current = { actor, unitId: selectedUnitId, key: flashcardAccessKey };
+    }, [actor, selectedUnitId, flashcardAccessKey]);
+    const enrollmentCopy = ({ en: ['Enroll in this course to unlock its topic flashcards. Your personal cards stay available in Flashcards.', 'View course'], uz: ['Mavzu kartochkalarini ochish uchun ushbu kursga yoziling. Shaxsiy kartochkalaringiz Flashcards bo‘limida qoladi.', 'Kursni ko‘rish'], ru: ['Запишитесь на этот курс, чтобы открыть карточки по темам. Личные карточки доступны в разделе Flashcards.', 'Открыть курс'], ko: ['이 과정에 등록하면 주제별 플래시카드를 사용할 수 있습니다. 개인 카드는 플래시카드에서 이용할 수 있습니다.', '과정 보기'], zh: ['注册本课程即可使用按主题整理的抽认卡。个人卡片仍可在抽认卡页面使用。', '查看课程'] })[language] || ['Enroll in this course to unlock its topic flashcards.', 'View course'];
     useEffect(() => {
         const key=actor+':'+params.type+'?'+queryString;
         if(ownLocation.current===key)return;
@@ -294,7 +305,7 @@ export default function ExamTypePage() {
             <div hidden={viewMode==='papers'}>{unitContent.loading ? <div className={styles.empty} role="status">{copy.loadingUnit}</div> : unitContent.error ? <div className={styles.error} role="alert"><h2>{copy.errorTitle}</h2><p>{unitContent.error}</p><button type="button" className="btn btn-outline" onClick={unitContent.retry}>{copy.retry}</button></div> : <>
                 {viewMode === 'dashboard' && <StudyMaterials key={`${actor}:${selectedUnitId}`} materials={materials} questions={questions} flashcards={flashcards} flashcardsRequireSignIn={flashcardsRequireSignIn} flashcardsSignInHref={flashcardsSignInHref} actor={actor} unitId={selectedUnitId} copy={copy} language={language} onPractice={() => setViewMode('questions')} onCards={() => setViewMode('flashcards')}/>}
                 <div hidden={viewMode !== 'questions'}><PracticeQuestions key={`${actor}:${selectedUnitId}`} questions={questions} unitId={selectedUnitId} actor={actor} copy={copy} active={viewMode === 'questions'} onStudy={() => setViewMode('dashboard')} /></div>
-                {viewMode === 'flashcards' && (flashcardsRequireSignIn ? <section className={styles.empty} aria-label={copy.cards}><h2>{copy.cards}</h2><p>{copy.cardsSignInHint}</p><Link className="btn btn-primary" href={flashcardsSignInHref}>{copy.cardsSignInAction}</Link></section> : !card ? <p className={styles.empty}>{copy.noCards}</p> : <section className={styles.flashcardWorkspace} aria-label={copy.cards}>
+                {viewMode === 'flashcards' && (flashcardsRequireSignIn ? <section className={styles.empty} aria-label={copy.cards}><h2>{copy.cards}</h2><p>{copy.cardsSignInHint}</p><Link className="btn btn-primary" href={flashcardsSignInHref}>{copy.cardsSignInAction}</Link></section> : flashcardsRequireEnrollment ? <section className={styles.empty} aria-label={copy.cards}><h2>{copy.cards}</h2><p>{enrollmentCopy[0]}</p><Link className="btn btn-primary" href={flashcardCourseId ? '/courses?course=' + encodeURIComponent(flashcardCourseId) : '/courses'}>{enrollmentCopy[1]}</Link></section> : !card ? <p className={styles.empty}>{copy.noCards}</p> : <section className={styles.flashcardWorkspace} aria-label={copy.cards}>
                     <div className={styles.questionMeta}><span>{copy.cards}</span><span>{flashcardIndex + 1} {copy.of} {flashcards.length}</span></div><button type="button" className={styles.flashcard} aria-label={copy.flip} onClick={() => setFlashcardFlipped(value => !value)}><small>{flashcardFlipped ? copy.back : copy.front}</small><span>{flashcardFlipped ? card.back : card.front}</span><small>{copy.flipHint}</small></button><div className={styles.questionFooter}><button type="button" className="btn btn-outline" disabled={flashcardIndex === 0} onClick={() => { setFlashcardIndex(index => index - 1); setFlashcardFlipped(false); }}>← {copy.previousCard}</button><button type="button" className="btn btn-primary" disabled={flashcardIndex >= flashcards.length - 1} onClick={() => { setFlashcardIndex(index => index + 1); setFlashcardFlipped(false); }}>{copy.nextCard} →</button></div>
                 </section>)}
             </>}</div>

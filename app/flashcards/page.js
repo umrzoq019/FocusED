@@ -4,6 +4,9 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useData } from '../contexts/DataContext';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { availableFlashcards, cardCourseId, filterFlashcards, flashcardDecks } from '../lib/flashcard-decks.mjs';
+import { ProductIcon } from '../components/AppIcons';
 
 const STATUS_COLORS = {
     new: { bg: '#EFF6FF', color: '#3B82F6', label: 'New' },
@@ -14,14 +17,17 @@ const STATUS_COLORS = {
 
 export default function FlashcardsPage() {
     const { user, isAuthenticated, loading } = useAuth();
-    const { prepFlashcards, flashcardProgress, addStudySession, addPrepFlashcard, ratePrepFlashcard, resetFlashcardProgress, loading: dataLoading } = useData();
+    const { prepFlashcards, flashcardProgress, courses, userCourses, prepUnits, coursePrepSubjects=[], addStudySession, addPrepFlashcard, ratePrepFlashcard, resetFlashcardProgress, loading: dataLoading } = useData();
     const router = useRouter();
     const [mounted, setMounted] = useState(false);
+    const [courseId, setCourseId] = useState('');
+    const [unitId, setUnitId] = useState('');
+    const decks = useMemo(() => flashcardDecks(courses, user?.role === 'admin' ? courses.map(course => ({ courseId: course.id })) : userCourses, prepUnits, coursePrepSubjects), [courses, userCourses, prepUnits, coursePrepSubjects, user?.role]);
     
     const cards = useMemo(() => {
         const ratings = new Map(flashcardProgress.map(item => [item.flashcardId, item.status]));
-        return prepFlashcards.filter(card => !card.userId || card.userId === user?.id).map(card => ({ ...card, status: ratings.get(card.id) || 'new' }));
-    }, [prepFlashcards, flashcardProgress, user?.id]);
+        return filterFlashcards(availableFlashcards(prepFlashcards, user, decks), decks, courseId, unitId).map(card => ({ ...card, status: ratings.get(card.id) || 'new' }));
+    }, [prepFlashcards, flashcardProgress, user?.id, user?.role, decks, courseId, unitId]);
     const [saving, setSaving] = useState(false);
     const [cardError, setCardError] = useState('');
     const busyRef = useRef(false);
@@ -34,6 +40,13 @@ export default function FlashcardsPage() {
     const [newBack, setNewBack] = useState('');
 
     useEffect(() => { setMounted(true); }, []);
+    useEffect(() => {
+        setCourseId(''); setUnitId(''); setCurrentIndex(0); setFlipped(false);
+    }, [user?.id]);
+    useEffect(() => { setCurrentIndex(0); setFlipped(false); }, [courseId, unitId]);
+    useEffect(() => {
+        if (courseId && courseId !== 'personal' && !decks.courseSubjects.has(courseId)) { setCourseId(''); setUnitId(''); }
+    }, [decks, courseId]);
     useEffect(() => {
         if (mounted && !loading && !isAuthenticated) router.push('/login');
     }, [mounted, loading, isAuthenticated, router]);
@@ -98,7 +111,7 @@ export default function FlashcardsPage() {
         setSaving(true);
         setCardError('');
         try {
-            await resetFlashcardProgress();
+            await resetFlashcardProgress(cards.map(card => card.id));
             setCurrentIndex(0);
             setFlipped(false);
         } catch (error) {
@@ -114,7 +127,7 @@ export default function FlashcardsPage() {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-md)', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-xl)' }}>
                 <div>
                     <h1 className="text-gradient" style={{ marginBottom: '4px' }}>Flashcards</h1>
-                    <p style={{ color: 'var(--text-secondary)' }}>Review shared and personal cards. Your ratings are saved privately to your account.</p>
+                    <p style={{ color: 'var(--text-secondary)' }}>Review your enrolled courses and personal cards. Your ratings are private.</p>
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-sm)' }}>
                     <button
@@ -126,11 +139,17 @@ export default function FlashcardsPage() {
                         onClick={() => setView('deck')}
                     >My Deck</button>
                     <button className="btn btn-primary" disabled={saving} onClick={() => setShowCreateModal(true)}>+ New Card</button>
-                    {flashcardProgress.length > 0 && <button className="btn btn-secondary" disabled={saving} onClick={resetDeck}>Reset deck</button>}
+                    {cards.some(card => card.status !== 'new') && <button className="btn btn-secondary" disabled={saving} onClick={resetDeck}>Reset selected deck</button>}
                 </div>
             </div>
             {cardError && <p role="alert" style={{ color: 'var(--color-red)', marginBottom: 'var(--space-md)' }}>{cardError}</p>}
             {dataLoading && <p role="status">Loading your deck…</p>}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-md)', marginBottom: 'var(--space-lg)', alignItems: 'end' }}>
+                <div className="form-group" style={{ minWidth: 230, flex: 1 }}><label className="form-label" htmlFor="flashcard-course">Course or personal deck</label><select id="flashcard-course" className="form-input" value={courseId} onChange={event => { setCourseId(event.target.value); setUnitId(''); }} disabled={saving}><option value="">All my available decks</option><option value="personal">Personal cards</option>{[...decks.courseSubjects.keys()].map(id => <option key={id} value={id}>{decks.courseById.get(id)?.title || decks.courseById.get(id)?.name || 'Course'}</option>)}</select></div>
+                <div className="form-group" style={{ minWidth: 200, flex: 1 }}><label className="form-label" htmlFor="flashcard-unit">Topic</label><select id="flashcard-unit" className="form-input" value={unitId} onChange={event => setUnitId(event.target.value)} disabled={saving || courseId === 'personal'}><option value="">All topics</option>{prepUnits.filter(unit => decks.subjectCourses.has(unit.subjectId) && (!courseId || decks.courseSubjects.get(courseId)?.has(unit.subjectId))).sort((first, second) => Number(first.ord || 0) - Number(second.ord || 0) || first.name.localeCompare(second.name)).map(unit => <option key={unit.id} value={unit.id}>{unit.name}</option>)}</select></div>
+                <Link href="/courses" className="btn btn-outline">Manage courses</Link>
+            </div>
+            {!decks.subjectCourses.size && user.role !== 'admin' && <p style={{ marginBottom: 'var(--space-lg)', color: 'var(--text-secondary)' }}>Enroll in a course to unlock its topic decks. You can create personal cards any time.</p>}
 
             {/* Progress Bar */}
             <div className="flashcard-progress-bar" style={{ maxWidth: '600px', margin: '0 auto var(--space-xl)' }}>
@@ -154,7 +173,7 @@ export default function FlashcardsPage() {
                 dueCards.length > 0 ? (
                     <>
                         {/* Flashcard */}
-                        <div className="flashcard-container" onClick={() => setFlipped(!flipped)}>
+                        <div className="flashcard-container" role="button" tabIndex={0} aria-label={flipped ? 'Show question' : 'Reveal answer'} onClick={() => setFlipped(!flipped)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setFlipped(value => !value); } }}>
                             <div className={`flashcard ${flipped ? 'flipped' : ''}`}>
                                 <div className="flashcard-face flashcard-front">
                                     <div>
@@ -192,11 +211,11 @@ export default function FlashcardsPage() {
                     </>
                 ) : (
                     <div style={{ textAlign: 'center', padding: '60px', background: 'var(--bg-card)', borderRadius: 'var(--radius-xl)', border: '1px solid var(--border-light)' }}>
-                        <p style={{ fontSize: '3rem', marginBottom: 'var(--space-md)' }}>🎉</p>
+                        <p style={{ marginBottom: 'var(--space-md)' }}><ProductIcon name="book" size={40} /></p>
                         <h3>{cards.length ? 'All cards mastered!' : 'No flashcards yet'}</h3>
                         <p style={{ color: 'var(--text-secondary)', marginTop: 'var(--space-sm)' }}>{cards.length ? 'Create new cards or reset your ratings to review again.' : 'Create a personal card to start reviewing.'}</p>
                         {cards.length > 0 && <button className="btn btn-primary" disabled={saving} style={{ marginTop: 'var(--space-lg)' }} onClick={resetDeck}>
-                            Reset All Cards
+                            Reset selected deck
                         </button>}
                     </div>
                 )
@@ -209,6 +228,7 @@ export default function FlashcardsPage() {
                             <div key={card.id} className="note-card" onClick={() => { const index = dueCards.findIndex(item => item.id === card.id); if (index >= 0) { setView('study'); setCurrentIndex(index); setFlipped(false); } }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 'var(--space-sm)' }}>
                                     <span className="badge" style={{ background: st.bg, color: st.color }}>{st.label}</span>
+                                    <small style={{ color: 'var(--text-secondary)' }}>{card.userId ? 'Personal' : decks.courseById.get(cardCourseId(card, decks))?.title || 'Course'}{card.unitId && decks.unitById.get(card.unitId) ? ' · ' + decks.unitById.get(card.unitId).name : ''}</small>
                                 </div>
                                 <h4 style={{ fontSize: '0.95rem' }}>{card.front}</h4>
                                 <p>{card.back}</p>

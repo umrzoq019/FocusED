@@ -91,7 +91,7 @@ function harness({ actor = teacher, enrolled = false, classFeature = true, creat
         requireFeature: async (_auth, feature) => { calls.push({ kind: 'feature', feature }); if (feature === 'access_classrooms' && !classFeature || feature === 'can_create_class' && !createFeature) throw new AuthError('Feature denied.', 403); },
     };
     const route = { exports: {} };
-    vm.runInNewContext(routeCode, { module: route, exports: route.exports, Date, URL, require: name => name === 'next/server' ? { NextResponse } : name.includes('serverAuth') ? authHelpers : name.includes('classroom-sessions') ? sessionsModel : (() => { throw new Error('Unexpected import: ' + name); })() });
+    vm.runInNewContext(routeCode, { module: route, exports: route.exports, Date, URL, require: name => name === 'next/server' ? { NextResponse } : name.includes('serverAuth') ? authHelpers : name.includes('classroom-access') ? { managesClassroom: async () => false } : name.includes('classroom-sessions') ? sessionsModel : (() => { throw new Error('Unexpected import: ' + name); })() });
     const invoke = async (method, body = {}, { token = true, params = {}, malformed = false } = {}) => {
         const url = new URL('http://localhost/api/classroom-sessions'); for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
         const req = new Request(url, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer controlled-verified-token' } : {}) }, ...(method === 'GET' ? {} : { body: malformed ? '{' : JSON.stringify(body) }) });

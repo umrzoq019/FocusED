@@ -22,16 +22,24 @@ export function useCommunityResource(url, { poll = 0, realtime = false } = {}) {
   useEffect(() => {
     if (prior.current !== key) { setData(null); setError(''); prior.current = key; }
     if (!url || authLoading) { setLoading(false); return; }
-    let disposed = false, controller = null, sequence = 0;
+    let disposed = false, controller = null, sequence = 0, inFlight = false, queued = false;
     const load = async (quiet = false) => {
       if (quiet && document.hidden) return;
+      if (quiet && inFlight) { queued = true; return; }
       controller?.abort(); controller = new AbortController(); const generation = ++sequence, requestedRevision = revision.current;
+      inFlight = true;
       if (!quiet) setLoading(true);
       try {
         const result = await communityRequest(url, { authenticated: Boolean(user), signal: controller.signal });
         if (!disposed && current.current === key && generation === sequence && requestedRevision === revision.current) { setData(result); setError(''); }
       } catch (failure) { if (!disposed && current.current === key && generation === sequence && requestedRevision === revision.current && failure.name !== 'AbortError') setError(failure.message); }
-      finally { if (!disposed && current.current === key && generation === sequence && requestedRevision === revision.current) setLoading(false); }
+      finally {
+        if (!disposed && current.current === key && generation === sequence) {
+          inFlight = false;
+          if (requestedRevision === revision.current) setLoading(false);
+          if (queued) { queued = false; load(true); }
+        }
+      }
     };
     load(); const focus = () => load(true); window.addEventListener('focus', focus);
     const timer = poll ? setInterval(() => load(true), poll) : null;
@@ -53,6 +61,7 @@ export function useCommunityResource(url, { poll = 0, realtime = false } = {}) {
       if (current.current !== key) return;
       revision.current++;
       setData(previous => current.current === key ? update(previous) : previous);
+      setLoading(false);
     }, [key]) };
 }
 export function useCommunityAction() {

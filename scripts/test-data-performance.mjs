@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { createScopedReadCache, dataReadDependencies } from '../app/lib/scoped-read-cache.mjs';
 import { isSharedWorkspaceRoute } from '../app/lib/workspace-routes.mjs';
+import * as classroomControls from '../app/lib/classroom-controls.mjs';
 
 const require = createRequire(import.meta.url), swc = require('next/dist/build/swc');
 await swc.loadBindings();
@@ -15,10 +16,11 @@ const flush = async () => { for (let i = 0; i < 12; i++) await new Promise(resol
 const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; };
 const same = (a, b) => a && b && a.length === b.length && a.every((value, index) => Object.is(value, b[index]));
 
-function provider({ path = '/messages', role = 'student' } = {}) {
+function provider({ path = '/messages', role = 'student', messageRows = [] } = {}) {
     let pathname = path, actor = { id: 'performance-fixture', role }, cursor = 0, scheduled = false, disposed = false, value;
     const hooks = [], effects = [], reads = [], channels = [], timers = new Map(), intervals = new Map(), listeners = new Map();
-    let timerId = 0;
+    let timerId = 0, delayWrites = false;
+    const pendingWrites = [];
     const schedule = () => { if (!scheduled && !disposed) { scheduled = true; queueMicrotask(() => { scheduled = false; render(); }); } };
     const react = {
         createContext() { return { Provider: 'provider' }; }, useContext() { throw Error('Not a consumer'); },
@@ -34,9 +36,14 @@ function provider({ path = '/messages', role = 'student' } = {}) {
     const off = (name, fn) => listeners.get(name)?.delete(fn);
     const supabase = {
         from(table) {
-            const request = { table, actor: actor?.id, filters: [] }; reads.push(request);
+            const request = { table, actor: actor?.id, filters: [], operation: 'read' }; reads.push(request);
             const query = { select(columns) { request.columns = columns; return this; }, eq(...args) { request.filters.push(['eq', ...args]); return this; }, in(...args) { request.filters.push(['in', ...args]); return this; }, order() { return this; }, range() { return this; }, limit() { return this; },
-                then(resolve, reject) { return Promise.resolve({ data: table === 'classes' ? [{ id: 'read-only-class', teacher_id: 'fixture-teacher', name: 'Fixture class' }] : [], error: null }).then(resolve, reject); } };
+                insert(values) { request.operation = 'insert'; request.values = values; return this; }, update(values) { request.operation = 'update'; request.values = values; return this; }, delete() { request.operation = 'delete'; return this; },
+                single() { request.single = true; return this; },
+                then(resolve, reject) {
+                    if (request.operation !== 'read' && delayWrites) { const gate = deferred(); pendingWrites.push({ request, resolve: gate.resolve }); return gate.promise.then(resolve, reject); }
+                    return Promise.resolve({ data: table === 'classes' ? [{ id: 'read-only-class', teacher_id: 'fixture-teacher', name: 'Fixture class' }] : table === 'messages' ? messageRows : [], error: null }).then(resolve, reject);
+                } };
             return query;
         },
         channel() { const channel = { handlers: [], on(event, filter, callback) { this.handlers.push({ event, filter, callback }); return this; }, subscribe() { return this; } }; channels.push(channel); return channel; },
@@ -48,12 +55,13 @@ function provider({ path = '/messages', role = 'student' } = {}) {
         window: { addEventListener: on, removeEventListener: off }, document: { visibilityState: 'visible', addEventListener: on, removeEventListener: off },
         setTimeout(fn) { const id = ++timerId; timers.set(id, fn); return id; }, clearTimeout(id) { timers.delete(id); },
         setInterval(fn) { const id = ++timerId; intervals.set(id, fn); return id; }, clearInterval(id) { intervals.delete(id); },
-        require: name => name === 'react' ? react : name === 'react/jsx-runtime' ? { jsx: (_type, props) => props, jsxs: (_type, props) => props } : name.endsWith('/AuthContext') || name === './AuthContext' ? { useAuth: () => ({ user: actor, loading: false }) } : name.endsWith('/supabase') ? { supabase } : name.endsWith('/security') ? { sanitize: text => text } : name === 'next/navigation' ? { usePathname: () => pathname } : name.endsWith('/api-client') ? { apiRequest: () => { throw Error('No business writes'); }, authFetch: async url => { reads.push({ table: 'classroom', url, actor: actor.id }); return { ok: true, json: async () => ({ summatives: [], studentPapers: [] }) }; } } : name.endsWith('/university-journey.mjs') ? { universityJourneyPayload: () => { throw Error('No business writes'); } } : name.endsWith('/workspace-routes.mjs') ? { isSharedWorkspaceRoute } : name.endsWith('/scoped-read-cache.mjs') ? { createScopedReadCache, dataReadDependencies } : (() => { throw Error(name); })(),
+        require: name => name === 'react' ? react : name === 'react/jsx-runtime' ? { jsx: (_type, props) => props, jsxs: (_type, props) => props } : name.endsWith('/AuthContext') || name === './AuthContext' ? { useAuth: () => ({ user: actor, loading: false }) } : name.endsWith('/supabase') ? { supabase } : name.endsWith('/security') ? { sanitize: text => text } : name === 'next/navigation' ? { usePathname: () => pathname } : name.endsWith('/api-client') ? { apiRequest: () => { throw Error('No business writes'); }, authFetch: async url => { reads.push({ table: 'classroom', url, actor: actor.id }); return { ok: true, json: async () => ({ summatives: [], studentPapers: [] }) }; } } : name.endsWith('/university-journey.mjs') ? { universityJourneyPayload: () => { throw Error('No business writes'); } } : name.endsWith('/workspace-routes.mjs') ? { isSharedWorkspaceRoute } : name.endsWith('/classroom-controls.mjs') ? classroomControls : name.endsWith('/scoped-read-cache.mjs') ? { createScopedReadCache, dataReadDependencies } : (() => { throw Error(name); })(),
     });
     function render() { if (disposed) return; cursor = 0; value = module.exports.DataProvider({ children: null }).value; for (const effect of effects.splice(0)) effect(); }
     render();
     return {
         reads, get value() { return value; },
+        delayWrites() { delayWrites = true; }, pendingWrites,
         event(table) { for (const channel of channels.filter(channel => !channel.removed)) for (const handler of channel.handlers) if (handler.filter.table === table) handler.callback({ table }); },
         timers() { for (const [id, fn] of [...timers]) { timers.delete(id); fn(); } },
         poll() { for (const fn of intervals.values()) fn(); },
@@ -153,5 +161,53 @@ test('Explicit Retry and polling still refresh every loaded scope, even when cac
     try { await flush(); const initial = h.reads.length;
         await h.value.refreshAll(); await flush(); assert.equal(h.reads.length, initial * 2);
         h.poll(); await flush(); assert.equal(h.reads.length, initial * 3);
+    } finally { h.destroy(); }
+});
+
+test('Direct-message send, edit and delete update the screen immediately without waiting for a workspace reload', async () => {
+    const h = provider({ messageRows: [{ id: 'owned-message', from_id: 'performance-fixture', to_id: 'recipient', text: 'Original', timestamp: '2026-10-16T00:00:00Z', is_group: false }] });
+    try {
+        await flush(); h.delayWrites(); const before = h.reads.length;
+        const file = { bucket: 'attachments', path: 'performance-fixture/messages/file.pdf', name: 'Working.pdf', size: 15, type: 'application/pdf' };
+        const send = h.value.sendMessage('recipient', 'New message', [file]); await flush();
+        assert.equal(h.value.messages.find(message => message.text === 'New message').pending, true);
+        assert.equal(h.pendingWrites[0].request.values.attachments[0].path, file.path);
+        h.pendingWrites[0].resolve({ data: null, error: null }); await send; await flush();
+        assert.equal(h.value.messages.find(message => message.text === 'New message').pending, false);
+        const edit = h.value.editMessage('owned-message', 'Edited'); await flush();
+        assert.equal(h.value.messages.find(message => message.id === 'owned-message').text, 'Edited');
+        h.pendingWrites[1].resolve({ data: { id: 'owned-message' }, error: null }); await edit; await flush();
+        const remove = h.value.deleteMessage('owned-message'); await flush();
+        assert.equal(h.value.messages.some(message => message.id === 'owned-message'), false);
+        h.pendingWrites[2].resolve({ data: { id: 'owned-message' }, error: null }); await remove; await flush();
+        assert.deepEqual(h.reads.slice(before).map(request => request.operation), ['insert', 'update', 'delete']);
+    } finally { h.destroy(); }
+});
+
+test('Failed direct-message mutations restore only the affected message and preserve retry data', async () => {
+    const h = provider({ messageRows: [{ id: 'owned-message', from_id: 'performance-fixture', to_id: 'recipient', text: 'Original', timestamp: '2026-10-16T00:00:00Z', is_group: false }] });
+    try {
+        await flush(); h.delayWrites();
+        const edit = h.value.editMessage('owned-message', 'Unconfirmed edit'); const failedEdit = assert.rejects(edit, /Network unavailable/); await flush();
+        h.pendingWrites[0].resolve({ error: { message: 'Network unavailable' } }); await failedEdit; await flush();
+        assert.equal(h.value.messages.find(message => message.id === 'owned-message').text, 'Original');
+        const remove = h.value.deleteMessage('owned-message'); const failedDelete = assert.rejects(remove, /Network unavailable/); await flush();
+        h.pendingWrites[1].resolve({ error: { message: 'Network unavailable' } }); await failedDelete; await flush();
+        assert.equal(h.value.messages.some(message => message.id === 'owned-message'), true);
+        const send = h.value.sendMessage('recipient', 'Retry me'); const failedSend = assert.rejects(send, /Network unavailable/); await flush();
+        h.pendingWrites[2].resolve({ error: { message: 'Network unavailable' } }); await failedSend; await flush();
+        assert.equal(h.value.messages.some(message => message.text === 'Retry me'), false);
+        await assert.rejects(h.value.sendMessage('recipient', 'Spoofed', [{ bucket: 'attachments', path: 'another-user/messages/secret.pdf', name: 'Secret.pdf', size: 10 }]), /belong/);
+    } finally { h.destroy(); }
+});
+
+test('A late failed mutation cannot restore private messages into a different account', async () => {
+    const h = provider({ messageRows: [{ id: 'owned-message', from_id: 'performance-fixture', to_id: 'recipient', text: 'Original', timestamp: '2026-10-16T00:00:00Z', is_group: false }] });
+    try {
+        await flush(); h.delayWrites(); const edit = h.value.editMessage('owned-message', 'Late'); const failure = assert.rejects(edit, /Network unavailable/); await flush();
+        h.update({ actor: { id: 'next-account', role: 'student' } }); await flush();
+        h.value.setMessages([]); await flush();
+        h.pendingWrites[0].resolve({ error: { message: 'Network unavailable' } }); await failure; await flush();
+        assert.equal(h.value.messages.length, 0);
     } finally { h.destroy(); }
 });

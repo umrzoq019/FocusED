@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { canManageClassroom } from '../app/lib/classroom-controls.mjs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { courseHref, courseLocation, orderedCourseLessons, nextIncompleteLesson, resolveCourseLocation, dashboardCourses, dashboardAssignments } from '../app/lib/learning-navigation.mjs';
@@ -85,10 +86,10 @@ async function summaryRoute(role='student') {
         {id:'other-paper',summative_id:'exam',class_id:'class-a',student_id:'other',uploaded_at:'2026-10-13',files:[{path:'private-other/path.pdf'}],mark:97},
     ];
     const selections=[];
-    const query=table=>({select(columns){selections.push({table,columns});return this;},in(){return this;},then(resolve){return Promise.resolve({data:table==='classes'?[{id:'class-a',teacher_id:'teacher'}]:table==='summatives'?exams:papers,error:null}).then(resolve);}});
+    const query=table=>({select(columns){selections.push({table,columns});return this;},in(){return this;},then(resolve){return Promise.resolve({data:table==='classes'?[{id:'class-a',teacher_id:'teacher'}]:table==='class_teachers'?[]:table==='summatives'?exams:papers,error:null}).then(resolve);}});
     const auth={profile:{id:role==='teacher'?'teacher':'learner',role},supabase:{from:query},admin:{from:query}};
     const module={exports:{}};
-    vm.runInNewContext(code,{module,exports:module.exports,URL,Date,Set,require:name=>name==='next/server'?{NextResponse:{json:(body,options)=>({body,...options})}}:name.endsWith('serverAuth')?{requireAuth:async()=>auth,authErrorResponse:()=>({status:401})}:{isPaperSubmitted,canViewExamResults,reviewedPaperProjection}});
+    vm.runInNewContext(code,{module,exports:module.exports,URL,Date,Set,require:name=>name==='next/server'?{NextResponse:{json:(body,options)=>({body,...options})}}:name.endsWith('serverAuth')?{requireAuth:async()=>auth,authErrorResponse:()=>({status:401})}:name.endsWith('classroom-controls.mjs')?{canManageClassroom}:{isPaperSubmitted,canViewExamResults,reviewedPaperProjection}});
     return {response:await module.exports.GET({url:'http://localhost/api/classroom-data?summary=1'}),selections};
 }
 test('Actual classroom summary identifies written submissions while withholding file paths and unreleased grades', async () => {

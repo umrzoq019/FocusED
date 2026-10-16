@@ -55,7 +55,7 @@ begin
     ('prep_flashcards','user_id'),('flashcard_progress','user_id'),('bin','owner_id'),
     ('contact_requests','user_id'),('community_requests','requester_id'),
     ('community_memberships','user_id'),('community_group_members','user_id'),
-    ('community_publishers','user_id'),('community_profiles','user_id'),('applicant_workspaces','user_id')
+    ('community_publishers','user_id'),('community_profiles','user_id'),('applicant_workspaces','user_id'),('conversation_preferences','user_id')
   ) as scope(table_name,column_name) loop
     if pg_catalog.to_regclass('public.'||item.table_name) is not null then
       execute pg_catalog.format('delete from public.%I where %I = %L',item.table_name,item.column_name,request.profile_id);
@@ -66,6 +66,9 @@ begin
   -- Older shared records store a display-name snapshot as well as an author ID.
   -- Clear only this member's snapshots, retaining classmates' contributions.
   update public.classes set teacher_name='Deleted user' where teacher_id=request.profile_id;
+  if pg_catalog.to_regclass('public.class_teachers') is not null then
+    execute 'update public.class_teachers set name=$1 where user_id=$2' using 'Deleted user',request.profile_id;
+  end if;
   update public.class_students set name='Deleted user' where user_id=request.profile_id;
   update public.community_groups set owner_name='Deleted user' where owner_id=request.profile_id;
   update public.post_comments set author_name='Deleted user' where author_id=request.profile_id;

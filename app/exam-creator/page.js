@@ -13,6 +13,7 @@ import dynamic from 'next/dynamic';
 import styles from './creator.module.css';
 import ExamScopePicker from '../components/ExamScopePicker';
 import { examBlueprintRequest } from '../lib/exam-blueprint.mjs';
+import { canManageClassroom } from '../lib/classroom-controls.mjs';
 const ExamChecker = dynamic(() => import('../components/ExamChecker'), { loading: () => <p>Loading paper checker…</p> });
 
 const TYPES = { short: 'Short answer', mcq: 'Multiple choice', structured: 'Structured', essay: 'Essay' };
@@ -120,8 +121,8 @@ export default function ExamCreatorPage() {
     };
     const selectQuestion = i => { setIndex(i); requestAnimationFrame(() => questionHeading.current?.focus()); };
     const q = result?.questions?.[index], scheme = result?.markScheme?.[index];
-    const teacher = user?.role === 'teacher' || user?.role === 'admin';
-    const classes = getMyClasses().filter(c => user?.role === 'admin' || c.teacherId === user?.id);
+    const classes = getMyClasses().filter(c => canManageClassroom(c, user));
+    const teacher = user?.role === 'teacher' || user?.role === 'admin' || classes.length > 0;
     const savedExams = (exams || []).filter(exam => `${exam.title} ${exam.subject || ''} ${exam.curriculum || exam.metadata?.curriculum || ''}`.toLowerCase().includes(search.trim().toLowerCase()));
     const button = (text, onClick, disabled = false, primary = false) => <button type="button" className={`btn ${primary ? 'btn-primary' : 'btn-secondary'}`} onClick={event => { if (actorRef.current === actor) return onClick(event); }} disabled={disabled}>{text}</button>;
 
