@@ -127,11 +127,25 @@ async function nativeBrowser() {
     let runtimeErrors = 0;
     page.on('pageerror', () => { runtimeErrors++; });
     page.setDefaultTimeout(30000);
-    await page.goto(`${baseUrl}/login?redirect=/university`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${baseUrl}/login?next=/university`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => ['#login-identifier','#login-password','form button[type="submit"]'].every(selector => { const node = document.querySelector(selector); return node && Object.keys(node).some(key => key.startsWith('__reactProps')); }));
     await page.locator('#login-identifier').fill(fixture.username);
     await page.locator('#login-password').fill(fixture.password);
+    if (await page.locator('#login-identifier').inputValue() !== fixture.username || await page.locator('#login-password').inputValue() !== fixture.password) throw new Error('The hydrated sign-in inputs did not retain the disposable fixture values.');
+    const loginResponse = page.waitForResponse(response => response.url().endsWith('/api/auth/login') && response.request().method() === 'POST');
     await page.locator('form button[type="submit"]').click();
-    await page.waitForURL(url => !url.pathname.startsWith('/login'), { timeout: 45000 });
+    const response = await loginResponse;
+    const loginBody = await response.json().catch(() => ({}));
+    report.login = { status: response.status(), nativeSessionReturned: Boolean(loginBody.session?.access_token), error: typeof loginBody.error === 'string' ? loginBody.error.slice(0,200) : '' };
+    if (!response.ok()) throw new Error(`Disposable university sign-in returned HTTP ${response.status()}: ${report.login.error || 'No safe error text was returned.'}`);
+    try { await page.waitForURL(url => !url.pathname.startsWith('/login'), { timeout: 45000 }); }
+    catch {
+        report.login.path = new URL(page.url()).pathname;
+        report.login.visibleError = (await page.locator('.form-error').allTextContents()).join(' ').slice(0,200);
+        await page.screenshot({ path: '.codex-temp/university-login-diagnostic.png' });
+        report.screenshots.push('.codex-temp/university-login-diagnostic.png');
+        throw new Error('The disposable university sign-in returned a response but did not leave the sign-in page.');
+    }
     await page.goto(`${baseUrl}/university`, { waitUntil: 'domcontentloaded' });
     const heading = page.getByRole('heading', { name: 'Find a university that fits you', exact: true });
     await heading.waitFor();
@@ -141,7 +155,7 @@ async function nativeBrowser() {
     const liveUniversities = await checked(admin.from('universities').select('id,name,description,requirements,tuition,scholarship').limit(1000));
     const liveFacts = await checked(admin.from('university_facts').select('*').eq('published', true).order('verified_at', { ascending: false }).limit(1000));
     const rankingKey = JSON.stringify(['QS World University Rankings', '2027']);
-    await catalog.getByLabel('Ranking provider and edition', { exact: true }).selectOption(rankingKey);
+    await catalog.getByRole('combobox', { name: /^Ranking provider and edition/ }).selectOption(rankingKey);
     const expectedNames = () => liveUniversities.map(row => ({ ...row, rank: liveFacts.find(fact => fact.university_id === row.id && fact.metric === 'ranking' && JSON.stringify([fact.provider,fact.period]) === rankingKey)?.numeric_value ?? Infinity })).sort((left,right) => left.rank - right.rank || left.name.localeCompare(right.name)).map(row => row.name);
     await test('Native desktop ranking order uses the selected provider and edition', async () => {
         assert.deepEqual(await cards().locator('h3').allTextContents(), expectedNames());
@@ -149,7 +163,7 @@ async function nativeBrowser() {
         assert.ok((await cards().first().innerText()).includes('QS World University Rankings · 2027'));
     });
     await test('Name sorting works independently of institutional ranking', async () => {
-        await catalog.getByLabel('Sort by', { exact: true }).selectOption('name');
+        await catalog.getByRole('combobox', { name: /^Sort by/ }).selectOption('name');
         assert.deepEqual(await cards().locator('h3').allTextContents(), liveUniversities.map(row => row.name).sort((left,right) => left.localeCompare(right)));
     });
     const target = liveUniversities.find(row => row.id === 'uni_imperial');
