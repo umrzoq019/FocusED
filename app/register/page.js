@@ -8,7 +8,7 @@ import AppearanceControls from '../components/AppearanceControls';
 import Logo from '../components/Logo';
 import { ProductIcon } from '../components/AppIcons';
 import { useLanguage } from '../contexts/LanguageContext';
-import { authCopy } from '../locales/auth.mjs';
+import { authCopy, signupEmailNotice } from '../locales/auth.mjs';
 
 export default function RegisterPage() {
   const { register, isAuthenticated } = useAuth();
@@ -21,7 +21,6 @@ export default function RegisterPage() {
   const [errors, setErrors] = useState({});
   const [globalError, setGlobalError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [confirmation, setConfirmation] = useState('');
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -50,8 +49,7 @@ export default function RegisterPage() {
     setGlobalError('');
     const result = await register({ ...form, role });
     if (result.success) {
-      if (result.requiresConfirmation) setConfirmation(result.message);
-      else router.push('/courses');
+      router.push('/courses');
     } else {
       setGlobalError(result.error);
     }
@@ -154,8 +152,8 @@ export default function RegisterPage() {
               {errors.confirmPassword && <span className="form-error"><ProductIcon name="warning" size={14} /> {errors.confirmPassword}</span>}
             </div>
 
-            {confirmation && <p role="status">{confirmation} <Link href="/login">Sign in</Link></p>}
-            <button type="submit" className="btn btn-primary btn-lg w-full" disabled={busy || !!confirmation}>{busy ? ui.auth.working : ui.auth.signUp}</button>
+            <p style={{ fontSize: '.85rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>{signupEmailNotice[language] || signupEmailNotice.en}</p>
+            <button type="submit" className="btn btn-primary btn-lg w-full" disabled={busy}>{busy ? ui.auth.working : ui.auth.signUp}</button>
 
             <p className="auth-switch">
               {ui.auth.haveAccount} <Link href="/login">{ui.auth.signIn}</Link>

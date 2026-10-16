@@ -10,6 +10,8 @@ export function validateDraftExam(exam) {
     if (String(exam.title).length > 200) throw new Error('Keep the title within 200 characters.');
     try {
         const checked = normalizeExam(exam);
+        const requested = exam.metadata?.requestedTotalMarks;
+        if (requested != null && (!Number.isInteger(Number(requested)) || Number(requested) < 1 || Number(requested) > 3000 || checked.totalMarks !== Number(requested))) throw new Error(`Allocate exactly ${requested} marks before saving. Your questions currently total ${checked.totalMarks}.`);
         for (const scheme of checked.markScheme) {
             if (!scheme.markAllocation.trim()) throw new Error(`Question ${scheme.questionId}: explain how each mark is awarded.`);
             const question = checked.questions.find(q => q.id === scheme.questionId);

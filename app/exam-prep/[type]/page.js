@@ -44,6 +44,65 @@ const COPY = {
     },
 };
 
+const STUDY_COPY = {
+    en: { lessons: 'Lessons in this unit', lesson: 'Lesson', previous: 'Previous lesson', next: 'Next lesson', guide: 'Syllabus and study guide', sources: 'Reference sources', choose: 'Choose a lesson', sequence: 'Read the lesson, work through its examples, then try the topic questions.', tools: 'Practise this unit' },
+    uz: { lessons: 'Bo‘lim darslari', lesson: 'Dars', previous: 'Oldingi dars', next: 'Keyingi dars', guide: 'Dastur va o‘rganish yo‘riqnomasi', sources: 'Qo‘shimcha manbalar', choose: 'Darsni tanlang', sequence: 'Darsni o‘qing, misollarni yeching, keyin mavzu savollarini ishlang.', tools: 'Bo‘limni mashq qilish' },
+    ru: { lessons: 'Уроки раздела', lesson: 'Урок', previous: 'Предыдущий урок', next: 'Следующий урок', guide: 'Программа и порядок изучения', sources: 'Дополнительные источники', choose: 'Выберите урок', sequence: 'Прочитайте урок, разберите примеры, затем решите вопросы по теме.', tools: 'Практика раздела' },
+    ko: { lessons: '이 단원의 수업', lesson: '수업', previous: '이전 수업', next: '다음 수업', guide: '교육과정 및 학습 안내', sources: '참고 자료', choose: '수업 선택', sequence: '수업을 읽고 예제를 풀어 본 뒤 주제별 문제에 도전하세요.', tools: '이 단원 연습' },
+    zh: { lessons: '本单元课程', lesson: '课程', previous: '上一课', next: '下一课', guide: '大纲与学习指南', sources: '参考资料', choose: '选择课程', sequence: '阅读课程，独立完成例题，然后练习本主题的题目。', tools: '练习本单元' },
+};
+
+function studyMaterials(materials) {
+    const lessons = [], guides = [], sources = [];
+    for (const material of materials) {
+        const value = material.url || material.content;
+        if (typeof value === 'string' && /^https?:\/\//i.test(value)) sources.push({ ...material, href: value });
+        else if (/^\s*start here:\s*syllabus/i.test(material.title || '')) guides.push(material);
+        else lessons.push(material);
+    }
+    return { lessons, guides, sources };
+}
+
+function StudyMaterials({ materials, questions, flashcards, flashcardsRequireSignIn, flashcardsSignInHref, actor, unitId, copy, language, onPractice, onCards }) {
+    const labels = STUDY_COPY[language] || STUDY_COPY.en;
+    const { lessons, guides, sources } = studyMaterials(materials);
+    const readable = [...lessons, ...guides];
+    const sessionKey = `${actor}:${unitId}`;
+    const [selection, setSelection] = useState({ sessionKey, id: null });
+    const activeSession = useRef(sessionKey), headingRef = useRef(null), focusRequested = useRef(false);
+    activeSession.current = sessionKey;
+    const selected = readable.find(item => selection.sessionKey === sessionKey && item.id === selection.id) || readable[0];
+    const index = lessons.findIndex(item => item.id === selected?.id);
+    const choose = id => {
+        if (activeSession.current !== sessionKey) return;
+        focusRequested.current = true;
+        setSelection({ sessionKey, id });
+    };
+    useEffect(() => {
+        if (!focusRequested.current) return;
+        focusRequested.current = false;
+        headingRef.current?.focus({ preventScroll: true });
+        headingRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }, [selected?.id, sessionKey]);
+    return <div className={styles.studyLayout}>
+        <aside className={styles.studyNavigation} aria-label={labels.lessons}>
+            <div className={styles.lessonListHeading}><h2>{labels.lessons}</h2><span>{lessons.length}</span></div>
+            <nav aria-label={labels.choose}><ol className={styles.lessonList}>{lessons.map((material, position) => <li key={material.id}><button type="button" aria-current={selected?.id === material.id ? 'step' : undefined} onClick={() => choose(material.id)}><span aria-hidden="true">{position + 1}</span><span>{material.title}</span></button></li>)}</ol></nav>
+            {!!guides.length && <div className={styles.guideLinks}><span>{labels.guide}</span>{guides.map(material => <button type="button" key={material.id} aria-current={selected?.id === material.id ? 'page' : undefined} onClick={() => choose(material.id)}>{material.title}</button>)}</div>}
+            <section className={styles.studyTools} aria-label={labels.tools}><h3>{labels.tools}</h3><button type="button" disabled={!questions.length} onClick={onPractice}><ProductIcon name="edit" size={18}/><span>{copy.practice}</span><small>{questions.length} {copy.questionCount}</small><span aria-hidden="true">→</span></button>{flashcardsRequireSignIn ? <Link href={flashcardsSignInHref}><ProductIcon name="book" size={18}/><span>{copy.cardsSignInAction}</span><span aria-hidden="true">→</span></Link> : <button type="button" disabled={!flashcards.length} onClick={onCards}><ProductIcon name="book" size={18}/><span>{copy.cards}</span><small>{flashcards.length} {copy.cardCount}</small><span aria-hidden="true">→</span></button>}</section>
+            {!!sources.length && <details className={styles.sourceLinks}><summary>{labels.sources} <span>{sources.length}</span></summary><ul>{sources.map(material => <li key={material.id}><a href={material.href} target="_blank" rel="noopener noreferrer">{material.title}<span aria-hidden="true"> ↗</span></a></li>)}</ul></details>}
+            {flashcardsRequireSignIn && <p className={styles.sourceLinks}>{copy.cardsSignInHint}</p>}
+        </aside>
+        <section className={styles.lessonWorkspace} aria-label={copy.study}>
+            {!selected ? <p className={styles.empty}>{copy.noMaterials}</p> : <>
+                <header className={styles.lessonHeader}><span className={styles.eyebrow}>{index >= 0 ? `${labels.lesson} ${index + 1} ${copy.of} ${lessons.length}` : labels.guide}</span><h2 ref={headingRef} tabIndex={-1}>{selected.title}</h2><p>{labels.sequence}</p></header>
+                <LessonReader key={`${sessionKey}:${selected.id}`} content={selected.content || selected.url || copy.emptyMaterial} title={selected.title} sessionKey={sessionKey}/>
+                <footer className={styles.lessonFooter}><button type="button" className="btn btn-outline" disabled={index <= 0} onClick={() => choose(lessons[index - 1].id)}>← {labels.previous}</button>{index >= 0 && index < lessons.length - 1 ? <button type="button" className="btn btn-primary" onClick={() => choose(lessons[index + 1].id)}>{labels.next} →</button> : <button type="button" className="btn btn-primary" disabled={!questions.length} onClick={onPractice}>{copy.startPractice} →</button>}</footer>
+            </>}
+        </section>
+    </div>;
+}
+
 function bankRevision(questions) {
     // Revision changes invalidate draft review flags when an administrator edits the bank.
     const source = JSON.stringify(questions.map(question => [question.id, question.question, question.answer]));
@@ -207,7 +266,6 @@ export default function ExamTypePage() {
     const filteredUnits = units.filter(item=>item.name.toLocaleLowerCase().includes(unitSearch.trim().toLocaleLowerCase()));
     const paperCount = papersForScope(officialPaperCatalog,{examType:examTypeKey,subjectId:selectedSubjectId,unitId:selectedUnitId}).length;
     const card = flashcards[Math.min(flashcardIndex, Math.max(0, flashcards.length - 1))];
-    const resourceURL = value => typeof value === 'string' && /^https?:\/\//i.test(value) ? value : null;
     const backToUnits = () => { setSelectedUnitId(null); setViewMode('dashboard'); };
     if (loading && !prepSubjects.length) return <div className={styles.page} role="status">{copy.loading}</div>;
     if (!examTypeKey) return <div className={styles.page}><h1>{copy.notFound}</h1><Link href="/exam-prep" className="btn btn-primary">← {copy.backPrep}</Link></div>;
@@ -234,13 +292,7 @@ export default function ExamTypePage() {
             <div className={styles.unitToolbar}><button type="button" className={styles.textButton} onClick={backToUnits}>← {copy.backUnits}</button><div className={styles.modeTabs} role="group" aria-label={copy.unitOverview}>{[['dashboard', copy.study], ['questions', copy.practice], ['flashcards', copy.cards], ...(paperCount>0?[['papers',copy.papers]]:[])].map(([mode, label]) => <button type="button" key={mode} disabled={mode!=='papers'&&unitContent.loading} aria-pressed={viewMode === mode} onClick={() => setViewMode(mode)}>{label}</button>)}</div></div>
             {viewMode==='papers' && <OfficialPapersPanel examType={examTypeKey} subjectId={selectedSubjectId} unitId={selectedUnitId} language={language}/>}
             <div hidden={viewMode==='papers'}>{unitContent.loading ? <div className={styles.empty} role="status">{copy.loadingUnit}</div> : unitContent.error ? <div className={styles.error} role="alert"><h2>{copy.errorTitle}</h2><p>{unitContent.error}</p><button type="button" className="btn btn-outline" onClick={unitContent.retry}>{copy.retry}</button></div> : <>
-                {viewMode === 'dashboard' && <div className={styles.studyLayout}>
-                    <section className={styles.materialPanel}><div className={styles.sectionHeading}><h2>{copy.resources}</h2><span>{materials.length} {copy.resourceCount}</span></div>{!materials.length && <p className={styles.empty}>{copy.noMaterials}</p>}{materials.map(material => <article key={material.id} className={styles.material}>
-                        <h3>{material.title}</h3><small>{material.type}</small>
-                        {resourceURL(material.url || material.content) ? <a className={styles.resourceLink} href={resourceURL(material.url || material.content)} target="_blank" rel="noopener noreferrer">{copy.open} ↗</a> : <details><summary>{copy.read}</summary><div className={styles.materialText}><LessonReader content={material.content || material.url || copy.emptyMaterial} title={material.title} sessionKey={actor}/></div></details>}
-                    </article>)}</section>
-                    <aside className={styles.practicePanel}><span className={styles.eyebrow}>{copy.practice}</span><h2>{copy.startPractice}</h2><p>{copy.practiceIntro}</p><span>{questions.length} {copy.questionCount}</span><button type="button" className="btn btn-primary" disabled={!questions.length} onClick={() => setViewMode('questions')}>{copy.resumePractice} →</button><div className={styles.flashcardShortcut}><strong>{copy.cards}</strong>{flashcardsRequireSignIn ? <><p>{copy.cardsSignInHint}</p><Link className="btn btn-outline" href={flashcardsSignInHref}>{copy.cardsSignInAction}</Link></> : <><span>{flashcards.length} {copy.cardCount}</span><button type="button" className="btn btn-outline" disabled={!flashcards.length} onClick={() => setViewMode('flashcards')}>{copy.cards} →</button></>}</div></aside>
-                </div>}
+                {viewMode === 'dashboard' && <StudyMaterials key={`${actor}:${selectedUnitId}`} materials={materials} questions={questions} flashcards={flashcards} flashcardsRequireSignIn={flashcardsRequireSignIn} flashcardsSignInHref={flashcardsSignInHref} actor={actor} unitId={selectedUnitId} copy={copy} language={language} onPractice={() => setViewMode('questions')} onCards={() => setViewMode('flashcards')}/>}
                 <div hidden={viewMode !== 'questions'}><PracticeQuestions key={`${actor}:${selectedUnitId}`} questions={questions} unitId={selectedUnitId} actor={actor} copy={copy} active={viewMode === 'questions'} onStudy={() => setViewMode('dashboard')} /></div>
                 {viewMode === 'flashcards' && (flashcardsRequireSignIn ? <section className={styles.empty} aria-label={copy.cards}><h2>{copy.cards}</h2><p>{copy.cardsSignInHint}</p><Link className="btn btn-primary" href={flashcardsSignInHref}>{copy.cardsSignInAction}</Link></section> : !card ? <p className={styles.empty}>{copy.noCards}</p> : <section className={styles.flashcardWorkspace} aria-label={copy.cards}>
                     <div className={styles.questionMeta}><span>{copy.cards}</span><span>{flashcardIndex + 1} {copy.of} {flashcards.length}</span></div><button type="button" className={styles.flashcard} aria-label={copy.flip} onClick={() => setFlashcardFlipped(value => !value)}><small>{flashcardFlipped ? copy.back : copy.front}</small><span>{flashcardFlipped ? card.back : card.front}</span><small>{copy.flipHint}</small></button><div className={styles.questionFooter}><button type="button" className="btn btn-outline" disabled={flashcardIndex === 0} onClick={() => { setFlashcardIndex(index => index - 1); setFlashcardFlipped(false); }}>← {copy.previousCard}</button><button type="button" className="btn btn-primary" disabled={flashcardIndex >= flashcards.length - 1} onClick={() => { setFlashcardIndex(index => index + 1); setFlashcardFlipped(false); }}>{copy.nextCard} →</button></div>

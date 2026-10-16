@@ -3,6 +3,7 @@ import { ProductIcon } from '../components/AppIcons';
 import ParentAccessRequests from '../components/ParentAccessRequests';
 import ProfileCommunity from '../components/ProfileCommunity';
 import AppearanceControls from '../components/AppearanceControls';
+import DeleteAccountPanel from '../components/DeleteAccountPanel';
 import { useAuth } from '../contexts/AuthContext';
 import { useData } from '../contexts/DataContext';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -287,6 +288,7 @@ export default function ProfilePage() {
                     </div>
                 </div>
                 <ParentAccessRequests />
+                <DeleteAccountPanel />
             </div>
         </div>
     );

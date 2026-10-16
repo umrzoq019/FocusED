@@ -43,6 +43,8 @@ The APK is 3,772,763 bytes, SHA-256 `1f021912ce867b878c3cbe162a1514e9884e37aeaf0
 
 All four tracked disposable example accounts and their native Auth identities have been removed. The after-cleanup audit preserves all six original members, finds zero QA identities/credential files, zero owned records across 43 checked scopes and zero objects across nine storage buckets. Production provider configuration and administrator edits are retained.
 
-Source, both videos and the three desktop previews are backed up in private draft GitHub release 413848387. Final Android assets and the latest source archive will be appended with their verification manifest. The repository remains private.
+The Android download and first Computer Science chapter are live at source `40d4775dff5c7b04f92377cfeae17f003c28fb24`, deployment `dpl_57rXt2tBXGVWs332xsn5yRdci9WQ`. Five final public browser checks passed with no runtime/HTTP errors or business writes. The public APK body matches the verified signature-build file's SHA-256 exactly.
+
+Private published prerelease [delivery-2026-10-15](https://github.com/umrzoq019/codex-FocusED/releases/tag/delivery-2026-10-15), release 413914452, contains ten verified assets: the three desktop previews, signed APK/AAB, both MP4s, the pinned source-40 archive, a delivery manifest and checksums. The earlier private draft remains as historical backup. The repository remains private. Later web changes are pushed to main; this release's source archive remains pinned to its verified historical commit.
 
 One free external marketing submission was completed at Startup Collections; its form confirmed receipt. It is **pending review**, not an accepted public listing. See [the submission receipt](launch/submission-receipt.md). No social account was connected, no social post is claimed, and no paid queue upgrade or advertisement was purchased.

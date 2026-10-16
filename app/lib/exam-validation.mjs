@@ -44,7 +44,7 @@ export function normalizeExam(data, { expectedCount, questionType = 'mixed' } = 
         if (parts && (new Set(parts.map(p => p.label)).size !== parts.length || parts.reduce((sum, p) => sum + p.marks, 0) !== marks)) throw new ExamValidationError('Question parts do not match their total marks or contain repeated labels. Please try again.', 502);
         const options = type === 'mcq' && Array.isArray(q.options) ? q.options.map(option => String(option).trim()) : null;
         if (type === 'mcq' && (!options || options.length < 2 || options.length > 5 || options.some(option => !option || option.length > 5000) || new Set(options.map(option => option.toLowerCase())).size !== options.length)) throw new ExamValidationError('AI returned incomplete multiple-choice options. Please try again.', 502);
-        return { id: index + 1, type, text: String(q.text), parts, options, marks, topic: String(q.topic || 'General') };
+        return { id: index + 1, type, text: String(q.text), parts, options, marks, topic: String(q.topic || 'General'), ...(typeof q.sourceChapterId === 'string' && typeof q.sourceLessonId === 'string' && typeof q.sourceQuote === 'string' ? { sourceChapterId: q.sourceChapterId, sourceLessonId: q.sourceLessonId, sourceQuote: q.sourceQuote } : {}) };
     });
     if (!Array.isArray(data.markScheme) || data.markScheme.length !== questions.length) throw new ExamValidationError('AI returned an incomplete mark scheme. Please try again.', 502);
     if (new Set(data.markScheme.map(scheme => String(scheme.questionId))).size !== questions.length) throw new ExamValidationError('AI returned duplicate marking identifiers. Please try again.', 502);

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { orderedStudyMaterials } from './study-materials.mjs';
 
 // Load original teaching only for the unit being read, with native RLS and
 // cancellation when navigation or identity changes.
@@ -24,7 +25,7 @@ export function usePrepUnit(unitId) {
             const failure = results.find(result => result.error);
             if (failure) throw new Error('This unit could not be loaded. Retry to retrieve its lessons and practice.');
             const camel = row => Object.fromEntries(Object.entries(row).map(([name,value]) => [name.replace(/_([a-z])/g, (_,letter) => letter.toUpperCase()),value]));
-            setState({ key, materials: results[0].data.map(camel), questions: results[1].data.map(camel), flashcards: actor === 'guest' ? [] : results[2].data.map(camel), loading: false, error: '' });
+            setState({ key, materials: orderedStudyMaterials(results[0].data.map(camel)), questions: results[1].data.map(camel), flashcards: actor === 'guest' ? [] : results[2].data.map(camel), loading: false, error: '' });
         }).catch(error => { if (!controller.signal.aborted) setState({ key, materials: [], questions: [], flashcards: [], loading: false, error: error.message }); });
         return () => controller.abort();
     }, [key, unitId, revision]);

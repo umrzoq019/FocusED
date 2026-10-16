@@ -132,7 +132,7 @@ export function DataProvider({ children }) {
                 const rows = [];
                 let offset = 0;
                 do {
-                    const columns = table === 'course_lectures' ? 'id,subtopic_id,title,video_url,ord,created_at' : table === 'prep_materials' ? 'id,unit_id,title,type,created_at' : '*';
+                    const columns = table === 'course_lectures' ? 'id,subtopic_id,title,video_url,ord,created_at' : table === 'prep_materials' ? 'id,unit_id,title,type,sort_order,created_at' : '*';
                     let query = build(supabase.from(table).select(columns));
                     if (!bounded) query = query.order(table === 'flashcard_progress' ? 'flashcard_id' : table === 'system_settings' ? 'key' : table === 'uni_journeys' || table === 'user_courses' || table === 'user_credits' ? 'user_id' : 'id').range(offset, offset + 499);
                     const { data, error } = await query;

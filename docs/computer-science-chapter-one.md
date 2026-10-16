@@ -17,4 +17,4 @@ node scripts/seed-international-prep.mjs --computer-science --check-cloud
 node scripts/seed-international-prep.mjs --computer-science --apply
 ```
 
-Offline validation and reader checks passed. Record the actual cloud publication and production checks below only after they complete.
+Offline validation, arithmetic and reader checks passed. Guarded publication and readback verified one subject, three units, eight resources, 24 question sets, 15 flashcards, one course, three chapters and six lecture records (the syllabus guide plus five teaching lessons), with no missing records. All original fourteen courses and 86 units remain. Source `40d4775dff5c7b04f92377cfeae17f003c28fb24` was deployed as `dpl_57rXt2tBXGVWs332xsn5yRdci9WQ`. Five native public browser checks passed, including all three units' cloud-backed lessons, mobile practice and the verified Android download. The later study-navigation release changes the reading controls, preserving this teaching content.

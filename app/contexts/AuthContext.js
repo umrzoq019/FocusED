@@ -196,18 +196,12 @@ export function AuthProvider({ children }) {
     if (!['student', 'teacher', 'parent'].includes(role)) return { success: false, error: 'Select a valid account type.' };
     const intent = ++authIntent.current;
     try {
-      const { data, error } = await supabase.auth.signUp({ email: values.email, password, options: { emailRedirectTo: window.location.origin + '/login', data: { first_name: values.firstName, surname: values.surname, username: values.username, requested_role: role } } });
+      const response = await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(values) });
+      const result = await response.json();
       if (!mounted.current || intent !== authIntent.current) throw sessionChanged();
-      if (error) return { success: false, error: error.message.includes('Database') ? 'That email or username may already be registered. Try signing in or choose another username.' : error.message };
-      if (!data.session) return { success: true, requiresConfirmation: true, message: 'Check your email to confirm your account, then sign in.' };
-      if (!data.user) throw new Error('Your account session is unavailable. Please sign in again.');
-      logoutPending.current = false;
-      const generation = authGeneration.current;
-      const profile = await loadProfile(data.user, generation);
-      requireCurrentAuth(generation, data.user.id);
-      if (intent !== authIntent.current) throw sessionChanged();
-      setLoading(false);
-      return { success: true, user: profile };
+      if (!response.ok) return { success: false, error: result.error || 'Registration could not be completed. Please retry.' };
+      const signedIn = await login(values.email, password);
+      return signedIn.success ? signedIn : { success: false, error: 'Your account was created. Automatic sign-in could not finish; sign in with your email and password.' };
     } catch (error) { return { success: false, error: error.code === 'AUTH_CHANGED' ? error.message : 'Registration could not be completed. Please try again.' }; }
   };
 
@@ -253,6 +247,14 @@ export function AuthProvider({ children }) {
       return { success: true, user: profile };
     } catch (error) { return { success: false, error: error.message }; }
   };
+  const deleteAccount = async (password, confirmation) => {
+    const intent = ++authIntent.current;
+    const result = await authorizedRequest('/api/auth/account', { method: 'DELETE', body: JSON.stringify({ password, confirmation }) });
+    if (result.success && mounted.current && intent === authIntent.current) {
+      await logout().catch(() => {});
+    }
+    return result;
+  };
   const updateUser = async updates => {
     const result = await authorizedRequest('/api/auth/profile', { method: 'PATCH', body: JSON.stringify(updates) });
     if (result.success) await refreshUser();
@@ -284,7 +286,7 @@ export function AuthProvider({ children }) {
     if (result.success) await refreshUser();
     return result;
   };
-  return <AuthContext.Provider value={{ user, users, loading, authError, register, login, logout, updateUser, refreshUser, isAuthenticated: !!user, getAllUsers: () => users, adminUpdateUser, adminDeleteUser, awardFocusPoints }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, users, loading, authError, register, login, logout, updateUser, refreshUser, deleteAccount, isAuthenticated: !!user, getAllUsers: () => users, adminUpdateUser, adminDeleteUser, awardFocusPoints }}>{children}</AuthContext.Provider>;
 }
 export function useAuth() {
   const context = useContext(AuthContext);

@@ -5,3 +5,10 @@ export const authCopy = {
  ko: {welcome:'FocusED에 다시 오신 것을 환영합니다',choose:'역할을 선택하세요',student:'학생',teacher:'선생님',parent:'보호자',studentHelp:'공부하고 시험을 준비하며 교실에 참여하세요',teacherHelp:'수업과 평가를 관리하고 답안을 검토하세요',parentHelp:'자녀의 동의를 받아 학습 진도를 확인하세요',continue:'계속',change:'역할 변경',identifier:'사용자 이름 또는 이메일',confirm:'비밀번호 확인',phonePending:'전화번호 로그인은 SMS 제공업체 설정을 기다리고 있습니다. 지금은 이메일과 비밀번호를 사용하세요.',googlePending:'Google 로그인 설정을 기다리고 있습니다.',options:'다른 로그인 방법',checking:'로그인 방법을 확인하는 중…',retry:'다시 시도'},
  zh: {welcome:'欢迎回到 FocusED',choose:'选择你的角色',student:'学生',teacher:'老师',parent:'家长',studentHelp:'学习、备考并加入课堂',teacherHelp:'管理课堂与评估，检查学生作业',parentHelp:'获得孩子同意后查看学习进度',continue:'继续',change:'更改角色',identifier:'用户名或电子邮箱',confirm:'确认密码',phonePending:'电话登录正在等待配置短信服务。请先使用邮箱和密码。',googlePending:'Google 登录正在等待配置。',options:'其他登录方式',checking:'正在检查登录方式…',retry:'重试'},
 };
+export const signupEmailNotice = {
+ en: 'Use an email address you own. Email confirmation is currently not required. Each email can have one account.',
+ uz: 'O‘zingizga tegishli emaildan foydalaning. Hozir emailni tasdiqlash shart emas. Har bir email uchun bitta hisob ochiladi.',
+ ru: 'Используйте свой email. Сейчас подтверждение почты не требуется. На один email можно создать один аккаунт.',
+ ko: '본인 소유의 이메일을 사용하세요. 현재 이메일 인증은 필요하지 않습니다. 이메일당 계정 하나만 만들 수 있습니다.',
+ zh: '请使用您拥有的邮箱。目前无需邮件验证。每个邮箱只能注册一个账户。',
+};

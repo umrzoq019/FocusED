@@ -1,5 +1,7 @@
 # Current FocusED development priorities
 
+Latest continuation, 16 October: finish and publish [immediate signup, self-service deletion, ordered lesson reading and chapter/mark-restricted assessments](signup-study-assessment-refinement.md). Signup must not depend on an undelivered confirmation email; each email can have one account until its owner completes deletion in Profile settings. Twenty account regressions and seven actual Supabase lifecycle checks pass with all pre-existing profiles preserved. The full 36-group local test chain passes. Finish native browser/build/production verification before claiming this continuation is live. This work precedes further marketing and additional course chapters.
+
 User steering on 13 October 2026: finish the current fixes and verification, then continue improving existing course content. **Do not add new international-certificate subjects or syllabus topics.** Prioritize UI, user service quality, the university hub, community and messaging.
 
 Latest steering on 15 October explicitly authorizes **A-level Computer Science** next, after the outstanding release and account-access checks. Preserve the original 14 courses and 86 units. The named addition starts with Cambridge 9618 Chapter 1, sections 1.1–1.3, and must clearly state its limited coverage. Other additional-subject/alternate-route work remains paused. See [the chapter audit](computer-science-chapter-one.md) and [original account verification](account-access-verification.md).

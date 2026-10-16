@@ -9,6 +9,7 @@ import * as objective from '../app/lib/objective-grading.mjs';
 import { CURRICULUM_SUBJECTS } from '../app/lib/exam-curricula.mjs';
 import { examCheckerCopy } from '../app/lib/exam-checker-copy.mjs';
 import { interfaceCopy } from '../app/locales/interface.mjs';
+import * as blueprint from '../app/lib/exam-blueprint.mjs';
 
 const require = createRequire(import.meta.url), swc = require('next/dist/build/swc');
 await swc.loadBindings();
@@ -51,6 +52,8 @@ function uiHarness({ checker = false, assessment = null, language = 'en', role =
             if (name.endsWith('/exam-validation.mjs')) return validation;
             if (name.endsWith('/objective-grading.mjs')) return objective;
             if (name.endsWith('/exam-curricula.mjs')) return { CURRICULUM_SUBJECTS };
+            if (name.endsWith('/exam-blueprint.mjs')) return blueprint;
+            if (name.endsWith('/ExamScopePicker')) return { __esModule: true, default: 'course-scope-picker' };
             if (name.endsWith('/exam-checker-copy.mjs')) return { examCheckerCopy };
             if (name.endsWith('/AppIcons')) return { ProductIcon: 'svg' };
             if (name.endsWith('/StudyMath')) return { __esModule: true, default: 'study-math' };
@@ -114,18 +117,20 @@ test('checker supplementary workflow controls are localized in all five language
     for (const language of ['en', 'uz', 'ru', 'ko', 'zh']) { const h = uiHarness({ checker: true, language }); try { await flush(); assert.ok(h.allText.includes(examCheckerCopy[language].budget)); assert.ok(h.allText.includes(examCheckerCopy[language].reset)); } finally { h.destroy(); } }
 });
 
-function apiHarness(code, output) {
+function apiHarness(code, output, { scope = null, review = null } = {}) {
     const calls = [], credits = [], module = { exports: {} };
     const auth = { profile: { id: 'disposable-controlled', role: 'teacher' }, admin: { from() { throw new Error('Unexpected cloud access in controlled test'); } } };
     vm.runInNewContext(code, { module, exports: module.exports, console: { error() {} }, require(name) {
         if (name === 'next/server') return { NextResponse: { json: (body, options = {}) => ({ body, status: options.status || 200 }) } };
         if (name.endsWith('/serverAuth')) return { requireAuth: async () => auth, requireFeature: async () => {}, consumeAICredit: async (_, count) => credits.push(count), authErrorResponse: error => ({ status: error.status, body: { error: error.message } }) };
         if (name.endsWith('/rate-limit')) return { gradeLimiter: () => ({ ok: true }), examLimiter: () => ({ ok: true }) };
-        if (name.endsWith('/exam-ai')) return { generateExamJSON: async args => { calls.push(args); return { data: clone(output), model: 'controlled-offline' }; } };
+        if (name.endsWith('/exam-ai')) return { generateExamJSON: async args => { calls.push(args); return { data: args.schema?.properties?.questions?.items?.properties?.inScope ? review || { questions: output.questions.map(q => ({ questionId: q.id, inScope: true, answerCorrect: true, rubricComplete: true, selfContained: true })) } : clone(output), model: 'controlled-offline' }; } };
         if (name.endsWith('/exam-validation.mjs')) return validation;
         if (name.endsWith('/objective-grading.mjs')) return objective;
         if (name.endsWith('/exam-curricula.mjs')) return { CURRICULUM_SUBJECTS };
         if (name.endsWith('/exam-output-schema.mjs')) return { examOutputSchema: () => ({}) };
+        if (name.endsWith('/exam-blueprint.mjs')) return blueprint;
+        if (name.endsWith('/exam-course-scope')) return { loadExamCourseScope: async () => scope };
         throw new Error('Unexpected API dependency ' + name);
     } });
     return { calls, credits, post: body => module.exports.POST({ json: async () => body }) };
@@ -152,4 +157,40 @@ test('generation validates returned question count before consuming credits', as
     assert.equal(response.status, 502); assert.deepEqual(bad.credits, []);
     const good = apiHarness(generateCode, exam), created = await good.post({ curriculum: 'AP', subject: 'Calculus AB', numQuestions: 2, difficulty: 'medium' });
     assert.equal(created.status, 200); assert.equal(created.body.totalMarks, 3); assert.deepEqual(good.credits, [3]); assert.ok(good.calls[0].system.includes('original educational practice'));
+});
+
+test('generation enforces the teacher mark total and rejects a failed independent scope review without charging', async () => {
+    const wrongTotal = apiHarness(generateCode, exam);
+    assert.equal((await wrongTotal.post({ curriculum: 'AP', subject: 'Calculus AB', numQuestions: 2, totalMarks: 9 })).status, 502);
+    assert.deepEqual(wrongTotal.credits, []); assert.equal(wrongTotal.calls.length, 1);
+    const failed = apiHarness(generateCode, exam, { review: { questions: exam.questions.map(q => ({ questionId: q.id, inScope: false, answerCorrect: true, rubricComplete: true, selfContained: true })) } });
+    assert.equal((await failed.post({ curriculum: 'AP', subject: 'Calculus AB', numQuestions: 2, totalMarks: 3 })).status, 502);
+    assert.equal(failed.calls.length, 2); assert.deepEqual(failed.credits, []);
+    const good = apiHarness(generateCode, exam), response = await good.post({ curriculum: 'AP', subject: 'Calculus AB', numQuestions: 2, totalMarks: 3 });
+    assert.equal(response.status, 200); assert.equal(response.body.metadata.requestedTotalMarks, 3); assert.equal(response.body.metadata.teacherReviewRequired, true); assert.equal(good.calls.length, 2); assert.deepEqual(good.credits, [3]);
+});
+
+test('numbered chapter requests require an explicit course selection before any model call', async () => {
+    const h = apiHarness(generateCode, exam);
+    assert.equal((await h.post({ curriculum: 'A-level', subject: 'Mathematics', context: 'Use the first 3 chapters', numQuestions: 2 })).status, 400);
+    assert.equal(h.calls.length, 0); assert.deepEqual(h.credits, []);
+});
+
+test('the paper maximum remains visible in setup and is sent with a generation request', async () => {
+    const h = uiHarness(); await flush(); h.fill('Total marks (paper maximum)', '40'); await flush(); h.click('Generate AI draft'); await flush();
+    assert.equal(h.requests[0].body.totalMarks, '40'); h.requests[0].resolve({ ok: false, json: async () => ({ error: 'Controlled stop' }) }); await flush(); h.destroy();
+});
+
+test('changing the review maximum blocks save until the question marks match it', async () => {
+    const h = uiHarness();
+    try {
+        await flush(); h.click('Build my own paper'); await flush();
+        h.fill('Question text', 'Find the derivative of x³.'); await flush();
+        h.fill('Expected answer', '3x²'); await flush();
+        h.fill('Mark allocation', '1 mark for the power rule, 1 for the correct expression.'); await flush();
+        h.fill('Marks', '2'); await flush(); h.fill('Paper maximum marks', '3'); await flush();
+        assert.equal(h.button('Save assessment').props.disabled, true); assert.match(h.allText, /Allocate exactly 3 marks/);
+        h.fill('Paper maximum marks', '2'); await flush(); assert.equal(h.button('Save assessment').props.disabled, false);
+        await h.click('Save assessment'); await flush(); assert.equal(h.saves[0].metadata.requestedTotalMarks, 2);
+    } finally { h.destroy(); }
 });

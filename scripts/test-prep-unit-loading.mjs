@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import * as officialPapers from '../app/lib/official-papers.mjs';
 import * as prepNavigation from '../app/lib/prep-navigation.mjs';
 import {officialPaperCatalog} from '../content/official-paper-catalog.mjs';
+import * as studyMaterials from '../app/lib/study-materials.mjs';
 
 const require=createRequire(import.meta.url),swc=require('next/dist/build/swc');
 await swc.loadBindings();
@@ -29,7 +30,7 @@ function harness({actor='guest',unitId='unit-a'}={}){
         };
     }};
     const module={exports:{}};
-    vm.runInNewContext(code,{module,exports:module.exports,AbortController,require:name=>name==='react'?react:name==='./supabase'?{supabase}:name==='../contexts/AuthContext'?{useAuth:()=>({user:currentActor==='guest'?null:{id:currentActor}})}:require(name)});
+    vm.runInNewContext(code,{module,exports:module.exports,AbortController,require:name=>name==='react'?react:name==='./supabase'?{supabase}:name==='./study-materials.mjs'?studyMaterials:name==='../contexts/AuthContext'?{useAuth:()=>({user:currentActor==='guest'?null:{id:currentActor}})}:require(name)});
     function render(){if(dead)return;cursor=0;value=module.exports.usePrepUnit(currentUnit);for(const effect of effects.splice(0))effect();}
     render();
     return{
@@ -82,13 +83,13 @@ await test('All five guest interfaces explain protected flashcards and offer a s
         const Link=()=>null,jsx=(type,props)=>({type,props});
         const module={exports:{}};
         vm.runInNewContext(compiled.code,{module,exports:module.exports,require:name=>name==='react'?{
-            useState(){const at=cursor++;return[state[at],next=>{state[at]=typeof next==='function'?next(state[at]):next;render();}];},useEffect(){},useRef(){return{current:null};},
+            useState(initial){const at=cursor++;if(!(at in state))state[at]=initial;return[state[at],next=>{state[at]=typeof next==='function'?next(state[at]):next;render();}];},useEffect(){},useRef(){return{current:null};},
         }:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name==='next/navigation'?{useParams:()=>({type:'sat'}),useSearchParams:()=>new URLSearchParams()}:name==='next/link'?{__esModule:true,default:Link}:name.endsWith('.module.css')?{__esModule:true,default:{}}:name.includes('DataContext')?{useData:()=>({loading:false,dataReady:true,dataErrors:[],prepSubjects:[{id:'subject-a',examType:'SAT',name:'Existing SAT subject'}],prepUnits:[{id:'unit-a',subjectId:'subject-a',name:'Existing algebra unit',ord:1}]})}:name.includes('AuthContext')?{useAuth:()=>({user:null})}:name.includes('LanguageContext')?{useLanguage:()=>({language})}:name.includes('use-prep-unit')?{usePrepUnit:()=>({materials:[],questions:[{id:'q-a',question:'Existing question',answer:'Existing answer'}],flashcards:[],flashcardsRequireSignIn:true,loading:false,error:''})}:name.includes('/components/')?{__esModule:true,default:'component',ProductIcon:'icon'}:name.includes('official-paper-catalog')?{officialPaperCatalog}:name.includes('official-papers.mjs')?officialPapers:name.includes('prep-navigation.mjs')?prepNavigation:require(name)});
-        function render(){cursor=0;tree=module.exports.default();}
+        function render(){cursor=0;tree=module.exports.default();const study=nodes(tree).find(node=>typeof node.type==='function'&&node.type.name==='StudyMaterials');if(study)study.props.children=study.type(study.props);}
         render();nodes(tree).find(node=>node.type==='button'&&text(node).includes('Existing SAT subject')).props.onClick();
         nodes(tree).find(node=>node.type==='button'&&text(node).includes('Existing algebra unit')).props.onClick();
         const copy=module.exports.COPY[language];assert.ok(copy.cardsSignInHint);assert.ok(text(tree).includes(copy.cardsSignInHint));
-        let signIn=nodes(tree).find(node=>node.type===Link&&text(node)===copy.cardsSignInAction);assert.ok(signIn);assert.equal(signIn.props.href,'/login?next='+encodeURIComponent(prepNavigation.prepHref('sat','subject-a','unit-a','flashcards')));
+        let signIn=nodes(tree).find(node=>node.type===Link&&text(node).includes(copy.cardsSignInAction));assert.ok(signIn);assert.equal(signIn.props.href,'/login?next='+encodeURIComponent(prepNavigation.prepHref('sat','subject-a','unit-a','flashcards')));
         nodes(tree).find(node=>node.type==='button'&&text(node)===copy.cards).props.onClick();
         const guestCards=nodes(tree).find(node=>node.type==='section'&&node.props['aria-label']===copy.cards);assert.ok(guestCards);assert.ok(text(guestCards).includes(copy.cardsSignInHint));assert.ok(!text(guestCards).includes(copy.noCards));
         signIn=nodes(guestCards).find(node=>node.type===Link);assert.equal(signIn.props.href,'/login?next='+encodeURIComponent(prepNavigation.prepHref('sat','subject-a','unit-a','flashcards')));

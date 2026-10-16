@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import vm from 'node:vm';
+import { orderedStudyMaterials } from '../app/lib/study-materials.mjs';
+import { PREP_LESSON_ORDER } from '../app/lib/prep-lesson-order.mjs';
+import { CAMBRIDGE_COMPUTER_SCIENCE_SUBJECTS } from '../content/cambridge-computer-science.mjs';
+import { buildInternationalTables } from './lib/international-prep-import.mjs';
+import { CMS, makeDraft, validateDraft } from '../app/admin/model.mjs';
+
+const require = createRequire(import.meta.url), swc = require('next/dist/build/swc');
+await swc.loadBindings();
+const source = readFileSync('app/exam-prep/[type]/page.js', 'utf8') + '\nexport { StudyMaterials, COPY };';
+const { code } = await swc.transform(source, { filename: 'page.js', jsc: { parser: { syntax: 'ecmascript', jsx: true }, transform: { react: { runtime: 'automatic' } } }, module: { type: 'commonjs' } });
+const nodes = node => node == null || typeof node !== 'object' ? [] : Array.isArray(node) ? node.flatMap(nodes) : [node, ...nodes(node.props?.children)];
+const text = node => node == null ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props?.children) : String(node);
+
+function harness() {
+    let props = { actor: 'owner-a', unitId: 'unit-a', materials: [{ id: 'one', title: 'First lesson', content: 'First teaching' }, { id: 'two', title: 'Second lesson', content: 'Second teaching' }, { id: 'guide', title: 'Start here: syllabus, scope and study order', content: 'Overview' }, { id: 'source', title: 'Official source', url: 'https://ielts.org/' }], questions: [{ id: 'question' }], flashcards: [], flashcardsRequireSignIn: true, flashcardsSignInHref: '/login?next=unit-a', language: 'en', onPractice() {}, onCards() {} };
+    const hooks = [], effects = []; let cursor = 0, tree;
+    const react = {
+        useState(initial) { const index = cursor++; hooks[index] ??= { value: initial }; return [hooks[index].value, next => { hooks[index].value = typeof next === 'function' ? next(hooks[index].value) : next; render(); }]; },
+        useRef(initial) { const index = cursor++; return hooks[index] ??= { current: initial }; },
+        useEffect(effect, dependencies) { const index = cursor++; if (!hooks[index] || dependencies.some((value, position) => value !== hooks[index].dependencies[position])) { hooks[index] = { dependencies }; effects.push(effect); } },
+    };
+    const jsx = (type, properties) => ({ type, props: properties });
+    const module = { exports: {} };
+    vm.runInNewContext(code, { module, exports: module.exports, require: name => {
+        if (name === 'react') return react;
+        if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx };
+        if (name === 'next/link') return { __esModule: true, default: 'link' };
+        if (name.endsWith('/LessonReader')) return { __esModule: true, default: 'lesson-reader' };
+        if (name.endsWith('/AppIcons')) return { ProductIcon: 'icon' };
+        return {};
+    } });
+    function render() { cursor = 0; tree = module.exports.StudyMaterials({ ...props, copy: module.exports.COPY[props.language] }); for (const effect of effects.splice(0)) effect(); }
+    render();
+    return { get tree() { return tree; }, get reader() { return nodes(tree).filter(node => node.type === 'lesson-reader'); }, update(next) { props = { ...props, ...next }; render(); }, button(label) { const button = nodes(tree).find(node => node.type === 'button' && text(node).includes(label)); assert.ok(button, label); return button; }, click(label) { this.button(label).props.onClick(); } };
+}
+
+test('One teaching lesson opens immediately; previous/next and guide navigation replace its reader', () => {
+    const workspace = harness();
+    assert.equal(workspace.reader.length, 1); assert.equal(workspace.reader[0].props.content, 'First teaching');
+    workspace.click('Next lesson'); assert.equal(workspace.reader.length, 1); assert.equal(workspace.reader[0].props.content, 'Second teaching');
+    workspace.click('Previous lesson'); assert.equal(workspace.reader[0].props.content, 'First teaching');
+    workspace.click('Start here: syllabus'); assert.equal(workspace.reader[0].props.content, 'Overview');
+    assert.equal(workspace.button('Previous lesson').props.disabled, true);
+});
+
+test('Reference links are separate from lesson readers, and guests have a safe flashcard sign-in destination', () => {
+    const workspace = harness(), links = nodes(workspace.tree).filter(node => node.type === 'a');
+    assert.equal(links.length, 1); assert.equal(links[0].props.href, 'https://ielts.org/'); assert.equal(links[0].props.rel, 'noopener noreferrer');
+    assert.equal(nodes(workspace.tree).find(node => node.type === 'link').props.href, '/login?next=unit-a');
+});
+
+test('Actor or unit changes clear selection immediately and reject stale lesson callbacks', () => {
+    const workspace = harness(), stale = workspace.button('Second lesson').props.onClick;
+    workspace.click('Second lesson'); workspace.update({ actor: 'owner-b' });
+    assert.equal(workspace.reader[0].props.content, 'First teaching'); stale(); assert.equal(workspace.reader[0].props.content, 'First teaching');
+    workspace.click('Second lesson'); workspace.update({ unitId: 'unit-b' }); assert.equal(workspace.reader[0].props.content, 'First teaching');
+});
+
+test('Native Cambridge lessons follow authored teaching order; administrator overrides take precedence without mutating data', () => {
+    const materials = buildInternationalTables(CAMBRIDGE_COMPUTER_SCIENCE_SUBJECTS).prep_materials.filter(row => row.id.includes('-lesson-')).map(row => ({ ...row, url: row.url }));
+    assert.ok(materials.length >= 5); const firstTwo = materials.slice(0, 2), shuffled = [...firstTwo].reverse(), before = JSON.stringify(shuffled);
+    assert.ok(PREP_LESSON_ORDER[firstTwo[0].id] < PREP_LESSON_ORDER[firstTwo[1].id]);
+    assert.deepEqual(orderedStudyMaterials(shuffled).map(row => row.id), firstTwo.map(row => row.id)); assert.equal(JSON.stringify(shuffled), before);
+    assert.equal(orderedStudyMaterials([{ ...firstTwo[0], sortOrder: 30 }, { ...firstTwo[1], sortOrder: 0 }])[0].id, firstTwo[1].id);
+    assert.ok(CMS.prep_materials.fields.some(field => field.key === 'sort_order'));
+    const draft = makeDraft('prep_materials', { id: 'resource', unitId: 'unit', title: 'Test', type: 'Text', url: 'Teaching', sortOrder: 25 });
+    assert.equal(draft.sort_order, 25); assert.equal(validateDraft('prep_materials', draft).sort_order, 25);
+});
