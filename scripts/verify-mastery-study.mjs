@@ -9,9 +9,9 @@ import { FOCUSED_MASTERY_WORKSHOPS } from '../content/focused-mastery.mjs';
 import { parseLessonContent, lessonRecallCards, lessonWorkedExamples } from '../app/lib/lesson-reading.mjs';
 import { prepHref } from '../app/lib/prep-navigation.mjs';
 
-const args = process.argv.slice(2);
+const input = process.argv.slice(2), mobileOnly = input.includes('--mobile-only'), args = input.filter(value => value !== '--mobile-only');
 if (args[0] !== '--run' || args.length > 3) {
-    console.log('Read-only: node scripts/verify-mastery-study.mjs --run http://127.0.0.1:3000 [dpl_ID]');
+    console.log('Read-only: node scripts/verify-mastery-study.mjs --run http://127.0.0.1:3000 [dpl_ID] [--mobile-only]');
     console.log('Production: node scripts/verify-mastery-study.mjs --run https://focused-edu.vercel.app dpl_ID');
     process.exit(0);
 }
@@ -25,10 +25,10 @@ let anonymousCredential = publicKey.startsWith('sb_publishable_');
 try { anonymousCredential ||= publicKey.split('.').length === 3 && JSON.parse(Buffer.from(publicKey.split('.')[1], 'base64url').toString()).role === 'anon'; } catch { /* Refuse malformed or privileged credentials without logging them. */ }
 assert.ok(anonymousCredential, 'Native public-policy checks require a public anonymous credential.');
 const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, publicKey, { auth: { persistSession: false, autoRefreshToken: false } });
-const tables = buildMasteryTables(), report = { origin, deployment, checkedAt: new Date().toISOString(), cloudWrites: 0, accountsCreated: 0, checks: [], runtimeErrors: 0, serverErrors: 0, screenshots: [] };
-const reportPath = `.codex-temp/mastery-study-${origin.startsWith('https:') ? 'production' : 'local'}-results.json`;
+const tables = buildMasteryTables(), report = { origin, deployment, mobileOnly, checkedAt: new Date().toISOString(), cloudWrites: 0, accountsCreated: 0, checks: [], runtimeErrors: 0, serverErrors: 0, networkFailures: [], screenshots: [] };
+const reportPath = `.codex-temp/mastery-study-${origin.startsWith('https:') ? 'production' : 'local'}${mobileOnly ? '-mobile' : ''}-results.json`;
 mkdirSync('.codex-temp', { recursive: true });
-let browser;
+let browser, currentPage;
 const normalized = text => text.replace(/\s+/g, ' ').trim();
 async function check(name, action) { await action(); report.checks.push({ name, passed: true }); console.log('PASS ' + name); }
 async function read(query) { const result = await query; assert.equal(result.error, null, 'Read-only curriculum query failed.'); return result.data; }
@@ -67,10 +67,10 @@ try {
     browser = await playwright.chromium.launch({ channel: 'msedge', headless: true });
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'en-US' });
     await context.addInitScript(() => localStorage.setItem('focused_lang', 'en'));
-    const page = await context.newPage();
-    const watch = page => { page.on('pageerror', () => { report.runtimeErrors++; }); page.on('response', response => { if (response.url().startsWith(origin) && response.status() >= 500) report.serverErrors++; }); page.setDefaultTimeout(45000); };
+    const page = await context.newPage(); currentPage = page;
+    const watch = page => { page.on('pageerror', () => { report.runtimeErrors++; }); page.on('response', response => { if (response.url().startsWith(origin) && response.status() >= 500) report.serverErrors++; }); page.on('requestfailed', request => { const url = new URL(request.url()); if ([new URL(origin).hostname, 'ibizdudgcrimzqmhzpui.supabase.co'].includes(url.hostname) && request.failure()?.errorText !== 'net::ERR_ABORTED') report.networkFailures.push({ host: url.hostname, path: url.pathname, failure: request.failure()?.errorText }); }); page.setDefaultTimeout(45000); };
     watch(page);
-    for (const scope of scopes) {
+    for (const scope of mobileOnly ? [] : scopes) {
         const target = await openStudy(page, scope);
         const workshops = FOCUSED_MASTERY_WORKSHOPS.filter(row => `${row.subjectKey}/${row.unitKey}` === scope).sort((a, b) => a.order - b.order);
         await check(`${scope}: original teaching precedes the new ordered workshops`, async () => {
@@ -119,6 +119,8 @@ try {
                 await prompt.waitFor();
                 const paragraphs = await prompt.locator('p').allTextContents();
                 assert.equal(normalized(paragraphs.join('\n\n')), normalized(row.question), row.id + ': complete prompt and paragraph order');
+                const questionHeading = await page.locator('#practice-question-heading').boundingBox();
+                assert.ok(questionHeading && questionHeading.y >= 80 && questionHeading.y < 900, 'Question navigation returns to its heading below the fixed header.');
                 assert.equal(await page.getByRole('region', { name: 'Worked answer', exact: true }).count(), 0);
                 await page.getByRole('textbox', { name: 'Your answer and working', exact: true }).fill('My independent solution to this original topic question.');
                 await page.getByRole('button', { name: 'Compare with solution', exact: true }).click();
@@ -148,5 +150,11 @@ try {
     });
     assert.equal(report.runtimeErrors, 0); assert.equal(report.serverErrors, 0);
     console.log(JSON.stringify({ origin, passed: report.checks.length, runtimeErrors: report.runtimeErrors, serverErrors: report.serverErrors, cloudWrites: 0, accountsCreated: 0 }));
-} catch (error) { report.failure = error.message; console.error(error.message); process.exitCode = 1; }
+} catch (error) {
+    report.failure = error.message; console.error(error.message); process.exitCode = 1;
+    if (currentPage) {
+        const screenshot = reportPath.replace('-results.json', '-failure.png');
+        try { await currentPage.screenshot({ path: screenshot }); report.screenshots.push(screenshot); report.pageText = (await currentPage.locator('body').innerText()).slice(0, 5000); } catch { /* Keep the original failure if browser diagnostics are unavailable. */ }
+    }
+}
 finally { await browser?.close(); writeFileSync(reportPath, JSON.stringify(report, null, 2)); }
