@@ -117,7 +117,8 @@ try {
                 await navigation.getByRole('button').nth(position).click();
                 const prompt = page.locator('#practice-question-text');
                 await prompt.waitFor();
-                assert.ok(normalized(await prompt.textContent()).includes(normalized(row.question)));
+                const paragraphs = await prompt.locator('p').allTextContents();
+                assert.equal(normalized(paragraphs.join('\n\n')), normalized(row.question), row.id + ': complete prompt and paragraph order');
                 assert.equal(await page.getByRole('region', { name: 'Worked answer', exact: true }).count(), 0);
                 await page.getByRole('textbox', { name: 'Your answer and working', exact: true }).fill('My independent solution to this original topic question.');
                 await page.getByRole('button', { name: 'Compare with solution', exact: true }).click();
@@ -135,7 +136,9 @@ try {
         for (const scope of [scopes[0], scopes.at(-1)]) {
             await openStudy(page, scope);
             const workshop = FOCUSED_MASTERY_WORKSHOPS.find(row => `${row.subjectKey}/${row.unitKey}` === scope);
-            const { reader } = await openWorkshop(page, workshop);
+            const { reader, record } = await openWorkshop(page, workshop);
+            const title = await page.getByRole('heading', { name: record.title, exact: true }).boundingBox();
+            assert.ok(title && title.y >= 80 && title.y + title.height < 844, 'The complete mobile lesson title stays below the fixed header.');
             await reader.getByRole('button', { name: /Recall & practise/ }).click();
             assert.equal(await reader.getByRole('textbox').count(), 1);
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));

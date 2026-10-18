@@ -30,6 +30,8 @@ Core preparation teaching precedes the earlier practice workshop, followed by th
 
 Long practice passages now appear as reading paragraphs below a short Question heading. Previously the full passage and instructions formed one large heading. Paragraph breaks, mathematical source text and question order are preserved. The question bank labels new material as original FocusED practice.
 
+Lesson-title and reader-section navigation leaves room for the fixed public header, so mobile headings stay visible. Changing practice questions returns to the question heading instead of leaving the reader near the bottom of the previous long passage.
+
 ## Publication guard
 
 The additive importer can insert only the reviewed eighteen `prep_questions`, six `prep_materials` and six `course_lectures` rows. It validates canonical field values and complete IDs before database access, verifies all four published subject/unit/course/subtopic parents, and completes child preflight reads before any insert. Missing or administrator-moved parents/children stop publication. Existing bodies, answers, titles and administrator ordering are retained; conflict-ignore inserts preserve a concurrent existing row. An interrupted import can resume.
@@ -50,4 +52,8 @@ The browser verifier is read-only. It creates no accounts or cloud fixtures, val
 
 All 44 local test commands pass, including the four new mastery groups. The importer integration covers reviewed scope, hidden-answer parsing, ordering, input forgery rejection, all preflight failures, unchanged administrator edits, resumability and concurrent inserts. The practice workspace additionally passes nine checks including exact preservation of long-passage paragraphs. App syntax checks cover 191 JavaScript modules and 27 stylesheets.
 
-Build, cloud publication and actual-browser results are pending final verification. The first cloud attempt stopped on a preparation-material preflight read before inserts; its connection diagnosis and final outcome must be recorded before this audit is marked delivered. No production completion is claimed by this draft.
+The optimized build passes. Cloud publication inserted all eighteen questions, six preparation workshops and six course lessons; read-only follow-up finds no missing records. The six course copies match the reviewed bodies, titles, parent links and sequence. Before/after hashing verifies unchanged existing identity/access fields for six users and complete rows for 82 preparation subjects, 237 units, 17 courses, 108 course subtopics, 1,009 questions, 234 materials and 180 course lessons. These counts include administrator-authored material outside the imported international library; no parent metadata was replaced.
+
+Two initial cloud attempts stopped in read-only checks before inserts. Subsequent direct reads and the final publication/preservation checks passed. The importer now retries only transient transport/server/throttling read failures, at most three attempts; authorization/schema failures stop immediately and inserts are not automatically retried. The corresponding recovery/bound tests pass.
+
+Local native/browser study checks pass 16/16, exercising all eighteen question sets and all eighteen recall checks, with zero runtime errors or HTTP 5xx responses. No accounts or cloud fixtures were created. The first visual review caught a fixed-header overlap; its mobile title visibility fix is under final build/browser verification. Source `0a0478267351efe0a545a61c335ae233e1c617b2` passed GitHub Verify FocusED run `39138103154`. Final production deployment and exact-build browser results are pending; no production completion is claimed by this draft.

@@ -168,7 +168,7 @@ function PracticeQuestions({ questions, unitId, actor, copy, onStudy, active }) 
         catch { setStorageAvailable(false); }
     }, [session, ready, actor, storageKey]);
 
-    useEffect(() => { if (ready && active) headingRef.current?.focus({ preventScroll: true }); }, [index, ready, active]);
+    useEffect(() => { if (ready && active) { headingRef.current?.focus({ preventScroll: true }); headingRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' }); } }, [index, ready, active]);
     const updateEntry = patch => setSession(current => current.key === sessionKey ? { ...current, entries: { ...current.entries, [question.id]: { ...entry, ...patch } } } : current);
     const go = next => setSession(current => current.key === sessionKey ? { ...current, index: next } : current);
     if (!question) return <p className={styles.empty}>{copy.noQuestions}</p>;

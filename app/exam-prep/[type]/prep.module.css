@@ -51,7 +51,7 @@
 .sourceLinks a { color: var(--brand-primary-light); overflow-wrap: anywhere; }
 .lessonWorkspace { min-width: 0; }
 .lessonHeader { margin-bottom: 22px; }
-.lessonHeader h2 { font-size: clamp(1.3rem, 2.3vw, 1.85rem); line-height: 1.4; letter-spacing: -.025em; margin: 9px 0 12px; scroll-margin-top: 24px; }
+.lessonHeader h2 { font-size: clamp(1.3rem, 2.3vw, 1.85rem); line-height: 1.4; letter-spacing: -.025em; margin: 9px 0 12px; scroll-margin-top: 96px; }
 .lessonHeader p { color: var(--text-secondary); font-size: .85rem; line-height: 1.8; }
 .lessonFooter { display: flex; gap: 12px; flex-wrap: wrap; justify-content: space-between; padding-top: 22px; margin-top: 22px; border-top: 1px solid var(--border-default); }
 @media(max-width: 1000px) { .studyLayout { grid-template-columns: 210px minmax(0, 1fr); gap: 20px; } }
@@ -98,7 +98,7 @@
 .questionCard { padding: clamp(20px, 3vw, 32px); }
 .questionMeta { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 12px; color: var(--text-secondary); font-size: .8rem; }
 .pill { padding: 5px 9px; border-radius: 6px; color: var(--brand-primary-light); background: var(--brand-primary-bg); font-size: .72rem; font-weight: 600; }
-.questionHeading { font-size: 1.15rem; line-height: 1.5; margin: 20px 0 14px; }
+.questionHeading { font-size: 1.15rem; line-height: 1.5; margin: 20px 0 14px; scroll-margin-top: 96px; }
 .questionHeading:focus { outline: 0; }
 .prompt { max-width: 72ch; font-size: 1rem; line-height: 1.85; font-weight: 400; margin: 0 0 28px; overflow-wrap: anywhere; }
 .prompt p { white-space: pre-wrap; margin: 0 0 18px; }
