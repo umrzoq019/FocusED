@@ -19,5 +19,5 @@ export function papersForScope(catalog, { examType, subjectId, unitId } = {}) {
     });
 }
 export function practiceProvenance(id) {
-    return typeof id === 'string' && (id.startsWith('focused-international-v1-question-') || id.startsWith('focused-depth-v1-')) ? 'original' : 'practice';
+    return typeof id === 'string' && (id.startsWith('focused-international-v1-question-') || id.startsWith('focused-depth-v1-') || id.startsWith('focused-mastery-v1-question-')) ? 'original' : 'practice';
 }

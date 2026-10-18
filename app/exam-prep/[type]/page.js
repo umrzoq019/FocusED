@@ -195,7 +195,8 @@ function PracticeQuestions({ questions, unitId, actor, copy, onStudy, active }) 
             <article className={styles.questionCard} aria-labelledby="practice-question-heading" aria-busy={!ready}>
                 <div className={styles.questionMeta}><span className={styles.pill}>{copy.selfCheck}</span><span>{copy.question} {index + 1} {copy.of} {questions.length}</span></div>
                 <p className={styles.sourceLabel}>{practiceProvenance(question.id)==='original' ? copy.sourceOriginal : copy.sourcePractice}</p>
-                <h2 id="practice-question-heading" ref={headingRef} tabIndex={-1} className={styles.prompt}><StudyMath text={question.question}/></h2>
+                <h2 id="practice-question-heading" ref={headingRef} tabIndex={-1} className={styles.questionHeading}>{copy.question} {index + 1}</h2>
+                <div id="practice-question-text" className={styles.prompt}>{String(question.question || '').split(/\n\s*\n/).map((paragraph, position) => <p key={position}><StudyMath text={paragraph}/></p>)}</div>
                 <label htmlFor="practice-answer" className={styles.answerLabel}>{copy.yourAnswer}</label>
                 <p className={styles.answerHint} id="practice-answer-hint">{copy.answerHint}</p>
                 <textarea id="practice-answer" aria-describedby="practice-answer-hint" className={styles.answerInput} value={entry.draft} disabled={!ready} rows={6} maxLength={20000} placeholder={copy.placeholder} onChange={event => updateEntry({ draft: event.target.value, review: '' })} />

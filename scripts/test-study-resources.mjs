@@ -35,7 +35,7 @@ test('A paper-wide link never pretends to be a mapped topic question',()=>{
  assert.deepEqual(rows.map(row=>row.id),['whole']);
 });
 test('Native original practice is labelled separately from publisher material and arbitrary administrator questions',()=>{
- assert.equal(papers.practiceProvenance('focused-depth-v1-any'),'original');assert.equal(papers.practiceProvenance('focused-international-v1-question-1'),'original');assert.equal(papers.practiceProvenance('official-copy'),'practice');
+ assert.equal(papers.practiceProvenance('focused-depth-v1-any'),'original');assert.equal(papers.practiceProvenance('focused-international-v1-question-1'),'original');assert.equal(papers.practiceProvenance('focused-mastery-v1-question-1'),'original');assert.equal(papers.practiceProvenance('official-copy'),'practice');
 });
 test('Actual official panel filters past papers, samples and years with paired safe answer links',()=>{
  const h=panel({examType:'AP',language:'en'});assert.equal(h.nodes.filter(row=>row.type==='article').length,6);

@@ -3,6 +3,8 @@ import { writeFileSync } from 'node:fs';
 import { SAT_IELTS_SUBJECTS } from '../content/sat-ielts-curriculum.mjs';
 import { CAMBRIDGE_SUBJECTS } from '../content/cambridge-curriculum.mjs';
 import { AP_SUBJECTS } from '../content/ap-curriculum.mjs';
+import { FOCUSED_DEPTH_PACKS, FOCUSED_DEPTH_VERSION } from '../content/focused-practice-expansion.mjs';
+import { FOCUSED_MASTERY_WORKSHOPS, FOCUSED_MASTERY_VERSION } from '../content/focused-mastery.mjs';
 import { curriculumUUID, validateInternationalSubjects, buildInternationalTables } from './lib/international-prep-import.mjs';
 const subjects = [...SAT_IELTS_SUBJECTS, ...CAMBRIDGE_SUBJECTS, ...AP_SUBJECTS];
 validateInternationalSubjects(subjects);
@@ -19,5 +21,9 @@ for (const row of buildInternationalTables(subjects).prep_materials) {
   positions.set(row.unit_id, position);
   orders[row.id] = position;
 }
+// Workshops follow core teaching. Explicit administrator sort_order always
+// wins in orderedStudyMaterials; this map only supplies authored defaults.
+for (const pack of FOCUSED_DEPTH_PACKS) orders[`${FOCUSED_DEPTH_VERSION}-workshop-${pack.subjectKey}-${pack.unitKey}`] = 1000;
+for (const workshop of FOCUSED_MASTERY_WORKSHOPS) orders[`${FOCUSED_MASTERY_VERSION}-workshop-${workshop.key}`] = 1000 + 10 * workshop.order;
 writeFileSync('app/lib/prep-lesson-order.mjs', 'export const PREP_LESSON_ORDER = Object.freeze(' + JSON.stringify(orders, null, 2) + ');\n');
 console.log('Updated ' + subjects.length + ' native preparation links.');

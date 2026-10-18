@@ -57,6 +57,13 @@ await test('All five interfaces keep answer controls and review status localized
  const labels={en:'Compare with solution',uz:'Yechim bilan solishtirish',ru:'Сравнить с решением',ko:'풀이와 비교',zh:'与解析比较'};
  for(const language of Object.keys(labels)){const h=harness({language});try{await flush();assert.equal(h.button(labels[language]).props.disabled,true);h.fill('My working');await flush();assert.equal(h.button(labels[language]).props.disabled,false);h.click(labels[language]);await flush();assert.ok(h.answer().props['aria-describedby']);assert.ok(h.allText.includes(questions[0].question));assert.ok(h.allText.includes(questions[0].answer));assert.equal(h.reviewed,0);}finally{h.destroy();}}
 });
+await test('Long passages remain readable paragraphs rather than becoming one oversized heading',async()=>{
+ const h=harness(),passage='Original passage:\nA. Evidence comes from the first paragraph.\n\nB. A second paragraph qualifies that claim.\n\nQuestions 1–2: match each claim to its evidence.';
+ try{await flush();h.update({questions:[{id:'long-passage',question:passage,answer:'Explained evidence.'}]});await flush();
+  const heading=nodes(h.tree).find(node=>node.type==='h2'&&node.props.id==='practice-question-heading');assert.equal(text(heading),'Question 1');
+  const body=nodes(h.tree).find(node=>node.type==='div'&&node.props.id==='practice-question-text');assert.ok(body);const paragraphs=nodes(body).filter(node=>node.type==='p');assert.equal(paragraphs.length,3);assert.equal(paragraphs.map(text).join('\n\n'),passage);
+ }finally{h.destroy();}
+});
 await test('Malformed browser state and forged review flags are ignored without breaking practice',async()=>{
  const storage=new Map(),initial=harness({storage});await flush();initial.destroy();const key='focused_practice_v1:owner-a:unit-a',valid=JSON.parse(storage.get(key));
  storage.set(key,JSON.stringify({...valid,index:999,entries:{'q-1':{draft:17,revealed:false,review:'understood'},'q-2':{draft:'kept answer',revealed:true,review:'invented-score'},unrelated:{draft:'secret outside this unit',revealed:true,review:'understood'}}}));
