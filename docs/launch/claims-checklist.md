@@ -1,13 +1,13 @@
 # Public claims checklist
 
-Checked against the 15 October 2026 release record. This file controls launch wording, not application permissions. Recheck a changing fact on the final deployed version before posting. No claim of universal correctness, perfect security, fastest performance or complete syllabus coverage is supported by these materials.
+Original copy checked against the 15 October 2026 release record; continuation boundaries updated 19 October using the [Chapter 1 audit](../computer-science-chapter-one.md) and [first-unit mastery audit](../first-unit-mastery-release.md). This file controls launch wording, not application permissions. Recheck a changing fact on the final deployed version before posting. No claim of universal correctness, perfect security, fastest performance or complete syllabus coverage is supported by these materials.
 
 | Claim | Supported wording / condition | Evidence |
 | --- | --- | --- |
 | Brand and destination | Use exact **FocusED** and **https://focused-edu.vercel.app/**. No future purchased domain is announced. | Latest user instruction; current public release in [release audit](../study-and-assessment-release.md). |
 | Web availability | “FocusED is live” is supported by the promoted web release. Recheck current availability before a launch. | Release audit, Publication and desktop status; public-origin verification. |
-| Primary content focus | The recent expansion focuses on existing AS/A2 Mathematics, IELTS and AP Calculus AB/BC units. Do not imply equal depth in every qualification or route. | Release audit, Delivered source and cloud content; [scope/provenance](../focused-depth-content.md). |
-| Existing curriculum size | The published international scope retains 14 courses and 86 units. A course listing is not proof of complete examination coverage. | Release audit and [README](../../README.md). |
+| Primary content focus | The 15 October expansion focused on existing AS/A2 Mathematics, IELTS and AP Calculus AB/BC units. Later teaching deepens existing IELTS Reading, calculus and 9618 data representation. Do not imply equal depth in every qualification or route. | Release audit, [scope/provenance](../focused-depth-content.md), [first-unit mastery audit](../first-unit-mastery-release.md). |
+| Existing curriculum and computing scope | The original 14 courses and 86 units are retained. The subsequently added Computer Science course declares only Cambridge 9618 Chapter 1, sections 1.1–1.3. It is not a complete AS/A Level course. Bot microtasks do not add syllabus subjects or units. | [Chapter 1 audit](../computer-science-chapter-one.md), [study-bot runbook](study-bot.md). |
 | Added questions | “156 additional original answered practice items” refers to the actual published depth records. They are not official past-paper copies. | Release audit; provenance document; missing-record check after cleanup. |
 | Added workshops/lessons | 52 workshops are also exposed as 52 course lessons. Do not advertise this as 104 different workshops, or count reused exercises again. | Release audit; provenance document. |
 | Reader | Read, Examples & models, and Recall & practise views exist. Avoid a claim that every historical lesson has an equally rich example or a newly authored question. | Release audit, study browser checks. |
@@ -38,4 +38,4 @@ Checked against the 15 October 2026 release record. This file controls launch wo
 
 Before actual publication, root should record the source revision, chosen identity, public destination, final pricing wording, screenshots/video used, and the date that changing claims were checked. Store only public or non-sensitive evidence. Record actual publication URLs afterwards; do not change draft status to “published” because a file was committed.
 
-Current launch-kit status: drafts and research are prepared. No external posts, accounts, messages or advertising purchases were made by the launch-materials task.
+Current launch-kit status: the owned introduction and finished video are available on FocusED, and three free directory submissions have receipts. External directory publication is not verified. No signed-in social publisher or external social post is established by the access record. See [receipts](submission-receipt.md) and the [bot activation record](study-bot.md) for their separate evidence.

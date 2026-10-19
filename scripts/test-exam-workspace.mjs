@@ -11,6 +11,8 @@ import { examCheckerCopy } from '../app/lib/exam-checker-copy.mjs';
 import { interfaceCopy } from '../app/locales/interface.mjs';
 import * as blueprint from '../app/lib/exam-blueprint.mjs';
 import * as classroomControls from '../app/lib/classroom-controls.mjs';
+import * as grading from '../app/lib/exam-grading.mjs';
+import * as readiness from '../app/lib/assessment-readiness.mjs';
 
 const require = createRequire(import.meta.url), swc = require('next/dist/build/swc');
 await swc.loadBindings();
@@ -18,6 +20,7 @@ const compile = async path => (await swc.transform(readFileSync(path, 'utf8'), {
 const creatorCode = await compile('app/exam-creator/page.js'), checkerCode = await compile('app/components/ExamChecker.js');
 const gradeCode = await compile('app/api/grade-paper/route.js'), generateCode = await compile('app/api/generate-exam/route.js');
 const exam = { title: 'Derivative practice', curriculum: 'AP', subject: 'Calculus AB', totalMarks: 3, questions: [{ id: 1, type: 'mcq', text: 'Differentiate x².', marks: 1, topic: 'Differentiation', options: ['A) x', 'B) 2x'] }, { id: 2, type: 'short', text: 'Differentiate x³. Show working.', marks: 2, topic: 'Differentiation', parts: null }], markScheme: [{ questionId: 1, answers: 'B', totalMarks: 1, markAllocation: '1 for B.' }, { questionId: 2, answers: 'SECRET ANSWER 3x²', totalMarks: 2, markAllocation: '1 for the power rule, 1 for 3x².' }] };
+const generatedExam = { ...exam, markScheme: exam.markScheme.map((scheme, index) => ({ ...scheme, criteria: [{ id: 'm1', description: index ? 'Apply the power rule to obtain 3x².' : 'Select B.', marks: scheme.totalMarks, partLabel: '' }] })) };
 const clone = value => structuredClone(value);
 const flush = async () => { for (let i = 0; i < 7; i++) await new Promise(done => setTimeout(done, 0)); };
 const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; };
@@ -34,7 +37,7 @@ function uiHarness({ checker = false, assessment = null, language = 'en', role =
         useRef(initial) { const at = index++; return hooks[at] ??= { current: initial }; },
         useEffect(fn, deps) { const at = index++; if (!hooks[at] || !same(hooks[at].deps, deps)) { const old = hooks[at]; hooks[at] = { deps }; effects.push(() => { old?.cleanup?.(); hooks[at].cleanup = fn(); }); } },
     };
-    const jsx = (type, props) => ({ type, props });
+    const jsx = (type, props) => ({ type, props: type === 'study-math' ? { ...props, children: props.text } : props });
     const module = { exports: {} };
     vm.runInNewContext(checker ? checkerCode : creatorCode, { module, exports: module.exports, setTimeout, requestAnimationFrame: fn => fn(), Blob,
         URL: { createObjectURL: blob => { downloads.push(blob); return 'blob:test'; }, revokeObjectURL() {} },
@@ -55,6 +58,8 @@ function uiHarness({ checker = false, assessment = null, language = 'en', role =
             if (name.endsWith('/exam-curricula.mjs')) return { CURRICULUM_SUBJECTS };
             if (name.endsWith('/exam-blueprint.mjs')) return blueprint;
             if (name.endsWith('/classroom-controls.mjs')) return classroomControls;
+            if (name.endsWith('/assessment-readiness.mjs')) return readiness;
+            if (name.endsWith('/exam-grading.mjs')) return grading;
             if (name.endsWith('/ExamScopePicker')) return { __esModule: true, default: 'course-scope-picker' };
             if (name.endsWith('/exam-checker-copy.mjs')) return { examCheckerCopy };
             if (name.endsWith('/AppIcons')) return { ProductIcon: 'svg' };
@@ -78,8 +83,9 @@ function uiHarness({ checker = false, assessment = null, language = 'en', role =
 }
 
 test('student paper export excludes every answer and mark allocation', () => {
-    const checked = workspace.validateDraftExam(exam), paper = workspace.paperText(checked), key = workspace.paperText(checked, true);
+    const checked = workspace.validateDraftExam(generatedExam), paper = workspace.paperText(checked), key = workspace.paperText(checked, true);
     assert.ok(paper.includes('Differentiate x³')); assert.ok(!paper.includes('SECRET ANSWER')); assert.ok(!paper.includes('power rule')); assert.ok(key.includes('SECRET ANSWER')); assert.ok(key.includes('power rule')); assert.equal(checked.totalMarks, 3);
+    assert.ok(!paper.includes('Select B.')); assert.ok(key.includes('Select B. [1 marks]')); assert.ok(key.includes('Apply the power rule to obtain 3x². [2 marks]'));
 });
 test('draft validation rejects incomplete rubrics, ambiguous MCQ keys and blank options', () => {
     for (const mutate of [e => e.markScheme[0].markAllocation = '', e => e.markScheme[0].answers = 'A or B', e => e.questions[0].options = ['A) x', ' '], e => e.questions[0].options = ['A) x', 'A) y']]) { const value = clone(exam); mutate(value); assert.throws(() => workspace.validateDraftExam(value)); }
@@ -99,6 +105,56 @@ test('manual builder requires explicit criteria and saves exact recomputed marks
 test('editing a saved paper creates a copy and leaves the original object unchanged', async () => {
     const original = { ...clone(exam), id: 'old-saved' }, before = JSON.stringify(original), h = uiHarness({ saved: [original] });
     try { await flush(); h.click('Saved assessments (1)'); await flush(); h.click('Open & review'); await flush(); assert.equal(h.button('Saved').props.disabled, true); h.fill('Title', 'Revised derivative practice'); await flush(); assert.equal(h.button('Save assessment').props.disabled, false); await h.click('Save assessment'); await flush(); assert.equal(h.saves[0].id, undefined); assert.equal(h.saves[0].title, 'Revised derivative practice'); assert.equal(JSON.stringify(original), before); } finally { h.destroy(); }
+});
+
+test('Paper checker is directly reachable while the current draft stays available', async () => {
+    const h = uiHarness();
+    try {
+        await flush(); h.fill('Assessment title', 'Keep my setup'); await flush(); h.click('Paper checker'); await flush();
+        assert.ok(h.allText.includes('Check student work'));
+        assert.equal(nodes(h.tree).find(node => node.type === 'lazy-checker').props.assessment, null);
+        h.click('Your draft'); await flush(); assert.equal(h.input('Assessment title').props.value, 'Keep my setup');
+    } finally { h.destroy(); }
+});
+
+test('Marking point editor and paper maximum enforce real allocation before saving', async () => {
+    const h = uiHarness();
+    try {
+        await flush(); h.click('Build my own paper'); await flush(); h.fill('Question text', 'Calculate 2 + 2.'); await flush();
+        h.fill('Expected answer', '4'); await flush(); h.fill('Mark allocation', 'Two marks for the correct sum.'); await flush(); h.fill('Marks', '2'); await flush();
+        h.click('Add marking point'); await flush(); assert.equal(h.button('Save assessment').props.disabled, true);
+        h.fill('Marking point 1', 'The answer is 4.'); await flush(); h.fill('Point 1 marks', '2'); await flush();
+        assert.equal(h.button('Save assessment').props.disabled, false);
+        h.fill('Paper maximum marks', '3'); await flush(); assert.equal(h.button('Save assessment').props.disabled, true); assert.ok(h.allText.includes('1 still to allocate'));
+        h.fill('Paper maximum marks', '2'); await flush(); await h.click('Save assessment'); await flush();
+        assert.equal(h.saves[0].markScheme[0].criteria[0].marks, 2); assert.equal(h.saves[0].markScheme[0].criteria[0].description, 'The answer is 4.');
+        h.fill('Question text', 'Calculate 3 + 3.'); await flush(); assert.ok(!h.allText.includes('The answer is 4.'));
+        await h.click('Save assessment'); await flush(); assert.equal(h.saves[1].markScheme[0].criteria, undefined);
+    } finally { h.destroy(); }
+});
+
+test('Written rubric edits clear old analytic points without editing the saved source paper', async () => {
+    const original = { ...clone(exam), id: 'saved-with-points' };
+    original.markScheme[0].criteria = [{ id: 'm1', description: 'Choose B.', marks: 1, partLabel: '' }];
+    const before = JSON.stringify(original), h = uiHarness({ saved: [original] });
+    try {
+        await flush(); h.click('Saved assessments (1)'); await flush(); h.click('Open & review'); await flush();
+        h.fill('Mark allocation', 'One for the revised expected choice.'); await flush(); await h.click('Save assessment'); await flush();
+        assert.equal(h.saves[0].markScheme[0].criteria, undefined); assert.equal(JSON.stringify(original), before);
+    } finally { h.destroy(); }
+});
+
+test('Criterion feedback and supporting student evidence remain visible and included in the download', async () => {
+    const h = uiHarness({ checker: true, assessment: clone(exam) });
+    try {
+        await flush(); h.fill('Student answers', '3x²'); await flush(); const pending = h.click('Grade paper'); await flush();
+        h.requests[0].resolve({ gradingMethod: 'ai', overallFeedback: 'Review the method.', results: [
+            { questionId: 1, marksAwarded: 0, marksAvailable: 1, feedback: 'No choice supplied.', gradingMethod: 'unanswered' },
+            { questionId: 2, marksAwarded: 2, marksAvailable: 2, feedback: 'Correct.', gradingMethod: 'ai', criteriaResults: [{ criterionId: 'm1', description: 'Correct power rule.', partLabel: '', marksAwarded: 2, marksAvailable: 2, feedback: 'The coefficient and power are correct.', evidence: '3x²' }] },
+        ] }); await pending; await flush();
+        assert.ok(h.allText.includes('How the marks were awarded')); assert.ok(h.allText.includes('Correct power rule.')); assert.ok(h.allText.includes('Evidence in the submitted work'));
+        h.click('Download feedback'); await flush(); const download = await h.downloads[0].text(); assert.ok(download.includes('Correct power rule.')); assert.ok(download.includes('3x²'));
+    } finally { h.destroy(); }
 });
 
 test('Classroom-specific student teachers can assign papers only to their managed classrooms', async () => {
@@ -131,6 +187,19 @@ test('checker refuses fractional totals and prevents duplicate grading requests'
 test('checker typed attempts map structured parts and clear feedback after answers change', async () => {
     const h = uiHarness({ checker: true, assessment: clone(exam) }); try { await flush(); const radio = nodes(h.tree).find(n => n.type === 'input' && n.props.type === 'radio' && n.props.checked === false); radio.props.onChange(); await flush(); h.fill('Student answers', '3x² using the power rule'); await flush(); const pending = h.click('Grade paper'); await flush(); assert.equal(h.requests[0].body.studentAnswers[2], '3x² using the power rule'); assert.ok(h.requests[0].body.questions.length === 2); h.requests[0].resolve({ results: [{ questionId: 1, marksAwarded: 0, marksAvailable: 1, feedback: 'Choose B.' }, { questionId: 2, marksAwarded: 2, marksAvailable: 2, feedback: 'Correct power rule.' }], overallFeedback: 'Review the MCQ.' }); await pending; await flush(); assert.ok(h.allText.includes('2 / 3 (66.7%)')); h.fill('Student answers', 'Updated answer'); await flush(); assert.ok(!h.allText.includes('2 / 3 (66.7%)')); } finally { h.destroy(); }
 });
+test('checker billing matches the grading plan when subjective questions are blank or answered', async () => {
+    const h = uiHarness({ checker: true, assessment: clone(exam) });
+    try {
+        await flush();
+        const radio = nodes(h.tree).find(node => node.type === 'input' && node.props.type === 'radio');
+        radio.props.onChange(); await flush();
+        assert.ok(h.allText.includes(examCheckerCopy.en.objective)); assert.ok(!h.allText.includes(examCheckerCopy.en.ai));
+        h.fill('Student answers', 'Use the power rule.'); await flush();
+        assert.ok(h.allText.includes(examCheckerCopy.en.ai)); assert.ok(!h.allText.includes(examCheckerCopy.en.objective));
+        h.fill('Student answers', '   '); await flush();
+        assert.ok(h.allText.includes(examCheckerCopy.en.objective)); assert.ok(!h.allText.includes(examCheckerCopy.en.ai));
+    } finally { h.destroy(); }
+});
 test('checker hides previous account work immediately and ignores pending result', async () => {
     const h = uiHarness({ checker: true }); try { await flush(); h.fill('Or paste marking criteria', 'Private A rubric'); await flush(); h.fill('Or paste student answers', 'Private A answer'); await flush(); const pending = h.click('Grade paper'); await flush(); h.actor('actor-b'); assert.ok(!h.allText.includes('Private A')); await flush(); h.requests[0].resolve({ results: [{ questionId: 1, marksAwarded: 100, marksAvailable: 100, feedback: 'Private stale feedback' }] }); await pending; await flush(); assert.equal(h.input('Or paste student answers').props.value, ''); assert.ok(!h.allText.includes('Private stale feedback')); } finally { h.destroy(); }
 });
@@ -138,9 +207,13 @@ test('checker supplementary workflow controls are localized in all five language
     for (const language of ['en', 'uz', 'ru', 'ko', 'zh']) { const h = uiHarness({ checker: true, language }); try { await flush(); assert.ok(h.allText.includes(examCheckerCopy[language].budget)); assert.ok(h.allText.includes(examCheckerCopy[language].reset)); } finally { h.destroy(); } }
 });
 
-function apiHarness(code, output, { scope = null, review = null } = {}) {
-    const calls = [], credits = [], module = { exports: {} };
-    const auth = { profile: { id: 'disposable-controlled', role: 'teacher' }, admin: { from() { throw new Error('Unexpected cloud access in controlled test'); } } };
+function apiHarness(code, output, { scope = null, review = null, classroom = null } = {}) {
+    const calls = [], credits = [], saved = [], module = { exports: {} };
+    const auth = { profile: { id: 'disposable-controlled', role: 'teacher' }, admin: { from(table) {
+        if (!classroom) throw new Error('Unexpected cloud access in controlled test');
+        const records = { classes: classroom.cls, class_students: { user_id: 'disposable-controlled' }, summatives: classroom.exam, student_papers: classroom.paper };
+        return { select() { return this; }, eq() { return this; }, async maybeSingle() { return { data: records[table] || null }; }, async upsert(row) { assert.equal(table, 'student_papers'); saved.push(row); return { error: null }; } };
+    } } };
     vm.runInNewContext(code, { module, exports: module.exports, console: { error() {} }, require(name) {
         if (name === 'next/server') return { NextResponse: { json: (body, options = {}) => ({ body, status: options.status || 200 }) } };
         if (name.endsWith('/serverAuth')) return { requireAuth: async () => auth, requireFeature: async () => {}, consumeAICredit: async (_, count) => credits.push(count), authErrorResponse: error => ({ status: error.status, body: { error: error.message } }) };
@@ -148,14 +221,15 @@ function apiHarness(code, output, { scope = null, review = null } = {}) {
         if (name.endsWith('/exam-ai')) return { generateExamJSON: async args => { calls.push(args); return { data: args.schema?.properties?.questions?.items?.properties?.inScope ? review || { questions: output.questions.map(q => ({ questionId: q.id, inScope: true, answerCorrect: true, rubricComplete: true, selfContained: true })) } : clone(output), model: 'controlled-offline' }; } };
         if (name.endsWith('/exam-validation.mjs')) return validation;
         if (name.endsWith('/objective-grading.mjs')) return objective;
+        if (name.endsWith('/exam-grading.mjs')) return grading;
         if (name.endsWith('/exam-curricula.mjs')) return { CURRICULUM_SUBJECTS };
         if (name.endsWith('/exam-output-schema.mjs')) return { examOutputSchema: () => ({}) };
         if (name.endsWith('/exam-blueprint.mjs')) return blueprint;
-        if (name.endsWith('/classroom-access')) return { managesClassroom: async () => false };
+        if (name.endsWith('/classroom-access')) return { managesClassroom: async () => !!classroom };
         if (name.endsWith('/exam-course-scope')) return { loadExamCourseScope: async () => scope };
         throw new Error('Unexpected API dependency ' + name);
     } });
-    return { calls, credits, post: body => module.exports.POST({ json: async () => body }) };
+    return { calls, credits, saved, post: body => module.exports.POST({ json: async () => body }) };
 }
 test('objective API marks exact MCQ answers without provider calls or AI credits', async () => {
     const h = apiHarness(gradeCode, {}), response = await h.post({ questions: [exam.questions[0]], markScheme: [exam.markScheme[0]], studentAnswers: { 1: 'B' } });
@@ -166,6 +240,51 @@ test('subjective API uses typed answers and attachment evidence and charges only
     const response = await h.post({ ...exam, studentAnswers: { 1: 'B', 2: 'My written method' }, paperFiles: [{ name: 'working.txt', type: 'text/plain', base64: 'YQ==' }] });
     assert.equal(response.status, 200); assert.equal(response.body.totalAwarded, 2); assert.ok(h.calls[0].prompt.includes('My written method')); assert.ok(h.calls[0].prompt.includes('complementary evidence')); assert.equal(h.calls[0].files.length, 1); assert.deepEqual(h.credits, [2]);
 });
+
+test('mixed API protects exact MCQ marks and blank answers while grading only unresolved subjective work', async () => {
+    const h = apiHarness(gradeCode, { results: [{ questionId: 2, marksAwarded: 1, marksAvailable: 2, feedback: 'Correct method; check the coefficient.' }], overallFeedback: 'Review the coefficient.' });
+    const response = await h.post({ ...exam, studentAnswers: { 1: 'B', 2: 'Power rule' } });
+    assert.equal(response.status, 200); assert.equal(response.body.totalAwarded, 2); assert.equal(response.body.gradingMethod, 'ai');
+    assert.equal(response.body.results[0].gradingMethod, 'objective'); assert.equal(response.body.results[1].gradingMethod, 'ai');
+    assert.ok(h.calls[0].prompt.includes('Grade ONLY these unresolved questions'));
+    assert.ok(!h.calls[0].prompt.includes('Differentiate x².')); assert.deepEqual(h.credits, [2]);
+    const blank = apiHarness(gradeCode, {}), blankResponse = await blank.post({ ...exam, studentAnswers: { 1: 'B', 2: ' ' } });
+    assert.equal(blankResponse.status, 200); assert.equal(blankResponse.body.totalAwarded, 1);
+    assert.equal(blankResponse.body.results[1].gradingMethod, 'unanswered'); assert.equal(blank.calls.length, 0); assert.deepEqual(blank.credits, []);
+    const maximum = apiHarness(gradeCode, {});
+    assert.equal((await maximum.post({ ...exam, totalMarks: 50, studentAnswers: { 1: 'B' } })).status, 400); assert.equal(maximum.calls.length, 0);
+});
+
+test('criteria-backed API requires supported evidence for earned rubric marks before charging credits', async () => {
+    const output = { results: [{ questionId: 2, marksAwarded: 2, marksAvailable: 2, feedback: 'Correct derivative.', criteriaResults: [{ criterionId: 'm1', marksAwarded: 2, marksAvailable: 2, evidence: '3x²', feedback: 'Correct application of the power rule.' }] }] };
+    const good = apiHarness(gradeCode, output), response = await good.post({ ...generatedExam, studentAnswers: { 1: 'B', 2: 'Using the power rule gives 3x².' } });
+    assert.equal(response.status, 200); assert.equal(response.body.totalAwarded, 3); assert.equal(response.body.results[1].criteriaResults[0].evidence, '3x²'); assert.deepEqual(good.credits, [2]);
+    const unsupported = apiHarness(gradeCode, output), rejected = await unsupported.post({ ...generatedExam, studentAnswers: { 1: 'B', 2: 'I do not know.' } });
+    assert.equal(rejected.status, 502); assert.match(rejected.body.error, /student evidence/); assert.deepEqual(unsupported.credits, []);
+});
+
+test('classroom grading rejects unreadable saved attachments before a provider call, credit charge or saved score', async () => {
+    for (const files of [[{ name: 'original.pdf', url: 'stored-file-reference' }], [null], '']) {
+        const classroom = { cls: { id: 'class-1' }, exam: { id: 'exam-1', questions: exam.questions, mark_scheme: exam.markScheme, total_marks: 3 }, paper: { submitted_at: '2026-10-01T10:00:00Z', answers: {}, files } };
+        const h = apiHarness(gradeCode, {}, { classroom });
+        const response = await h.post({ classId: 'class-1', summativeId: 'exam-1' });
+        assert.equal(response.status, 422); assert.match(response.body.error, /saved attachment/);
+        assert.equal(h.calls.length, 0); assert.deepEqual(h.credits, []); assert.deepEqual(h.saved, []);
+    }
+});
+
+test('classroom mixed papers save exact local marks and keep model-graded totals provisional', async () => {
+    const classroom = { cls: { id: 'class-1' }, exam: { id: 'exam-1', questions: exam.questions, mark_scheme: exam.markScheme, total_marks: 3 }, paper: { submitted_at: '2026-10-01T10:00:00Z', answers: { 1: 'B' }, files: [] } };
+    const local = apiHarness(gradeCode, {}, { classroom });
+    const response = await local.post({ classId: 'class-1', summativeId: 'exam-1' });
+    assert.equal(response.status, 200); assert.equal(response.body.totalAwarded, 1); assert.equal(response.body.gradingMethod, 'objective');
+    assert.equal(local.saved[0].mark, 1); assert.equal(local.saved[0].is_ai_submission, false); assert.deepEqual(local.credits, []); assert.equal(local.calls.length, 0);
+    const subjective = { ...classroom, paper: { ...classroom.paper, answers: { 1: 'B', 2: 'Power rule' } } };
+    const model = apiHarness(gradeCode, { results: [{ questionId: 2, marksAwarded: 1, marksAvailable: 2, feedback: 'Correct method; check the coefficient.' }] }, { classroom: subjective });
+    const provisional = await model.post({ classId: 'class-1', summativeId: 'exam-1' });
+    assert.equal(provisional.status, 200); assert.equal(provisional.body.gradingMethod, 'ai'); assert.equal(provisional.body.results[0].gradingMethod, 'objective');
+    assert.equal(model.saved[0].mark, null); assert.equal(model.saved[0].is_ai_submission, true); assert.equal(model.saved[0].grading_results.totalAwarded, 2); assert.deepEqual(model.credits, [2]);
+});
 test('malformed rubrics, excessive combined attachments and invalid grades never fabricate a score or charge credits', async () => {
     const malformed = apiHarness(gradeCode, {}), bad = clone(exam); bad.markScheme[1].questionId = 1;
     assert.equal((await malformed.post({ ...bad, studentAnswers: {} })).status, 400); assert.equal(malformed.calls.length, 0);
@@ -175,20 +294,34 @@ test('malformed rubrics, excessive combined attachments and invalid grades never
     assert.equal((await invalid.post({ schemeText: 'Rubric', paperText: 'Work', totalMarks: 1 })).status, 502); assert.deepEqual(invalid.credits, []);
 });
 test('generation validates returned question count before consuming credits', async () => {
-    const bad = apiHarness(generateCode, exam), response = await bad.post({ curriculum: 'AP', subject: 'Calculus AB', numQuestions: 3, difficulty: 'medium' });
+    const bad = apiHarness(generateCode, generatedExam), response = await bad.post({ curriculum: 'AP', subject: 'Calculus AB', numQuestions: 3, difficulty: 'medium' });
     assert.equal(response.status, 502); assert.deepEqual(bad.credits, []);
-    const good = apiHarness(generateCode, exam), created = await good.post({ curriculum: 'AP', subject: 'Calculus AB', numQuestions: 2, difficulty: 'medium' });
+    const good = apiHarness(generateCode, generatedExam), created = await good.post({ curriculum: 'AP', subject: 'Calculus AB', numQuestions: 2, difficulty: 'medium' });
     assert.equal(created.status, 200); assert.equal(created.body.totalMarks, 3); assert.deepEqual(good.credits, [3]); assert.ok(good.calls[0].system.includes('original educational practice'));
 });
 
+test('generation rejects prose-only or unbalanced rubrics and ambiguous MCQ keys before independent review or credits', async () => {
+    for (const mutate of [
+        value => delete value.markScheme[1].criteria,
+        value => value.markScheme[1].criteria[0].marks = 1,
+        value => value.markScheme[0].answers = 'A or B',
+        value => value.questions[1].parts = [{ label: '(a)', text: 'A substantive part attached to a short answer.', marks: 2 }],
+        value => value.questions[1].options = ['A) 3x²', 'B) x²'],
+    ]) {
+        const output = clone(generatedExam); mutate(output);
+        const h = apiHarness(generateCode, output), response = await h.post({ curriculum: 'AP', subject: 'Calculus AB', numQuestions: 2, totalMarks: 3 });
+        assert.equal(response.status, 502); assert.equal(h.calls.length, 1); assert.deepEqual(h.credits, []);
+    }
+});
+
 test('generation enforces the teacher mark total and rejects a failed independent scope review without charging', async () => {
-    const wrongTotal = apiHarness(generateCode, exam);
+    const wrongTotal = apiHarness(generateCode, generatedExam);
     assert.equal((await wrongTotal.post({ curriculum: 'AP', subject: 'Calculus AB', numQuestions: 2, totalMarks: 9 })).status, 502);
     assert.deepEqual(wrongTotal.credits, []); assert.equal(wrongTotal.calls.length, 1);
-    const failed = apiHarness(generateCode, exam, { review: { questions: exam.questions.map(q => ({ questionId: q.id, inScope: false, answerCorrect: true, rubricComplete: true, selfContained: true })) } });
+    const failed = apiHarness(generateCode, generatedExam, { review: { questions: exam.questions.map(q => ({ questionId: q.id, inScope: false, answerCorrect: true, rubricComplete: true, selfContained: true })) } });
     assert.equal((await failed.post({ curriculum: 'AP', subject: 'Calculus AB', numQuestions: 2, totalMarks: 3 })).status, 502);
     assert.equal(failed.calls.length, 2); assert.deepEqual(failed.credits, []);
-    const good = apiHarness(generateCode, exam), response = await good.post({ curriculum: 'AP', subject: 'Calculus AB', numQuestions: 2, totalMarks: 3 });
+    const good = apiHarness(generateCode, generatedExam), response = await good.post({ curriculum: 'AP', subject: 'Calculus AB', numQuestions: 2, totalMarks: 3 });
     assert.equal(response.status, 200); assert.equal(response.body.metadata.requestedTotalMarks, 3); assert.equal(response.body.metadata.teacherReviewRequired, true); assert.equal(good.calls.length, 2); assert.deepEqual(good.credits, [3]);
 });
 

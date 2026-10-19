@@ -4,6 +4,25 @@ import { getAISettings, AuthError } from './serverAuth';
 import { describeAIError } from './ai-errors.mjs';
 import OpenAI from 'openai';
 
+// OpenAI strict output requires closed objects and every property required.
+// Preserve optional fields as nullable rather than changing their meaning.
+function openAISchema(schema) {
+    if (!schema || typeof schema !== 'object') return schema;
+    const result = { ...schema };
+    if (schema.properties) {
+        const required = new Set(schema.required || []);
+        result.properties = Object.fromEntries(Object.entries(schema.properties).map(([name, value]) => {
+            const converted = openAISchema(value);
+            return [name, required.has(name) ? converted : { anyOf: [converted, { type: 'null' }] }];
+        }));
+        result.required = Object.keys(result.properties);
+        result.additionalProperties = false;
+    }
+    if (schema.items) result.items = openAISchema(schema.items);
+    if (schema.anyOf) result.anyOf = schema.anyOf.map(openAISchema);
+    return result;
+}
+
 export async function generateTutorText({system, messages, prompt, json = false, schema, files = [], maxOutputTokens = 6000, temperature = 0.3, settings: suppliedSettings}) {
     const settings = suppliedSettings || await getAISettings();
     const conversation = messages || [{ role: 'user', content: prompt || '' }];
@@ -18,7 +37,7 @@ export async function generateTutorText({system, messages, prompt, json = false,
         }
         const result = await client.chat.completions.create({ model: settings.model,
             messages: [{ role: 'system', content: system || 'You are an educational assistant.' }, ...conversation, ...(files.length ? [{ role: 'user', content }] : [])],
-            max_completion_tokens: maxOutputTokens, ...(json ? { response_format: { type: 'json_object' } } : {}),
+            max_completion_tokens: maxOutputTokens, ...(json ? { response_format: schema ? { type: 'json_schema', json_schema: { name: 'focused_output', strict: true, schema: openAISchema(schema) } } : { type: 'json_object' } } : {}),
         }, { signal: AbortSignal.timeout(50_000) });
         const text = result.choices[0]?.message?.content;
         if (!text) throw new AuthError('The configured AI model returned no text. Try another model in Settings.', 502);

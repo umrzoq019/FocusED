@@ -24,6 +24,9 @@
 .unitRow strong { font-size: .94rem; line-height: 1.5; }
 .unitRow small { color: var(--text-secondary); font-size: .75rem; }
 .unitToolbar { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--border-default); }
+.unitSwitcher { display: grid; gap: 8px; max-width: 520px; margin-bottom: 18px; color: var(--text-secondary); font-size: .8rem; }
+.unitSwitcher select { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--border-default); border-radius: 9px; background: var(--bg-card); color: var(--text-primary); padding: 11px 12px; font: inherit; text-overflow: ellipsis; }
+.unitSwitcher select:focus-visible { outline: 2px solid var(--brand-primary-light); outline-offset: 3px; }
 .modeTabs { display: flex; padding: 4px; border: 1px solid var(--border-default); border-radius: 10px; background: var(--bg-secondary); }
 .modeTabs button { font: inherit; color: var(--text-secondary); padding: 10px 15px; min-height: 40px; border: 0; background: transparent; border-radius: 7px; cursor: pointer; font-size: .86rem; }
 .modeTabs button[aria-pressed="true"] { background: var(--brand-primary-bg); color: var(--text-primary); font-weight: 600; }
@@ -74,6 +77,15 @@
 .navigator { padding: 20px; position: sticky; top: 24px; }
 .navigatorHeading { display: grid; gap: 8px; font-size: .85rem; }
 .navigatorHeading > span { font-size: .78rem; color: var(--text-secondary); }
+.queueFilters { display: grid; gap: 5px; margin-bottom: 10px; }
+.queueFilters button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 9px 10px; border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-card); color: var(--text-secondary); text-align: left; font: inherit; font-size: .78rem; line-height: 1.5; cursor: pointer; }
+.queueFilters button > span:last-child { font-variant-numeric: tabular-nums; }
+.queueFilters button[aria-pressed='true'] { background: var(--brand-primary-bg); border-color: var(--brand-primary); color: var(--text-primary); font-weight: 600; }
+.queueFilters button:disabled { opacity: .5; cursor: default; }
+.queueHint { margin: 0 0 16px; font-size: .74rem; line-height: 1.7; color: var(--text-secondary); }
+.queueNotice { padding: 12px 14px; border: 1px solid var(--border-default); border-radius: 9px; background: var(--bg-secondary); color: var(--text-secondary); font-size: .8rem; line-height: 1.7; margin-bottom: 18px; }
+.empty h2 { font-size: 1.05rem; color: var(--text-primary); margin-bottom: 8px; }
+.empty .buttonRow { margin-top: 16px; }
 .progress { width: 100%; height: 6px; display: block; margin: 15px 0 20px; appearance: none; border: 0; border-radius: 20px; overflow: hidden; background: var(--bg-muted); accent-color: var(--brand-primary); }
 .progress::-webkit-progress-bar { background: var(--bg-muted); }
 .progress::-webkit-progress-value { background: var(--brand-primary); border-radius: 20px; }
@@ -138,6 +150,8 @@
     .practiceLayout { display: flex; flex-direction: column; }
     .navigator { position: static; width: 100%; }
     .navigatorHeading { display: flex; justify-content: space-between; flex-wrap: wrap; }
+    .queueFilters { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .queueFilters button { flex-direction: column; justify-content: center; gap: 4px; min-height: 64px; padding: 8px 6px; text-align: center; overflow-wrap: anywhere; }
     .progress { margin: 12px 0 16px; }
     .questionNumbers { display: flex; flex-wrap: wrap; gap: 10px; }
     .questionNumbers button { width: 44px; min-height: 44px; }

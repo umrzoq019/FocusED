@@ -61,6 +61,18 @@ test('Actor or unit changes clear selection immediately and reject stale lesson 
     workspace.click('Second lesson'); workspace.update({ unitId: 'unit-b' }); assert.equal(workspace.reader[0].props.content, 'First teaching');
 });
 
+test('Returning from practice keeps the selected lesson and its reader session key', () => {
+    const workspace = harness();
+    workspace.click('Second lesson');
+    const selected = workspace.reader[0];
+    workspace.update({ active: false });
+    assert.equal(workspace.reader[0].props.content, 'Second teaching');
+    workspace.update({ active: true });
+    assert.equal(workspace.reader[0].props.content, 'Second teaching');
+    assert.equal(workspace.reader[0].props.sessionKey, selected.props.sessionKey);
+    assert.equal(workspace.reader[0].props.title, selected.props.title);
+});
+
 test('Native Cambridge lessons follow authored teaching order; administrator overrides take precedence without mutating data', () => {
     const materials = buildInternationalTables(CAMBRIDGE_COMPUTER_SCIENCE_SUBJECTS).prep_materials.filter(row => row.id.includes('-lesson-')).map(row => ({ ...row, url: row.url }));
     assert.ok(materials.length >= 5); const firstTwo = materials.slice(0, 2), shuffled = [...firstTwo].reverse(), before = JSON.stringify(shuffled);

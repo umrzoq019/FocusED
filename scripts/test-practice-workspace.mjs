@@ -28,7 +28,7 @@ function harness({actor='owner-a',unitId='unit-a',storage=new Map(),failStorage=
  function render(){if(dead)return;index=0;tree=module.exports.PracticeQuestions({...props,copy:module.exports.COPY[language],onStudy(){}});snapshots.push(tree);for(const effect of effects.splice(0))effect();}
  render();
  const find=(kind,predicate)=>nodes(tree).find(node=>node.type===kind&&predicate(node));
- return{storage,writes,reads,snapshots,get tree(){return tree;},get allText(){return text(tree);},button(label){const found=find('button',node=>text(node)===label);assert.ok(found,'Missing button '+label);return found;},answer(){return find('textarea',()=>true);},click(label){this.button(label).props.onClick();},fill(value){this.answer().props.onChange({target:{value}});},update(next){props={...props,...next};render();},get reviewed(){return find('progress',()=>true)?.props.value;},destroy(){dead=true;for(const hook of hooks)hook?.cleanup?.();}};
+ return{storage,writes,reads,snapshots,get tree(){return tree;},get allText(){return text(tree);},button(label){const found=find('button',node=>text(node)===label);assert.ok(found,'Missing button '+label);return found;},queue(label){const found=find('button',node=>node.props['aria-pressed']!==undefined&&text(node).startsWith(label));assert.ok(found,'Missing queue '+label);return found;},chooseQueue(label){this.queue(label).props.onClick();},answer(){return find('textarea',()=>true);},click(label){this.button(label).props.onClick();},fill(value){this.answer().props.onChange({target:{value}});},update(next){props={...props,...next};render();},get reviewed(){return find('progress',()=>true)?.props.value;},destroy(){dead=true;for(const hook of hooks)hook?.cleanup?.();}};
 }
 const results=[];
 async function test(name,action){await action();results.push({name,passed:true});console.log('PASS '+name);}
@@ -69,5 +69,44 @@ await test('Malformed browser state and forged review flags are ignored without 
  storage.set(key,JSON.stringify({...valid,index:999,entries:{'q-1':{draft:17,revealed:false,review:'understood'},'q-2':{draft:'kept answer',revealed:true,review:'invented-score'},unrelated:{draft:'secret outside this unit',revealed:true,review:'understood'}}}));
  const h=harness({storage});try{await flush();assert.ok(h.allText.includes(questions[1].question));assert.equal(h.answer().props.value,'kept answer');assert.equal(h.reviewed,0);assert.ok(!h.allText.includes('secret outside this unit'));h.click('← Previous');await flush();assert.equal(h.answer().props.value,'');assert.equal(h.reviewed,0);}finally{h.destroy();}
  storage.set(key,'invalid-json');const malformed=harness({storage});try{await flush();assert.equal(malformed.answer().props.value,'');malformed.fill('Still works');await flush();assert.equal(malformed.answer().props.value,'Still works');}finally{malformed.destroy();}
+});
+await test('Revisit queues retain original question numbers and skip understood questions without losing drafts',async()=>{
+ const h=harness(),third={id:'q-3',question:'A third independent question.',answer:'A third worked method.'};
+ try{await flush();h.update({questions:[...questions,third]});await flush();
+  h.fill('First draft');await flush();h.click('Compare with solution');await flush();h.click('↻ Revisit this question');await flush();
+  h.click('Next question →');await flush();h.click('Show solution without an answer');await flush();h.click('✓ I understand this');await flush();
+  h.click('Next question →');await flush();h.fill('Third draft');await flush();h.click('Compare with solution');await flush();h.click('↻ Revisit this question');await flush();
+  assert.equal(text(h.queue('Revisit')),'Revisit2');h.chooseQueue('Revisit');await flush();
+  assert.equal(h.queue('Revisit').props['aria-pressed'],true);assert.equal(h.answer().props.value,'First draft');
+  const numbered=()=>nodes(h.tree).filter(node=>node.type==='button'&&node.props['aria-label']?.startsWith('Question ')).map(node=>node.props['aria-label']);
+  assert.deepEqual(numbered(),['Question 1 — Revisit','Question 3 — Revisit']);
+  h.click('Next question →');await flush();assert.equal(h.answer().props.value,'Third draft');assert.equal(h.button('Next question →').props.disabled,true);
+  h.click('✓ I understand this');await flush();assert.equal(h.answer().props.value,'Third draft');assert.equal(text(h.queue('Revisit')),'Revisit1');
+  h.click('Next question →');await flush();assert.equal(h.answer().props.value,'First draft');h.click('✓ I understand this');await flush();assert.equal(h.answer().props.value,'First draft');
+  h.chooseQueue('Revisit');await flush();assert.equal(h.answer(),undefined);assert.ok(h.allText.includes('No questions in this queue'));
+  h.chooseQueue('All questions');await flush();assert.equal(h.answer().props.value,'First draft');assert.equal(h.reviewed,3);
+  h.click('Next question →');await flush();h.click('Next question →');await flush();assert.equal(h.answer().props.value,'Third draft');
+ }finally{h.destroy();}
+});
+await test('To-review queues include drafts and opened solutions until an explicit self-check, and respond to edited answers',async()=>{
+ const h=harness();try{await flush();h.fill('A draft is not a review');await flush();h.click('Compare with solution');await flush();
+  h.chooseQueue('To review');await flush();assert.equal(text(h.queue('To review')),'To review2');assert.equal(h.answer().props.value,'A draft is not a review');
+  h.click('✓ I understand this');await flush();assert.equal(h.answer().props.value,'A draft is not a review');assert.equal(text(h.queue('To review')),'To review1');h.click('Next question →');await flush();assert.ok(h.allText.includes(questions[1].question));
+  h.fill('Area draft');await flush();h.click('Compare with solution');await flush();h.click('↻ Revisit this question');await flush();assert.equal(h.answer().props.value,'Area draft');assert.equal(text(h.queue('To review')),'To review0');
+  h.chooseQueue('To review');await flush();assert.equal(h.answer(),undefined);
+  h.chooseQueue('Revisit');await flush();assert.equal(h.answer().props.value,'Area draft');h.fill('Area revised');await flush();assert.equal(h.answer().props.value,'Area revised');assert.equal(text(h.queue('Revisit')),'Revisit0');
+  h.chooseQueue('To review');await flush();assert.equal(h.answer().props.value,'Area revised');assert.equal(h.reviewed,1);
+  h.update({questions:[{...questions[0],answer:'A corrected method.'},questions[1]]});await flush();assert.equal(h.queue('All questions').props['aria-pressed'],true);assert.equal(h.answer().props.value,'');assert.equal(h.reviewed,0);
+ }finally{h.destroy();}
+});
+await test('Queue selection resets across accounts and stale queue controls cannot change another actor',async()=>{
+ const h=harness();try{await flush();const stale=h.queue('Revisit').props.onClick;h.chooseQueue('Revisit');await flush();assert.equal(h.answer(),undefined);
+  h.update({actor:'owner-b'});await flush();assert.equal(h.queue('All questions').props['aria-pressed'],true);assert.equal(h.answer().props.value,'');
+  h.chooseQueue('To review');await flush();stale();await flush();assert.equal(h.queue('To review').props['aria-pressed'],true);
+ }finally{h.destroy();}
+});
+await test('All five languages offer localized practice queues with an accessible empty state',async()=>{
+ const labels={en:['All questions','Revisit','No questions in this queue'],uz:['Barcha savollar','Takrorlash','Bu ro‘yxatda savol yo‘q'],ru:['Все вопросы','Повторить','В этой подборке нет вопросов'],ko:['모든 문제','다시 보기','이 목록에 문제가 없습니다'],zh:['全部题目','需要复习','此列表中没有题目']};
+ for(const [language,[all,revisit,empty]]of Object.entries(labels)){const h=harness({language});try{await flush();h.chooseQueue(revisit);await flush();assert.ok(h.allText.includes(empty));assert.equal(h.answer(),undefined);h.chooseQueue(all);await flush();assert.ok(h.answer());}finally{h.destroy();}}
 });
 console.log(`${results.length} controlled practice workspace checks passed.`);

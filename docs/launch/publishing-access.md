@@ -2,6 +2,8 @@
 
 Checked on 15 October 2026 at 12:53 UTC. This records access that was actually verified; an installed plugin alone does not establish a publishing account.
 
+Delivery update, 19 October: the video is finished and the owned introduction is available [on FocusED](https://focused-edu.vercel.app/updates/focused-learning-workspace). Three directory forms have [receipts](submission-receipt.md). This does not change the historical external social-account checks below or establish a social post, directory listing or new publishing account.
+
 | Route | Verified state | Practical effect |
 | --- | --- | --- |
 | Local video production | Website capture and local rendering are available | Metricool and a social connection are unnecessary to create and deliver the promotional video. |
@@ -18,7 +20,7 @@ The two vidIQ account checks each reported zero credits used. No paid generation
 
 ## Continue without Metricool
 
-Finish and verify the video locally, include **FocusED** and **https://focused-edu.vercel.app/**, and retain the upload-ready copy and captions in the launch package. The launch article can also be published on the platform itself without a third-party social account.
+The finished video retains **FocusED** and **https://focused-edu.vercel.app/** and is available with the owned introduction. Keep the upload-ready files, captions and [verification record](../../marketing/video/VERIFICATION.md) for a future authorized external upload.
 
 For an external post, use a real authorized FocusED account through its own website or an existing authorized publishing connector. Recheck its identity and resulting post before reporting publication. Do not claim that an unconnected account is ready, create a fabricated personal identity, or purchase access to complete this workflow. If account login or verification requires the owner, the remaining action is signing in to that chosen account; adding another plugin is not inherently required.
 
