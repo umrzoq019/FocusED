@@ -90,6 +90,7 @@ async function prepareFixture() {
     assert.equal(existsSync(ledgerPath), false, 'An assessment QA ledger remains. Run --cleanup before another run.');
     const snapshot = await admin.from('users').select(profileColumns, { count: 'exact' }).limit(2000);
     assert.ok(!snapshot.error && snapshot.count === snapshot.data?.length, 'Original member snapshot was incomplete.');
+    report.originalProfileCount = snapshot.count;
     const suffix = randomBytes(6).toString('hex'), nonce = randomUUID(), titlePrefix = `Assessment QA ${suffix} ${nonce.slice(0, 8)} `;
     fixture = { kind: 'focused-assessment-quality-qa', suffix, nonce, origin, email: `focused.qa.assessment.${suffix}@example.com`, username: `qa_as_${suffix}`, password: `FocusQA9!${randomBytes(24).toString('base64url')}`, createdAt: new Date().toISOString(), originalProfiles: snapshot.data, examIds: [], allowedExamTitles: [titlePrefix + 'manual', titlePrefix + 'copy', titlePrefix + 'AI'] };
     saveLedger(); // Persist the identity and original snapshot before any Auth creation.
@@ -287,7 +288,10 @@ async function runAI(title, beforeCredits, original) {
         await page.getByLabel(/^Topic, learning objectives and source context/).fill('Use only the selected first chapter. Create exactly two original self-contained questions: question 1 must be an MCQ worth 1 mark; question 2 must be a short-answer question worth 3 marks. Include complete worked expected answers and exact marking criteria for all 4 marks. Exclude any skill that is not taught in the supplied chapter.');
         const pending = page.waitForResponse(response => new URL(response.url()).pathname === '/api/generate-exam' && response.request().method() === 'POST', { timeout: 240000 });
         await page.getByRole('button', { name: 'Generate AI draft', exact: true }).click(); const response = await pending, raw = await response.json();
-        report.generationStatus = response.status(); assert.ok(response.ok(), `Generation failed without retry: HTTP ${response.status()} ${String(raw.error || '').slice(0,240)}`);
+        report.generationStatus = response.status();
+        report.generationCreditsAfterResponse = await creditBalance();
+        if (!response.ok()) assert.equal(report.generationCreditsAfterResponse, beforeCredits, 'A rejected AI draft charged fixture credits.');
+        assert.ok(response.ok(), `Generation failed without retry: HTTP ${response.status()} ${String(raw.error || '').slice(0,240)}`);
         generated = normalizeExam(raw, { expectedCount: 2, requireCriteria: true });
         assert.deepEqual(generated.questions.map(question => question.type), ['mcq','short'], 'The requested mixed assessment types were not returned.'); assert.equal(generated.totalMarks, 4);
         const lessons = await checked(admin.from('course_lectures').select('id,subtopic_id,title,content,ord').eq('subtopic_id', chapter.id).order('ord'));
