@@ -1,6 +1,8 @@
 # Free distribution — 20 October 2026
 
-Status: copy prepared; no external post or directory submission has been made in this continuation. The new public resources must pass release verification before their links are submitted. No paid service, advertising or priority listing is authorized.
+Status: the two public resources are live and their production reading/mobile/print checks pass 9/9. An external free educational collection was published at https://github.com/umrzoq019/focused-study-resources (commit `f102231d50f8d1652df2f5de04826299e1277fc5`). All seven exported files passed exact hash readback; unauthenticated public repository access was checked and the original platform repository remains private. This is a public resource publication, not a claim of social reach, search ranking or signups. Social post copy below remains prepared and unposted; no new directory submission was made. No paid service, advertising or priority listing is authorized.
+
+The public collection contains the original IELTS guide, binary worksheet/answers, executable calculation checks and copying permission, with links back to the live free resources. Only the explicit seven-file educational export was published; no platform credentials, account data or private source archive was made public. GitHub topics identify the actual subject areas. Feedback is accepted through normal public issues, without unsolicited contact broadcasts or manufactured engagement.
 
 ## Publishable resources
 
