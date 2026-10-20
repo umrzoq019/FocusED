@@ -324,6 +324,10 @@ export default function ExamTypePage() {
     const paperCount = papersForScope(officialPaperCatalog,{examType:examTypeKey,subjectId:selectedSubjectId,unitId:selectedUnitId}).length;
     const card = flashcards[Math.min(flashcardIndex, Math.max(0, flashcards.length - 1))];
     const backToUnits = () => { setSelectedUnitId(null); setViewMode('dashboard'); };
+    // Catalog data may arrive before the isolated query observer hydrates. Keep
+    // selection inert until that initial destination is applied, otherwise an
+    // early click can be overwritten by the observer's pending restoration.
+    const navigationPending = queryString === null || !navigationReady || navigationReady !== appliedRequest.current || navigationReady.actor !== actor || navigationReady.type !== params.type;
     const catalogLoading = !prepSubjects.length && (loading || !dataReady);
     if (!examTypeKey) return <div className={styles.page}><h1>{copy.notFound}</h1><Link href="/exam-prep" className="btn btn-primary">← {copy.backPrep}</Link></div>;
 
@@ -339,7 +343,7 @@ export default function ExamTypePage() {
         {!selectedSubjectId && <div className={styles.subjectGrid}>
             {catalogLoading && <div className={styles.catalogLoading} role="status"><span className="spinner"/><p>{copy.loading}</p></div>}
             {!catalogLoading && !availableSubjects.length && <p className={styles.empty}>{copy.noSubjects}</p>}
-            {availableSubjects.map(item => <button type="button" key={item.id} className={styles.subjectCard} onClick={() => {setSelectedSubjectId(item.id);setUnitSearch('');}}><ProductIcon name={examTypeKey==='IELTS'?'headphones':'book'} size={25}/><span className={styles.eyebrow}>{copy.subject}</span><h2>{item.name}</h2><span>{prepUnits.filter(value => value.subjectId === item.id).length} {copy.units.toLowerCase()} <b aria-hidden="true">→</b></span></button>)}
+            {availableSubjects.map(item => <button type="button" key={item.id} disabled={navigationPending} className={styles.subjectCard} onClick={() => {setSelectedSubjectId(item.id);setUnitSearch('');}}><ProductIcon name={examTypeKey==='IELTS'?'headphones':'book'} size={25}/><span className={styles.eyebrow}>{copy.subject}</span><h2>{item.name}</h2><span>{prepUnits.filter(value => value.subjectId === item.id).length} {copy.units.toLowerCase()} <b aria-hidden="true">→</b></span></button>)}
         </div>}
         {selectedSubjectId && !selectedUnitId && <section aria-label={copy.chooseUnit}>
             <div className={styles.sectionHeading}><h2>{copy.chooseUnit}</h2><button type="button" className={styles.textButton} onClick={() => setSelectedSubjectId(null)}>← {copy.backSubjects}</button></div>

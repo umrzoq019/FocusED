@@ -60,6 +60,15 @@ test('A cached shell never replaces a deep link before its query observer is rea
  const search='subject=math&unit=advanced&view=practice',h=harness({search,queryReady:false});
  try{await flush();assert.equal(h.title,'Choose your subject');assert.equal(h.writes.length,0);assert.equal(h.location,'/exam-prep/sat?'+search);h.update({queryReady:true});await flush();assert.equal(h.title,'Advanced Maths');assert.equal(h.writes.length,0);assert.equal(h.location,'/exam-prep/sat?'+search);}finally{h.destroy();}
 });
+
+test('A fast catalog cannot accept a subject click before pending query restoration is applied',async()=>{
+ const h=harness({queryReady:false});
+ const subject=()=>nodes(h.tree).find(node=>node.type==='button'&&nodes(node).some(child=>child.type==='h2'&&text(child)==='SAT Maths'));
+ try{await flush();assert.equal(subject().props.disabled,true);assert.equal(h.writes.length,0);
+  h.update({queryReady:true});await flush();assert.equal(subject().props.disabled,false);
+  subject().props.onClick();await flush();assert.equal(h.title,'SAT Maths');assert.equal(h.location,'/exam-prep/sat?subject=math&view=study');
+ }finally{h.destroy();}
+});
 test('Own tab URL writes preserve selection, and external navigation never writes the previous topic into its destination',async()=>{
  const h=harness({search:'subject=math&unit=algebra&view=study'});try{await flush();h.click('Practise');await flush();assert.equal(h.title,'Algebra');assert.equal(h.location,'/exam-prep/sat?subject=math&unit=algebra&view=practice');const before=h.writes.length;h.update({search:'subject=english&unit=reading&view=study'});await flush();assert.equal(h.title,'Reading');assert.equal(h.writes.length,before);assert.equal(h.location,'/exam-prep/sat?subject=english&unit=reading&view=study');}finally{h.destroy();}
 });
