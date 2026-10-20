@@ -1,0 +1,24 @@
+# FocusED services and AI quality
+
+Source/configuration inspection: 19 October 2026. This is a service inventory, not a claim that every provider output is correct. No credentials are included.
+
+| Feature | Service and implementation | Quality boundary |
+| --- | --- | --- |
+| AI assistant | `/api/chat` → `generateTutorText` → configured Google Gemini API; currently `gemini-3.5-flash-lite` | Fast, economical text tutoring. Responses can be mistaken; no claim of a certified teacher or verified factual search. Premium history uses the same authenticated account. |
+| Exam creator | `/api/generate-exam` → same configured model, structured JSON draft followed by a separate reviewer call | Exact selected chapter/lesson IDs and supporting source quotations, question type, mark total, point allocations and review results are validated. Both calls use the same model, so agreement is not independent human proof. Generated work is original practice, not an official past paper. Teachers review it before assigning. |
+| Exam checker | `/api/grade-paper` | Explicit multiple-choice keys and blank structured answers are checked deterministically without a provider. Unresolved written work/files use the configured model, with rubric bounds and typed evidence validation. Written marks remain provisional for teacher review. An unreadable document must produce an error rather than an invented grade. |
+| Study planner | `/api/generate-plan` → same configured model | Seven-day task structure is validated. This is a suggested schedule; it cannot establish what a student actually learned. |
+| University adviser | `/api/university-recommend` → same configured model | Student-led preparation advice. It cannot guarantee admission or invent current fees, deadlines or rankings. |
+| University catalog/matching | Supabase catalog, dated source records and transparent local matching helpers | No live global university ranking API is connected. Current catalog facts have institution/publisher sources and years. Matching is an explainable preference aid, not an admission probability. |
+| Accounts, permissions, courses and user records | Supabase Auth + Postgres; server token verification and row-level security | Website and Telegram Mini App share the same account. A Telegram launch payload is not accepted as authentication. Email/password signup is immediate; automatic email verification, Google/phone activation and contact email delivery remain deferred. |
+| Messaging, community and attachments | Supabase Postgres, Realtime and private Storage | Authorized sender/recipient or group access is required. Realtime delivery still depends on connection quality and provider availability. |
+| Telegram | Telegram Bot API → Vercel-hosted `/api/telegram`; Mini App opens the existing website | No local polling process is required once its webhook is activated. Chat micro-practice is stateless and calls no AI. Website features require ordinary FocusED sign-in. Hosting/provider outages can still interrupt service; there is no promise of 100% uptime. |
+| Premium and promotions | Supabase membership, usage receipts and administrator configuration | Website UZS purchase requests require administrator payment verification; no payment processor is connected. Digital sales inside Telegram require Stars, so the Mini App does not offer an external UZS checkout. |
+
+The Google model is present in [Google's current model catalog](https://ai.google.dev/gemini-api/docs/models). The server also supports an administrator-selected OpenAI-compatible configuration through the OpenAI SDK; this is an alternative, not an automatic fallback or a claim that OpenAI currently powers the platform. Keys stay on the server. Changing provider/model does not require replacing the user interface.
+
+AI credits and subscription assessment limits are separate. Objective checking costs zero AI credits but still counts as a successful checker use. Preflight credit checks avoid calling a provider for an already exhausted balance; the existing atomic debit happens after successful validation. Concurrent requests can still race the preflight, so this is not a strict reservation of provider spend. Warm-worker rate limits are an additional safeguard, not a globally durable abuse counter.
+
+Exam and grading validators have regression tests and bounded live verification. They establish specific tested behavior; they do not establish a general accuracy percentage, official examiner equivalence or guaranteed syllabus completeness of any generated exam. Choosing a stronger paid model or enabling billing is not part of this release.
+
+Telegram references: [Mini Apps and launch-data validation](https://core.telegram.org/bots/webapps), [webhooks](https://core.telegram.org/bots/api#setwebhook), [digital purchase requirements](https://core.telegram.org/bots/payments-stars).

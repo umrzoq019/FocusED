@@ -14,6 +14,10 @@ export function safeAuthDestination(value) {
     try {
         const url = new URL(value, 'https://focused.invalid');
         if (url.origin !== 'https://focused.invalid' || /^\/(?:login|register|auth\/callback)(?:\/|$)/.test(url.pathname)) return '/dashboard';
+        // Telegram's signed launch payload may contain personal information.
+        // Keep it in the initial fragment, never in a login URL/query or saved return link.
+        if (/(?:^#|&)tgWebApp[A-Za-z]*=/.test(url.hash)) url.hash = '';
+        for (const key of [...url.searchParams.keys()]) if (/^tgWebApp/i.test(key)) url.searchParams.delete(key);
         return url.pathname + url.search + url.hash;
     } catch { return '/dashboard'; }
 }

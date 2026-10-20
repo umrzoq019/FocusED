@@ -1006,10 +1006,8 @@ const deletePrepItem = async (type, id) => {
         const savingActor = actor.current, savingGeneration = actorGeneration.current;
         const mine = userCourses.filter(row => row.userId === user.id);
         if (mine.some(row => row.courseId === courseId)) return {success:false,error:'You are already enrolled in this course.'};
-        const premium = user.isPremium || user.role === 'admin';
-        const setting = Number(systemSettings.find(row => row.key === (premium ? 'course_limit_premium' : 'course_limit_standard'))?.value);
-        const limit = Number.isInteger(setting) && setting >= 0 && setting <= 1000 ? setting : premium ? 5 : 2;
-        if (mine.length >= limit && user.role !== 'admin') return {success:false,error:'Your account supports up to '+limit+' courses.'};
+        // The database checks active memberships and serializes concurrent joins.
+        // Existing enrollments are preserved; a stale browser cannot grant access.
         await checked(supabase.from('user_courses').insert({user_id:user.id,course_id:courseId}));
         if (actor.current !== savingActor || actorGeneration.current !== savingGeneration) return {success:true,stale:true};
         await loadAll();return {success:true};

@@ -4,6 +4,7 @@ import './globals.css';
 import 'katex/dist/katex.min.css';
 import { THEME_BOOTSTRAP } from './lib/appearance.mjs';
 import InstallSupport from './components/InstallSupport';
+import TelegramExperience from './components/TelegramExperience';
 
 export const metadata = {
   metadataBase: new URL('https://focused-edu.vercel.app'),
@@ -27,6 +28,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <InstallSupport />
+        <TelegramExperience />
         <ClientProviders>
           {children}
         </ClientProviders>

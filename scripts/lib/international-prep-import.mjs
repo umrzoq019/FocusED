@@ -84,20 +84,45 @@ export function buildInternationalTables(subjects) {
     return tables;
 }
 const structural = {prep_subjects:['exam_type'],prep_units:['subject_id'],prep_materials:['unit_id'],prep_questions:['unit_id'],prep_flashcards:['unit_id','subject_id','user_id'],course_subtopics:['course_id'],course_lectures:['subtopic_id']};
-export function planInternationalImport(tables,existing={}) {
+const sameValue = (left,right) => {
+    if (left===right) return true;
+    if (!left || !right || typeof left!=='object' || typeof right!=='object') return false;
+    const keys=Object.keys(left).sort(),other=Object.keys(right).sort();
+    return keys.length===other.length && keys.every((key,index)=>key===other[index] && sameValue(left[key],right[key]));
+};
+function validateChanges(tables,changes) {
+    for (const change of changes) {
+        if (!INTERNATIONAL_TABLE_ORDER.includes(change.table) || !tables[change.table].some(row=>row.id===change.id)) throw new Error('Upgrade must target a stable source record.');
+        const fields=Object.keys(change.previous || {});
+        if (!fields.length || !sameValue(fields.sort(),Object.keys(change.next || {}).sort()) || fields.some(field=>field==='id'||(structural[change.table] || []).includes(field))) throw new Error('Upgrade cannot change identity, ownership or structural parents.');
+        const target=tables[change.table].find(row=>row.id===change.id);
+        if (fields.some(field=>!sameValue(change.next[field],target[field]))) throw new Error('Upgrade values must match the reviewed source.');
+    }
+}
+export function planInternationalImport(tables,existing={},changes=[]) {
+    validateChanges(tables,changes);
     return INTERNATIONAL_TABLE_ORDER.map(table=>{
         const saved = new Map((existing[table] || []).map(row=>[row.id,row]));
         for (const row of tables[table]) for (const field of structural[table] || []) if (saved.has(row.id) && saved.get(row.id)[field] !== row[field]) throw new Error(`${table}: administrator moved ${row.id}; review its parent before importing. No writes started.`);
-        return {table,sourceRows:tables[table].length,preservedRows:tables[table].filter(row=>saved.has(row.id)).length,missingRows:tables[table].filter(row=>!saved.has(row.id))};
+        const updates=[],preservedOverrides=[];
+        for (const change of changes.filter(value=>value.table===table && saved.has(value.id))) {
+            const row=saved.get(change.id);
+            if (Object.keys(change.next).every(field=>sameValue(row[field],change.next[field]))) continue;
+            if (Object.keys(change.previous).every(field=>sameValue(row[field],change.previous[field]))) updates.push(change);
+            else preservedOverrides.push({id:change.id,fields:Object.keys(change.next)});
+        }
+        return {table,sourceRows:tables[table].length,preservedRows:tables[table].filter(row=>saved.has(row.id)).length,missingRows:tables[table].filter(row=>!saved.has(row.id)),updates,preservedOverrides};
     });
 }
-export async function inspectInternationalImport(db,tables) {
+export async function inspectInternationalImport(db,tables,changes=[]) {
+    validateChanges(tables,changes);
     const existing = {};
     for (const table of INTERNATIONAL_TABLE_ORDER) {
         existing[table]=[];
         for (let start=0; start<tables[table].length; start+=100) {
             const rows=tables[table].slice(start,start+100);
-            const {data,error}=await db.from(table).select(['id',...(structural[table]||[])].join(',')).in('id',rows.map(row=>row.id));
+            const fields=[...new Set(['id',...(structural[table]||[]),...changes.filter(value=>value.table===table).flatMap(value=>Object.keys(value.previous))])];
+            const {data,error}=await db.from(table).select(fields.join(',')).in('id',rows.map(row=>row.id));
             if (error || !Array.isArray(data)) throw new Error(`${table} preflight failed; no writes started.`);
             existing[table].push(...data);
         }
@@ -107,10 +132,10 @@ export async function inspectInternationalImport(db,tables) {
         if (error || !Array.isArray(data)) throw new Error('Course code preflight failed; no writes started.');
         for (const row of data) if (rows.find(source=>source.code===row.code)?.id !== row.id) throw new Error('A course code belongs to another course; no writes started.');
     }
-    return planInternationalImport(tables,existing);
+    return planInternationalImport(tables,existing,changes);
 }
-export async function applyInternationalImport(db,tables) {
-    const plan=await inspectInternationalImport(db,tables), report=[];
+export async function applyInternationalImport(db,tables,changes=[]) {
+    const plan=await inspectInternationalImport(db,tables,changes), report=[];
     for (const item of plan) {
         let insertedRows=0;
         for (let start=0;start<item.missingRows.length;start+=50) {
@@ -118,9 +143,21 @@ export async function applyInternationalImport(db,tables) {
             if (error || !Array.isArray(data)) throw new Error(`${item.table} import failed. Earlier inserts are retained; retry inserts missing rows and preserves edits.`);
             insertedRows+=data.length;
         }
-        report.push({table:item.table,sourceRows:item.sourceRows,preservedRows:item.preservedRows,insertedRows});
+        let updatedFields=0,concurrentOverrides=0;
+        for (const change of item.updates) {
+            let query=db.from(item.table).update(change.next).eq('id',change.id);
+            // Compare-and-set at the database boundary: edits made after the
+            // read preflight must win over this seed upgrade as well.
+            for (const [field,value] of Object.entries(change.previous)) query=value===null?query.is(field,null):query.eq(field,typeof value==='object'?JSON.stringify(value):value);
+            const {data,error}=await query.select('id');
+            if (error || !Array.isArray(data)) throw new Error(`${item.table} guarded update failed. Retry preserves edits and earlier inserts.`);
+            if (data.length) updatedFields+=Object.keys(change.next).length;
+            else concurrentOverrides++;
+        }
+        report.push({table:item.table,sourceRows:item.sourceRows,preservedRows:item.preservedRows,insertedRows,updatedFields,preservedOverrides:item.preservedOverrides.length,concurrentOverrides});
     }
-    const checked=await inspectInternationalImport(db,tables);
+    const checked=await inspectInternationalImport(db,tables,changes);
     if (checked.some(item=>item.missingRows.length)) throw new Error('Import verification found missing content. Retry the resumable import.');
+    if (checked.some(item=>item.updates.length)) throw new Error('Import verification found pending guarded updates. Retry the resumable import.');
     return {complete:true,tables:report};
 }

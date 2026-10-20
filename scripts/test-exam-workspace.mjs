@@ -41,7 +41,7 @@ function uiHarness({ checker = false, assessment = null, language = 'en', role =
     const module = { exports: {} };
     vm.runInNewContext(checker ? checkerCode : creatorCode, { module, exports: module.exports, setTimeout, requestAnimationFrame: fn => fn(), Blob,
         URL: { createObjectURL: blob => { downloads.push(blob); return 'blob:test'; }, revokeObjectURL() {} },
-        document: { createElement: () => ({ click() {} }) }, window: { confirm: () => true, print() {} },
+        document: { createElement: () => ({ click() {} }) }, window: { confirm: () => true, print() {}, location: { search:'' } }, URLSearchParams,
         require(name) {
             if (name === 'react') return react;
             if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'fragment' };
@@ -64,6 +64,7 @@ function uiHarness({ checker = false, assessment = null, language = 'en', role =
             if (name.endsWith('/exam-checker-copy.mjs')) return { examCheckerCopy };
             if (name.endsWith('/AppIcons')) return { ProductIcon: 'svg' };
             if (name.endsWith('/StudyMath')) return { __esModule: true, default: 'study-math' };
+            if (name.endsWith('/AssessmentViewSync')) return { __esModule: true, default: 'assessment-view-sync' };
             if (name.endsWith('.module.css')) return { __esModule: true, default: new Proxy({}, { get: (_, key) => String(key) }) };
             throw new Error('Unexpected exam workspace dependency ' + name);
         },
@@ -77,6 +78,7 @@ function uiHarness({ checker = false, assessment = null, language = 'en', role =
         input(label) { const parent = nodes(tree).find(n => n.type === 'label' && text(n).trim().startsWith(label)); assert.ok(parent, 'Missing input: ' + label); const input = parent.props.htmlFor ? nodes(tree).find(n => n.props?.id === parent.props.htmlFor) : nodes(parent).find(n => ['textarea', 'input', 'select'].includes(n.type)); assert.ok(input, 'Missing field control: ' + label); return input; },
         fill(label, value) { this.input(label).props.onChange({ target: { value } }); },
         actor(next) { actor = next; render(); },
+        routeChecker(next) { nodes(tree).find(node => node.type === 'assessment-view-sync').props.onChange(next); },
         props(next) { assessment = next; render(); },
         destroy() { dead = true; for (const hook of hooks) hook?.cleanup?.(); },
     };
@@ -117,6 +119,23 @@ test('Paper checker is directly reachable while the current draft stays availabl
     } finally { h.destroy(); }
 });
 
+test('Same-route checker links and browser history preserve setup and existing drafts', async () => {
+    const h = uiHarness({ saved: [clone(exam)] });
+    try {
+        await flush(); h.fill('Assessment title', 'Keep route setup'); await flush();
+        h.routeChecker(true); await flush();
+        assert.ok(h.allText.includes('Check student work'));
+        assert.ok(nodes(h.tree).some(node => node.type === 'lazy-checker' && node.props.assessment === null));
+        h.routeChecker(false); await flush();
+        assert.equal(h.input('Assessment title').props.value, 'Keep route setup');
+        h.click('Saved assessments (1)'); await flush(); h.click('Open & review'); await flush();
+        h.routeChecker(true); await flush();
+        assert.ok(nodes(h.tree).some(node => node.type === 'lazy-checker' && node.props.assessment?.title === exam.title));
+        h.routeChecker(false); await flush();
+        assert.ok(h.allText.includes('Review your assessment')); assert.equal(h.input('Title').props.value, exam.title);
+        assert.equal(h.requests.length, 0); assert.equal(h.saves.length, 0);
+    } finally { h.destroy(); }
+});
 test('Marking point editor and paper maximum enforce real allocation before saving', async () => {
     const h = uiHarness();
     try {
@@ -216,7 +235,8 @@ function apiHarness(code, output, { scope = null, review = null, classroom = nul
     } } };
     vm.runInNewContext(code, { module, exports: module.exports, console: { error() {} }, require(name) {
         if (name === 'next/server') return { NextResponse: { json: (body, options = {}) => ({ body, status: options.status || 200 }) } };
-        if (name.endsWith('/serverAuth')) return { requireAuth: async () => auth, requireFeature: async () => {}, consumeAICredit: async (_, count) => credits.push(count), authErrorResponse: error => ({ status: error.status, body: { error: error.message } }) };
+        if (name.endsWith('/serverAuth')) return { requireAuth: async () => auth, requireFeature: async () => {}, assertAICredits:async()=>{}, consumeAICredit: async (_, count) => credits.push(count), authErrorResponse: error => ({ status: error.status, body: { error: error.message } }) };
+        if (name.endsWith('/serverMonetization')) return {reserveAssessment:async()=> '11111111-1111-4111-8111-111111111111',finishAssessment:async()=>{}};
         if (name.endsWith('/rate-limit')) return { gradeLimiter: () => ({ ok: true }), examLimiter: () => ({ ok: true }) };
         if (name.endsWith('/exam-ai')) return { generateExamJSON: async args => { calls.push(args); return { data: args.schema?.properties?.questions?.items?.properties?.inScope ? review || { questions: output.questions.map(q => ({ questionId: q.id, inScope: true, answerCorrect: true, rubricComplete: true, selfContained: true })) } : clone(output), model: 'controlled-offline' }; } };
         if (name.endsWith('/exam-validation.mjs')) return validation;

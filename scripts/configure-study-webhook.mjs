@@ -1,7 +1,7 @@
 import dotenv from 'dotenv';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { FOCUSED_ORIGIN } from '../app/lib/focused-study-bot.mjs';
+import { FOCUSED_ORIGIN, FOCUSED_BOT_USERNAME } from '../app/lib/focused-study-bot.mjs';
 import { telegramRequest } from './lib/telegram-api.mjs';
 
 export const STUDY_WEBHOOK_URL = FOCUSED_ORIGIN + '/api/telegram';
@@ -39,7 +39,7 @@ export async function configureStudyWebhook({ mode = '--check', expectedDeployme
 
     const api = (method, payload) => telegramRequest(token, method, payload, { fetchImpl });
     const identity = await api('getMe');
-    if (identity?.username !== 'cwp_gulistan_bot' || identity?.first_name !== 'FocusED') throw new Error('The token does not identify the intended FocusED bot. No webhook was changed.');
+    if (identity?.username !== FOCUSED_BOT_USERNAME) throw new Error('The token does not identify the intended FocusED bot. No webhook was changed.');
 
     const homepage = await publicRequest(FOCUSED_ORIGIN + '/', { headers: { Accept: 'text/html', 'Cache-Control': 'no-cache' } }, fetchImpl);
     if (homepage.status !== 200) throw new Error('The production homepage is not publicly available.');
@@ -71,7 +71,7 @@ export async function configureStudyWebhook({ mode = '--check', expectedDeployme
         if (!webhookSummary(info).webhookMatches) throw new Error('Telegram webhook readback does not match the intended configuration.');
     }
     return {
-        mode, publicBot: 'https://t.me/cwp_gulistan_bot', endpoint: STUDY_WEBHOOK_URL,
+        mode, publicBot: 'https://t.me/' + FOCUSED_BOT_USERNAME, endpoint: STUDY_WEBHOOK_URL,
         observedDeployment, deploymentMatches: expectedDeployment ? observedDeployment === expectedDeployment : null,
         productionReady: true, unauthenticatedRequestsRejected: true, ...webhookSummary(info),
     };

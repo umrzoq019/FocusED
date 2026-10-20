@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useLanguage } from '../contexts/LanguageContext';
 import Logo from './Logo';
+import SocialLinks from './SocialLinks';
 import styles from './public-shell.module.css';
 
 export default function PublicFooter({ compact = false }) {
@@ -22,6 +23,7 @@ export default function PublicFooter({ compact = false }) {
             <nav aria-label={ui.footer.support} className={styles.footerColumn}><h2>{ui.footer.support}</h2><Link href="/notices">{ui.nav.notices}</Link><Link href="/updates">{updatesLabel}</Link><Link href="/contact">{ui.nav.contact}</Link><Link href="/install">{installLabel}</Link><Link href="/login">{ui.nav.signIn}</Link></nav>
         </div>}
         <div className={styles.footerBase}>
+            <div style={{ flexBasis: '100%' }}><SocialLinks /></div>
             {!compact && <><p>© {new Date().getFullYear()} {ui.footer.copyright}</p><span>SAT · IELTS · AS / A level · AP · IGCSE</span></>}
             <p className={styles.footerContact}><span>{legal[0]}</span><a href="mailto:umrzoqprimqulov48@gmail.com">umrzoqprimqulov48@gmail.com</a></p>
             <p className={styles.footerCredit} lang="en">Developed with assistance from <a href="https://openai.com/codex/" target="_blank" rel="noopener noreferrer">OpenAI’s Codex.</a></p>

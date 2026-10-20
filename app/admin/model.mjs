@@ -16,12 +16,7 @@ export const ADMIN_PERMISSIONS = [
 export const SETTING_PRESETS = [
     { key: 'welcome_message', label: 'Learner welcome message', value: 'Your next step toward university, certificates, and confident learning.' },
     { key: 'announcement', label: 'Platform announcement', value: '' },
-    { key: 'course_limit_standard', label: 'Standard account course limit', value: '2' },
-    { key: 'course_limit_premium', label: 'Premium account course limit', value: '5' },
     { key: 'promocodes', label: 'Promotional codes', value: '[]' },
-    { key: 'subscription_monthly_uzs', label: 'Monthly premium price in UZS (0 hides price)', value: '0' },
-    { key: 'subscription_annual_uzs', label: 'Annual premium price in UZS (0 hides price)', value: '0' },
-    { key: 'subscription_contact_url', label: 'Premium contact URL (HTTPS)', value: '' },
 ];
 
 const field = (key, label, type = 'text', extra = {}) => ({ key, label, type, ...extra });
@@ -66,6 +61,7 @@ export const SECTIONS = [
     { key: 'community', label: 'Community', hint: 'Review and moderate posts', tables: ['uni_posts'] },
     { key: 'approvals', label: 'Groups & approvals', hint: 'Group access, notices, publishers and profile tags', permission: 'can_manage_community' },
     { key: 'support', label: 'Contact & integrations', hint: 'Support inbox and provider setup status', permissions: ['can_manage_support', 'can_manage_settings'] },
+    { key: 'premium', label: 'Premium & promotions', hint: 'Prices, monthly allowances, promotion codes and purchase approvals', permission: 'can_manage_settings' },
     { key: 'settings', label: 'Settings & access', hint: 'Platform configuration and permissions', tables: ['system_settings', 'role_permissions'] },
 ];
 

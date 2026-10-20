@@ -1,14 +1,16 @@
 import { NextResponse } from 'next/server';
-import { requireAuth, authErrorResponse, consumeAICredit, requireFeature } from '../../lib/serverAuth';
+import { requireAuth, authErrorResponse, consumeAICredit, assertAICredits, requireFeature } from '../../lib/serverAuth';
 import { gradeLimiter } from '../../lib/rate-limit';
 import { generateExamJSON } from '../../lib/exam-ai';
 import { ExamValidationError, normalizeExam, normalizeGrade, validateAttachments, validateStoredExamAttachments, getExamDeadline, canViewExamResults } from '../../lib/exam-validation.mjs';
 import { planStructuredGrading, normalizePlannedGrade, gradingOutputSchema } from '../../lib/exam-grading.mjs';
 import { managesClassroom } from '../../lib/classroom-access';
+import { reserveAssessment, finishAssessment } from '../../lib/serverMonetization';
 export const maxDuration = 60;
 export async function POST(req) {
+    let auth, quotaReceipt;
     try {
-        const auth = await requireAuth(req);
+        auth = await requireAuth(req);
         const limit = gradeLimiter(req, auth.profile.id);
         if (!limit.ok) return NextResponse.json({ error: `Try again in ${limit.retryAfter} seconds.` }, { status: 429, headers: { 'Retry-After': String(limit.retryAfter) } });
         let body;
@@ -78,8 +80,10 @@ export async function POST(req) {
 Grade every question, award justified partial marks and give specific feedback. MCQs get full marks or zero. Missing answers earn zero. If a document or rubric is unreadable or insufficient, return {"error":"Explain the missing evidence"}; never invent answers, OCR accuracy, criteria or scores.
 For questions with criteria, return criteriaResults containing EVERY supplied criterion exactly once: {"criterionId":"m1","marksAwarded":1,"marksAvailable":1,"evidence":"Short exact excerpt of student work","feedback":"Explain this marking point"}. Each criterion award must be within its rubric limit and criterion totals must equal the question award. For every earned mark, quote supporting student work exactly; never quote the answer key as student evidence. When only typed work is supplied the excerpt must occur in the typed answer for that question or part. Use empty evidence when no mark is earned. Missing structured parts earn zero unless they are addressed in a supplied whole-question answer or attachment. Do not transfer evidence from another question or part.
 Return ONLY JSON: {"results":[{"questionId":1,"marksAwarded":2,"marksAvailable":3,"feedback":"Explain points earned and missed"}],"overallFeedback":"Actionable feedback"}. Do not assign a letter grade or official certificate band. All listed question allocations must sum to ${plan ? plan.pendingTotal : Number(totalMarks)}.`;
+        quotaReceipt = await reserveAssessment(auth, 'checker');
         let grade = plan && !plan.pendingQuestions.length ? normalizePlannedGrade(null, plan) : null;
         if (!grade) {
+            await assertAICredits(auth, 2);
             const { data } = await generateExamJSON({ system, prompt, files: [...schemeFiles, ...paperFiles], temperature: 0.1, schema: gradingOutputSchema(plan?.pendingQuestions || null) });
             if (data.error) throw new ExamValidationError(String(data.error).slice(0, 500), 422);
             grade = plan ? normalizePlannedGrade(data, plan) : { ...normalizeGrade(data, null, Number(totalMarks)), gradingMethod: 'ai' };
@@ -95,11 +99,14 @@ Return ONLY JSON: {"results":[{"questionId":1,"marksAwarded":2,"marksAvailable":
             if (error) throw new ExamValidationError('Grading completed but the result could not be saved. Ask your teacher to review the submission.', 503);
             const reviewedPaper = { ...assignment.storedPaper, grading_results: grade, is_ai_submission: grade.gradingMethod === 'ai' };
             if (!canViewExamResults(assignment.exam, reviewedPaper, assignment.teacher)) {
+                await finishAssessment(auth, quotaReceipt, true);
                 return NextResponse.json({ submitted: true, reviewRequired: true, resultsPending: true });
             }
         }
+        await finishAssessment(auth, quotaReceipt, true);
         return NextResponse.json(grade);
     } catch (error) {
+        if (auth && quotaReceipt) await finishAssessment(auth, quotaReceipt, false).catch(() => {});
         if (error instanceof ExamValidationError) return NextResponse.json({ error: error.message }, { status: error.status });
         if (error?.status) return authErrorResponse(error);
         console.error('[grade-paper]', error?.name || 'Error');

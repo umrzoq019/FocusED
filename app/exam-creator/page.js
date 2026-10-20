@@ -9,6 +9,7 @@ import { CURRICULUM_SUBJECTS } from '../lib/exam-curricula.mjs';
 import { blankExamQuestion, validateDraftExam, validateCombinedExamFiles, paperText } from '../lib/exam-workspace.mjs';
 import { ProductIcon } from '../components/AppIcons';
 import StudyMath from '../components/StudyMath';
+import AssessmentViewSync from '../components/AssessmentViewSync';
 import dynamic from 'next/dynamic';
 import styles from './creator.module.css';
 import ExamScopePicker from '../components/ExamScopePicker';
@@ -30,14 +31,21 @@ export default function ExamCreatorPage() {
     const [busy, setBusy] = useState(''), [error, setError] = useState(''), [notice, setNotice] = useState(''), [search, setSearch] = useState('');
     const [assignment, setAssignment] = useState({ classId: '', timeLimit: '', availableFrom: '', availableUntil: '', timerMode: 'on_open', resultsMode: 'manual', proctoring: false });
     const [published, setPublished] = useState(false), [checkerSource, setCheckerSource] = useState('draft');
+    const [routeChecker, setRouteChecker] = useState(null);
     const actor = user?.id || '', actorRef = useRef(actor), stateOwner = useRef(actor), generation = useRef(0), readLock = useRef(false), upload = useRef(null), questionHeading = useRef(null);
     actorRef.current = actor;
     useEffect(() => {
         generation.current++;
         stateOwner.current = actor;
-        setFiles([]); setReading(false); readLock.current = false; setResult(null); setMode('setup'); setBusy(''); setError(''); setNotice(''); setPublished(false); setCheckerSource('draft');
+        const openChecker = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'checker';
+        setFiles([]); setReading(false); readLock.current = false; setResult(null); setMode(openChecker ? 'checker' : 'setup'); setBusy(''); setError(''); setNotice(''); setPublished(false); setCheckerSource(openChecker ? 'other' : 'draft');
         setSetup(previous => ({ ...previous, title: '', context: '', courseId: '', chapterIds: [] })); setAssignment(previous => ({ ...previous, classId: '' }));
     }, [actor]);
+    useEffect(() => {
+        if (routeChecker === null) return;
+        setMode(routeChecker ? 'checker' : result ? 'review' : 'setup');
+        if (routeChecker) setCheckerSource(result ? 'draft' : 'other');
+    }, [routeChecker]);
     useEffect(() => () => { generation.current++; }, []);
     const live = (owner, attempt) => actorRef.current === owner && generation.current === attempt;
     const clear = () => { setError(''); setNotice(''); };
@@ -133,6 +141,7 @@ export default function ExamCreatorPage() {
     if (stateOwner.current !== actor) return <p role="status">Opening your assessment workspace…</p>;
 
     return <div className={styles.page}>
+        <AssessmentViewSync onChange={setRouteChecker} />
         <header className={styles.heading}><span className={styles.eyebrow}><ProductIcon name="document" size={18} /> Assessment workspace</span><h1>Create a paper worth learning from.</h1><p>Build your own assessment or start with an AI draft. Review the questions and mark scheme, then save, print or assign it.</p></header>
         <nav className={styles.tabs} aria-label="Assessment workspace">{button('Your draft', () => setMode(result ? 'review' : 'setup'), !!busy, mode === 'review' || mode === 'setup')}{button(`Saved assessments (${exams?.length || 0})`, () => setMode('saved'), !!busy, mode === 'saved')}{button('Paper checker', () => { setMode('checker'); setCheckerSource(checked ? 'draft' : 'other'); }, !!busy, mode === 'checker')}</nav>
         {error && <p className={styles.error} role="alert">{error}</p>}{notice && <p className={styles.notice} role="status">{notice}</p>}

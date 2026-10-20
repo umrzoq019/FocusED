@@ -1,4 +1,5 @@
 import { timingSafeEqual } from 'node:crypto';
+import { FOCUSED_BOT_USERNAME } from './focused-study-bot.mjs';
 
 const seen = new Map();
 const configured = (token, secret) => /^\d+:[A-Za-z0-9_-]{20,}$/.test(token || '') && /^[A-Za-z0-9_-]{32,256}$/.test(secret || '');
@@ -28,7 +29,7 @@ export async function handleTelegramWebhook(request, { token, secret, dispatch, 
     while (recent.size >= 5000) recent.delete(recent.keys().next().value);
     recent.set(update.update_id, now + 600000);
     try {
-        const actions = dispatch(update, { botUsername: 'cwp_gulistan_bot' });
+        const actions = dispatch(update, { botUsername: FOCUSED_BOT_USERNAME });
         if (!Array.isArray(actions) || actions.length > 4) throw new Error('Invalid bot actions.');
         for (const action of actions) {
             if (action.method === 'sendMessage') {

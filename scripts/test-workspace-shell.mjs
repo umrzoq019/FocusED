@@ -4,11 +4,12 @@ import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import vm from 'node:vm';
 import * as routes from '../app/lib/workspace-routes.mjs';
+import { safeAuthDestination } from '../app/lib/provider-auth.mjs';
 const require=createRequire(import.meta.url),swc=require('next/dist/build/swc');await swc.loadBindings();
 const {code}=await swc.transform(readFileSync('app/components/AppFrame.js','utf8'),{filename:'AppFrame.js',jsc:{parser:{syntax:'ecmascript',jsx:true},transform:{react:{runtime:'automatic'}}},module:{type:'commonjs'}});
-function render(path,user,{loading=false,allowed=true}={}) {
+function render(path,user,{loading=false,allowed=true,hash='#reading'}={}) {
  const effects=[],redirects=[],module={exports:{}};
- vm.runInNewContext(code,{module,exports:module.exports,window:{location:{search:'?course=saved&lesson=next',hash:'#reading'}},encodeURIComponent,
+ vm.runInNewContext(code,{module,exports:module.exports,window:{location:{search:'?course=saved&lesson=next',hash}},encodeURIComponent,
   require:name=>{
    if(name==='react')return{useEffect:fn=>effects.push(fn)};
    if(name==='react/jsx-runtime')return{jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props}),Fragment:'fragment'};
@@ -19,6 +20,7 @@ function render(path,user,{loading=false,allowed=true}={}) {
    if(name.endsWith('/DataContext'))return{useData:()=>({connectionStatus:'connected',dataErrors:[],refreshAll(){},rolePermissions:[],loading:false})};
    if(name.endsWith('/features'))return{canAccess:()=>allowed};
    if(name.endsWith('/workspace-routes.mjs'))return routes;
+   if(name.endsWith('/provider-auth.mjs'))return {safeAuthDestination};
    return{__esModule:true,default:name.endsWith('/Sidebar')?'sidebar':name.endsWith('/Navbar')?'navbar':'footer'};
   }});
  const node=module.exports.default({children:{type:'content',props:{}}});for(const effect of effects)effect();
@@ -26,18 +28,25 @@ function render(path,user,{loading=false,allowed=true}={}) {
  return{nodes:all(node),redirects};
 }
 test('Public utilities preserve workspace navigation for every signed-in role',()=>{
- for(const role of ['student','teacher','admin','parent'])for(const path of ['/contact','/notices','/community','/install','/updates','/updates/focused-learning-workspace']){
+ for(const role of ['student','teacher','admin','parent'])for(const path of ['/contact','/notices','/community','/install','/updates','/updates/focused-learning-workspace','/telegram','/premium']){
   const result=render(path,{id:'member',role});assert.ok(result.nodes.some(row=>row.type==='sidebar'));assert.ok(result.nodes.some(row=>row.type==='content'));assert.equal(result.nodes.some(row=>row.type==='navbar'),false);assert.deepEqual(result.redirects,[]);
  }
 });
 test('Guest contact, notices, groups and preparation keep public navigation without sign-in redirects',()=>{
- for(const path of ['/contact','/notices','/community','/exam-prep','/exam-prep/sat','/install','/updates','/updates/focused-learning-workspace']){const result=render(path,null);assert.ok(result.nodes.some(row=>row.type==='navbar'));assert.ok(result.nodes.some(row=>row.type==='content'));assert.equal(result.nodes.some(row=>row.type==='sidebar'),false);assert.deepEqual(result.redirects,[]);}
+ for(const path of ['/contact','/notices','/community','/exam-prep','/exam-prep/sat','/install','/updates','/updates/focused-learning-workspace','/telegram','/premium']){const result=render(path,null);assert.ok(result.nodes.some(row=>row.type==='navbar'));assert.ok(result.nodes.some(row=>row.type==='content'));assert.equal(result.nodes.some(row=>row.type==='sidebar'),false);assert.deepEqual(result.redirects,[]);}
 });
 test('Public information matching does not expose similarly named protected routes',()=>{
  for(const path of ['/updates-admin','/install-admin','/updates-private/drafts','/installation']){assert.equal(routes.isPublicInformationRoute(path),false);assert.equal(routes.requiresWorkspaceAuth(path),true);assert.ok(render(path,null).redirects.length);}
 });
 test('Protected routes keep the complete return link, query and fragment when authentication is required',()=>{
  const result=render('/courses',null);assert.equal(result.redirects[0],'/login?next='+encodeURIComponent('/courses?course=saved&lesson=next#reading'));assert.equal(result.nodes.some(row=>row.type==='content'),false);
+});
+
+test('Telegram launch data never becomes part of the login URL or saved return destination',()=>{
+ const result=render('/courses',null,{hash:'#tgWebAppData=user%3Dprivate-personal-data&tgWebAppVersion=9.0'});
+ assert.equal(result.redirects[0],'/login?next='+encodeURIComponent('/courses?course=saved&lesson=next'));
+ assert.ok(!result.redirects[0].includes('private-personal-data'));
+ assert.equal(safeAuthDestination('/exam-creator?view=checker&tgWebAppData=private#tgWebAppPlatform=android'),'/exam-creator?view=checker');
 });
 test('Home and auth flows keep their public page layout for signed-in users',()=>{
  for(const path of ['/','/login','/register','/auth/callback']){const result=render(path,{id:'member',role:'student'});assert.equal(result.nodes.some(row=>row.type==='sidebar'),false);assert.ok(result.nodes.some(row=>row.type==='content'));}

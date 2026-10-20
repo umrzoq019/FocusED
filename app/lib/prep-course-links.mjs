@@ -58,7 +58,26 @@ export const COURSE_PREP_LINKS = Object.freeze({
     "units": {
       "14cd6f75-939e-8f4f-8b13-1c3dda73b36c": "focused-international-v1-unit-cambridge-9618-information-representation-data-representation",
       "156d3558-6d1a-8c10-acb0-70d7a9a6ade7": "focused-international-v1-unit-cambridge-9618-information-representation-multimedia",
-      "6c737d86-822f-89ce-9d87-ddd6b4846090": "focused-international-v1-unit-cambridge-9618-information-representation-compression"
+      "6c737d86-822f-89ce-9d87-ddd6b4846090": "focused-international-v1-unit-cambridge-9618-information-representation-compression",
+      "34750618-0811-8a7c-be41-4b0fc132e3b8": "focused-international-v1-unit-cambridge-9618-information-representation-communication",
+      "656d8311-19f4-862c-a19e-4da8314a6c2d": "focused-international-v1-unit-cambridge-9618-information-representation-hardware",
+      "033f0eb9-2eaa-8ba1-b14f-7705b7a7b680": "focused-international-v1-unit-cambridge-9618-information-representation-processor-fundamentals",
+      "06ad0833-9823-8d68-92e4-ae8ccafb9517": "focused-international-v1-unit-cambridge-9618-information-representation-system-software",
+      "9cb0d01b-b63f-8576-99fe-a55157e228f8": "focused-international-v1-unit-cambridge-9618-information-representation-security-integrity",
+      "31cde3a6-2140-885c-b754-2310cbaa06f8": "focused-international-v1-unit-cambridge-9618-information-representation-ethics-ownership",
+      "7be29790-5227-8f4b-a428-46c60a620e4b": "focused-international-v1-unit-cambridge-9618-information-representation-databases",
+      "6590e454-d4b2-8300-8260-8ea42023fb4f": "focused-international-v1-unit-cambridge-9618-information-representation-algorithm-design",
+      "0d8c665d-e04e-8c7b-900a-add8f2ee90b5": "focused-international-v1-unit-cambridge-9618-information-representation-data-types-structures",
+      "14d0c397-fe1e-808d-bef8-13b9411c2ea6": "focused-international-v1-unit-cambridge-9618-information-representation-programming",
+      "e1663477-c4d9-8f51-aa3d-32d59aa5ddd6": "focused-international-v1-unit-cambridge-9618-information-representation-software-development",
+      "342b2980-ad34-8714-839a-a93d11cff4cd": "focused-international-v1-unit-cambridge-9618-information-representation-further-data-representation",
+      "b1fa16af-e9f6-81fc-86bb-3ac25016d97b": "focused-international-v1-unit-cambridge-9618-information-representation-communication-technologies",
+      "cf70ab6c-5a4b-8cb1-81f0-92dc15db92cf": "focused-international-v1-unit-cambridge-9618-information-representation-further-hardware",
+      "e4395bdd-5b03-898d-a2b2-e3a937de105e": "focused-international-v1-unit-cambridge-9618-information-representation-further-system-software",
+      "e614f902-0db3-8e22-a2cd-3f5de5840ff9": "focused-international-v1-unit-cambridge-9618-information-representation-advanced-security",
+      "e7d58134-d55e-8530-8603-3fcfa76fc789": "focused-international-v1-unit-cambridge-9618-information-representation-artificial-intelligence",
+      "abbe2727-a705-8cb1-a96f-2bb51c1629a1": "focused-international-v1-unit-cambridge-9618-information-representation-advanced-algorithms",
+      "5f35a9a6-52fc-87a2-a270-38d159dec6f9": "focused-international-v1-unit-cambridge-9618-information-representation-further-programming"
     }
   },
   "09d8d8a8-52e9-854c-a899-54509fd0d4f2": {

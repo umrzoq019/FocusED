@@ -4,19 +4,22 @@ import { useRef, useEffect, useState } from 'react';
 import { useTutor } from '../lib/useTutor';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
-import { useData } from '../contexts/DataContext';
 import { IconAI } from '../components/AppIcons';
 
 export default function AssistantPage() {
     const { user } = useAuth();
     const { t } = useLanguage();
-    const { useCredit } = useData();
 
     // Manage input state locally as AI SDK 6.0+ useChat no longer manages it
     const [input, setInput] = useState('');
+    const actor = user?.id || '', owner = useRef(actor), inputOwner = useRef(actor), attempt = useRef(0), sending = useRef(false);
+    if (owner.current !== actor) { owner.current = actor; attempt.current++; sending.current = false; }
+    useEffect(() => { inputOwner.current = actor; setInput(''); }, [actor]);
+    useEffect(() => () => { attempt.current++; }, []);
+    const visibleInput = inputOwner.current === actor ? input : '';
 
     // Destructure available properties from useChat
-    const { messages, sendMessage, status, error: tutorError } = useTutor();
+    const { messages, sendMessage, status, error: tutorError, history, premium, saveNotice, openConversation, newConversation, deleteConversation } = useTutor();
 
     // Calculate loading state from status
     const isLoading = status === 'submitted' || status === 'streaming';
@@ -29,16 +32,10 @@ export default function AssistantPage() {
 
     const handleSubmit = async (e) => {
         if (e) e.preventDefault();
-        if (!input.trim() || isLoading) return;
-
-        const messageText = input;
-
-        // Use 1 credit for chatting
-        const credRes = await useCredit(1);
-        if (!credRes.success) {
-            alert(`AI Assistant Error: ${credRes.error}`);
-            return;
-        }
+        if (owner.current !== actor || inputOwner.current !== actor || !input.trim() || isLoading || sending.current) return;
+        const messageText = input, version = ++attempt.current;
+        const current = () => owner.current === actor && attempt.current === version;
+        sending.current = true;
 
         setInput(''); // Clear input for responsiveness
 
@@ -46,8 +43,8 @@ export default function AssistantPage() {
             await sendMessage({ role: 'user', content: messageText });
         } catch (error) {
             console.error('Failed to send message:', error);
-            setInput(messageText); // Restore input if sending failed
-        }
+            if (current()) setInput(messageText);
+        } finally { if (current()) sending.current = false; }
     };
 
     useEffect(() => {
@@ -66,6 +63,12 @@ export default function AssistantPage() {
                 </div>
             </div>
 
+            <div style={{padding:'12px 0',display:'flex',gap:12,flexWrap:'wrap',alignItems:'center'}}>
+                <button className="btn btn-secondary" onClick={newConversation} disabled={isLoading}>New conversation</button>
+                <span style={{fontSize:13,color:'var(--text-secondary)'}}>{premium ? 'Your conversations save automatically. Continue from another device.' : 'Free conversations stay in this visit. Premium adds private saved history.'}</span>
+                {premium && history.length>0 && <details style={{width:'100%'}}><summary>Saved conversations ({history.length})</summary><ul style={{listStyle:'none',padding:0,maxHeight:180,overflow:'auto'}}>{history.map(chat=><li key={chat.id} style={{display:'flex',gap:12,marginTop:8}}><button className="btn btn-secondary" disabled={isLoading} onClick={()=>openConversation(chat.id)}>{chat.title}</button><button className="btn btn-secondary" disabled={isLoading} aria-label={`Delete ${chat.title}`} onClick={()=>deleteConversation(chat.id)}>Delete</button></li>)}</ul></details>}
+                {saveNotice && <p role="status" style={{fontSize:13,margin:0}}>{saveNotice}</p>}
+            </div>
             <div className="chat-container" style={{ flex: 1, overflowY: 'auto', padding: '24px 0', display: 'flex', flexDirection: 'column', gap: '24px' }}>
                 {messages.length === 0 ? (
                     <div className="empty-state" style={{ margin: 'auto', textAlign: 'center', maxWidth: '400px', padding: '40px' }}>
@@ -133,7 +136,7 @@ export default function AssistantPage() {
             <div className="chat-input-wrapper" style={{ padding: '24px 0', background: 'var(--bg-secondary)', position: 'sticky', bottom: 0 }}>
                 <form onSubmit={handleSubmit} style={{ position: 'relative', display: 'flex', alignItems: 'center', background: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '24px', padding: '8px 16px', boxShadow: 'var(--shadow-sm)' }}>
                     <input
-                        value={input}
+                        value={visibleInput}
                         onChange={handleInputChange}
                         aria-label="Your message to the tutor"
                         placeholder="Type your message to FocusED AI..."
@@ -142,10 +145,10 @@ export default function AssistantPage() {
                     />
                     <button
                         type="submit"
-                        disabled={isLoading || !input?.trim()}
+                        disabled={isLoading || !visibleInput.trim()}
                         style={{
-                            background: input?.trim() ? 'var(--brand-primary)' : 'var(--bg-muted)',
-                            color: input?.trim() ? 'white' : 'var(--text-tertiary)',
+                            background: visibleInput.trim() ? 'var(--brand-primary)' : 'var(--bg-muted)',
+                            color: visibleInput.trim() ? 'white' : 'var(--text-tertiary)',
                             border: 'none',
                             width: '40px',
                             height: '40px',
@@ -153,7 +156,7 @@ export default function AssistantPage() {
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            cursor: input?.trim() && !isLoading ? 'pointer' : 'not-allowed',
+                            cursor: visibleInput.trim() && !isLoading ? 'pointer' : 'not-allowed',
                             transition: 'all var(--transition-fast)'
                         }}
                     >

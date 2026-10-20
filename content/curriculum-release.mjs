@@ -16,6 +16,6 @@ export const RELEASED_UNIT_COUNTS = {
     'statistics':5,
     'computer-science-a':4,
     'physics-1':8,
-    // The declared release is Chapter 1 only, not the full 9618 qualification.
-    'cambridge-9618-information-representation':3,
+    // 20 numbered chapters; the original three Chapter 1 unit IDs remain stable.
+    'cambridge-9618-information-representation':22,
 };

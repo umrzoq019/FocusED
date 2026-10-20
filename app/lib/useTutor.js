@@ -1,23 +1,51 @@
 'use client';
-import { useRef, useState, useEffect } from 'react';
+import { useEffect,useRef,useState } from 'react';
 import { apiRequest } from './api-client';
-
-export function useTutor() {
-    const [messages, setMessages] = useState([]);
-    const [status, setStatus] = useState('ready');
-    const [error, setError] = useState('');
-    const busy = useRef(false), alive = useRef(true);
-    useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
-    const sendMessage = async message => {
-        if (busy.current || !message.content?.trim()) return;
-        busy.current = true; setError(''); setStatus('submitted');
-        const next = [...messages, { id: crypto.randomUUID(), role:'user', content:message.content.trim() }];
-        setMessages(next);
-        try {
-            const data = await apiRequest('/api/chat', { messages: next.slice(-20).map(({role,content})=>({role,content})) });
-            if (alive.current) setMessages([...next, {id:crypto.randomUUID(),role:'assistant',content:data.response}]);
-        } catch (issue) { if (alive.current) { setMessages(messages); setError(issue.message); } throw issue; }
-        finally { busy.current = false; if (alive.current) setStatus('ready'); }
+import { useAuth } from '../contexts/AuthContext';
+export function useTutor(){
+    const {user}=useAuth(),actor=user?.id || '';
+    const [messages,setMessages]=useState([]),[status,setStatus]=useState('ready'),[error,setError]=useState(''),[history,setHistory]=useState([]),[premium,setPremium]=useState(false),[saveNotice,setSaveNotice]=useState('');
+    const owner=useRef(actor),stateOwner=useRef(actor),generation=useRef(0),operation=useRef(0),historyVersion=useRef(0),busy=useRef(false),alive=useRef(true),conversation=useRef(null),savedAt=useRef(null),messageState=useRef([]);
+    if(owner.current!==actor){owner.current=actor;generation.current++;operation.current++;historyVersion.current++;busy.current=false;}
+    const current=(id,version,attempt)=>alive.current && owner.current===id && generation.current===version && (attempt===undefined || operation.current===attempt);
+    const ownsAccount=()=>alive.current && owner.current===actor && stateOwner.current===actor;
+    const updateMessages=value=>{messageState.current=value;setMessages(value);};
+    const refreshHistory=async(id,version)=>{
+        const request=++historyVersion.current;
+        try{const data=await apiRequest('/api/tutor-history',{action:'list'});if(current(id,version)&&historyVersion.current===request)setHistory(data.conversations || []);}catch{}
     };
-    return { messages, sendMessage, status, error };
+    useEffect(()=>{alive.current=true;return()=>{alive.current=false;operation.current++;historyVersion.current++;};},[]);
+    useEffect(()=>{
+        const version=generation.current;stateOwner.current=actor;conversation.current=null;savedAt.current=null;updateMessages([]);setHistory([]);setPremium(false);setError('');setSaveNotice('');busy.current=false;setStatus('ready');
+        if(actor)apiRequest('/api/premium',{action:'status'}).then(data=>{if(current(actor,version)){setPremium(data.premium);if(data.premium)refreshHistory(actor,version);}}).catch(()=>{});
+    },[actor]);
+    const clearConversation=()=>{conversation.current=null;savedAt.current=null;updateMessages([]);setError('');setSaveNotice('');};
+    const newConversation=()=>{if(!ownsAccount())return;operation.current++;busy.current=false;setStatus('ready');clearConversation();};
+    const sendMessage=async message=>{
+        if(!ownsAccount() || busy.current || !message.content?.trim())return;
+        const version=generation.current,attempt=++operation.current,previous=messageState.current;
+        busy.current=true;setStatus('submitted');setError('');
+        const next=[...previous,{id:crypto.randomUUID(),role:'user',content:message.content.trim()}];updateMessages(next);
+        try{
+            const data=await apiRequest('/api/chat',{messages:next.slice(-20).map(({role,content})=>({role,content})),conversationId:conversation.current,savedAt:savedAt.current});
+            if(current(actor,version,attempt)){updateMessages([...next,{id:crypto.randomUUID(),role:'assistant',content:data.response}]);conversation.current=data.conversationId;savedAt.current=data.savedAt;setSaveNotice(data.saveWarning || (data.conversationId?'Saved to your private Premium history.':''));if(data.conversationId)refreshHistory(actor,version);}
+        }catch(issue){if(current(actor,version,attempt)){updateMessages(previous);setError(issue.message);}throw issue;}
+        finally{if(current(actor,version,attempt)){busy.current=false;setStatus('ready');}}
+    };
+    const openConversation=async id=>{
+        if(!ownsAccount())return;
+        const version=generation.current,attempt=++operation.current;busy.current=true;setStatus('submitted');setError('');
+        try{const data=await apiRequest('/api/tutor-history',{action:'load',id});if(current(actor,version,attempt)){conversation.current=data.id;savedAt.current=data.updated_at;updateMessages(data.messages.map(message=>({...message,id:crypto.randomUUID()})));setSaveNotice('Continuing your saved conversation.');}}
+        catch(issue){if(current(actor,version,attempt))setError(issue.message);}
+        finally{if(current(actor,version,attempt)){busy.current=false;setStatus('ready');}}
+    };
+    const deleteConversation=async id=>{
+        if(!ownsAccount())return;
+        const version=generation.current,attempt=++operation.current;busy.current=true;setStatus('submitted');setError('');
+        try{await apiRequest('/api/tutor-history',{action:'delete',id});if(current(actor,version)){if(current(actor,version,attempt)&&conversation.current===id)clearConversation();refreshHistory(actor,version);}}
+        catch(issue){if(current(actor,version,attempt))setError(issue.message);}
+        finally{if(current(actor,version,attempt)){busy.current=false;setStatus('ready');}}
+    };
+    const ownsState=stateOwner.current===actor;
+    return {messages:ownsState?messages:[],status:ownsState?status:'ready',error:ownsState?error:'',history:ownsState?history:[],premium:ownsState&&premium,saveNotice:ownsState?saveNotice:'',sendMessage,newConversation,openConversation,deleteConversation};
 }

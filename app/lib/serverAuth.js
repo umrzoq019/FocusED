@@ -49,7 +49,7 @@ export async function requireFeature(auth, featureKey) {
 }
 
 export async function getAISettings() {
-  const { data, error } = await getAdminClient().from('system_settings').select('key,value');
+  const { data, error } = await getAdminClient().from('system_settings').select('key,value').in('key', ['ai_provider','ai_model','ai_base_url','api_openai','api_google_gemini']);
   if (error) throw new AuthError('AI settings could not be loaded.', 503);
   const settings = Object.fromEntries((data || []).map(row => [row.key, row.value?.trim()]));
   const provider = settings.ai_provider || 'google';
@@ -63,4 +63,18 @@ export async function consumeAICredit(auth, cost = 1) {
   if (error) throw new AuthError('AI credits could not be updated.', 503);
   if (!data?.success) throw new AuthError(data?.error || 'You have insufficient AI credits.', 402);
   return data;
+}
+
+// The atomic debit after success remains authoritative. This cheap check avoids
+// known-exhausted provider calls; it is not a credit reservation.
+export async function assertAICredits(auth, cost = 1) {
+  if (auth.profile.role === 'admin' || auth.profile.is_premium) return;
+  const { data, error } = await auth.admin.from('user_credits').select('credits,last_reset_date').eq('user_id', auth.profile.id).maybeSingle();
+  if (error) throw new AuthError('AI credits could not be verified.', 503);
+  const reset = data?.last_reset_date ? new Date(data.last_reset_date) : null;
+  const current = new Date();
+  const monthStart = Date.UTC(current.getUTCFullYear(), current.getUTCMonth(), 1);
+  const available = !data || reset && reset.getTime() < monthStart ? 30 : Number(data.credits);
+  if (!Number.isFinite(available)) throw new AuthError('AI credits could not be verified.', 503);
+  if (available < cost) throw new AuthError('You have insufficient AI credits. Monthly assessment allowances and AI credits are separate.', 402);
 }

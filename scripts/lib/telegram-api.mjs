@@ -1,4 +1,4 @@
-const METHODS = new Set(['getMe', 'getWebhookInfo', 'getMyCommands', 'getMyDescription', 'getMyShortDescription', 'getChatMenuButton', 'setMyCommands', 'setMyDescription', 'setMyShortDescription', 'setChatMenuButton', 'setWebhook', 'sendMessage', 'answerCallbackQuery']);
+const METHODS = new Set(['getMe', 'getChat', 'getChatMember', 'getWebhookInfo', 'getMyCommands', 'getMyDescription', 'getMyShortDescription', 'getChatMenuButton', 'setMyCommands', 'setMyDescription', 'setMyShortDescription', 'setChatMenuButton', 'setWebhook', 'sendMessage', 'answerCallbackQuery']);
 
 // Errors omit request URLs, tokens, response bodies and chat identifiers.
 export async function telegramRequest(token, method, payload = {}, { fetchImpl = fetch } = {}) {

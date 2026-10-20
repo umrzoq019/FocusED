@@ -2,18 +2,21 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useData } from '../../contexts/DataContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { usePrepUnit } from '../../lib/use-prep-unit';
-import LessonReader from '../../components/LessonReader';
-import StudyMath from '../../components/StudyMath';
 import OfficialPapersPanel from '../../components/OfficialPapersPanel';
 import { ProductIcon } from '../../components/AppIcons';
 import { officialPaperCatalog } from '../../../content/official-paper-catalog.mjs';
 import { papersForScope, practiceProvenance } from '../../lib/official-papers.mjs';
 import { prepHref, parsePrepLocation, resolvePrepLocation } from '../../lib/prep-navigation.mjs';
 import styles from './prep.module.css';
+
+// Catalog browsing does not need the lesson editor or the formula renderer.
+const LessonReader = dynamic(() => import('../../components/LessonReader'), { loading: () => <p role="status">Opening lesson…</p> });
+const StudyMath = dynamic(() => import('../../components/StudyMath'));
 
 const EXAM_TYPE_MAP = { 'a-level': 'A-level', ap: 'AP', ib: 'IB', igcse: 'IGCSE', ielts: 'IELTS', sat: 'SAT', duolingo: 'Duolingo', dtm: 'DTM', presidential: 'Presidential' };
 const COPY = {
@@ -316,7 +319,7 @@ export default function ExamTypePage() {
     const paperCount = papersForScope(officialPaperCatalog,{examType:examTypeKey,subjectId:selectedSubjectId,unitId:selectedUnitId}).length;
     const card = flashcards[Math.min(flashcardIndex, Math.max(0, flashcards.length - 1))];
     const backToUnits = () => { setSelectedUnitId(null); setViewMode('dashboard'); };
-    if (loading && !prepSubjects.length) return <div className={styles.page} role="status">{copy.loading}</div>;
+    const catalogLoading = !prepSubjects.length && (loading || !dataReady);
     if (!examTypeKey) return <div className={styles.page}><h1>{copy.notFound}</h1><Link href="/exam-prep" className="btn btn-primary">← {copy.backPrep}</Link></div>;
 
     return <div className={`${styles.page} page-enter`}>
@@ -328,7 +331,8 @@ export default function ExamTypePage() {
         <header className={styles.header}><div><span className={styles.eyebrow}>{examTypeKey} · {copy.prep}</span><h1>{unit?.name || subject?.name || copy.chooseSubject}</h1><p>{selectedUnitId ? copy.practiceIntro : copy.subjectIntro}</p>{language !== 'en' && <small>{copy.englishContent}</small>}</div></header>
         {locationError && <p className={styles.error} role="status">{copy.locationUnavailable}</p>}
         {!selectedSubjectId && <div className={styles.subjectGrid}>
-            {!availableSubjects.length && <p className={styles.empty}>{copy.noSubjects}</p>}
+            {catalogLoading && <div className={styles.catalogLoading} role="status"><span className="spinner"/><p>{copy.loading}</p></div>}
+            {!catalogLoading && !availableSubjects.length && <p className={styles.empty}>{copy.noSubjects}</p>}
             {availableSubjects.map(item => <button type="button" key={item.id} className={styles.subjectCard} onClick={() => {setSelectedSubjectId(item.id);setUnitSearch('');}}><ProductIcon name={examTypeKey==='IELTS'?'headphones':'book'} size={25}/><span className={styles.eyebrow}>{copy.subject}</span><h2>{item.name}</h2><span>{prepUnits.filter(value => value.subjectId === item.id).length} {copy.units.toLowerCase()} <b aria-hidden="true">→</b></span></button>)}
         </div>}
         {selectedSubjectId && !selectedUnitId && <section aria-label={copy.chooseUnit}>

@@ -1,4 +1,5 @@
-// Deliberately small, text-only lesson parser. Every block retains its exact
+import { parseLessonDiagram } from './lesson-diagrams.mjs';
+// Deliberately small lesson parser. Every block retains its exact
 // source slice; HTML, embedded scripts and arbitrary Markdown extensions are
 // never interpreted. Existing teaching is presented, not rewritten.
 const numberedLine = /^\s*(\d{1,3})[.)]\s+(.+)$/;
@@ -105,7 +106,8 @@ export function parseLessonContent(content) {
             while (index < lines.length && !close.test(lines[index])) index += 1;
             const text = lines.slice(first, index).join('\n');
             if (index < lines.length) index += 1;
-            push('code', start, index, { text, language: fenced[2] }); continue;
+            const diagram = fenced[2] === 'diagram' ? parseLessonDiagram(text) : null;
+            push(diagram ? 'diagram' : 'code', start, index, diagram ? { diagram } : { text, language: fenced[2] }); continue;
         }
         if (heading) {
             index += 1; push('heading', start, index, { text: heading[2], level: Math.min(4, Math.max(2, heading[1].length)), kind: kindOf(heading[2]) }); continue;

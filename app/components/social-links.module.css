@@ -1,0 +1,1 @@
+.links{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;min-width:0}.links a{display:inline-flex;align-items:center;gap:6px;min-height:40px;color:var(--text-secondary);font-size:.84rem;font-weight:600;overflow-wrap:anywhere}.links a:hover{color:var(--brand-primary)}.links a:focus-visible{outline:3px solid var(--brand-primary);outline-offset:3px;border-radius:4px}

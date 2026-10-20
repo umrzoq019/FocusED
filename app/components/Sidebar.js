@@ -1,16 +1,19 @@
 'use client';
 import { ProductIcon } from './AppIcons';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '../contexts/AuthContext';
 import { useData } from '../contexts/DataContext';
 import { canAccess } from '../lib/features';
 import Logo from './Logo';
 import AppearanceControls from './AppearanceControls';
+import AssessmentViewSync from './AssessmentViewSync';
 import { useLanguage } from '../contexts/LanguageContext';
 import { workspaceNavigation } from '../locales/workspace-navigation.mjs';
+import { WORKSPACE_FOCUSES, workspaceFocus, focusForPath, focusStorageKey, focusLabels } from '../lib/workspace-focus.mjs';
+import focusStyles from './sidebar-focus.module.css';
 import {
     IconDashboard, IconCreator, IconPrep, IconUni, IconMessages, IconClasses, IconAI,
     IconStudyRoom, IconFlashcards, IconNotes, IconMetrics, IconMistakeLog,
@@ -34,10 +37,43 @@ export default function Sidebar() {
     const { language, ui, t } = useLanguage();
     const labels = workspaceNavigation[language] || workspaceNavigation.en;
     const pathname = usePathname();
+    const router = useRouter();
     const { connectionStatus, lastSyncedAt, rolePermissions } = useData();
     const [isOpen, setIsOpen] = useState(true);
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [checkerSelected, setCheckerSelected] = useState(false);
+    const asideRef = useRef(null), menuRef = useRef(null);
+    const [savedFocus, setSavedFocus] = useState({ actor: null, id: 'all' });
+    const focusCopy = focusLabels[language] || focusLabels.en;
+    const selectedFocus = workspaceFocus(focusForPath(pathname) || (savedFocus.actor === user?.id ? savedFocus.id : 'all'));
+    useEffect(() => {
+        if (!user?.id) return;
+        let id = 'all';
+        try { id = workspaceFocus(window.localStorage.getItem(focusStorageKey(user.id))).id; } catch {}
+        setSavedFocus({ actor: user.id, id });
+    }, [user?.id]);
+    useEffect(() => {
+        const id = focusForPath(pathname);
+        if (!user?.id || !id) return;
+        setSavedFocus({ actor: user.id, id });
+        try { window.localStorage.setItem(focusStorageKey(user.id), id); } catch {}
+    }, [pathname, user?.id]);
     useEffect(() => { setMobileOpen(false); }, [pathname]);
+    useEffect(() => {
+        if (!mobileOpen) return;
+        const panel = asideRef.current;
+        const targets = () => [...panel.querySelectorAll('a[href],button:not(:disabled),select:not(:disabled)')].filter(node => node.getClientRects().length);
+        targets()[0]?.focus();
+        const keydown = event => {
+            if (event.key === 'Escape') { event.preventDefault(); setMobileOpen(false); return; }
+            if (event.key !== 'Tab') return;
+            const controls = targets(), first = controls[0], last = controls.at(-1);
+            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+        };
+        panel.addEventListener('keydown', keydown);
+        return () => { panel.removeEventListener('keydown', keydown); menuRef.current?.focus(); };
+    }, [mobileOpen]);
 
     if (!user) return null;
 
@@ -61,8 +97,9 @@ export default function Sidebar() {
                 { icon: IconCourses, label: 'My Courses', href: '/courses' },
                 { icon: IconClasses, label: 'Classrooms', href: '/classes' },
                 { icon: IconCreator, label: 'Exam Creator', href: '/exam-creator' },
+                { icon: IconCreator, label: focusCopy.checker, href: '/exam-creator?view=checker', isChecker: true },
                 ...(user.role !== 'teacher' ? [
-                    { icon: IconPrep, label: 'Exam Prep', href: '/exam-prep' },
+                    { icon: IconPrep, label: selectedFocus.id !== 'all' ? focusCopy.prepare : 'Exam Prep', href: selectedFocus.id !== 'all' && selectedFocus.id !== 'university' ? selectedFocus.href : '/exam-prep', focusPrep: true },
                     { icon: IconStudyPlans, label: 'Study Plans', href: '/study-plans' },
                     { icon: IconFlashcards, label: 'Flashcards', href: '/flashcards' },
                 ] : []),
@@ -106,9 +143,10 @@ export default function Sidebar() {
     sections.forEach(section => { section.label = sectionLabels[section.label] || section.label; section.items.forEach(item => { item.label = routeLabels[item.href] || item.label; }); });
     return (
         <>
-        <button className="workspace-menu" onClick={() => { setIsOpen(true); setMobileOpen(!mobileOpen); }} aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={mobileOpen}><ProductIcon name="menu" size={20} /> <span>FocusED</span></button>
+        <AssessmentViewSync onChange={setCheckerSelected} />
+        <button ref={menuRef} className="workspace-menu" onClick={() => { setIsOpen(true); setMobileOpen(!mobileOpen); }} aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={mobileOpen} aria-controls="workspace-sidebar"><ProductIcon name="menu" size={20} /> <span>FocusED</span></button>
         {mobileOpen && <button className="sidebar-scrim" onClick={() => setMobileOpen(false)} aria-label="Close navigation" />}
-        <aside className={`sidebar ${isOpen ? 'open' : 'closed'} ${mobileOpen ? 'mobile-open' : ''}`}>
+        <aside ref={asideRef} id="workspace-sidebar" aria-label="Workspace navigation" role={mobileOpen ? 'dialog' : undefined} aria-modal={mobileOpen || undefined} className={`sidebar ${isOpen ? 'open' : 'closed'} ${mobileOpen ? 'mobile-open' : ''}`}>
             <div className="sidebar-header">
                 <Link href="/dashboard" onClick={() => setMobileOpen(false)} style={{ textDecoration: 'none', display: 'flex', alignItems: 'center' }}>
                     <Logo size={isOpen ? 32 : 28} showText={isOpen} collapsed={!isOpen} />
@@ -122,6 +160,21 @@ export default function Sidebar() {
                 </button>
             </div>
 
+            {user.role !== 'parent' && <div className={focusStyles.focus}>
+                <label htmlFor="workspace-focus" className={isOpen ? focusStyles.label : focusStyles.hidden}>{focusCopy.label}</label>
+                <div className={focusStyles.selector}>
+                    <IconPrep size={18} />
+                    <select id="workspace-focus" aria-label={focusCopy.choose} title={selectedFocus.label} value={selectedFocus.id} onChange={event => {
+                        const next = workspaceFocus(event.target.value);
+                        setSavedFocus({ actor: user.id, id: next.id });
+                        try { window.localStorage.setItem(focusStorageKey(user.id), next.id); } catch {}
+                        setMobileOpen(false); router.push(next.href);
+                    }} className={!isOpen ? focusStyles.collapsed : ''}>
+                        {WORKSPACE_FOCUSES.map(focus => <option key={focus.id} value={focus.id}>{focus.id === 'all' ? focusCopy.all : focus.id === 'university' ? focusCopy.university : focus.label}</option>)}
+                    </select>
+                </div>
+            </div>}
+
             <nav className="sidebar-nav">
                 {sections.map((section, si) => (
                     <div key={section.label} className="sidebar-section">
@@ -130,16 +183,16 @@ export default function Sidebar() {
                         )}
                         {!isOpen && si > 0 && <div className="sidebar-divider" />}
                         {section.items.filter(item => canAccess(user, rolePermissions, item.href)).map(item => {
-                            const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
+                            const isActive = item.isChecker ? pathname === '/exam-creator' && checkerSelected : !(item.href === '/exam-creator' && checkerSelected) && (pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href)));
                             const Icon = item.icon;
                             return (
                                 <Link
                                     key={item.href}
                                     href={item.href}
-                                    onClick={() => setMobileOpen(false)}
+                                    onClick={() => { setMobileOpen(false); if (item.href.startsWith('/exam-creator')) setCheckerSelected(Boolean(item.isChecker)); }}
                                     title={!isOpen ? item.label : undefined}
                                     aria-current={isActive ? 'page' : undefined}
-                                    className={`nav-item ${isActive ? 'active' : ''} ${item.isPremium ? 'nav-item-premium' : ''}`}
+                                    className={`nav-item ${isActive ? 'active' : ''} ${item.isPremium ? 'nav-item-premium' : ''} ${item.isChecker ? focusStyles.checker : ''}`}
                                 >
                                     <span className="nav-icon">
                                         <Icon size={20} color={isActive ? "var(--brand-primary)" : "currentColor"} />
@@ -174,7 +227,7 @@ export default function Sidebar() {
                         <div className="user-info">
                             <p className="user-name" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                 {user.firstName} {user.surname}
-                                {user.isPremium && <span className="badge badge-brand" style={{ fontSize: '10px', padding: '2px 6px' }}>⭐ PRO</span>}
+                                {user.isPremium && <span className="badge badge-brand" style={{ fontSize: '10px', padding: '2px 6px' }}>PRO</span>}
                             </p>
                             <p className="user-role">@{user.username || 'student'}</p>
                         </div>

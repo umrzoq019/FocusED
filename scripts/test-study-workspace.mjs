@@ -30,6 +30,7 @@ function harness() {
         if (name === 'react') return react;
         if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx };
         if (name === 'next/link') return { __esModule: true, default: 'link' };
+        if (name === 'next/dynamic') return { __esModule: true, default: loader => loader.toString().includes('LessonReader') ? 'lesson-reader' : 'study-math' };
         if (name.endsWith('/LessonReader')) return { __esModule: true, default: 'lesson-reader' };
         if (name.endsWith('/AppIcons')) return { ProductIcon: 'icon' };
         return {};

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { dispatchStudyUpdate, makeStudyPlan, STUDY_QUESTIONS, STUDY_BOT_COMMANDS, FOCUSED_ORIGIN } from '../app/lib/focused-study-bot.mjs';
+import { dispatchStudyUpdate, makeStudyPlan, STUDY_QUESTIONS, STUDY_BOT_COMMANDS, FOCUSED_ORIGIN, FOCUSED_BOT_USERNAME } from '../app/lib/focused-study-bot.mjs';
 import { telegramRequest } from './lib/telegram-api.mjs';
 import { configureStudyWebhook, STUDY_WEBHOOK_URL } from './configure-study-webhook.mjs';
 
@@ -14,12 +14,13 @@ async function test(name, run) { await run(); passed++; console.log('PASS ' + na
 await test('Only explicit requests in matching private user chats produce replies', () => {
     for (const update of [null, {}, { channel_post: msg('/start').message }, msg('hello'), msg('explain this private document'), msg('/start'.repeat(100)), { message: { ...msg('/start').message, chat: { id: -123, type: 'group' } } }, { message: { ...msg('/start').message, from: { id: 456 } } }, { message: { ...msg('/start').message, from: { id: 123, is_bot: true } } }]) assert.deepEqual(dispatchStudyUpdate(update), []);
     assert.match(first('/start').text, /FocusED/);
-    assert.deepEqual(first('/start').reply_markup, { remove_keyboard: true });
+    assert.equal(first('/start').reply_markup.inline_keyboard[0][0].web_app.url, FOCUSED_ORIGIN+'/telegram');
 });
 await test('Commands are anchored and addressed commands match this bot', () => {
     assert.deepEqual(dispatchStudyUpdate(msg('/help@another_bot')), []);
     assert.deepEqual(dispatchStudyUpdate(msg('please /help')), []);
-    assert.match(first('/HELP@cwp_gulistan_bot').text, /study companion/);
+    assert.match(first('/HELP@'+FOCUSED_BOT_USERNAME).text, /study companion/);
+    assert.deepEqual(dispatchStudyUpdate(msg('/help@cwp_gulistan_bot')), []);
     assert.match(first('/starter').text, /Use \/help/);
 });
 await test('Every original question can be checked without prior chat state', () => {
@@ -42,7 +43,7 @@ await test('Mathematical and computing keys agree with independent calculations'
     assert.equal(Number(value('computing-binary')), parseInt('10110', 2));
     assert.equal(Number(value('computing-kib')), 2 * 2 ** 10);
     assert.equal(value('computing-bcd'), [...String(25)].map(digit => Number(digit).toString(2).padStart(4, '0')).join(' '));
-    assert.match(first('/help').text, /existing Cambridge 9618 Chapter 1/);
+    assert.match(first('/help').text, /computing drills cover data representation/);
 });
 await test('Subject menus, next buttons and answer buttons remain stateless and bounded', () => {
     for (const subject of ['maths', 'ielts', 'computing']) {
@@ -84,14 +85,18 @@ await test('Legacy account commands redirect to authenticated website tools', ()
 await test('Stop and subscription controls never create a broadcast or subscriber state', () => {
     assert.match(first('/stop').text, /no automatic messages or broadcasts/i);
     for (const command of ['subscribe', 'unsubscribe', 'broadcast']) assert.match(first('/' + command).text, /No subscriptions, broadcasts/);
-    assert.match(first('/privacy').text, /does not read your FocusED account/);
+    assert.match(first('/privacy').text, /do not read your FocusED account/);
+    assert.match(first('/privacy').text, /requires your normal FocusED sign-in/);
     assert.deepEqual(dispatchStudyUpdate({}), []);
 });
 await test('Public links and message sizes use the exact approved origin', () => {
     const all = [...STUDY_BOT_COMMANDS.map(c => '/' + c.command), '/study', '/practice maths', '/practice ielts', '/practice computing', '/answer maths-derivative B', '/plan 120', '/teacher', '/premium', '/connect'];
     for (const command of all) for (const action of dispatchStudyUpdate(msg(command))) {
         assert.equal(action.method, 'sendMessage'); assert.equal(action.payload.chat_id, 123); assert.ok(action.payload.text.length <= 4096); assert.equal(action.payload.parse_mode, undefined);
-        for (const row of action.payload.reply_markup?.inline_keyboard || []) for (const button of row) if (button.url) assert.equal(new URL(button.url).origin, FOCUSED_ORIGIN);
+        for (const row of action.payload.reply_markup?.inline_keyboard || []) for (const button of row) {
+            if (button.url) assert.equal(new URL(button.url).origin, FOCUSED_ORIGIN);
+            if (button.web_app) assert.equal(new URL(button.web_app.url).origin, FOCUSED_ORIGIN);
+        }
     }
     for (const c of STUDY_BOT_COMMANDS) { assert.match(c.command, /^[a-z_]{1,32}$/); assert.ok(c.description.length <= 256); }
 });
@@ -115,7 +120,7 @@ await test('Profile setup checks bot identity and uses only metadata methods', a
     const original = { argv: process.argv, token: process.env.TELEGRAM_BOT_TOKEN, fetch: globalThis.fetch, log: console.log, exitCode: process.exitCode };
     const calls = [], output = [];
     const saved = { description: '', short_description: '', commands: [], menu_button: { type: 'default' } };
-    let username = 'cwp_gulistan_bot';
+    let username = FOCUSED_BOT_USERNAME;
     try {
         process.env.TELEGRAM_BOT_TOKEN = 'private-test-token';
         process.argv = [process.execPath, 'scripts/setup-study-bot.mjs', '--apply'];
@@ -142,6 +147,7 @@ await test('Profile setup checks bot identity and uses only metadata methods', a
         assert.ok(saved.description.length <= 512); assert.ok(saved.short_description.length <= 120);
         assert.equal(calls.filter(call => call.method.startsWith('set')).length, 4);
         assert.deepEqual(saved.commands, STUDY_BOT_COMMANDS);
+        assert.deepEqual(saved.menu_button, {type:'web_app',text:'Open FocusED',web_app:{url:FOCUSED_ORIGIN+'/telegram'}});
         calls.length = 0; process.argv[2] = '--check';
         await import('./setup-study-bot.mjs?profile-test=check');
         assert.ok(calls.every(call => call.method.startsWith('get')));
@@ -160,7 +166,7 @@ await test('Profile setup checks bot identity and uses only metadata methods', a
 function webhookFixture(overrides = {}) {
     const calls = [], token = 'private-test-token', secret = 'private-test-secret-' + 'x'.repeat(32);
     let applied = false;
-    const state = { username: 'cwp_gulistan_bot', name: 'FocusED', deployment: 'dpl_VerifiedFixture', homepageStatus: 200, ready: true, unauthorizedStatus: 401, existingUrl: '', readbackUrl: STUDY_WEBHOOK_URL, allowedUpdates: ['message', 'callback_query'], maxConnections: 4, ...overrides };
+    const state = { username: FOCUSED_BOT_USERNAME, name: 'FocusED', deployment: 'dpl_VerifiedFixture', homepageStatus: 200, ready: true, unauthorizedStatus: 401, existingUrl: '', readbackUrl: STUDY_WEBHOOK_URL, allowedUpdates: ['message', 'callback_query'], maxConnections: 4, ...overrides };
     const fetchImpl = async (url, options = {}) => {
         assert.ok(options.signal instanceof AbortSignal);
         calls.push({ url, options });
@@ -220,7 +226,6 @@ await test('Webhook apply fails closed before mutation when any preflight is unp
         [{}, { expectedDeployment: 'dpl_wrong/endpoint' }, /exact deployment identifier/],
         [{}, { secret: 'short' }, /TELEGRAM_WEBHOOK_SECRET/],
         [{ username: 'another_bot' }, {}, /intended FocusED bot/],
-        [{ name: 'Another name' }, {}, /intended FocusED bot/],
         [{ homepageStatus: 302 }, {}, /not publicly available/],
         [{ deployment: '' }, {}, /identifier is missing/],
         [{ deployment: 'dpl_UnverifiedFixture' }, {}, /does not match EXPECTED_DPL/],

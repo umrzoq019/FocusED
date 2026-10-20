@@ -11,7 +11,7 @@ import { renderStudyMath, splitStudyMath } from '../app/lib/study-math.mjs';
 import { buildDepthTables } from './lib/focused-practice-import.mjs';
 const { lessonInlineSegments, lessonSelfChecks, lessonWorkedExamples, lessonRecallCards, parseLessonContent } = lessonReading;
 
-test('All 91 published teaching lessons retain every authored source character in order', () => {
+test('All 121 published teaching lessons retain every authored source character in order', () => {
     let lessons = 0;
     for (const subject of [...SAT_IELTS_SUBJECTS, ...CAMBRIDGE_SUBJECTS, ...AP_SUBJECTS]) {
         for (const unit of subject.units) for (const lesson of unit.lessons) {
@@ -28,7 +28,7 @@ test('All 91 published teaching lessons retain every authored source character i
             lessons += 1;
         }
     }
-    assert.equal(lessons, 91);
+    assert.equal(lessons, 121);
 });
 
 test('The pictured Computer Science A lesson separates examples, mistakes and all five answered checks', () => {
@@ -124,6 +124,7 @@ test('The actual React reader escapes untrusted content and keeps answers availa
         if (name.endsWith('lesson-reading.mjs')) return lessonReading;
         if (name.endsWith('AppIcons')) return {ProductIcon:props=>require('react').createElement('svg',{'aria-hidden':true,'data-icon':props.name})};
         if (name.endsWith('StudyMath')) return {__esModule:true,default:({text})=>text,Formula:({raw})=>raw};
+        if (name.endsWith('LessonDiagram')) return {__esModule:true,default:()=>null};
         return require(name);
     };
     vm.runInNewContext(transformed.code, { module, exports: module.exports, require: customRequire });
@@ -144,7 +145,7 @@ test('The actual React reader escapes untrusted content and keeps answers availa
     }
 });
 
-test('All 91 authored lessons expose their existing answered checks without inventing answers', () => {
+test('All 121 authored lessons expose their existing answered checks without inventing answers', () => {
     let count = 0, lessons = 0;
     for (const subject of [...SAT_IELTS_SUBJECTS, ...CAMBRIDGE_SUBJECTS, ...AP_SUBJECTS]) for (const unit of subject.units) for (const lesson of unit.lessons) {
         const document = parseLessonContent(lesson.body), checks = lessonRecallCards(document);
@@ -156,7 +157,7 @@ test('All 91 authored lessons expose their existing answered checks without inve
         }
         count += checks.length; lessons += 1;
     }
-    assert.equal(lessons, 91); assert.ok(count > 300);
+    assert.equal(lessons, 121); assert.ok(count > 300);
 });
 
 test('All 52 depth workshops retain their teaching, expose each original task/answer and include the worked solution in example view', () => {
@@ -241,7 +242,7 @@ test('Actual recall controls preserve per-question working, invalidate edits and
     const schedule=()=>{if(!scheduled){scheduled=true;queueMicrotask(()=>{scheduled=false;render();});}};
     const react={useMemo:fn=>fn(),useId:()=>':test:',useRef:initial=>hooks[index++]??={current:initial},useState:initial=>{const at=index++;hooks[at]??={value:initial};return[hooks[at].value,next=>{hooks[at].value=typeof next==='function'?next(hooks[at].value):next;schedule();}];},useEffect:(fn,deps)=>{const at=index++;if(!hooks[at]||!same(hooks[at].deps,deps)){hooks[at]={deps};effects.push(fn);}}};
     const module={exports:{}};
-    vm.runInNewContext(code,{module,exports:module.exports,require:name=>name==='react'?react:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name.endsWith('LanguageContext')?{useLanguage:()=>({language:'en'})}:name.endsWith('lesson-reading.mjs')?lessonReading:name.endsWith('AppIcons')?{ProductIcon:()=>null}:name.endsWith('StudyMath')?{__esModule:true,default:({text})=>text}:name.endsWith('.module.css')?{__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})}:require(name)});
+    vm.runInNewContext(code,{module,exports:module.exports,require:name=>name==='react'?react:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name.endsWith('LanguageContext')?{useLanguage:()=>({language:'en'})}:name.endsWith('lesson-reading.mjs')?lessonReading:name.endsWith('AppIcons')?{ProductIcon:()=>null}:name.endsWith('StudyMath')?{__esModule:true,default:({text})=>text}:name.endsWith('LessonDiagram')?{__esModule:true,default:()=>null}:name.endsWith('.module.css')?{__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})}:require(name)});
     const nodes=node=>node==null||typeof node!=='object'?[]:Array.isArray(node)?node.flatMap(nodes):[node,...nodes(node.props?.children)];
     const text=node=>node==null?'':Array.isArray(node)?node.map(text).join(''):typeof node==='object'?(node.props?.text??text(node.props?.children)):String(node);
     function render(){index=0;tree=module.exports.default(props);snapshots.push(tree);for(const effect of effects.splice(0))effect();}

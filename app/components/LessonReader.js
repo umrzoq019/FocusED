@@ -4,6 +4,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { lessonInlineSegments, lessonSelfChecks, lessonWorkedExamples, lessonRecallCards, parseLessonContent } from '../lib/lesson-reading.mjs';
 import { ProductIcon } from './AppIcons';
 import StudyMath, { Formula } from './StudyMath';
+import LessonDiagram from './LessonDiagram';
 import styles from './lesson-reader.module.css';
 
 const COPY = {
@@ -35,6 +36,7 @@ function Blocks({blocks,copy,prefix}) {
   if(block.type==='heading') {const Heading='h'+block.level;return <Heading key={index} {...target} className={[styles.heading,block.kind&&styles[block.kind+'Heading']].filter(Boolean).join(' ')}>{block.kind&&<ProductIcon name={block.kind==='warning'?'warning':block.kind==='check'?'checkCircle':block.kind==='example'?'edit':'book'} size={21}/>}<Inline text={block.text}/></Heading>;}
   if(block.type==='callout')return <section key={index} className={[styles.callout,block.kind&&styles[block.kind]].filter(Boolean).join(' ')} aria-labelledby={prefix+'-callout-'+index}><h3 id={prefix+'-callout-'+index} className={styles.calloutTitle}><ProductIcon name={block.kind==='warning'?'warning':block.kind==='check'||block.kind==='answer'?'checkCircle':'edit'} size={18}/><span {...target}><Inline text={block.label}/></span></h3>{block.kind==='check'?<CheckContent text={block.text} copy={copy}/>:<p className={styles.paragraph}><Inline text={block.text}/></p>}</section>;
   if(block.type==='code')return <div className={styles.codeBlock} key={index}><div className={styles.codeLabel}>{block.language||copy.code}</div><pre tabIndex={0} aria-label={copy.code}><code>{block.text}</code></pre></div>;
+  if(block.type==='diagram')return <LessonDiagram key={index} diagram={block.diagram}/>;
   if(block.type==='math')return <Formula key={index} text={block.text} raw={block.raw} display/>;
   if(block.type==='list') {const List=block.ordered?'ol':'ul';return <List key={index} className={styles.list} start={block.start}>{block.items.map((item,itemIndex)=><li key={itemIndex} value={block.ordered?Number.parseInt(item.marker,10):undefined} className={item.indent?styles.indentedItem:undefined}><Inline text={item.text}/></li>)}</List>;}
   if(block.type==='table')return <div className={styles.tableWrap} tabIndex={0} role="region" aria-label={copy.table} key={index}><table><thead><tr>{block.headers.map((cell,cellIndex)=><th scope="col" key={cellIndex}><Inline text={cell}/></th>)}</tr></thead><tbody>{block.rows.map((row,rowIndex)=><tr key={rowIndex}>{row.map((cell,cellIndex)=><td key={cellIndex}><Inline text={cell}/></td>)}</tr>)}</tbody></table></div>;
