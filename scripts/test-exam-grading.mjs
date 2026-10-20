@@ -59,6 +59,14 @@ test('criterion evidence must occur in one actual answer field and cannot cross 
     invented.results[0].criteriaResults[0].evidence = 'gives 3x²';
     assert.throws(() => normalizePlannedGrade(invented, plan), /student evidence/);
 });
+test('TeX evidence keeps the literal student escapes and rejects a reformatted mathematical equivalent',()=>{
+    const literal=String.raw`\frac{d}{dx}(x^3)=3x^2`;
+    const plan=planStructuredGrading({questions,markScheme,studentAnswers:{7:'B','9_(a)':`My working: $${literal}$.`}});
+    const exact=structuredClone(ai);exact.results[0].criteriaResults[0].evidence=literal;
+    assert.equal(normalizePlannedGrade(exact,plan).totalAwarded,3);
+    exact.results[0].criteriaResults[0].evidence='3x²';
+    assert.throws(()=>normalizePlannedGrade(exact,plan),/student evidence/);
+});
 
 test('completely blank typed work is zero without a provider and uses the exact supplied mark budget', () => {
     const plan = planStructuredGrading({ questions, markScheme, studentAnswers: {} });

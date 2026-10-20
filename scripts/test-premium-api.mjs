@@ -77,7 +77,7 @@ async function route(file, { profile = { id: 'owner', role: 'student', is_premiu
         '../../lib/exam-curricula.mjs': { CURRICULUM_SUBJECTS }, '../../lib/exam-output-schema.mjs': { examOutputSchema: () => ({}) },
         '../../lib/exam-course-scope': { loadExamCourseScope: async () => null }, '../../lib/classroom-access': { managesClassroom: async () => false },
     });
-    return { calls, async post(body) { const response = await module.POST({ json: async () => body }); return { status: response.status, body: await response.json(), headers: response.headers }; }, async get() { const response = await module.GET(); return { status: response.status, body: await response.json(), headers: response.headers }; } };
+    return { calls, maxDuration:module.maxDuration, async post(body) { const response = await module.POST({ json: async () => body }); return { status: response.status, body: await response.json(), headers: response.headers }; }, async get() { const response = await module.GET(); return { status: response.status, body: await response.json(), headers: response.headers }; } };
 }
 
 test('Plans preserve zero allowances and validate dates, caps, scopes and all discount types', () => {
@@ -184,6 +184,9 @@ test('Tutor refuses cross-owner, stale or expired saved continuation before char
     assert.equal(response.status, 200); assert.equal(response.body.response, 'Controlled tutor answer'); assert.match(response.body.saveWarning, /not saved/); assert.equal(response.body.conversationId, null);
 });
 const mcq = { questions: [{ id: 1, type: 'mcq', text: 'What is 2 + 2?', marks: 1, options: ['A) 4', 'B) 5'] }], markScheme: [{ questionId: 1, answers: 'A', totalMarks: 1, markAllocation: 'One mark for A.' }], studentAnswers: { 1: 'A' } };
+const literalEvidence=String.raw`\frac{d}{dx}(x^3)=3x^2`;
+const writtenPaper={questions:[{id:1,type:'short',text:'Differentiate x cubed and show your working.',marks:2}],markScheme:[{questionId:1,answers:'Apply the power rule to obtain 3x².',totalMarks:2,markAllocation:'Two marks for correct power-rule working.',criteria:[{id:'m1',description:'Apply the power rule to differentiate x cubed.',marks:2,partLabel:''}]}],studentAnswers:{1:`My working: $${literalEvidence}$.`}};
+const writtenGrade={results:[{questionId:1,marksAwarded:2,marksAvailable:2,feedback:'Correct working.',criteriaResults:[{criterionId:'m1',marksAwarded:2,marksAvailable:2,evidence:literalEvidence,feedback:'The submitted working applies the power rule.'}]}],overallFeedback:'Check each step with your teacher.'};
 test('Objective grading uses one checker slot and zero AI credits; exhausted allowance prevents work', async () => {
     const h = await route('app/api/grade-paper/route.js');
     assert.equal((await h.post(mcq)).status, 200); assert.deepEqual(h.calls.reserve, ['checker']); assert.deepEqual(h.calls.finish, [[uuid, true]]); assert.equal(h.calls.generation, 0); assert.deepEqual(h.calls.credits, []); assert.deepEqual(h.calls.preflight, []);
@@ -196,6 +199,44 @@ test('Failed AI grading releases checker reservation, and invalid input never re
     assert.deepEqual(h.calls.finish, [[uuid, false]]); assert.deepEqual(h.calls.credits, []);
     const invalid = await route('app/api/grade-paper/route.js');
     assert.equal((await invalid.post({})).status, 400); assert.deepEqual(invalid.calls.reserve, []);
+});
+test('One correction repairs unsupported literal evidence or missing rubric criteria and charges only once',async()=>{
+    for(const defect of ['evidence','criteria']){
+        const invalid=structuredClone(writtenGrade);
+        if(defect==='evidence')invalid.results[0].criteriaResults[0].evidence='3x²';
+        else delete invalid.results[0].criteriaResults;
+        const requests=[];
+        const h=await route('app/api/grade-paper/route.js',{generate:async args=>{requests.push(args);return structuredClone(requests.length===1?invalid:writtenGrade);}});
+        const response=await h.post(writtenPaper);
+        assert.equal(h.maxDuration,120);assert.equal(response.status,200);assert.equal(response.body.totalAwarded,2);assert.equal(response.body.results[0].criteriaResults[0].evidence,literalEvidence);
+        assert.equal(requests.length,2);assert.deepEqual(h.calls.credits,[2]);assert.deepEqual(h.calls.preflight,[2]);assert.deepEqual(h.calls.reserve,['checker']);assert.deepEqual(h.calls.finish,[[uuid,true]]);
+        assert.equal(requests[1].schema,requests[0].schema);assert.equal(requests[1].files,requests[0].files);assert.equal(requests[1].temperature,0);
+        const repair=JSON.parse(requests[1].prompt);
+        assert.deepEqual(repair.originalTypedAnswers,writtenPaper.studentAnswers);assert.deepEqual(repair.invalidDraft,invalid);assert.equal(repair.originalGradingTask,requests[0].prompt);assert.match(repair.validationError,/student evidence|every marking criterion/);
+        assert.match(requests[1].system,/literal excerpt/);assert.match(requests[1].system,/TeX backslashes/);
+    }
+});
+test('A second invalid grading draft is refused without debit or any classroom score write and releases its reservation',async()=>{
+    const invalid=structuredClone(writtenGrade);invalid.results[0].criteriaResults[0].evidence='3x²';
+    const stored={summative_id:'assessment',class_id:'class',student_id:'owner',submitted_at:new Date().toISOString(),answers:writtenPaper.studentAnswers,files:[]};
+    const memory=database({classes:[{id:'class',teacher_id:'teacher'}],class_students:[{class_id:'class',user_id:'owner'}],summatives:[{id:'assessment',class_id:'class',questions:writtenPaper.questions,mark_scheme:writtenPaper.markScheme,total_marks:2}],student_papers:[stored]});
+    const h=await route('app/api/grade-paper/route.js',{db:memory.db,generate:async()=>structuredClone(invalid)});
+    const response=await h.post({classId:'class',summativeId:'assessment'});
+    assert.equal(response.status,502);assert.match(response.body.error,/student evidence/);assert.equal(h.calls.generation,2);
+    assert.deepEqual(h.calls.credits,[]);assert.deepEqual(h.calls.finish,[[uuid,false]]);assert.equal(memory.calls.some(call=>call.operation==='upsert'||call.operation==='update'),false);
+    assert.deepEqual(memory.tables.student_papers,[stored]);
+});
+test('Explicit unreadable-evidence responses and provider failures never trigger correction calls or charges',async()=>{
+    for(const [generate,status] of [[async()=>({error:'The student attachment is unreadable.'}),422],[async()=>{throw new Error('Provider unavailable');},502]]){
+        const h=await route('app/api/grade-paper/route.js',{generate});const response=await h.post(writtenPaper);
+        assert.equal(response.status,status);assert.equal(h.calls.generation,1);assert.deepEqual(h.calls.credits,[]);assert.deepEqual(h.calls.finish,[[uuid,false]]);
+    }
+});
+test('A correction that reports missing evidence stops without further retries or credit debit',async()=>{
+    let attempt=0;
+    const invalid=structuredClone(writtenGrade);invalid.results[0].criteriaResults[0].evidence='Invented answer';
+    const h=await route('app/api/grade-paper/route.js',{generate:async()=>++attempt===1?invalid:{error:'No supporting student evidence is readable.'}});
+    const response=await h.post(writtenPaper);assert.equal(response.status,422);assert.equal(attempt,2);assert.deepEqual(h.calls.credits,[]);assert.deepEqual(h.calls.finish,[[uuid,false]]);
 });
 test('Failed exam generation cancels its receipt and credit-exhausted generation never calls provider', async () => {
     const request = { curriculum: 'Other', subject: 'Arithmetic', numQuestions: 1, difficulty: 'easy', questionType: 'mcq' };
