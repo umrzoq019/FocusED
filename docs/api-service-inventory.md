@@ -1,6 +1,6 @@
 # FocusED services and AI quality
 
-Source/configuration inspection: 19 October 2026. This is a service inventory, not a claim that every provider output is correct. No credentials are included.
+Source/configuration inspection: 20 October 2026. This is a service inventory, not a claim that every provider output is correct. No credentials are included.
 
 | Feature | Service and implementation | Quality boundary |
 | --- | --- | --- |
@@ -18,6 +18,8 @@ Source/configuration inspection: 19 October 2026. This is a service inventory, n
 The Google model is present in [Google's current model catalog](https://ai.google.dev/gemini-api/docs/models). The server also supports an administrator-selected OpenAI-compatible configuration through the OpenAI SDK; this is an alternative, not an automatic fallback or a claim that OpenAI currently powers the platform. Keys stay on the server. Changing provider/model does not require replacing the user interface.
 
 AI credits and subscription assessment limits are separate. Objective checking costs zero AI credits but still counts as a successful checker use. Preflight credit checks avoid calling a provider for an already exhausted balance; the existing atomic debit happens after successful validation. Concurrent requests can still race the preflight, so this is not a strict reservation of provider spend. Warm-worker rate limits are an additional safeguard, not a globally durable abuse counter.
+
+The checker permits one correction when model output fails rubric/evidence validation. The correction uses the same configured provider and must pass the unchanged strict checks. Missing/unreadable work and provider failures are not retried by this correction path. A failed correction saves no score, consumes no user AI credits and releases its assessment reservation. A valid correction consumes the normal two credits once. This can add provider latency; it does not guarantee an examiner-equivalent result.
 
 Exam and grading validators have regression tests and bounded live verification. They establish specific tested behavior; they do not establish a general accuracy percentage, official examiner equivalence or guaranteed syllabus completeness of any generated exam. Choosing a stronger paid model or enabling billing is not part of this release.
 
