@@ -23,6 +23,7 @@ export default function RootLayout({ children }) {
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
+        <link rel="preload" href="/fonts/inter-3100e775e8616cd2.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
       </head>
