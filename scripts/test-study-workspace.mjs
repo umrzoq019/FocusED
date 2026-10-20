@@ -11,7 +11,7 @@ import { CMS, makeDraft, validateDraft } from '../app/admin/model.mjs';
 
 const require = createRequire(import.meta.url), swc = require('next/dist/build/swc');
 await swc.loadBindings();
-const source = readFileSync('app/exam-prep/[type]/page.js', 'utf8') + '\nexport { StudyMaterials, COPY };';
+const source = readFileSync('app/exam-prep/[type]/PreparationWorkspace.js', 'utf8') + '\nexport { StudyMaterials, COPY };';
 const { code } = await swc.transform(source, { filename: 'page.js', jsc: { parser: { syntax: 'ecmascript', jsx: true }, transform: { react: { runtime: 'automatic' } } }, module: { type: 'commonjs' } });
 const nodes = node => node == null || typeof node !== 'object' ? [] : Array.isArray(node) ? node.flatMap(nodes) : [node, ...nodes(node.props?.children)];
 const text = node => node == null ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props?.children) : String(node);

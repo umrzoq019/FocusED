@@ -6,7 +6,7 @@ import * as officialPapers from '../app/lib/official-papers.mjs';
 import * as prepNavigation from '../app/lib/prep-navigation.mjs';
 import {officialPaperCatalog} from '../content/official-paper-catalog.mjs';
 const require=createRequire(import.meta.url),swc=require('next/dist/build/swc');await swc.loadBindings();
-const source=readFileSync('app/exam-prep/[type]/page.js','utf8')+'\nexport { PracticeQuestions, COPY };';
+const source=readFileSync('app/exam-prep/[type]/PreparationWorkspace.js','utf8')+'\nexport { PracticeQuestions, COPY };';
 const {code}=await swc.transform(source,{filename:'page.js',jsc:{parser:{syntax:'ecmascript',jsx:true},transform:{react:{runtime:'automatic'}}},module:{type:'commonjs'}});
 const same=(a,b)=>a&&b&&a.length===b.length&&a.every((value,index)=>Object.is(value,b[index]));
 const flush=async()=>{for(let i=0;i<8;i++)await new Promise(done=>setTimeout(done,0));};
@@ -24,7 +24,7 @@ function harness({actor='owner-a',unitId='unit-a',storage=new Map(),failStorage=
  };
  const jsx=(type,props)=>({type,props:type==='study-math'?{...props,children:props.text}:props});
  const module={exports:{}};
- vm.runInNewContext(code,{module,exports:module.exports,localStorage:{getItem:key=>{reads.push(key);if(failStorage)throw Error('blocked');return storage.get(key)||null;},setItem:(key,value)=>{if(failStorage)throw Error('blocked');writes.push(key);storage.set(key,value);}},require:name=>name==='next/dynamic'?{__esModule:true,default:loader=>loader.toString().includes('LessonReader')?'lesson-reader':'study-math'}:name==='react'?react:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name.endsWith('.module.css')?{default:{}}:name.startsWith('next/')?{}:name.includes('contexts/')||name.includes('use-prep-unit')?{}:name.endsWith('/StudyMath')?{__esModule:true,default:'study-math'}:name.includes('/components/')?{__esModule:true,default:'component',ProductIcon:'icon'}:name.includes('official-paper-catalog')?{officialPaperCatalog}:name.includes('official-papers.mjs')?officialPapers:name.includes('prep-navigation.mjs')?prepNavigation:require(name)});
+ vm.runInNewContext(code,{module,exports:module.exports,localStorage:{getItem:key=>{reads.push(key);if(failStorage)throw Error('blocked');return storage.get(key)||null;},setItem:(key,value)=>{if(failStorage)throw Error('blocked');writes.push(key);storage.set(key,value);}},require:name=>name==='next/dynamic'?{__esModule:true,default:loader=>loader.toString().includes('LessonReader')?'lesson-reader':'study-math'}:name==='react'?react:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name.endsWith('.module.css')?{default:{}}:name.startsWith('next/')?{}:name.includes('contexts/')||name.includes('use-prep-unit')?{}:name.endsWith('/StudyMath')?{__esModule:true,default:'study-math'}:name.endsWith('/PrepLocationSync')?{__esModule:true,default:'prep-location-sync'}:name.includes('/components/')?{__esModule:true,default:'component',ProductIcon:'icon'}:name.includes('official-paper-catalog')?{officialPaperCatalog}:name.includes('official-papers.mjs')?officialPapers:name.includes('prep-navigation.mjs')?prepNavigation:require(name)});
  function render(){if(dead)return;index=0;tree=module.exports.PracticeQuestions({...props,copy:module.exports.COPY[language],onStudy(){}});snapshots.push(tree);for(const effect of effects.splice(0))effect();}
  render();
  const find=(kind,predicate)=>nodes(tree).find(node=>node.type===kind&&predicate(node));

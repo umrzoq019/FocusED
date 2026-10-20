@@ -10,8 +10,9 @@ import styles from './public-shell.module.css';
 
 export default function Navbar() {
     const { user, isAuthenticated, logout } = useAuth();
-    const { ui, t } = useLanguage();
+    const { ui, t, language } = useLanguage();
     const copy = ui.nav;
+    const resourcesLabel = { en: 'Free resources', uz: 'Bepul materiallar', ru: 'Материалы', ko: '무료 자료', zh: '免费资源' }[language] || 'Free resources';
     const pathname = usePathname();
     const [menuOpen, setMenuOpen] = useState(false);
     const [error, setError] = useState('');
@@ -19,6 +20,7 @@ export default function Navbar() {
     const toggleRef = useRef(null);
     const links = [
         { href: '/exam-prep', label: copy.prepare },
+        { href: '/resources', label: resourcesLabel },
         { href: '/university', label: copy.university },
         { href: '/community', label: copy.community },
     ];
@@ -38,12 +40,12 @@ export default function Navbar() {
         setError('');
         try { await logout(); close(); } catch { setError(ui.auth.providerError); }
     };
-    return <header className={styles.header} ref={headerRef}>
+    return <header className={styles.header} ref={headerRef} data-public-navigation>
         <a href="#main-content" className={styles.skipLink}>{copy.skip}</a>
         <div className={styles.navBar}>
             <Link href="/" className={styles.brand} aria-label={'FocusED · ' + copy.home}><Logo size={34} /></Link>
             <nav aria-label={copy.explore || copy.prepare} className={styles.desktopLinks}>
-                {links.map(link => <Link href={link.href} key={link.href} aria-current={pathname.startsWith(link.href) ? 'page' : undefined}>{link.label}</Link>)}
+                {links.map(link => <Link href={link.href} prefetch={link.href === '/resources' ? false : undefined} key={link.href} aria-current={pathname.startsWith(link.href) ? 'page' : undefined}>{link.label}</Link>)}
             </nav>
             <div className={styles.navActions}>
                 <AppearanceControls className={styles.desktopAppearance} />
@@ -61,7 +63,7 @@ export default function Navbar() {
         </div>
         <div id="public-navigation" className={styles.mobilePanel} hidden={!menuOpen}>
             <nav aria-label={copy.openMenu} className={styles.mobileLinks}>
-                {links.concat([{ href: '/notices', label: copy.notices }, { href: '/contact', label: copy.contact }]).map(link => <Link href={link.href} onClick={close} key={link.href}>{link.label}</Link>)}
+                {links.concat([{ href: '/notices', label: copy.notices }, { href: '/contact', label: copy.contact }]).map(link => <Link href={link.href} prefetch={link.href === '/resources' ? false : undefined} onClick={close} key={link.href}>{link.label}</Link>)}
                 {user?.role === 'admin' && <Link href="/admin" onClick={close}>{copy.admin}</Link>}
                 {isAuthenticated && <Link href="/profile" onClick={close}>{copy.profile}</Link>}
             </nav>

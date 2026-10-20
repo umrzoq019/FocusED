@@ -1,5 +1,13 @@
 # Current FocusED development priorities
 
+## Latest scope — 20 October marketing and qualification expansion
+
+The user prioritises free online marketing without depending on Telegram. Use existing supported signed-in sessions and permitted public channels; never claim cookies/passwords were imported when they were not. Yandex launched but Windows Computer Use stopped because URL policy enforcement is unsupported for that browser; no password was entered and no further native input was issued. Metricool still has no connected social network; the checked LinkedIn session was signed out. The owned-site public resource release is useful free marketing work that does not depend on those accounts. Do not bypass paywalls or browser security restrictions; no paid spending is authorised.
+
+The new product direction is a restrained, qualification-focused UI: SAT, IELTS, AP, AS/A level and IGCSE each need their own ordered study/practice/flashcard/test/progress workspace. University admissions and classrooms should have separate clear destinations. The new inventory targets are more than 3,000 reviewed SAT questions with appropriate Desmos access, more than forty complete mocks per IELTS skill (including actual listening audio), and more than 500 useful university profiles with sourced metrics/requirements. These are expansion targets, not delivered claims. Baseline counts, functional references and acceptance criteria are in [the qualification expansion plan](qualification-expansion.md).
+
+Current pending release: two public, printable, indexed-by-sitemap free resources (IELTS Task 2 and 9618 binary); explicit free-resource navigation and social preview metadata; static public preparation shells with isolated query observation to preserve deep links/account isolation. Full 57 test command groups pass; final build/browser/release verification remains to complete. Distribution copy, official rules and account-access limitations are in [the free distribution record](../marketing/free-distribution-2026-10-20.md). Do not repeat the three existing pending directory submissions or advertise unbuilt counts.
+
 ## Active scope — latest 19 October request
 
 The user now explicitly authorizes finishing the entire existing Cambridge 9618 AS & A-level Computer Science course; this supersedes the earlier Chapter 1 limit for that subject. Preserve its stable course/subject IDs, existing learner progress and administrator edits. Complete the authored syllabus coverage, worked examples, answers and visual teaching before reporting completion.
