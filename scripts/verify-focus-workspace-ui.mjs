@@ -26,7 +26,7 @@ const prefix = '.codex-temp/focus-workspace-' + (base.startsWith('https:') ? 'pr
 const ledgerPath = '.codex-temp/focus-workspace-qa-ledger.json', reportPath = prefix + '-results.json';
 const columns = 'id,auth_user_id,email,username,role,admin_permissions,is_premium,first_name,surname,disabled_at';
 const report = { origin: base, expectedDeployment, checkedAt: new Date().toISOString(), checks: [], screenshots: [], originalProfilesPreserved: false, originalEnrollmentsPreserved: false, fixtureCleaned: false };
-let fixture, browser, runtimeErrors = 0;
+let fixture, browser, currentPage, runtimeErrors = 0;
 mkdirSync('.codex-temp', { recursive: true });
 const save = () => writeFileSync(ledgerPath, JSON.stringify(fixture, null, 2), { mode: 0o600 });
 const checked = async query => { const result = await query; if (result.error) throw new Error('A guarded FocusED QA data operation failed.'); return result.data; };
@@ -146,6 +146,7 @@ async function ui() {
     let playwright; try { playwright = await import('playwright'); } catch { playwright = createRequire('C:/Users/Talaba/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/package.json')('playwright'); }
     browser = await playwright.chromium.launch({ channel: 'msedge', headless: true });
     const context = await browser.newContext({ viewport: { width: 1366, height: 900 }, locale: 'en-US' }), page = await context.newPage();
+    currentPage = page;
     page.setDefaultTimeout(45000); page.on('pageerror', () => { runtimeErrors++; });
     await context.route('**/rest/v1/**', route => ['GET','HEAD'].includes(route.request().method()) ? route.continue() : route.abort('blockedbyclient'));
     await page.goto(base + '/telegram', { waitUntil: 'domcontentloaded' });
@@ -201,7 +202,7 @@ async function ui() {
     await test('Signed-in Premium keeps the workspace and current prices', async () => {
         await page.goto(base + '/premium', { waitUntil: 'domcontentloaded' });
         await page.getByRole('heading', { name: 'Your complete study workspace', exact: true }).waitFor();
-        assert.ok(await page.locator('aside.sidebar').count());
+        await page.locator('aside.sidebar').waitFor();
         await page.getByRole('button', { name: 'Yearly', exact: false }).click();
         await page.getByText('/ year', { exact: true }).waitFor();
     });
@@ -228,6 +229,7 @@ async function ui() {
         await page.goto(base + '/flashcards', { waitUntil: 'domcontentloaded' });
         await page.getByRole('button').filter({ hasText: fixture.courseTitle }).first().click(); await page.getByRole('button').filter({ hasText: fixture.unitTitle }).first().click();
         await page.getByRole('button', { name: 'Reveal answer', exact: true }).waitFor();
+        assert.equal(await page.getByRole('button', { name: 'Ask AI', exact: true }).count(), 0, 'The floating assistant must not cover the flashcard study workspace.');
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
         await page.screenshot({ path: prefix + '-deck-mobile.png' }); report.screenshots.push(prefix + '-deck-mobile.png');
         assert.equal(runtimeErrors, 0);
@@ -236,6 +238,7 @@ async function ui() {
         const articleContext = await browser.newContext({ viewport: { width: 1366, height: 900 }, locale: 'en-US' });
         await articleContext.route('**/rest/v1/**', route => ['GET','HEAD'].includes(route.request().method()) ? route.continue() : route.abort('blockedbyclient'));
         const articlePage = await articleContext.newPage();
+        currentPage = articlePage;
         articlePage.on('pageerror', () => { runtimeErrors++; });
         await articlePage.goto(base + '/updates/computer-science-and-telegram', { waitUntil: 'domcontentloaded' });
         await articlePage.getByRole('heading', { name: 'Computer Science, clearer study tools, and FocusED in Telegram', exact: true }).waitFor();
@@ -260,6 +263,7 @@ async function ui() {
         await publicContext.addInitScript(() => localStorage.setItem('focused_lang', 'en'));
         await publicContext.route('**/rest/v1/**', route => ['GET','HEAD'].includes(route.request().method()) ? route.continue() : route.abort('blockedbyclient'));
         const publicPage = await publicContext.newPage(); publicPage.setDefaultTimeout(45000);
+        currentPage = publicPage;
         publicPage.on('pageerror', () => { runtimeErrors++; });
         await publicPage.goto(base + prepHref('a-level', 'focused-international-v1-subject-' + subject.key), { waitUntil: 'domcontentloaded' });
         await publicPage.getByRole('heading', { name: subject.name, exact: true }).waitFor();
@@ -288,7 +292,11 @@ async function ui() {
 try {
     if (mode === '--cleanup') { fixture = JSON.parse(readFileSync(ledgerPath, 'utf8')); await cleanup(); }
     else { report.deploymentBefore = await deployment(); await prepare(); await ui(); report.deploymentAfter = await deployment(); }
-} catch (error) { report.checks.push({ name: 'Native focus workspace verification', passed: false, error: String(error.message).split('\n')[0].slice(0, 250) }); process.exitCode = 1; }
+} catch (error) {
+    report.checks.push({ name: 'Native focus workspace verification', passed: false, error: String(error.message).split('\n')[0].slice(0, 250), source: String(error.stack).split('\n').find(line => line.includes('verify-focus-workspace-ui.mjs:'))?.trim() });
+    if (currentPage && !currentPage.isClosed()) try { report.failurePage = new URL(currentPage.url()).pathname; const screenshot = prefix + '-failure.png'; await currentPage.screenshot({ path: screenshot }); report.screenshots.push(screenshot); } catch { /* Keep the original assertion and always attempt guarded cleanup. */ }
+    process.exitCode = 1;
+}
 finally {
     if (browser) await browser.close();
     if (fixture && !report.fixtureCleaned) try { await cleanup(); } catch (error) { report.checks.push({ name: 'Guarded focus fixture cleanup', passed: false, error: String(error.message).split('\n')[0].slice(0, 250) }); process.exitCode = 1; }

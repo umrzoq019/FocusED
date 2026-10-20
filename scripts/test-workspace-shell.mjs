@@ -51,8 +51,8 @@ test('Telegram launch data never becomes part of the login URL or saved return d
 test('Home and auth flows keep their public page layout for signed-in users',()=>{
  for(const path of ['/','/login','/register','/auth/callback']){const result=render(path,{id:'member',role:'student'});assert.equal(result.nodes.some(row=>row.type==='sidebar'),false);assert.ok(result.nodes.some(row=>row.type==='content'));}
 });
-test('Reading, practice, classes and shared utility pages do not have an obstructing floating assistant',()=>{
- for(const path of ['/courses','/exam-prep/sat','/classes','/contact','/notices','/community'])assert.equal(render(path,{id:'member',role:'student'}).nodes.some(row=>row.type==='chatbot'),false);
+test('Reading, flashcards, assessment, classes and shared utility pages do not have an obstructing floating assistant',()=>{
+ for(const path of ['/courses','/exam-prep/sat','/flashcards','/exam-creator','/classes','/contact','/notices','/community'])assert.equal(render(path,{id:'member',role:'student'}).nodes.some(row=>row.type==='chatbot'),false);
 });
 test('Disabled protected features retain sidebar and a route back to the dashboard',()=>{
  const result=render('/courses',{id:'member',role:'student'},{allowed:false});assert.ok(result.nodes.some(row=>row.type==='sidebar'));assert.equal(result.nodes.some(row=>row.type==='content'),false);assert.ok(result.nodes.some(row=>row.type==='link'&&row.props.href==='/dashboard'));
