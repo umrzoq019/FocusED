@@ -2,7 +2,11 @@
 
 FocusED brings university preparation, international qualification preparation, structured courses, online classrooms, practice-paper generation and grading into one educational workspace.
 
-The current application includes a redesigned homepage and shared workspace, a next-step dashboard for learners/teachers/parents, local fonts, five-language appearance/navigation, approved public groups and notices, styled profile tags, private admissions records, sourced university facts and a contact inbox. The international curriculum retains 14 courses and 86 units, now with 138 teaching/workshop resources, 505 original answered practice items and 258 flashcards. The latest depth pass adds 52 workshops and 156 practice items for existing AS/A2 Mathematics, IELTS and AP Calculus AB/BC units; reused workshop exercises are not counted again. The reader provides separate teaching, worked-example and recall views with mathematical typesetting. See [the current release audit](docs/study-and-assessment-release.md), [content provenance](docs/focused-depth-content.md) and [the published unit/topic map](docs/international-curriculum.md). Google/phone activation and automatic email delivery remain deferred as requested.
+The application includes a shared workspace, learner/teacher/parent dashboards, local fonts, five-language navigation, approved public groups and notices, profile tags, private admissions records, sourced university facts and a contact inbox. The lesson reader separates teaching, worked examples and recall practice, with mathematical typesetting. Dated coverage and remaining content targets are recorded in the [development priorities](docs/development-priorities.md), [content provenance](docs/focused-depth-content.md) and [published unit/topic map](docs/international-curriculum.md); an available outline is not a claim that a complete official mock library exists.
+
+The live University Hub now includes 1,960 institution/campus profiles, with 102 QS-ranked universities and 15 separately sourced THE 2027 ranks. The [paginated catalog](docs/university-current-data.md) and [refreshed logo](docs/brand-refresh.md) are published at the existing website address. Source release dates and measurement periods remain distinct. Google/phone activation and automatic contact-email delivery remain deferred.
+
+See the [project folder map and verification guide](docs/project-map.md) for source locations, release tools and generated files.
 
 ## Run locally
 
@@ -18,9 +22,9 @@ For production use `npm run build`, then `npm start`. A development server's fir
 
 Browser configuration is limited to `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Server routes also require `SUPABASE_SERVICE_ROLE_KEY`; keep it out of browser code and source control. The connected project is `ibizdudgcrimzqmhzpui`.
 
-AI uses the protected admin configuration, with environment fallbacks `GOOGLE_GENERATIVE_AI_API_KEY` and optionally `OPENAI_API_KEY`. The currently verified Google model is `gemini-3.5-flash-lite`. Administrators can discover current models, validate configuration and test the connection without reading stored credentials. `ENCRYPTION_KEY` is only used by the legacy account migration script. Telegram integrations additionally need `TELEGRAM_BOT_TOKEN`.
+AI uses protected administrator configuration, with environment fallbacks `GOOGLE_GENERATIVE_AI_API_KEY` and optionally `OPENAI_API_KEY`. Administrators can discover supported models, validate configuration and test the connection without reading stored credentials. Provider availability depends on the configured account. `ENCRYPTION_KEY` is only used by the legacy account migration script. Telegram integrations additionally need `TELEGRAM_BOT_TOKEN`.
 
-Configure Supabase Auth's site URL and allowed password-reset redirect URLs for the actual deployment, including `/reset-password`. Five existing members have incompatible legacy credentials and must use password recovery; their profiles and educational records are preserved. SMTP delivery requires the project's mail configuration.
+Configure Supabase Auth's site URL and allowed password-reset redirect URLs for the actual deployment, including `/reset-password`. Account recovery and administrator access tools must preserve member profiles and educational records. Password-reset email depends on the project's configured mail delivery; do not promise delivery before it is verified.
 
 ## Administration and learning
 
@@ -36,7 +40,7 @@ Exact multiple-choice answers can be marked without an AI request. Subjective AI
 
 ## Database history
 
-The connected cloud project already contains the applied changes: 26 migrations, 43 public tables with row-level security and 37 current routines. Canonical exported history is in `supabase/migrations`; see its README, then `supabase/final_cloud_routines.sql` for the current routines and grants that include later repairs. These are records of changes to an existing base schema, **not a standalone empty-project bootstrap**. They do not export member data, Auth accounts, stored files or credentials. Do not rerun older permissive setup scripts over the secured live project.
+Canonical exported database history is in `supabase/migrations`; see its README, then `supabase/final_cloud_routines.sql` for the routines and grants that include later repairs. These are records of changes to an existing base schema, **not a standalone empty-project bootstrap**. They do not export member data, Auth accounts, stored files or credentials. Do not rerun older permissive setup scripts over the secured live project.
 
 `node scripts/seed-curriculum.mjs` previews the source-backed Physics/Chemistry curriculum import. `--apply` writes it with deterministic IDs and preserves existing records; it is not run on client startup. Other qualification catalogs remain editable, and their material coverage varies.
 
@@ -44,7 +48,7 @@ The connected cloud project already contains the applied changes: 26 migrations,
 
 ## Verification
 
-Run `npm run check` and `npm test`. All 29 configured test scripts passed for the current release, covering CMS/import rules, native account controls, community, admissions, classrooms, navigation, study resources, preparation routes and assessment validation. `npm run test:print` is a separate real-browser regression and requires Playwright plus an installed browser; it verifies printed paper visibility and student/answer-key separation. The current syntax check covers 152 JavaScript modules and 22 stylesheets. The locked web dependency audit reports zero vulnerabilities.
+Run `npm run check` and `npm test`; the current commands are defined in `package.json`. They cover CMS/import rules, account controls, community, admissions, classrooms, navigation, study resources, preparation routes, assessments and shared branding. `npm run test:print` is a separate real-browser regression and requires Playwright plus an installed browser; it verifies printed paper visibility and student/answer-key separation. Use the dated delivery audits and exact-commit GitHub Actions results for verification evidence rather than historical script counts.
 
 The current study browser pass completed 12 checks with zero runtime or HTTP errors. [The release audit](docs/study-and-assessment-release.md) records the actual build, assessment checks, GitHub/Vercel publication and disposable-account cleanup status. Earlier platform and usability evidence remains in [the platform audit](docs/platform-audit.md) and [the usability delivery](docs/usability-refinement.md).
 
