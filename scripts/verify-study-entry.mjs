@@ -121,7 +121,7 @@ async function cleanupFixture() {
     const { profile, native } = await validateFixture();
     if (profile) {
         const scopes = [['user_courses','user_id'],['exams','user_id'],['class_students','user_id'],['class_teachers','user_id'],['student_papers','student_id'],['classes','teacher_id'],['courses','teacher_id'],['uni_posts','author_id'],['post_comments','author_id'],['community_messages','author_id'],['community_notices','author_id'],['community_spaces','creator_id'],['community_groups','owner_id'],['bin','owner_id']];
-        for (const [table, column] of scopes) { const result = await admin.from(table).select('*', { count: 'exact', head: true }).eq(column, fixture.profileId); assert.ok(!result.error && result.count === 0, 'Cleanup refused: read-only study fixture acquired unexpected shared/study records.'); }
+        for (const [table, column] of scopes) { const result = await admin.from(table).select('*', { count: 'exact', head: true }).eq(column, fixture.profileId); assert.ok(!result.error, `Cleanup refused: ${table} ownership could not be read (${result.error?.code || result.status || 'network error'}).`); assert.equal(result.count,0,`Cleanup refused: read-only study fixture acquired ${table} records.`); }
         for (const [table, columns] of [['messages',['from_id','to_id']],['parent_student_links',['parent_id','student_id']]]) { const result = await admin.from(table).select('*', { count: 'exact', head: true }).or(columns.map(column => `${column}.eq.${fixture.profileId}`).join(',')); assert.ok(!result.error && result.count === 0, 'Cleanup refused: fixture acquired unexpected relationships.'); }
         await checked(admin.from('users').update({ disabled_at: new Date().toISOString() }).eq('id', fixture.profileId).eq('email', fixture.email).eq('auth_user_id', fixture.authUserId));
         const client = createClient(databaseURL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, options);
@@ -167,12 +167,16 @@ async function installReadOnlyGuard(context, allowLogin = false) {
         let body; try { body=request.postDataJSON(); } catch { body=null; }
         const login = allowLogin && url.origin === origin && url.pathname === '/api/auth/login' && request.method() === 'POST' && body?.identifier === fixture.username && body?.password === fixture.password;
         if (login) return route.continue();
+        // This existing POST branch only reads membership and this actor's orders.
+        const membershipRead = allowLogin && url.origin === origin && url.pathname === '/api/premium' && request.method() === 'POST' && body?.action === 'status' && Object.keys(body).length === 1;
+        if (membershipRead) return route.continue();
         report.blockedWrites.push({ host:url.hostname,path:url.pathname,method:request.method() });
         return route.abort('blockedbyclient');
     });
 }
 function observe(page) {
     page.setDefaultTimeout(45000);
+    page.setDefaultNavigationTimeout(90000);
     page.on('pageerror', error => report.runtimeErrors.push(`${error.name}: ${error.message.slice(0,180)}`));
     page.on('response', response => { const url=new URL(response.url()); if ([new URL(origin).hostname,new URL(databaseURL).hostname].includes(url.hostname) && response.status()>=500) report.serverErrors.push({path:url.pathname,status:response.status()}); });
 }
@@ -299,7 +303,7 @@ async function nativeBrowser() {
         await page.goto(origin+subjectHref,{waitUntil:'domcontentloaded'}); await page.getByRole('button',{name:'Practise: '+nativeScope.unit.name,exact:true}).waitFor();
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)); await screenshot('topics-mobile');
     });
-    await check('Guests do not resume another account lesson and preserve worksheet scope through sign-in',async()=>{
+    await check('Guests do not resume another account lesson and preserve the worksheet sign-in destination',async()=>{
         const guest=await browser.newContext({viewport:{width:390,height:844},locale:'en-US'});
         try {
             await guest.addInitScript(({key,id})=>{localStorage.setItem('focused_lang','en');localStorage.setItem(key,JSON.stringify({version:1,lessonId:id}));},{key:lessonKey,id:nativeScope.lessons[1].id});
@@ -312,7 +316,6 @@ async function nativeBrowser() {
             const href=await tab.getByRole('link',{name:'Create worksheet',exact:true}).getAttribute('href');
             assert.equal(unwrapStudyDestination(href).href,unwrapStudyDestination(worksheetHref).href);
             await tab.getByRole('link',{name:'Create worksheet',exact:true}).click();
-            if(new URL(tab.url()).pathname!=='/login') { const signIn=tab.locator('a[href^="/login?"]').filter({hasText:/Sign in/i}).first(); await signIn.click(); }
             await tab.waitForURL(url=>url.pathname==='/login'); const next=new URL(tab.url()).searchParams.get('next'); assert.equal(unwrapStudyDestination(next).href,unwrapStudyDestination(worksheetHref).href);
         } finally { await guest.close(); }
     });

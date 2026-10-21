@@ -1,0 +1,14 @@
+Binary gets easier when you follow the place values.
+
+00101010₂ = 32 + 8 + 2 = 42₁₀
+
+Try the second example before reading on: what is 10010110₂ in decimal?
+
+Answer: 128 + 16 + 4 + 2 = 150₁₀.
+
+Practise with 12 original questions and an answer key in FocusED’s free AS & A Level Computer Science binary worksheet. No account needed.
+
+Get the free worksheet:
+https://focused-edu.vercel.app/resources/a-level-computer-science-binary
+
+#ComputerScience #ALevel #Binary #FocusED

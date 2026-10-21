@@ -1,0 +1,19 @@
+{
+  "campaign": "FocusED original binary mini-lesson",
+  "account": "focused.019",
+  "channel": "Instagram",
+  "provider": "Metricool",
+  "brandId": "7438100",
+  "postId": 402153536,
+  "uuid": "-810259188250424094",
+  "status": "PUBLISHED",
+  "scheduledFor": "2026-10-21T18:45:00+05:00",
+  "publishedReadbackAt": "2026-10-21T18:50:08+05:00",
+  "publicUrl": "https://www.instagram.com/p/DewjD3HjTy9/",
+  "imageSHA256": "ff38eba1df1e7f886714b03b9d3a269b5dd29d77e87fe26a9eddf620955aa449",
+  "publicMiniLesson": "https://github.com/umrzoq019/focused-study-resources/tree/main/campaigns/2026-10-21",
+  "publicMiniLessonBlobSHA": "07bff8ac59377954465f0441e9c83696a78ca185",
+  "avatarUpdated": false,
+  "paidPromotion": false,
+  "performanceResults": null
+}
