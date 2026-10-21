@@ -43,7 +43,15 @@ const saveLedger = () => writeFileSync(ledgerPath, JSON.stringify(fixture, null,
 async function checked(query, message = 'A guarded study-entry query failed.') { const result = await query; if (result.error) throw new Error(message); return result.data; }
 async function check(name, action) {
     try { await action(); report.checks.push({ name, passed: true }); console.log('PASS ' + name); }
-    catch (error) { report.checks.push({ name, passed: false, error: error.message.split('\n')[0].slice(0, 220) }); throw error; }
+    catch (error) {
+        report.checks.push({ name, passed: false, error: error.message.split('\n')[0].slice(0, 220) });
+        if (page && !page.isClosed()) {
+            report.failedPath = new URL(page.url()).pathname;
+            try { await screenshot('failed'); } catch {}
+            writeFileSync(prefix+'-failure.txt', error.message);
+        }
+        throw error;
+    }
 }
 async function until(name, predicate, timeout = 30000) {
     const start = Date.now();
@@ -235,21 +243,34 @@ async function nativeBrowser() {
         await page.reload({waitUntil:'domcontentloaded'}); await currentAnswer().waitFor(); assert.equal(await currentAnswer().inputValue(),secondDraft);
     });
     await check('Review actions reopen flagged questions and return to the selected teaching lesson',async()=>{
+        await page.setViewportSize({width:390,height:844});
         await page.getByRole('button',{name:'Review this practice',exact:true}).click();
+        await page.waitForFunction(()=>document.activeElement?.id==='practice-review-title');
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+        await screenshot('practice-review-mobile');
         await review().getByRole('button',{name:/^Review flagged questions/}).click(); assert.equal(await currentAnswer().inputValue(),firstDraft);
         await page.getByRole('button',{name:'Review this practice',exact:true}).click(); await review().getByRole('button',{name:'Back to study materials',exact:true}).click();
         await picker().getByRole('button').filter({hasText:nativeScope.lessons[1].title}).waitFor(); assert.equal(await picker().getByRole('button').filter({hasText:nativeScope.lessons[1].title}).getAttribute('aria-current'),'step');
+        await page.setViewportSize({width:1365,height:900});
     });
     let worksheetHref;
     await check('A topic worksheet opens one native chapter with maximum-mark controls and no generation',async()=>{
         const worksheet=page.getByRole('link',{name:'Create worksheet',exact:true}); worksheetHref=await worksheet.getAttribute('href'); unwrapStudyDestination(worksheetHref);
-        await worksheet.click(); await page.getByLabel('Course for question scope',{exact:true}).waitFor();
-        await until('Selected native worksheet course',async()=>await page.getByLabel('Course for question scope',{exact:true}).inputValue()===nativeScope.courseId);
+        await worksheet.click(); await page.getByRole('combobox',{name:/^Course for question scope/}).waitFor();
+        await until('Selected native worksheet course',async()=>await page.getByRole('combobox',{name:/^Course for question scope/}).inputValue()===nativeScope.courseId);
         const scope=page.getByRole('group',{name:'Course and chapter boundaries',exact:true});
         assert.equal(await scope.locator('input[type="checkbox"]:checked').count(),1);
         assert.equal(await scope.getByRole('checkbox',{name:new RegExp(escape(nativeScope.chapter.title))}).isChecked(),true);
         const max=page.getByLabel(/^Total marks \(paper maximum\)/); await max.fill('40'); assert.equal(await max.inputValue(),'40');
         assert.equal(report.aiRequests,0); await screenshot('worksheet-desktop');
+        await page.setViewportSize({width:390,height:844});
+        const chapter=scope.getByRole('checkbox',{name:new RegExp(escape(nativeScope.chapter.title))});
+        await chapter.scrollIntoViewIfNeeded();
+        const [box,text]=await Promise.all([chapter.boundingBox(),chapter.locator('..').locator('span').first().boundingBox()]);
+        assert.ok(box&&text&&box.width<=24&&box.height<=24&&Math.abs(box.y-text.y)<=8,'Chapter checkbox and label must form a compact row.');
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+        assert.equal(await max.inputValue(),'40'); await screenshot('worksheet-mobile');
+        await page.setViewportSize({width:1365,height:900});
         const back=page.getByRole('link',{name:'Back to topic',exact:true});
         assert.equal(new URL(await back.getAttribute('href'),origin).pathname,'/exam-prep/a-level'); await back.click(); await picker().waitFor(); await assertUnitLocation('study');
     });

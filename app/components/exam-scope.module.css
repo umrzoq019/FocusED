@@ -7,10 +7,10 @@
 .toolbar button { color: var(--accent-blue); border: 1px solid var(--border-subtle); background: var(--bg-card); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
 .toolbar button:focus-visible, .chapters input:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 3px; }
 .chapters { display: grid; max-height: 270px; overflow-y: auto; border: 1px solid var(--border-subtle); border-radius: 8px; }
-.chapters label { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border-bottom: 1px solid var(--border-subtle); cursor: pointer; }
+.scope .chapters label { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border-bottom: 1px solid var(--border-subtle); cursor: pointer; }
 .chapters label:last-child { border-bottom: 0; }
 .chapters label:has(input:checked) { background: var(--bg-hover); }
-.chapters input { accent-color: var(--accent-blue); margin-top: 4px; flex: 0 0 auto; }
-.chapters span { min-width: 0; overflow-wrap: anywhere; line-height: 1.5; }
+.scope .chapters input[type="checkbox"] { accent-color: var(--accent-blue); margin: 4px 0 0; width: 16px; height: 16px; min-width: 16px; flex: 0 0 16px; }
+.chapters span { min-width: 0; flex: 1; overflow-wrap: anywhere; line-height: 1.5; }
 .chapters small { display: block; color: var(--text-muted); font-size: .72rem; }
 .scope summary { font-size: .82rem; color: var(--text-secondary); cursor: pointer; }
