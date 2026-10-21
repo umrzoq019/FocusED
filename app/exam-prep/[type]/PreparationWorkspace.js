@@ -12,6 +12,8 @@ import { ProductIcon } from '../../components/AppIcons';
 import { officialPaperCatalog } from '../../../content/official-paper-catalog.mjs';
 import { papersForScope, practiceProvenance } from '../../lib/official-papers.mjs';
 import { prepHref, parsePrepLocation, resolvePrepLocation } from '../../lib/prep-navigation.mjs';
+import { studyAssessmentHref } from '../../lib/study-assessment-link.mjs';
+import { lessonResumeKey, restoredLessonId, practiceReviewSummary } from '../../lib/study-session.mjs';
 import styles from './prep.module.css';
 import PrepLocationSync from './PrepLocationSync';
 
@@ -72,6 +74,14 @@ function studyMaterials(materials) {
     return { lessons, guides, sources };
 }
 
+const ENTRY_COPY = {
+    en: { worksheet: 'Create worksheet', review: 'Review this practice', reviewTitle: 'Your practice review', continue: 'Continue practice', unreviewed: 'Not self-reviewed', drafted: 'Written answers', understood: 'Marked understood', revisit: 'Marked revisit', reviewUnreviewed: 'Review unreviewed questions', cardsIntro: 'Recall one idea at a time, then return to the lesson or try its questions.' },
+    uz: { worksheet: 'Mashq varag‘ini yaratish', review: 'Mashqni ko‘rib chiqish', reviewTitle: 'Mashqingiz yakuni', continue: 'Mashqni davom ettirish', unreviewed: 'O‘zingiz tekshirmagansiz', drafted: 'Yozilgan javoblar', understood: 'Tushunildi deb belgilangan', revisit: 'Takrorlash uchun belgilangan', reviewUnreviewed: 'Tekshirilmagan savollarni ko‘rish', cardsIntro: 'Har safar bitta tushunchani eslang, keyin darsga yoki savollarga qayting.' },
+    ru: { worksheet: 'Создать лист заданий', review: 'Обзор этой практики', reviewTitle: 'Обзор вашей практики', continue: 'Продолжить практику', unreviewed: 'Без самопроверки', drafted: 'Записанные ответы', understood: 'Отмечено как понятное', revisit: 'Отмечено для повторения', reviewUnreviewed: 'Открыть непроверенные вопросы', cardsIntro: 'Вспоминайте по одной идее, затем вернитесь к уроку или его вопросам.' },
+    ko: { worksheet: '문제지 만들기', review: '이번 연습 돌아보기', reviewTitle: '내 연습 돌아보기', continue: '연습 계속하기', unreviewed: '아직 자가 점검 안 함', drafted: '작성한 답', understood: '이해함으로 표시', revisit: '복습으로 표시', reviewUnreviewed: '미점검 문제 보기', cardsIntro: '한 번에 하나의 개념을 떠올린 뒤 수업이나 문제로 돌아가세요.' },
+    zh: { worksheet: '创建练习卷', review: '查看本次练习', reviewTitle: '我的练习回顾', continue: '继续练习', unreviewed: '尚未自查', drafted: '已写答案', understood: '已标记理解', revisit: '已标记复习', reviewUnreviewed: '查看未自查题目', cardsIntro: '每次回忆一个概念，然后返回课程或练习相关题目。' },
+};
+
 function StudyMaterials({ materials, questions, flashcards, flashcardsRequireSignIn, flashcardsSignInHref, actor, unitId, copy, language, onPractice, onCards, active = true }) {
     const labels = STUDY_COPY[language] || STUDY_COPY.en;
     const { lessons, guides, sources } = studyMaterials(materials);
@@ -80,12 +90,21 @@ function StudyMaterials({ materials, questions, flashcards, flashcardsRequireSig
     const [selection, setSelection] = useState({ sessionKey, id: null });
     const activeSession = useRef(sessionKey), headingRef = useRef(null), focusRequested = useRef(false);
     activeSession.current = sessionKey;
+    const resumeKey = lessonResumeKey(actor, unitId);
+    const readableSignature = JSON.stringify(readable.map(item => item.id));
+    useEffect(() => {
+        const ids = JSON.parse(readableSignature);
+        let restored = null;
+        if (resumeKey) { try { restored = restoredLessonId(localStorage.getItem(resumeKey), ids); } catch {} }
+        setSelection(current => current.sessionKey === sessionKey && ids.includes(current.id) ? current : { sessionKey, id: restored });
+    }, [sessionKey, resumeKey, readableSignature]);
     const selected = readable.find(item => selection.sessionKey === sessionKey && item.id === selection.id) || readable[0];
     const index = lessons.findIndex(item => item.id === selected?.id);
     const choose = id => {
-        if (activeSession.current !== sessionKey) return;
+        if (activeSession.current !== sessionKey || !readable.some(item => item.id === id)) return;
         focusRequested.current = true;
         setSelection({ sessionKey, id });
+        if (resumeKey) { try { localStorage.setItem(resumeKey, JSON.stringify({ version: 1, lessonId: id })); } catch {} }
     };
     useEffect(() => {
         if (!active) { focusRequested.current = true; return; }
@@ -137,13 +156,16 @@ function practicePositions(questions, entries, filter) {
     });
 }
 
-function PracticeQuestions({ questions, unitId, actor, copy, onStudy, active }) {
+function PracticeQuestions({ questions, unitId, actor, copy, onStudy, active, language = 'en' }) {
+    const labels = ENTRY_COPY[language] || ENTRY_COPY.en;
     const revision = bankRevision(questions);
     const storageKey = `focused_practice_v1:${actor}:${unitId}`;
     const sessionKey = `${storageKey}:${revision}`;
     const [session, setSession] = useState({ key: '', revision: '', entries: {}, index: 0 });
     const [storageAvailable, setStorageAvailable] = useState(false);
     const [queueSelection, setQueueSelection] = useState({ key: sessionKey, filter: 'all', empty: false });
+    const [reviewPanel, setReviewPanel] = useState({ key: sessionKey, open: false });
+    const reviewHeading = useRef(null);
     const headingRef = useRef(null);
     const activeSession = useRef(sessionKey);
     activeSession.current = sessionKey;
@@ -154,9 +176,9 @@ function PracticeQuestions({ questions, unitId, actor, copy, onStudy, active }) 
     const index = ready ? Math.min(session.index, Math.max(0, questions.length - 1)) : 0;
     const question = queueSelection.key === sessionKey && queueSelection.empty ? null : questions[index];
     const entry = entries[question?.id] || { draft: '', revealed: false, review: '' };
-    const reviewed = questions.filter(item => entries[item.id]?.review).length;
-    const answered = questions.filter(item => entries[item.id]?.draft?.trim()).length;
-    const revisit = questions.filter(item => entries[item.id]?.review === 'revisit').length;
+    const summary = practiceReviewSummary(questions, entries);
+    const { reviewed, drafted: answered, revisit } = summary;
+    const reviewing = ready && reviewPanel.key === sessionKey && reviewPanel.open;
 
     useEffect(() => {
         let next = { key: sessionKey, revision, entries: {}, index: 0 };
@@ -192,12 +214,17 @@ function PracticeQuestions({ questions, unitId, actor, copy, onStudy, active }) 
         catch { setStorageAvailable(false); }
     }, [session, ready, actor, storageKey]);
 
-    useEffect(() => { if (ready && active) { headingRef.current?.focus({ preventScroll: true }); headingRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' }); } }, [index, ready, active, Boolean(question), filter]);
+    useEffect(() => { if (ready && active && !reviewing) { headingRef.current?.focus({ preventScroll: true }); headingRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' }); } }, [index, ready, active, Boolean(question), filter, reviewing]);
+    useEffect(() => { if (reviewing && active) { reviewHeading.current?.focus({ preventScroll: true }); reviewHeading.current?.scrollIntoView({ block: 'start', behavior: 'instant' }); } }, [reviewing, active]);
     const updateEntry = patch => setSession(current => {
         if (current.key !== sessionKey) return current;
         return { ...current, entries: { ...current.entries, [question.id]: { ...entry, ...patch } } };
     });
-    const go = next => setSession(current => current.key === sessionKey ? { ...current, index: next } : current);
+    const go = next => {
+        if (activeSession.current !== sessionKey) return;
+        setReviewPanel({ key: sessionKey, open: false });
+        setSession(current => current.key === sessionKey ? { ...current, index: next } : current);
+    };
     const chooseQueue = next => {
         if (activeSession.current !== sessionKey || !ready) return;
         const first = practicePositions(questions, entries, next)[0];
@@ -225,14 +252,20 @@ function PracticeQuestions({ questions, unitId, actor, copy, onStudy, active }) 
             <div className={styles.legend}><span><i className={styles.understoodDot} />{copy.confident}</span><span><i className={styles.revisitDot} />{copy.flagged}</span></div>
             <p>{answered} {copy.answered}</p>
             <details className={styles.practiceNotes}><summary>{copy.practiceNotes}</summary><p>{actor === 'guest' ? copy.guestDraft : storageAvailable ? copy.localSaved : copy.memoryOnly}</p><p>{copy.noScore}</p></details>
+            <button type="button" className={styles.reviewButton} disabled={!ready} aria-expanded={reviewing} aria-controls="practice-review-summary" onClick={() => { if (activeSession.current === sessionKey) setReviewPanel({ key: sessionKey, open: !reviewing }); }}>{labels.review}</button>
         </aside>
         <div className={styles.questionColumn}>
-            {!question && <section className={styles.empty} aria-live="polite"><h2 ref={headingRef} tabIndex={-1} className={styles.questionHeading}>{copy.queueEmpty}</h2><p>{copy.queueEmptyHint}</p><div className={styles.buttonRow}><button type="button" className="btn btn-primary" onClick={() => chooseQueue('all')}>{copy.allQuestions}</button><button type="button" className="btn btn-outline" onClick={onStudy}>{copy.continueStudy}</button></div></section>}
-            {reviewed === questions.length && filter === 'all' && <div className={styles.completion} role="status">
+            {reviewing && <section id="practice-review-summary" className={styles.reviewSummary} aria-labelledby="practice-review-title">
+                <span className={styles.eyebrow}>{questions.length} {copy.questionCount}</span><h2 id="practice-review-title" ref={reviewHeading} tabIndex={-1}>{labels.reviewTitle}</h2><p>{copy.noScore}</p>
+                <dl>{[[labels.drafted,summary.drafted],[labels.unreviewed,summary.unreviewed],[labels.understood,summary.understood],[labels.revisit,summary.revisit]].map(([label,count]) => <div key={label}><dt>{label}</dt><dd>{count}</dd></div>)}</dl>
+                <div className={styles.buttonRow}><button type="button" className="btn btn-primary" onClick={() => { if (activeSession.current !== sessionKey) return; if (!question) chooseQueue('all'); else setReviewPanel({ key: sessionKey, open: false }); }}>{labels.continue}</button>{summary.unreviewed > 0 && <button type="button" className="btn btn-outline" onClick={() => chooseQueue('unreviewed')}>{labels.reviewUnreviewed} ({summary.unreviewed})</button>}{revisit > 0 && <button type="button" className="btn btn-outline" onClick={() => chooseQueue('revisit')}>{copy.revisitAction} ({revisit})</button>}<button type="button" className="btn btn-outline" onClick={onStudy}>{copy.continueStudy}</button></div>
+            </section>}
+            {!reviewing && !question && <section className={styles.empty} aria-live="polite"><h2 ref={headingRef} tabIndex={-1} className={styles.questionHeading}>{copy.queueEmpty}</h2><p>{copy.queueEmptyHint}</p><div className={styles.buttonRow}><button type="button" className="btn btn-primary" onClick={() => chooseQueue('all')}>{copy.allQuestions}</button><button type="button" className="btn btn-outline" onClick={onStudy}>{copy.continueStudy}</button></div></section>}
+            {!reviewing && reviewed === questions.length && filter === 'all' && <div className={styles.completion} role="status">
                 <strong>{copy.reviewedAll}</strong><p>{copy.reviewedAllHint}</p>
                 <div className={styles.buttonRow}>{revisit > 0 && <button type="button" className="btn btn-outline btn-sm" onClick={() => chooseQueue('revisit')}>{copy.revisitAction} ({revisit})</button>}<button type="button" className="btn btn-outline btn-sm" onClick={onStudy}>{copy.continueStudy}</button></div>
             </div>}
-            {question && <article className={styles.questionCard} aria-labelledby="practice-question-heading" aria-busy={!ready}>
+            {!reviewing && question && <article className={styles.questionCard} aria-labelledby="practice-question-heading" aria-busy={!ready}>
                 {!positions.includes(index) && <p className={styles.queueNotice} role="status">{copy.queueUpdated}</p>}
                 <div className={styles.questionMeta}><span className={styles.pill}>{copy.selfCheck}</span><span>{copy.question} {index + 1} {copy.of} {questions.length}</span></div>
                 <p className={styles.sourceLabel}>{practiceProvenance(question.id)==='original' ? copy.sourceOriginal : copy.sourcePractice}</p>
@@ -263,6 +296,7 @@ export default function ExamTypePage() {
     const { user } = useAuth();
     const { language } = useLanguage();
     const copy = COPY[language] || COPY.en;
+    const entryCopy = ENTRY_COPY[language] || ENTRY_COPY.en;
     const actor = user?.id || 'guest';
     const examTypeKey = EXAM_TYPE_MAP[params.type];
     const [selectedSubjectId, setSelectedSubjectId] = useState(null);
@@ -320,6 +354,7 @@ export default function ExamTypePage() {
     const units = selectedSubjectId ? prepUnits.filter(unit => unit.subjectId === selectedSubjectId).sort((a, b) => (a.ord || 0) - (b.ord || 0) || a.name.localeCompare(b.name, undefined, { numeric: true })) : [];
     const subject = subjects.find(item => item.id === selectedSubjectId);
     const unit = units.find(item => item.id === selectedUnitId);
+    const worksheetHref = unit ? studyAssessmentHref(params.type, selectedSubjectId, selectedUnitId, viewMode === 'questions' ? 'practice' : viewMode === 'dashboard' ? 'study' : viewMode) : null;
     const filteredUnits = units.filter(item=>item.name.toLocaleLowerCase().includes(unitSearch.trim().toLocaleLowerCase()));
     const paperCount = papersForScope(officialPaperCatalog,{examType:examTypeKey,subjectId:selectedSubjectId,unitId:selectedUnitId}).length;
     const card = flashcards[Math.min(flashcardIndex, Math.max(0, flashcards.length - 1))];
@@ -337,8 +372,9 @@ export default function ExamTypePage() {
             <Link href="/exam-prep">{copy.backPrep}</Link><span aria-hidden="true">/</span>
             {selectedSubjectId ? <button type="button" onClick={() => { setSelectedSubjectId(null); backToUnits(); }}>{examTypeKey}</button> : <span aria-current="page">{examTypeKey}</span>}
             {subject && <><span aria-hidden="true">/</span>{selectedUnitId ? <button type="button" onClick={backToUnits}>{subject.name}</button> : <span aria-current="page">{subject.name}</span>}</>}
+            {unit && <><span aria-hidden="true">/</span><span aria-current="page">{unit.name}</span></>}
         </nav>
-        <header className={styles.header}><div><span className={styles.eyebrow}>{examTypeKey} · {copy.prep}</span><h1>{unit?.name || subject?.name || copy.chooseSubject}</h1><p>{selectedUnitId ? copy.practiceIntro : copy.subjectIntro}</p>{language !== 'en' && <small>{copy.englishContent}</small>}</div></header>
+        <header className={styles.header}><div><span className={styles.eyebrow}>{examTypeKey} · {copy.prep}</span><h1>{unit?.name || subject?.name || copy.chooseSubject}</h1><p>{selectedUnitId ? viewMode === 'dashboard' ? (STUDY_COPY[language] || STUDY_COPY.en).sequence : viewMode === 'flashcards' ? entryCopy.cardsIntro : viewMode === 'papers' ? copy.papers : copy.practiceIntro : copy.subjectIntro}</p>{language !== 'en' && <small>{copy.englishContent}</small>}</div></header>
         {locationError && <p className={styles.error} role="status">{copy.locationUnavailable}</p>}
         {!selectedSubjectId && <div className={styles.subjectGrid}>
             {catalogLoading && <div className={styles.catalogLoading} role="status"><span className="spinner"/><p>{copy.loading}</p></div>}
@@ -348,16 +384,24 @@ export default function ExamTypePage() {
         {selectedSubjectId && !selectedUnitId && <section aria-label={copy.chooseUnit}>
             <div className={styles.sectionHeading}><h2>{copy.chooseUnit}</h2><button type="button" className={styles.textButton} onClick={() => setSelectedSubjectId(null)}>← {copy.backSubjects}</button></div>
             {units.length>3 && <label className={styles.topicSearch}>{copy.topicSearch}<input type="search" value={unitSearch} onChange={event=>setUnitSearch(event.target.value)} placeholder={copy.topicSearch}/></label>}
-            <div className={styles.unitList}>{!units.length && <p className={styles.empty}>{copy.noUnits}</p>}{units.length>0&&!filteredUnits.length&&<p className={styles.empty}>{copy.noTopics}</p>}{filteredUnits.map(item => <button type="button" key={item.id} className={styles.unitRow} onClick={() => { setSelectedUnitId(item.id); setViewMode('dashboard'); }}><span className={styles.unitNumber}>{units.indexOf(item) + 1}</span><span><small>{copy.unit} {units.indexOf(item) + 1}</small><strong>{item.name}</strong></span><span aria-hidden="true">→</span></button>)}</div>
+            <div className={styles.unitList}>{!units.length && <p className={styles.empty}>{copy.noUnits}</p>}{units.length>0&&!filteredUnits.length&&<p className={styles.empty}>{copy.noTopics}</p>}{filteredUnits.map(item => {
+                const worksheet = studyAssessmentHref(params.type, selectedSubjectId, item.id, 'study');
+                return <article key={item.id} className={styles.unitRow}>
+                    <span className={styles.unitNumber} aria-hidden="true">{units.indexOf(item) + 1}</span>
+                    <div className={styles.unitTopic}><small>{copy.unit} {units.indexOf(item) + 1}</small><h3><button type="button" aria-label={`${copy.study}: ${item.name}`} onClick={() => { setSelectedUnitId(item.id); setViewMode('dashboard'); }}><strong>{item.name}</strong><span>{copy.study} <span aria-hidden="true">→</span></span></button></h3>
+                        <div className={styles.topicActions}><button type="button" aria-label={`${copy.practice}: ${item.name}`} onClick={() => { setSelectedUnitId(item.id); setViewMode('questions'); }}><ProductIcon name="edit" size={16}/>{copy.practice}</button>{worksheet && <Link href={worksheet} aria-label={`${entryCopy.worksheet}: ${item.name}`}><ProductIcon name="document" size={16}/>{entryCopy.worksheet}</Link>}</div>
+                    </div>
+                </article>;
+            })}</div>
             {paperCount>0 && <details className={styles.papersPreview}><summary><ProductIcon name="document" size={18}/> {copy.papers} · {paperCount}</summary><OfficialPapersPanel examType={examTypeKey} subjectId={selectedSubjectId} language={language}/></details>}
         </section>}
         {selectedUnitId && <>
             {units.length > 1 && <label className={styles.unitSwitcher}>{copy.switchUnit}<select value={selectedUnitId} onChange={event => { const next = units.find(item => item.id === event.target.value); if (next) { setSelectedUnitId(next.id); setViewMode('dashboard'); setLocationError(''); } }}>{units.map((item,index) => <option key={item.id} value={item.id}>{index+1}. {item.name}</option>)}</select></label>}
-            <div className={styles.unitToolbar}><button type="button" className={styles.textButton} onClick={backToUnits}>← {copy.backUnits}</button><div className={styles.modeTabs} role="group" aria-label={copy.unitOverview}>{[['dashboard', copy.study], ['questions', copy.practice], ['flashcards', copy.cards], ...(paperCount>0?[['papers',copy.papers]]:[])].map(([mode, label]) => <button type="button" key={mode} disabled={mode!=='papers'&&unitContent.loading} aria-pressed={viewMode === mode} onClick={() => setViewMode(mode)}>{label}</button>)}</div></div>
+            <div className={styles.unitToolbar}><div className={styles.studyActions}><button type="button" className={styles.textButton} onClick={backToUnits}>← {copy.backUnits}</button>{worksheetHref && <Link className={styles.worksheetLink} href={worksheetHref}><ProductIcon name="document" size={16}/>{entryCopy.worksheet}</Link>}</div><div className={styles.modeTabs} role="group" aria-label={copy.unitOverview}>{[['dashboard', copy.study], ['questions', copy.practice], ['flashcards', copy.cards], ...(paperCount>0?[['papers',copy.papers]]:[])].map(([mode, label]) => <button type="button" key={mode} disabled={mode!=='papers'&&unitContent.loading} aria-pressed={viewMode === mode} onClick={() => setViewMode(mode)}>{label}</button>)}</div></div>
             {viewMode==='papers' && <OfficialPapersPanel examType={examTypeKey} subjectId={selectedSubjectId} unitId={selectedUnitId} language={language}/>}
             <div hidden={viewMode==='papers'}>{unitContent.loading ? <div className={styles.empty} role="status">{copy.loadingUnit}</div> : unitContent.error ? <div className={styles.error} role="alert"><h2>{copy.errorTitle}</h2><p>{unitContent.error}</p><button type="button" className="btn btn-outline" onClick={unitContent.retry}>{copy.retry}</button></div> : <>
                 <div hidden={viewMode !== 'dashboard'}><StudyMaterials key={`${actor}:${selectedUnitId}`} materials={materials} questions={questions} flashcards={flashcards} flashcardsRequireSignIn={flashcardsRequireSignIn} flashcardsSignInHref={flashcardsSignInHref} actor={actor} unitId={selectedUnitId} copy={copy} language={language} active={viewMode === 'dashboard'} onPractice={() => setViewMode('questions')} onCards={() => setViewMode('flashcards')}/></div>
-                <div hidden={viewMode !== 'questions'}><PracticeQuestions key={`${actor}:${selectedUnitId}`} questions={questions} unitId={selectedUnitId} actor={actor} copy={copy} active={viewMode === 'questions'} onStudy={() => setViewMode('dashboard')} /></div>
+                <div hidden={viewMode !== 'questions'}><PracticeQuestions key={`${actor}:${selectedUnitId}`} questions={questions} unitId={selectedUnitId} actor={actor} copy={copy} language={language} active={viewMode === 'questions'} onStudy={() => setViewMode('dashboard')} /></div>
                 {viewMode === 'flashcards' && (flashcardsRequireSignIn ? <section className={styles.empty} aria-label={copy.cards}><h2>{copy.cards}</h2><p>{copy.cardsSignInHint}</p><Link className="btn btn-primary" href={flashcardsSignInHref}>{copy.cardsSignInAction}</Link></section> : flashcardsRequireEnrollment ? <section className={styles.empty} aria-label={copy.cards}><h2>{copy.cards}</h2><p>{enrollmentCopy[0]}</p><Link className="btn btn-primary" href={flashcardCourseId ? '/courses?course=' + encodeURIComponent(flashcardCourseId) : '/courses'}>{enrollmentCopy[1]}</Link></section> : !card ? <p className={styles.empty}>{copy.noCards}</p> : <section className={styles.flashcardWorkspace} aria-label={copy.cards}>
                     <div className={styles.questionMeta}><span>{copy.cards}</span><span>{flashcardIndex + 1} {copy.of} {flashcards.length}</span></div><button type="button" className={styles.flashcard} aria-label={copy.flip} onClick={() => setFlashcardFlipped(value => !value)}><small>{flashcardFlipped ? copy.back : copy.front}</small><span>{flashcardFlipped ? card.back : card.front}</span><small>{copy.flipHint}</small></button><div className={styles.questionFooter}><button type="button" className="btn btn-outline" disabled={flashcardIndex === 0} onClick={() => { setFlashcardIndex(index => index - 1); setFlashcardFlipped(false); }}>← {copy.previousCard}</button><button type="button" className="btn btn-primary" disabled={flashcardIndex >= flashcards.length - 1} onClick={() => { setFlashcardIndex(index => index + 1); setFlashcardFlipped(false); }}>{copy.nextCard} →</button></div>
                 </section>)}

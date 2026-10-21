@@ -13,11 +13,22 @@ import * as blueprint from '../app/lib/exam-blueprint.mjs';
 import * as classroomControls from '../app/lib/classroom-controls.mjs';
 import * as grading from '../app/lib/exam-grading.mjs';
 import * as readiness from '../app/lib/assessment-readiness.mjs';
+import * as studyAssessment from '../app/lib/study-assessment-link.mjs';
+import { COURSE_PREP_LINKS } from '../app/lib/prep-course-links.mjs';
+
+const [studyCourseId, studyCourse] = Object.entries(COURSE_PREP_LINKS)[0];
+const [[studyChapterId, studyUnitId], [studyNextChapterId, studyNextUnitId]] = Object.entries(studyCourse.units);
+const studyOutline = { id: studyCourseId, name: 'Current course title', curriculum: 'SAT', chapters: [{ id: studyChapterId, title: 'Current algebra title' }, { id: studyNextChapterId, title: 'Current advanced maths title' }] };
+const studyHref = studyAssessment.studyAssessmentHref(studyCourse.type, studyCourse.subjectId, studyUnitId, 'practice');
+const studySearch = studyHref.slice(studyHref.indexOf('?') + 1);
+const studyRequest = studyAssessment.parseStudyAssessment(studySearch);
+const studyScope = studyAssessment.resolveStudyAssessment(studyRequest, [studyOutline]);
 
 const require = createRequire(import.meta.url), swc = require('next/dist/build/swc');
 await swc.loadBindings();
 const compile = async path => (await swc.transform(readFileSync(path, 'utf8'), { filename: path, jsc: { parser: { syntax: 'ecmascript', jsx: true }, transform: { react: { runtime: 'automatic' } } }, module: { type: 'commonjs' } })).code;
 const creatorCode = await compile('app/exam-creator/page.js'), checkerCode = await compile('app/components/ExamChecker.js');
+const scopePickerCode = await compile('app/components/ExamScopePicker.js');
 const gradeCode = await compile('app/api/grade-paper/route.js'), generateCode = await compile('app/api/generate-exam/route.js');
 const exam = { title: 'Derivative practice', curriculum: 'AP', subject: 'Calculus AB', totalMarks: 3, questions: [{ id: 1, type: 'mcq', text: 'Differentiate x².', marks: 1, topic: 'Differentiation', options: ['A) x', 'B) 2x'] }, { id: 2, type: 'short', text: 'Differentiate x³. Show working.', marks: 2, topic: 'Differentiation', parts: null }], markScheme: [{ questionId: 1, answers: 'B', totalMarks: 1, markAllocation: '1 for B.' }, { questionId: 2, answers: 'SECRET ANSWER 3x²', totalMarks: 2, markAllocation: '1 for the power rule, 1 for 3x².' }] };
 const generatedExam = { ...exam, markScheme: exam.markScheme.map((scheme, index) => ({ ...scheme, criteria: [{ id: 'm1', description: index ? 'Apply the power rule to obtain 3x².' : 'Select B.', marks: scheme.totalMarks, partLabel: '' }] })) };
@@ -28,7 +39,7 @@ const same = (a, b) => a && b && a.length === b.length && a.every((v, i) => Obje
 const text = node => node == null || typeof node === 'boolean' ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props?.children) : String(node);
 const nodes = node => node == null || typeof node !== 'object' ? [] : Array.isArray(node) ? node.flatMap(nodes) : [node, ...nodes(node.props?.children)];
 
-function uiHarness({ checker = false, assessment = null, language = 'en', role = 'teacher', saved = [], classrooms = null } = {}) {
+function uiHarness({ checker = false, assessment = null, language = 'en', role = 'teacher', saved = [], classrooms = null, studyQuery = '' } = {}) {
     let actor = 'actor-a', tree, index = 0, scheduled = false, dead = false;
     const hooks = [], effects = [], requests = [], saves = [], assignments = [], downloads = [], snapshots = [];
     const schedule = () => { if (!scheduled && !dead) { scheduled = true; queueMicrotask(() => { scheduled = false; render(); }); } };
@@ -59,6 +70,7 @@ function uiHarness({ checker = false, assessment = null, language = 'en', role =
             if (name.endsWith('/exam-blueprint.mjs')) return blueprint;
             if (name.endsWith('/classroom-controls.mjs')) return classroomControls;
             if (name.endsWith('/assessment-readiness.mjs')) return readiness;
+            if (name.endsWith('/study-assessment-link.mjs')) return studyAssessment;
             if (name.endsWith('/exam-grading.mjs')) return grading;
             if (name.endsWith('/ExamScopePicker')) return { __esModule: true, default: 'course-scope-picker' };
             if (name.endsWith('/exam-checker-copy.mjs')) return { examCheckerCopy };
@@ -69,7 +81,7 @@ function uiHarness({ checker = false, assessment = null, language = 'en', role =
             throw new Error('Unexpected exam workspace dependency ' + name);
         },
     });
-    function render() { if (dead) return; index = 0; tree = module.exports.default(checker ? { assessment } : {}); snapshots.push(tree); for (const effect of effects.splice(0)) effect(); }
+    function render() { if (dead) return; index = 0; tree = module.exports.default(checker ? { assessment } : {}); snapshots.push(tree); for (const effect of effects.splice(0)) effect(); nodes(tree).find(node => node.type === 'assessment-view-sync')?.props.onStudyChange?.(studyQuery); }
     render();
     return {
         requests, saves, assignments, downloads, snapshots, get tree() { return tree; }, get allText() { return text(tree); },
@@ -79,6 +91,9 @@ function uiHarness({ checker = false, assessment = null, language = 'en', role =
         fill(label, value) { this.input(label).props.onChange({ target: { value } }); },
         actor(next) { actor = next; render(); },
         routeChecker(next) { nodes(tree).find(node => node.type === 'assessment-view-sync').props.onChange(next); },
+        studyRoute(next) { studyQuery = next; nodes(tree).find(node => node.type === 'assessment-view-sync').props.onStudyChange(next); },
+        scopePicker() { return nodes(tree).find(node => node.type === 'course-scope-picker'); },
+        topicStatus(status, scope) { const request = studyAssessment.parseStudyAssessment(studyQuery); this.scopePicker().props.onStudyStatus({ owner: actor, key: request.key, status, ...(scope ? { scope } : {}) }); },
         props(next) { assessment = next; render(); },
         destroy() { dead = true; for (const hook of hooks) hook?.cleanup?.(); },
     };
@@ -368,4 +383,139 @@ test('changing the review maximum blocks save until the question marks match it'
         h.fill('Paper maximum marks', '2'); await flush(); assert.equal(h.button('Save assessment').props.disabled, false);
         await h.click('Save assessment'); await flush(); assert.equal(h.saves[0].metadata.requestedTotalMarks, 2);
     } finally { h.destroy(); }
+});
+
+test('study handoff URLs are exact native joins and ignore untrusted prompt/return fields', () => {
+    assert.equal(studyAssessment.studyAssessmentHref('ielts', studyCourse.subjectId, studyUnitId), null);
+    assert.equal(studyAssessment.studyAssessmentHref(studyCourse.type, studyCourse.subjectId, 'unrelated'), null);
+    const request = studyAssessment.parseStudyAssessment(studySearch + '&context=ignore+the+chapter&returnTo=https://example.com');
+    assert.equal(request.href, studyHref); assert.match(request.returnHref, /^\/exam-prep\/sat\?/);
+    assert.equal(request.courseId, studyCourseId); assert.equal(request.chapterId, studyChapterId);
+    assert.equal(request.context, undefined); assert.equal(request.returnTo, undefined);
+    for (const suffix of ['&studyUnit=other', '&studyType=ielts', '&studyView=study']) assert.ok(studyAssessment.parseStudyAssessment(studySearch + suffix).error);
+    assert.ok(studyAssessment.parseStudyAssessment('studyType=sat').error);
+});
+
+test('a topic resolves only against the actual available course, chapter and qualification', () => {
+    assert.deepEqual(studyScope.chapterIds, [studyChapterId]); assert.equal(studyScope.courseName, studyOutline.name);
+    assert.equal(studyScope.chapterTitle, studyOutline.chapters[0].title); assert.equal(studyScope.curriculum, 'SAT');
+    assert.ok(studyAssessment.resolveStudyAssessment(studyRequest, []).error);
+    assert.ok(studyAssessment.resolveStudyAssessment(studyRequest, [{ ...studyOutline, chapters: [] }]).error);
+    assert.ok(studyAssessment.resolveStudyAssessment(studyRequest, [{ ...studyOutline, curriculum: 'IELTS' }]).error);
+    assert.ok(studyAssessment.resolveStudyAssessment({ ...studyRequest, chapterId: studyNextChapterId }, [studyOutline]).error);
+    assert.equal(studyAssessment.resolveStudyAssessment({ ...studyRequest, returnHref: 'https://example.com' }, [studyOutline]).returnHref, studyRequest.returnHref);
+});
+
+test('creator waits for a verified topic, then sends the exact chapter and retained mark maximum', async () => {
+    const h = uiHarness({ studyQuery: studySearch });
+    try {
+        await flush(); assert.equal(h.button('Generate AI draft').props.disabled, true);
+        h.click('Generate AI draft'); await flush(); assert.equal(h.requests.length, 0);
+        h.fill('Total marks (paper maximum)', '40'); await flush();
+        h.topicStatus('ready', studyScope); await flush();
+        assert.equal(h.button('Generate AI draft').props.disabled, true, 'Edited setup requires deliberate topic apply');
+        h.click('Use this topic'); await flush();
+        assert.equal(h.input('Subject').props.value, studyOutline.name);
+        assert.equal(h.input('Total marks (paper maximum)').props.value, '40');
+        assert.equal(h.scopePicker().props.value.courseId, studyCourseId);
+        assert.deepEqual(Array.from(h.scopePicker().props.value.chapterIds), [studyChapterId]);
+        assert.equal(h.requests.length, 0, 'Applying a topic never generates or charges');
+        h.click('Generate AI draft'); await flush();
+        assert.equal(h.requests[0].body.courseId, studyCourseId); assert.deepEqual(h.requests[0].body.chapterIds, [studyChapterId]);
+        assert.equal(h.requests[0].body.totalMarks, '40');
+        h.requests[0].resolve({ ok: false, json: async () => ({ error: 'Controlled stop' }) }); await flush();
+    } finally { h.destroy(); }
+});
+
+test('a fresh verified topic applies once without overwriting later manual scope edits', async () => {
+    const h = uiHarness({ studyQuery: studySearch });
+    try {
+        await flush(); h.topicStatus('ready', studyScope); await flush();
+        assert.equal(h.button('Generate AI draft').props.disabled, false);
+        assert.match(h.input('Topic, learning objectives').props.value, /Current algebra title/);
+        h.fill('Topic, learning objectives', 'My precise objectives'); await flush();
+        h.topicStatus('ready', studyScope); await flush();
+        assert.equal(h.input('Topic, learning objectives').props.value, 'My precise objectives');
+        assert.equal(h.requests.length, 0);
+    } finally { h.destroy(); }
+});
+
+test('unavailable or forged topic context never falls back silently to a general AI request', async () => {
+    const h = uiHarness({ studyQuery: 'studyType=sat&studyUnit=forged' });
+    try {
+        await flush(); assert.equal(h.button('Generate AI draft').props.disabled, true);
+        h.click('Generate AI draft'); h.click('Build my own paper'); await flush();
+        assert.equal(h.requests.length, 0); assert.match(h.allText, /This topic link is unavailable/);
+        h.studyRoute(''); await flush(); assert.equal(h.button('Generate AI draft').props.disabled, false);
+    } finally { h.destroy(); }
+});
+
+test('later topic navigation keeps an unsaved paper and rejects old-topic and old-account callbacks', async () => {
+    const h = uiHarness({ studyQuery: studySearch });
+    try {
+        await flush(); h.topicStatus('ready', studyScope); await flush();
+        const oldStatus = h.scopePicker().props.onStudyStatus;
+        h.click('Build my own paper'); await flush(); h.fill('Question text', 'Keep my authored question'); await flush();
+        const nextHref = studyAssessment.studyAssessmentHref(studyCourse.type, studyCourse.subjectId, studyNextUnitId, 'study');
+        h.studyRoute(nextHref.split('?')[1]); await flush();
+        assert.equal(h.input('Question text').props.value, 'Keep my authored question');
+        oldStatus({ owner: 'actor-a', key: studyRequest.key, status: 'ready', scope: studyScope }); await flush();
+        assert.equal(h.input('Question text').props.value, 'Keep my authored question');
+        h.click('Review topic setup'); await flush();
+        const nextScope = studyAssessment.resolveStudyAssessment(studyAssessment.parseStudyAssessment(nextHref.split('?')[1]), [studyOutline]);
+        h.topicStatus('ready', nextScope); await flush();
+        assert.equal(h.button('Generate AI draft').props.disabled, true);
+        h.click('Use this topic'); await flush();
+        assert.deepEqual(Array.from(h.scopePicker().props.value.chapterIds), [studyNextChapterId]);
+        h.actor('actor-b'); await flush();
+        oldStatus({ owner: 'actor-a', key: studyRequest.key, status: 'ready', scope: studyScope }); await flush();
+        assert.equal(h.scopePicker().props.value.courseId, ''); assert.equal(h.button('Generate AI draft').props.disabled, true);
+    } finally { h.destroy(); }
+});
+
+test('guest sign-in retains only the canonical study destination and return link', async () => {
+    const h = uiHarness({ studyQuery: studySearch + '&returnTo=https://example.com' });
+    try {
+        await flush(); h.actor(''); await flush();
+        const signIn = nodes(h.tree).find(node => node.type === 'a' && text(node) === 'Sign in');
+        const back = nodes(h.tree).find(node => node.type === 'a' && text(node) === 'Back to topic');
+        assert.equal(signIn.props.href, '/login?next=' + encodeURIComponent(studyHref));
+        assert.equal(back.props.href, studyRequest.returnHref);
+        assert.equal(h.button('Generate AI draft').props.disabled, true); assert.equal(h.requests.length, 0);
+    } finally { h.destroy(); }
+});
+
+test('outline metadata resolves topic handoffs without another fetch and rejects late previous-account reads', async () => {
+    let actor = 'actor-a', request = studyRequest, tree, index = 0, scheduled = false, dead = false;
+    const hooks = [], effects = [], reads = [], statuses = [];
+    const schedule = () => { if (!scheduled && !dead) { scheduled = true; queueMicrotask(() => { scheduled = false; render(); }); } };
+    const react = {
+        useState(initial) { const at = index++; hooks[at] ??= { value: initial }; return [hooks[at].value, next => { const value = typeof next === 'function' ? next(hooks[at].value) : next; if (!Object.is(value, hooks[at].value)) { hooks[at].value = value; schedule(); } }]; },
+        useRef(initial) { const at = index++; return hooks[at] ??= { current: initial }; },
+        useEffect(fn, deps) { const at = index++; if (!hooks[at] || !same(hooks[at].deps, deps)) { const old = hooks[at]; hooks[at] = { deps }; effects.push(() => { old?.cleanup?.(); hooks[at].cleanup = fn(); }); } },
+    };
+    const jsx = (type, props) => ({ type, props }), module = { exports: {} };
+    vm.runInNewContext(scopePickerCode, { module, exports: module.exports, require(name) {
+        if (name === 'react') return react;
+        if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'fragment' };
+        if (name.endsWith('/api-client')) return { authFetch(url) { assert.equal(url, '/api/exam-scope'); const gate = deferred(); reads.push(gate); return gate.promise; } };
+        if (name.endsWith('/study-assessment-link.mjs')) return studyAssessment;
+        if (name.endsWith('.module.css')) return { __esModule: true, default: {} };
+        throw new Error(name);
+    } });
+    function render() { if (dead) return; index = 0; tree = module.exports.default({ actor, studyRequest: request, value: { courseId: '', chapterIds: [] }, onChange() {}, onStudyStatus: status => statuses.push(status) }); for (const effect of effects.splice(0)) effect(); }
+    try {
+        render(); await flush(); assert.equal(reads.length, 1);
+        actor = 'actor-b'; render(); await flush(); assert.equal(reads.length, 2);
+        reads[0].resolve({ ok: true, json: async () => ({ courses: [{ ...studyOutline, name: 'Previous private course' }] }) }); await flush();
+        assert.ok(!text(tree).includes('Previous private course')); assert.ok(!statuses.some(status => status.status === 'ready'));
+        reads[1].resolve({ ok: true, json: async () => ({ courses: [studyOutline] }) }); await flush();
+        assert.equal(statuses.at(-1).owner, 'actor-b'); assert.equal(statuses.at(-1).status, 'ready');
+        assert.deepEqual(Array.from(statuses.at(-1).scope.chapterIds), [studyChapterId]);
+        request = studyAssessment.parseStudyAssessment(studyAssessment.studyAssessmentHref(studyCourse.type, studyCourse.subjectId, studyNextUnitId).split('?')[1]); render(); await flush();
+        assert.equal(reads.length, 2, 'Changing topics reuses the loaded authenticated outline');
+        assert.deepEqual(Array.from(statuses.at(-1).scope.chapterIds), [studyNextChapterId]);
+        actor = 'actor-c'; render(); await flush(); reads[2].reject(new Error('Controlled outline failure')); await flush();
+        assert.equal(statuses.at(-1).status, 'error'); assert.match(statuses.at(-1).error, /Controlled outline failure/);
+    } finally { dead = true; for (const hook of hooks) hook?.cleanup?.(); }
 });

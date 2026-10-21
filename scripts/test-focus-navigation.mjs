@@ -55,19 +55,24 @@ const require = createRequire(import.meta.url), swc = require('next/dist/build/s
 await swc.loadBindings();
 test('Assessment view observer follows same-path query and history changes independently of other renders', async () => {
     const { code } = await swc.transform(readFileSync('app/components/AssessmentViewSync.js', 'utf8'), { filename: 'AssessmentViewSync.js', jsc: { parser: { syntax: 'ecmascript', jsx: true }, transform: { react: { runtime: 'automatic' } } }, module: { type: 'commonjs' } });
-    const module = { exports: {} }, changes = [];
-    let pathname = '/exam-creator', search = '', dependencies;
+    const module = { exports: {} }, changes = [], studyChanges = [], dependencies = [];
+    let pathname = '/exam-creator', search = '', cursor = 0;
     vm.runInNewContext(code, { module, exports: module.exports, require: name => {
-        if (name === 'react') return { Suspense: 'suspense', useEffect(effect, next) { if (!dependencies || next.some((value, index) => value !== dependencies[index])) { dependencies = next; effect(); } } };
+        if (name === 'react') return { Suspense: 'suspense', useEffect(effect, next) { const index = cursor++; if (!dependencies[index] || next.length !== dependencies[index].length || next.some((value, at) => value !== dependencies[index][at])) { dependencies[index] = next; effect(); } } };
         if (name === 'react/jsx-runtime') return { jsx: (type, props) => ({ type, props }) };
         if (name === 'next/navigation') return { usePathname: () => pathname, useSearchParams: () => new URLSearchParams(search) };
         throw new Error(name);
     } });
     const onChange = value => changes.push(value);
-    const render = () => { const boundary = module.exports.default({ onChange }); assert.equal(boundary.type, 'suspense'); return boundary.props.children.type(boundary.props.children.props); };
+    const onStudyChange = value => studyChanges.push(value);
+    const render = () => { cursor = 0; const boundary = module.exports.default({ onChange, onStudyChange }); assert.equal(boundary.type, 'suspense'); return boundary.props.children.type(boundary.props.children.props); };
     render(); render(); search = '?view=checker'; render(); render(); search = ''; render();
     search = '?view=checker'; render(); pathname = '/courses'; render();
     assert.deepEqual(changes, [false, true, false, true, false]);
+    assert.deepEqual(studyChanges, ['', 'view=checker', '', 'view=checker']);
+    pathname = '/exam-creator'; search = '?studyUnit=first'; render(); search = '?studyUnit=second'; render(); render();
+    assert.deepEqual(changes, [false, true, false, true, false], 'A study-only query must not reset the current draft/checker view.');
+    assert.deepEqual(studyChanges.slice(-2), ['studyUnit=first', 'studyUnit=second']);
 });
 const compiled = await swc.transform(readFileSync('app/flashcards/page.js', 'utf8'), { filename: 'page.js', jsc: { parser: { syntax: 'ecmascript', jsx: true }, transform: { react: { runtime: 'automatic' } } }, module: { type: 'commonjs' } });
 function harness({ enrolled = true } = {}) {

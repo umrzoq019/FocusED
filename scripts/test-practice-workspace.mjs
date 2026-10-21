@@ -4,6 +4,8 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import * as officialPapers from '../app/lib/official-papers.mjs';
 import * as prepNavigation from '../app/lib/prep-navigation.mjs';
+import * as studySession from '../app/lib/study-session.mjs';
+import * as studyAssessment from '../app/lib/study-assessment-link.mjs';
 import {officialPaperCatalog} from '../content/official-paper-catalog.mjs';
 const require=createRequire(import.meta.url),swc=require('next/dist/build/swc');await swc.loadBindings();
 const source=readFileSync('app/exam-prep/[type]/PreparationWorkspace.js','utf8')+'\nexport { PracticeQuestions, COPY };';
@@ -24,8 +26,8 @@ function harness({actor='owner-a',unitId='unit-a',storage=new Map(),failStorage=
  };
  const jsx=(type,props)=>({type,props:type==='study-math'?{...props,children:props.text}:props});
  const module={exports:{}};
- vm.runInNewContext(code,{module,exports:module.exports,localStorage:{getItem:key=>{reads.push(key);if(failStorage)throw Error('blocked');return storage.get(key)||null;},setItem:(key,value)=>{if(failStorage)throw Error('blocked');writes.push(key);storage.set(key,value);}},require:name=>name==='next/dynamic'?{__esModule:true,default:loader=>loader.toString().includes('LessonReader')?'lesson-reader':'study-math'}:name==='react'?react:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name.endsWith('.module.css')?{default:{}}:name.startsWith('next/')?{}:name.includes('contexts/')||name.includes('use-prep-unit')?{}:name.endsWith('/StudyMath')?{__esModule:true,default:'study-math'}:name.endsWith('/PrepLocationSync')?{__esModule:true,default:'prep-location-sync'}:name.includes('/components/')?{__esModule:true,default:'component',ProductIcon:'icon'}:name.includes('official-paper-catalog')?{officialPaperCatalog}:name.includes('official-papers.mjs')?officialPapers:name.includes('prep-navigation.mjs')?prepNavigation:require(name)});
- function render(){if(dead)return;index=0;tree=module.exports.PracticeQuestions({...props,copy:module.exports.COPY[language],onStudy(){}});snapshots.push(tree);for(const effect of effects.splice(0))effect();}
+ vm.runInNewContext(code,{module,exports:module.exports,localStorage:{getItem:key=>{reads.push(key);if(failStorage)throw Error('blocked');return storage.get(key)||null;},setItem:(key,value)=>{if(failStorage)throw Error('blocked');writes.push(key);storage.set(key,value);}},require:name=>name==='next/dynamic'?{__esModule:true,default:loader=>loader.toString().includes('LessonReader')?'lesson-reader':'study-math'}:name==='react'?react:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name.endsWith('.module.css')?{default:{}}:name.startsWith('next/')?{}:name.includes('contexts/')||name.includes('use-prep-unit')?{}:name.endsWith('/StudyMath')?{__esModule:true,default:'study-math'}:name.endsWith('/PrepLocationSync')?{__esModule:true,default:'prep-location-sync'}:name.includes('/components/')?{__esModule:true,default:'component',ProductIcon:'icon'}:name.includes('official-paper-catalog')?{officialPaperCatalog}:name.includes('official-papers.mjs')?officialPapers:name.includes('study-session.mjs')?studySession:name.includes('study-assessment-link.mjs')?studyAssessment:name.includes('prep-navigation.mjs')?prepNavigation:require(name)});
+ function render(){if(dead)return;index=0;tree=module.exports.PracticeQuestions({...props,copy:module.exports.COPY[language],language,onStudy(){}});snapshots.push(tree);for(const effect of effects.splice(0))effect();}
  render();
  const find=(kind,predicate)=>nodes(tree).find(node=>node.type===kind&&predicate(node));
  return{storage,writes,reads,snapshots,get tree(){return tree;},get allText(){return text(tree);},button(label){const found=find('button',node=>text(node)===label);assert.ok(found,'Missing button '+label);return found;},queue(label){const found=find('button',node=>node.props['aria-pressed']!==undefined&&text(node).startsWith(label));assert.ok(found,'Missing queue '+label);return found;},chooseQueue(label){this.queue(label).props.onClick();},answer(){return find('textarea',()=>true);},click(label){this.button(label).props.onClick();},fill(value){this.answer().props.onChange({target:{value}});},update(next){props={...props,...next};render();},get reviewed(){return find('progress',()=>true)?.props.value;},destroy(){dead=true;for(const hook of hooks)hook?.cleanup?.();}};
@@ -108,5 +110,29 @@ await test('Queue selection resets across accounts and stale queue controls cann
 await test('All five languages offer localized practice queues with an accessible empty state',async()=>{
  const labels={en:['All questions','Revisit','No questions in this queue'],uz:['Barcha savollar','Takrorlash','Bu ro‘yxatda savol yo‘q'],ru:['Все вопросы','Повторить','В этой подборке нет вопросов'],ko:['모든 문제','다시 보기','이 목록에 문제가 없습니다'],zh:['全部题目','需要复习','此列表中没有题目']};
  for(const [language,[all,revisit,empty]]of Object.entries(labels)){const h=harness({language});try{await flush();h.chooseQueue(revisit);await flush();assert.ok(h.allText.includes(empty));assert.equal(h.answer(),undefined);h.chooseQueue(all);await flush();assert.ok(h.answer());}finally{h.destroy();}}
+});
+await test('A partial practice review preserves written answers and routes to unreviewed or flagged questions',async()=>{
+ const h=harness();try{
+  await flush();h.fill('First working');await flush();h.click('Compare with solution');await flush();h.click('↻ Revisit this question');await flush();h.click('Next question →');await flush();h.fill('Second unfinished working');await flush();
+  h.click('Review this practice');await flush();
+  const panel=nodes(h.tree).find(node=>node.props?.id==='practice-review-summary');assert.ok(panel);assert.equal(h.answer(),undefined);
+  assert.match(text(panel),/Written answers2/);assert.match(text(panel),/Not self-reviewed1/);assert.match(text(panel),/Marked revisit1/);assert.match(text(panel),/rather than an exam score/);
+  h.click('Review unreviewed questions (1)');await flush();assert.equal(h.answer().props.value,'Second unfinished working');
+  h.click('Review this practice');await flush();h.click('Review flagged questions (1)');await flush();assert.equal(h.answer().props.value,'First working');
+  h.click('Review this practice');await flush();h.click('Continue practice');await flush();assert.equal(h.answer().props.value,'First working');
+ }finally{h.destroy();}
+});
+await test('Review panels are account-isolated and reject a previous account’s continue callback',async()=>{
+ const h=harness();try{
+  await flush();h.fill('Private first-account draft');await flush();h.click('Review this practice');await flush();const stale=h.button('Continue practice').props.onClick;
+  h.update({actor:'owner-b'});await flush();assert.ok(!h.allText.includes('Your practice review'));assert.equal(h.answer().props.value,'');
+  h.click('Review this practice');await flush();stale();await flush();assert.ok(h.allText.includes('Your practice review'));
+ }finally{h.destroy();}
+});
+await test('All five languages can open a localized partial review without inventing correctness',async()=>{
+ const labels={en:['Review this practice','Your practice review'],uz:['Mashqni ko‘rib chiqish','Mashqingiz yakuni'],ru:['Обзор этой практики','Обзор вашей практики'],ko:['이번 연습 돌아보기','내 연습 돌아보기'],zh:['查看本次练习','我的练习回顾']};
+ for(const [language,[button,title]]of Object.entries(labels)){const h=harness({language});try{await flush();h.click(button);await flush();assert.ok(h.allText.includes(title));assert.equal(h.reviewed,0);}finally{h.destroy();}}
+ const summary=studySession.practiceReviewSummary(questions,{'q-1':{draft:' ',revealed:false,review:'understood'},'q-2':{draft:'working',revealed:true,review:'revisit'},foreign:{draft:'outside this unit',revealed:true,review:'understood'}});
+ assert.deepEqual(summary,{total:2,drafted:1,understood:0,revisit:1,reviewed:1,unreviewed:1});
 });
 console.log(`${results.length} controlled practice workspace checks passed.`);

@@ -16,22 +16,26 @@ import ExamScopePicker from '../components/ExamScopePicker';
 import { examBlueprintRequest } from '../lib/exam-blueprint.mjs';
 import { canManageClassroom } from '../lib/classroom-controls.mjs';
 import { assessmentReadiness } from '../lib/assessment-readiness.mjs';
+import { parseStudyAssessment } from '../lib/study-assessment-link.mjs';
 const ExamChecker = dynamic(() => import('../components/ExamChecker'), { loading: () => <p>Loading paper checker…</p> });
 
 const TYPES = { short: 'Short answer', mcq: 'Multiple choice', structured: 'Structured', essay: 'Essay' };
 const rubric = id => ({ questionId: id, answers: '', markAllocation: '', totalMarks: 1 });
 const field = (label, child) => <label>{label}{child}</label>;
+const initialSetup = () => ({ curriculum: 'A-level', subject: 'Mathematics', language: 'en', context: '', title: '', numQuestions: 5, totalMarks: '', courseId: '', chapterIds: [], difficulty: 'medium', questionType: 'mixed' });
 
 export default function ExamCreatorPage() {
     const { isAuthenticated, user } = useAuth();
     const { getMyClasses, assignExam, saveExam, exams, deleteExam, dataReady } = useData();
-    const [setup, setSetup] = useState({ curriculum: 'A-level', subject: 'Mathematics', language: 'en', context: '', title: '', numQuestions: 5, totalMarks: '', courseId: '', chapterIds: [], difficulty: 'medium', questionType: 'mixed' });
+    const [setup, setSetup] = useState(initialSetup);
     const [files, setFiles] = useState([]), [reading, setReading] = useState(false);
     const [mode, setMode] = useState('setup'), [result, setResult] = useState(null), [index, setIndex] = useState(0), [preview, setPreview] = useState('paper');
     const [busy, setBusy] = useState(''), [error, setError] = useState(''), [notice, setNotice] = useState(''), [search, setSearch] = useState('');
     const [assignment, setAssignment] = useState({ classId: '', timeLimit: '', availableFrom: '', availableUntil: '', timerMode: 'on_open', resultsMode: 'manual', proctoring: false });
     const [published, setPublished] = useState(false), [checkerSource, setCheckerSource] = useState('draft');
     const [routeChecker, setRouteChecker] = useState(null);
+    const [studySearch, setStudySearch] = useState(null), [studyStatus, setStudyStatus] = useState(null), [studyApplied, setStudyApplied] = useState(null);
+    const studyTouched = useRef(false);
     const actor = user?.id || '', actorRef = useRef(actor), stateOwner = useRef(actor), generation = useRef(0), readLock = useRef(false), upload = useRef(null), questionHeading = useRef(null);
     actorRef.current = actor;
     useEffect(() => {
@@ -39,7 +43,8 @@ export default function ExamCreatorPage() {
         stateOwner.current = actor;
         const openChecker = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'checker';
         setFiles([]); setReading(false); readLock.current = false; setResult(null); setMode(openChecker ? 'checker' : 'setup'); setBusy(''); setError(''); setNotice(''); setPublished(false); setCheckerSource(openChecker ? 'other' : 'draft');
-        setSetup(previous => ({ ...previous, title: '', context: '', courseId: '', chapterIds: [] })); setAssignment(previous => ({ ...previous, classId: '' }));
+        setSetup(initialSetup()); setAssignment(previous => ({ ...previous, classId: '' }));
+        studyTouched.current = false; setStudyStatus(null); setStudyApplied(null);
     }, [actor]);
     useEffect(() => {
         if (routeChecker === null) return;
@@ -49,7 +54,25 @@ export default function ExamCreatorPage() {
     useEffect(() => () => { generation.current++; }, []);
     const live = (owner, attempt) => actorRef.current === owner && generation.current === attempt;
     const clear = () => { setError(''); setNotice(''); };
-    const config = (key, value) => { if (actorRef.current === actor) setSetup(previous => ({ ...previous, [key]: value, ...(key === 'subject' ? { courseId: '', chapterIds: [] } : {}) })); };
+    const studyRequest = parseStudyAssessment(studySearch || '');
+    const matchingStudyStatus = studyStatus?.owner === actor && studyStatus?.key === studyRequest?.key ? studyStatus : null;
+    const studyReady = matchingStudyStatus?.status === 'ready';
+    const studyBlocked = studySearch === null || Boolean(studyRequest && (studyRequest.error || !studyReady || studyApplied?.owner !== actor || studyApplied?.key !== studyRequest.key));
+    const studyScopeMatches = studyReady && setup.courseId === matchingStudyStatus.scope.courseId && setup.chapterIds.length === 1 && setup.chapterIds[0] === matchingStudyStatus.scope.chapterIds[0];
+    const studySignInHref = '/login?next=' + encodeURIComponent(studyRequest?.href || '/exam-creator');
+    const applyStudyScope = (explicit = false) => {
+        if (actorRef.current !== actor || !studyReady || busy || reading) return;
+        if (explicit && result && !result.id && !window.confirm('Replace the current unsaved draft with setup for this topic?')) return;
+        const scope = matchingStudyStatus.scope;
+        generation.current++;
+        setSetup(previous => ({ ...previous, curriculum: scope.curriculum, subject: scope.courseName, courseId: scope.courseId, chapterIds: [...scope.chapterIds], context: `Assess only this selected chapter: ${scope.chapterTitle}.` }));
+        setStudyApplied({ owner: actor, key: studyRequest.key }); studyTouched.current = false;
+        setMode('setup'); setResult(null); setFiles([]); setPublished(false); clear();
+    };
+    useEffect(() => {
+        if (studyReady && !result && !busy && !reading && !studyTouched.current && (studyApplied?.owner !== actor || studyApplied?.key !== studyRequest.key)) applyStudyScope();
+    }, [studyStatus, studyRequest?.key, actor, result, busy, reading, studyApplied]);
+    const config = (key, value) => { if (actorRef.current === actor) { studyTouched.current = true; setSetup(previous => ({ ...previous, [key]: value, ...(key === 'subject' ? { courseId: '', chapterIds: [] } : {}) })); } };
     const schedule = (key, value) => { if (actorRef.current === actor) setAssignment(previous => ({ ...previous, [key]: value })); };
     const open = exam => {
         if (actorRef.current !== actor) return;
@@ -70,6 +93,7 @@ export default function ExamCreatorPage() {
     const changeCriteria = rows => changeScheme('criteria', rows.length ? rows : undefined);
     const readFiles = async list => {
         if (actorRef.current !== actor || readLock.current || busy) return;
+        studyTouched.current = true;
         const owner = actor, attempt = generation.current;
         readLock.current = true; setReading(true); clear();
         try {
@@ -79,9 +103,9 @@ export default function ExamCreatorPage() {
         } catch (error) { if (live(owner, attempt)) setError(error.message); }
         finally { if (live(owner, attempt)) { readLock.current = false; setReading(false); if (upload.current) upload.current.value = ''; } }
     };
-    const build = () => { if (actorRef.current !== actor) return; if (result && !result.id && !window.confirm('Replace the current unsaved draft?')) return; open({ ...setup, title: setup.title.trim() || `${setup.curriculum} ${setup.subject || 'Practice'} Assessment`, questions: [blankExamQuestion()], markScheme: [rubric(1)], totalMarks: 1, generatedAt: new Date().toISOString(), metadata: { curriculum: setup.curriculum, language: setup.language, source: 'authored', requestedTotalMarks: setup.totalMarks === '' ? null : Number(setup.totalMarks) } }); };
+    const build = () => { if (actorRef.current !== actor || studyBlocked) return; if (result && !result.id && !window.confirm('Replace the current unsaved draft?')) return; open({ ...setup, title: setup.title.trim() || `${setup.curriculum} ${setup.subject || 'Practice'} Assessment`, questions: [blankExamQuestion()], markScheme: [rubric(1)], totalMarks: 1, generatedAt: new Date().toISOString(), metadata: { curriculum: setup.curriculum, language: setup.language, source: 'authored', requestedTotalMarks: setup.totalMarks === '' ? null : Number(setup.totalMarks) } }); };
     const generate = async () => {
-        if (actorRef.current !== actor || !isAuthenticated || busy || reading) return;
+        if (actorRef.current !== actor || !isAuthenticated || busy || reading || studyBlocked) return;
         if (result && !result.id && !window.confirm('Replace the current unsaved draft with a new AI draft?')) return;
         if (!setup.subject.trim() && !setup.context.trim() && !files.length) { setError('Choose a subject, describe a topic or attach source material.'); return; }
         try { examBlueprintRequest(setup, Number(setup.numQuestions)); } catch (error) { setError(error.message); return; }
@@ -141,16 +165,23 @@ export default function ExamCreatorPage() {
     if (stateOwner.current !== actor) return <p role="status">Opening your assessment workspace…</p>;
 
     return <div className={styles.page}>
-        <AssessmentViewSync onChange={setRouteChecker} />
+        <AssessmentViewSync onChange={setRouteChecker} onStudyChange={setStudySearch} />
         <header className={styles.heading}><span className={styles.eyebrow}><ProductIcon name="document" size={18} /> Assessment workspace</span><h1>Create a paper worth learning from.</h1><p>Build your own assessment or start with an AI draft. Review the questions and mark scheme, then save, print or assign it.</p></header>
         <nav className={styles.tabs} aria-label="Assessment workspace">{button('Your draft', () => setMode(result ? 'review' : 'setup'), !!busy, mode === 'review' || mode === 'setup')}{button(`Saved assessments (${exams?.length || 0})`, () => setMode('saved'), !!busy, mode === 'saved')}{button('Paper checker', () => { setMode('checker'); setCheckerSource(checked ? 'draft' : 'other'); }, !!busy, mode === 'checker')}</nav>
         {error && <p className={styles.error} role="alert">{error}</p>}{notice && <p className={styles.notice} role="status">{notice}</p>}
-        {!isAuthenticated && <p className={styles.hint}><Link href="/login?next=%2Fexam-creator">Sign in</Link> to generate, save and assign assessments.</p>}
+        {!isAuthenticated && <p className={styles.hint}>{studySearch === null ? <span role="status">Opening worksheet setup…</span> : <><Link href={studySignInHref}>Sign in</Link> to generate, save and assign assessments.</>}</p>}
+        {studyRequest && <section className={styles.studyContext} aria-label="Topic worksheet setup">
+            <strong>{studyReady ? 'Started from your study topic' : 'Worksheet from your study topic'}</strong>
+            {studyReady ? <p>{matchingStudyStatus.scope.courseName} · {matchingStudyStatus.scope.chapterTitle}</p> : <p role="status">{studyRequest.error || matchingStudyStatus?.error || (!isAuthenticated ? 'Sign in to verify this topic and load its source chapter.' : 'Verifying the topic against the available course outline…')}</p>}
+            {studyReady && studyBlocked && <p>Your existing draft or setup is preserved. Choose “Use this topic” to apply the selected chapter.</p>}
+            {studyReady && !studyBlocked && !studyScopeMatches && <p>You changed the paper scope. The link below returns to the original study topic.</p>}
+            <div>{studyRequest.returnHref && <Link href={studyRequest.returnHref}>Back to topic</Link>}{studyReady && (studyBlocked || !studyScopeMatches) && <button type="button" className="btn btn-outline btn-sm" disabled={!!busy || reading} onClick={() => applyStudyScope(true)}>Use this topic</button>}{!studyReady && mode !== 'setup' && <button type="button" className="btn btn-outline btn-sm" disabled={!!busy} onClick={() => setMode('setup')}>Review topic setup</button>}<Link href="/exam-creator">Use manual setup</Link></div>
+        </section>}
         {mode === 'setup' && <div className={styles.setupGrid}>
             <section className={styles.card}><h2>1. Set the scope</h2><p className={styles.hint}>Use precise syllabus references, skills and exclusions. AI drafts are original practice, not official past papers.</p><fieldset disabled={!!busy} className={styles.fields}><div className={styles.formGrid}>
-                {field('Curriculum', <select className="form-input" value={setup.curriculum} onChange={e => setSetup(previous => ({ ...previous, curriculum: e.target.value, subject: CURRICULUM_SUBJECTS[e.target.value]?.[0] || '', courseId: '', chapterIds: [] }))}>{Object.keys(CURRICULUM_SUBJECTS).map(c => <option key={c}>{c}</option>)}</select>)}
+                {field('Curriculum', <select className="form-input" value={setup.curriculum} onChange={e => { studyTouched.current = true; setSetup(previous => ({ ...previous, curriculum: e.target.value, subject: CURRICULUM_SUBJECTS[e.target.value]?.[0] || '', courseId: '', chapterIds: [] })); }}>{Object.keys(CURRICULUM_SUBJECTS).map(c => <option key={c}>{c}</option>)}</select>)}
                 {field('Subject', CURRICULUM_SUBJECTS[setup.curriculum]?.length ? <select className="form-input" value={setup.subject} onChange={e => config('subject', e.target.value)}>{!CURRICULUM_SUBJECTS[setup.curriculum].includes(setup.subject) && <option>{setup.subject}</option>}{CURRICULUM_SUBJECTS[setup.curriculum].map(s => <option key={s}>{s}</option>)}</select> : <input className="form-input" maxLength={200} value={setup.subject} onChange={e => config('subject', e.target.value)} />)}
-                <div className={styles.full}><ExamScopePicker actor={actor} value={setup} disabled={!!busy} onChange={scope => { if (actorRef.current === actor) setSetup(previous => ({ ...previous, ...scope, curriculum: scope.curriculum || previous.curriculum, subject: scope.courseName || previous.subject })); }} /></div>
+                <div className={styles.full}><ExamScopePicker actor={actor} value={setup} disabled={!!busy} studyRequest={studyRequest} onStudyStatus={status => { if (actorRef.current === actor && status.owner === actor && status.key === studyRequest?.key) setStudyStatus(status); }} onChange={scope => { if (actorRef.current === actor) { studyTouched.current = true; setSetup(previous => ({ ...previous, ...scope, curriculum: scope.curriculum || previous.curriculum, subject: scope.courseName || previous.subject })); } }} /></div>
                 <label className={styles.full}>Assessment title<input className="form-input" maxLength={200} value={setup.title} onChange={e => config('title', e.target.value)} placeholder={`${setup.curriculum} ${setup.subject} Assessment`} /></label>
                 <label className={styles.full}>Topic, learning objectives and source context<textarea className="form-input" rows={6} maxLength={20000} value={setup.context} onChange={e => config('context', e.target.value)} placeholder="For example: Cambridge 9709 P1 differentiation. Include stationary points and tangents, with explicit method marks. Exclude integration." /><span className={styles.hint}>{setup.context.length.toLocaleString()} / 20,000 characters</span></label>
                 {field('Draft language', <select className="form-input" value={setup.language} onChange={e => config('language', e.target.value)}><option value="en">English</option><option value="uz">O‘zbek</option><option value="ru">Русский</option></select>)}
@@ -161,7 +192,7 @@ export default function ExamCreatorPage() {
             </div></fieldset></section>
             <aside className={styles.card}><h2>2. Choose your starting point</h2><p className={styles.hint}>AI generation uses {setup.difficulty === 'hard' ? 5 : setup.difficulty === 'medium' ? 3 : 1} credits after a valid draft is returned. Building and editing your own paper does not use AI credits.</p><label className={styles.upload}><ProductIcon name="upload" size={25} /><strong>Attach source material</strong><span>PDF, PNG, JPEG, WebP or text. Up to 5 files, 1.5 MB each and 3 MB combined.</span><input ref={upload} type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp,text/plain" disabled={reading || !!busy} onChange={e => readFiles(e.target.files)} /></label>
                 {reading && <p role="status">Reading attachments…</p>}{files.map((file, i) => <div className={styles.fileRow} key={`${file.name}-${i}`}><span>{file.name} · {Math.ceil(file.base64.length * .75 / 1024)} KB</span><button type="button" className="btn btn-ghost btn-sm" aria-label={`Remove ${file.name}`} disabled={!!busy || reading} onClick={() => setFiles(previous => previous.filter((_, position) => position !== i))}><ProductIcon name="delete" size={16} /></button></div>)}
-                <div className={styles.actions}>{button(busy === 'generate' ? 'Preparing AI draft…' : 'Generate AI draft', generate, !isAuthenticated || !!busy || reading || !Number.isInteger(Number(setup.numQuestions)) || Number(setup.numQuestions) < 1 || Number(setup.numQuestions) > 30 || !!setup.courseId && !setup.chapterIds.length, true)}{button('Build my own paper', build, !isAuthenticated || !!busy || reading)}</div>{busy === 'generate' && <p role="status" className={styles.hint}>Writing questions, then checking chapter alignment, solutions and mark allocation…</p>}<p className={styles.hint}>Review first; publishing is a separate step. Attach only material you have permission to use.</p>
+                <div className={styles.actions}>{button(busy === 'generate' ? 'Preparing AI draft…' : 'Generate AI draft', generate, studyBlocked || !isAuthenticated || !!busy || reading || !Number.isInteger(Number(setup.numQuestions)) || Number(setup.numQuestions) < 1 || Number(setup.numQuestions) > 30 || !!setup.courseId && !setup.chapterIds.length, true)}{button('Build my own paper', build, studyBlocked || !isAuthenticated || !!busy || reading)}</div>{busy === 'generate' && <p role="status" className={styles.hint}>Writing questions, then checking chapter alignment, solutions and mark allocation…</p>}<p className={styles.hint}>Review first; publishing is a separate step. Attach only material you have permission to use.</p>
             </aside>
         </div>}
         {mode === 'review' && result && <>

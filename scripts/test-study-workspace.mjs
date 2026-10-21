@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { orderedStudyMaterials } from '../app/lib/study-materials.mjs';
+import * as studySession from '../app/lib/study-session.mjs';
 import { PREP_LESSON_ORDER } from '../app/lib/prep-lesson-order.mjs';
 import { CAMBRIDGE_COMPUTER_SCIENCE_SUBJECTS } from '../content/cambridge-computer-science.mjs';
 import { buildInternationalTables } from './lib/international-prep-import.mjs';
@@ -16,8 +17,8 @@ const { code } = await swc.transform(source, { filename: 'page.js', jsc: { parse
 const nodes = node => node == null || typeof node !== 'object' ? [] : Array.isArray(node) ? node.flatMap(nodes) : [node, ...nodes(node.props?.children)];
 const text = node => node == null ? '' : Array.isArray(node) ? node.map(text).join('') : typeof node === 'object' ? text(node.props?.children) : String(node);
 
-function harness() {
-    let props = { actor: 'owner-a', unitId: 'unit-a', materials: [{ id: 'one', title: 'First lesson', content: 'First teaching' }, { id: 'two', title: 'Second lesson', content: 'Second teaching' }, { id: 'guide', title: 'Start here: syllabus, scope and study order', content: 'Overview' }, { id: 'source', title: 'Official source', url: 'https://ielts.org/' }], questions: [{ id: 'question' }], flashcards: [], flashcardsRequireSignIn: true, flashcardsSignInHref: '/login?next=unit-a', language: 'en', onPractice() {}, onCards() {} };
+function harness({ storage = new Map(), actor = 'owner-a', unitId = 'unit-a', failStorage = false } = {}) {
+    let props = { actor, unitId, materials: [{ id: 'one', title: 'First lesson', content: 'First teaching' }, { id: 'two', title: 'Second lesson', content: 'Second teaching' }, { id: 'guide', title: 'Start here: syllabus, scope and study order', content: 'Overview' }, { id: 'source', title: 'Official source', url: 'https://ielts.org/' }], questions: [{ id: 'question' }], flashcards: [], flashcardsRequireSignIn: true, flashcardsSignInHref: '/login?next=unit-a', language: 'en', onPractice() {}, onCards() {} };
     const hooks = [], effects = []; let cursor = 0, tree;
     const react = {
         useState(initial) { const index = cursor++; hooks[index] ??= { value: initial }; return [hooks[index].value, next => { hooks[index].value = typeof next === 'function' ? next(hooks[index].value) : next; render(); }]; },
@@ -26,13 +27,14 @@ function harness() {
     };
     const jsx = (type, properties) => ({ type, props: properties });
     const module = { exports: {} };
-    vm.runInNewContext(code, { module, exports: module.exports, require: name => {
+    vm.runInNewContext(code, { module, exports: module.exports, localStorage: { getItem(key) { if (failStorage) throw Error('blocked'); return storage.get(key) || null; }, setItem(key,value) { if (failStorage) throw Error('blocked'); storage.set(key,value); } }, require: name => {
         if (name === 'react') return react;
         if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx };
         if (name === 'next/link') return { __esModule: true, default: 'link' };
         if (name === 'next/dynamic') return { __esModule: true, default: loader => loader.toString().includes('LessonReader') ? 'lesson-reader' : 'study-math' };
         if (name.endsWith('/LessonReader')) return { __esModule: true, default: 'lesson-reader' };
         if (name.endsWith('/AppIcons')) return { ProductIcon: 'icon' };
+        if (name.endsWith('/study-session.mjs')) return studySession;
         return {};
     } });
     function render() { cursor = 0; tree = module.exports.StudyMaterials({ ...props, copy: module.exports.COPY[props.language] }); for (const effect of effects.splice(0)) effect(); }
@@ -72,6 +74,30 @@ test('Returning from practice keeps the selected lesson and its reader session k
     assert.equal(workspace.reader[0].props.content, 'Second teaching');
     assert.equal(workspace.reader[0].props.sessionKey, selected.props.sessionKey);
     assert.equal(workspace.reader[0].props.title, selected.props.title);
+});
+
+test('A fresh reader resumes only the current account and unit, with safe removed-lesson fallback', () => {
+    const storage = new Map(), first = harness({ storage });
+    first.click('Second lesson');
+    assert.equal(harness({ storage }).reader[0].props.title, 'Second lesson');
+    assert.equal(harness({ storage, actor: 'owner-b' }).reader[0].props.title, 'First lesson');
+    assert.equal(harness({ storage, unitId: 'other-unit' }).reader[0].props.title, 'First lesson');
+    const reopened = harness({ storage });
+    reopened.update({ materials: [{ id: 'one', title: 'First lesson', content: 'Revised teaching' }] });
+    assert.equal(reopened.reader[0].props.title, 'First lesson');
+    assert.equal(reopened.reader[0].props.content, 'Revised teaching');
+    storage.set(studySession.lessonResumeKey('owner-a', 'unit-a'), '{broken');
+    assert.equal(harness({ storage }).reader[0].props.title, 'First lesson');
+});
+
+test('Guest and blocked-storage lesson navigation stays usable without storing guest selections', () => {
+    const storage = new Map(), guest = harness({ storage, actor: 'guest' });
+    guest.click('Second lesson'); assert.equal(guest.reader[0].props.title, 'Second lesson');
+    assert.equal(storage.size, 0); assert.equal(harness({ storage, actor: 'guest' }).reader[0].props.title, 'First lesson');
+    const blocked = harness({ failStorage: true }); blocked.click('Second lesson');
+    assert.equal(blocked.reader[0].props.title, 'Second lesson');
+    assert.equal(studySession.lessonResumeKey('guest', 'unit-a'), null);
+    assert.notEqual(studySession.lessonResumeKey('a:b','c'), studySession.lessonResumeKey('a','b:c'));
 });
 
 test('Native Cambridge lessons follow authored teaching order; administrator overrides take precedence without mutating data', () => {
