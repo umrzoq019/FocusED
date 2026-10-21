@@ -20,9 +20,16 @@ assert.equal(new URL(databaseUrl).hostname, 'ibizdudgcrimzqmhzpui.supabase.co');
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
 const admin = createClient(databaseUrl, process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY, options);
 const ledgerPath = '.codex-temp/university-catalog-qa-ledger.json';
-const reportPath = '.codex-temp/university-catalog-native-results.json';
+const evidenceScope = baseUrl.startsWith('https:') ? 'production' : 'local';
+const reportPath = `.codex-temp/university-catalog-${evidenceScope}-native-results.json`;
 const profileColumns = 'id,auth_user_id,email,username,role,admin_permissions,first_name,surname,disabled_at';
 const report = { baseUrl, checkedAt: new Date().toISOString(), checks: [], originalProfilesPreserved: false, fixtureCleaned: false, screenshots: [] };
+if (baseUrl === 'https://focused-edu.vercel.app' && args[0] === '--run-app-ready') {
+    assert.match(process.env.FOCUSED_EXPECTED_DEPLOYMENT || '', /^dpl_[a-zA-Z0-9]+$/, 'Set the expected deployment before creating a production QA fixture.');
+    const html = await (await fetch(baseUrl, { cache: 'no-store', signal: AbortSignal.timeout(30000) })).text();
+    assert.ok(html.includes(`data-dpl-id="${process.env.FOCUSED_EXPECTED_DEPLOYMENT}"`), 'Production deployment does not match the intended source.');
+    report.deployment = process.env.FOCUSED_EXPECTED_DEPLOYMENT;
+}
 let browser, fixture;
 mkdirSync('.codex-temp', { recursive: true });
 const saveLedger = () => writeFileSync(ledgerPath, JSON.stringify(fixture, null, 2), { mode: 0o600 });
@@ -153,6 +160,13 @@ async function nativeBrowser() {
     const cards = () => catalog.locator('article').filter({ has: page.getByRole('button', { name: /^(Add to shortlist|In your shortlist)$/ }) });
     const ready = () => page.waitForFunction(() => [...document.querySelectorAll('p')].some(node => /results ·.*universities in the directory · Page/.test(node.textContent || '')), null, { timeout: 45000 });
     await ready();
+    await test('Refreshed logo, installed icons and compact research header appear in the built app',async()=>{
+        const mark=page.locator('svg[viewBox="0 0 48 48"]').first();
+        assert.match(await mark.locator('path').getAttribute('d'),/^M10 13c5/);
+        const manifest=await (await page.request.get(`${baseUrl}/manifest.webmanifest`)).json();
+        assert.equal(manifest.name,'FocusED');assert.ok(manifest.icons.every(icon=>icon.src.includes('v=20261021')));
+        const bounds=await cards().first().boundingBox();assert.ok(bounds && bounds.y<820,'The first research result should begin inside the desktop viewport');
+    });
     const first = await (await fetch(`${baseUrl}/api/universities`)).json();
     assert.equal(first.success,true);assert.ok(first.catalogTotal>=Number(process.env.FOCUSED_EXPECTED_UNIVERSITIES || 1960));assert.equal(first.universities.length,12);
     const liveUniversities = await checked(admin.from('universities').select('id,name,description,requirements,tuition,scholarship').in('id',['uni_imperial']));
@@ -187,6 +201,15 @@ async function nativeBrowser() {
         await catalog.getByRole('combobox', { name: /^Sort by/ }).selectOption('name');
         const data=await (await loaded).json();await ready();
         assert.deepEqual(await cards().locator('h3').allTextContents(),data.universities.map(row=>row.name));
+    });
+    await test('New international and U.S. profiles show their correct source and measurement periods',async()=>{
+        for(const [name,expected]of [['Monash University','2026-06-18'],['Johns Hopkins University','2025–26']]){
+            await catalog.getByLabel('Search',{exact:true}).fill(name);
+            const card=cards().filter({has:page.getByRole('heading',{name,exact:true})});await card.waitFor();
+            await card.getByRole('button',{name:'Details',exact:true}).click();
+            const dialog=page.getByRole('dialog',{name:'University details'});assert.ok((await dialog.innerText()).includes(expected));
+            assert.ok(await dialog.getByRole('link',{name:/Official data source/}).count());await page.keyboard.press('Escape');
+        }
     });
     const target = liveUniversities.find(row => row.id === 'uni_imperial');
     if (!target) throw new Error('The reviewed university import must be applied before native catalog verification.');
@@ -238,7 +261,7 @@ async function nativeBrowser() {
         const saved = await checked(admin.from('applicant_workspaces').select('user_id,payload').eq('user_id', fixture.profileId).single());
         assert.equal(saved.payload.shortlist.length,1); assert.equal(saved.payload.shortlist[0].universityId,target.id);
         await heading.scrollIntoViewIfNeeded();
-        await page.screenshot({ path: '.codex-temp/university-native-desktop.png' }); report.screenshots.push('.codex-temp/university-native-desktop.png');
+        await page.screenshot({ path: `.codex-temp/university-${evidenceScope}-desktop.png` }); report.screenshots.push(`.codex-temp/university-${evidenceScope}-desktop.png`);
     });
     await test('Signed-in mobile catalog and details remain usable without horizontal overflow', async () => {
         await page.setViewportSize({ width:390, height:844 });
@@ -248,7 +271,7 @@ async function nativeBrowser() {
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
         await page.keyboard.press('Escape');
         await heading.scrollIntoViewIfNeeded();
-        await page.screenshot({ path:'.codex-temp/university-native-mobile.png' }); report.screenshots.push('.codex-temp/university-native-mobile.png');
+        await page.screenshot({ path:`.codex-temp/university-${evidenceScope}-mobile.png` }); report.screenshots.push(`.codex-temp/university-${evidenceScope}-mobile.png`);
         assert.equal(runtimeErrors,0);
     });
     report.runtimeErrors = runtimeErrors;
