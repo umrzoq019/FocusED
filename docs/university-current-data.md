@@ -1,0 +1,57 @@
+# Current university delivery · 21 October 2026
+
+This batch expands QS 2027 coverage from 30 to 102 universities through the published rank-100 positions, including ties. The reviewed addition contains 72 ranks: 18 match existing U.S. College Scorecard campus identities and 54 require new international profiles. A separate THE 2027 selection covers 15 profiles. Provider and edition remain distinct; the entire THE table is not included.
+
+Primary references:
+
+- [QS public 2027 table](https://www.topuniversities.com/qs-top-uni-wur), published 18 June 2026.
+- [QS release corrections](https://www.topuniversities.com/rankings-release-summaries/world-university-rankings-2027-release-summary).
+- [THE 2027 results](https://www.timeshighereducation.com/news/world-university-rankings-2027-results-announced), published 30 September 2026.
+- [ETH source](https://ethz.ch/de/news-und-veranstaltungen/eth-news/news/2026/09/die-eth-zuerich-gehoert-im-the-ranking-weiterhin-zu-den-besten-universitaeten-der-welt.html) for ETH #12 and EPFL #36.
+- [College Scorecard current data](https://collegescorecard.ed.gov/data/) explicitly identifies the 15 October 2026 release.
+- [Current data dictionary](https://collegescorecard.ed.gov/files/CollegeScorecardDataDictionary.xlsx) and [change log](https://collegescorecard.ed.gov/data/changelog/).
+- [MIT student budget](https://sfs.mit.edu/cost-of-attendance-class-of-2030/) and [Harvard costs](https://college.harvard.edu/financial-aid/how-aid-works) for 2026–27 fees and cost notes.
+
+## Official institution archive
+
+`Most-Recent-Cohorts-Institution_10152026.zip`: 24,212,719 bytes, SHA-256 `ba74e3892a3379b5d2112dbc78c310f4c04849d36ac9cef9e3cb5f8556e76477`.
+
+Current dictionary SHA-256: `b11eb3623f00de6f4ae1bd2325738b555ffb735d7c9c30c7aaaac2fbd6977bf3`. The old `/assets/` dictionary is stale and was excluded. The official current `/files/` dictionary and change log were independently checked.
+
+The archive contains 6,278 institution/campus rows and 3,379 fields. Conservative eligibility (operating, predominantly bachelor-awarding, four-year, highest award bachelor/graduate, 50 states plus DC) yields 1,884 candidates. Eight match original profiles and are preserved without overwrites, leaving 1,876 new U.S. profiles. No duplicate UNITIDs or numeric sanity failures were found. The directory is not a deduplicated list of university systems and is not a global ranking table.
+
+Measurement periods are retained separately from the release:
+
+| Data | Period / population |
+| --- | --- |
+| Admissions and submitted SAT percentiles | Fall 2024 entrants; percentiles are enrolled score-submitters, not entry requirements |
+| Undergraduate enrolment and student/faculty ratio | Fall 2024 |
+| Tuition and fees | Academic year 2025–26; domestic in-/out-of-state, not verified international charges |
+| Average attendance cost | Academic year 2024–25; full-time first-time undergraduates receiving Title IV aid |
+| Completion within 150% of normal time | Fall 2019 / AY2019–20 entry cohort |
+| First-year retention | Fall 2023 bachelor-seeking entry cohort |
+| Subject tags | Fields with awards conferred in AY2024–25, not verified current programmes or specialisms |
+
+Unavailable and suppressed values are omitted, never converted to zero. Earnings were deliberately excluded from the public figures: they are not employment rates. No sustainability scores, programme requirements or deadlines were invented. Official institutional website URLs are labelled as websites rather than admissions/application links.
+
+## Reproducible guarded delivery
+
+The local ignored source directory is `.codex-temp/current-university-sources/`. It contains the pinned ZIP, current dictionary, cohort review, compiled plans and receipts. Raw source website HTML, credentials and student records must not be committed.
+
+1. `python scripts/compile-university-scorecard.py` audits the pinned release against the preserved original university snapshot.
+2. `node scripts/compile-university-qs.mjs` reconciles the reviewed QS additions; ambiguous identities fail closed.
+3. `node scripts/import-university-scorecard.mjs --plan` checks every proposed row against live state.
+4. `--apply-qs` / `--verify-qs` publishes and verifies the smaller backward-compatible ranking batch.
+5. `--apply` / `--verify` publishes the full additive expansion only when the paginated interface is ready for live use.
+
+All import writes ignore duplicate IDs and compare readback. Original 30 profiles / 102 facts are field-by-field checked. A receipt binds the plan fingerprint; re-running cannot silently overwrite an administrator edit. No users, private workspaces, documents, enrolments or shortlists are updated by these importers. The applied additive migration is `20261021003114_university_source_snapshots`.
+
+The new public `/api/universities` uses anonymous database access, published facts, bounded pages and a short-lived shared cache of public catalog indexes. User-specific pages are not CDN cached. Browsers fetch 12 profiles per results page, preserve cross-page comparisons, debounce search and reject obsolete responses. Normal university/dashboard navigation no longer downloads the full directory through DataContext; the administrator catalog remains editable. Country, topic, name, preference and provider/edition filters operate on the whole catalog rather than only the visible page. An optional ranking-only filter shows just profiles with a sourced rank in the selected table.
+
+## Release status
+
+The smaller ranking batch is now verified in Supabase: 102 profiles, 102 QS ranks, 15 THE ranks, 283 facts total. It added 72 profiles / 181 facts; original 30 profiles / 102 facts remain unchanged. The full plan contains 1,930 added profiles / 1,699 added facts, so 1,804 U.S. profiles and 1,518 admission facts still await the paginated live interface. These pending records must not be included in claims about the live directory.
+
+Full local regression suite passed. New catalog UI and data checks passed, including pagination beyond 1,000 rows, exact country aliases, provider/edition separation, tied ranks, cross-page comparison and failure/retry behavior. Production build and native browser checks are tracked in the delivery receipt, not implied by these unit checks.
+
+Vercel currently returns `403 forbidden` for the existing `focus-ed` team even after the requested retry. The connection needs an explicit team grant; no authenticated CLI fallback exists on this computer. The original project/domain remain the target. Do not mark the paginated UI or full 1,876-profile U.S. expansion deployed merely because code has been pushed.

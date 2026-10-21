@@ -1,5 +1,11 @@
 # Current FocusED development priorities
 
+## 21 October university sources and live QS expansion
+
+The latest user steering explicitly prioritises fresh university data and more QS-ranked universities, alongside THE. The guarded backward-compatible database import now contains 102 university profiles with QS 2027 ranks (through rank 100, including ties), 15 THE 2027 ranks and 283 published source facts. Original 30 profiles / 102 facts are unchanged. The expanded paginated interface and 1,804 remaining U.S. Scorecard profiles must not be called live until deployed and verified. Vercel's MCP connection currently returns 403 for the existing `focus-ed` team after the user's requested retry; no authenticated CLI fallback is available. Finish native live ranking checks, publish the tested source to the existing private GitHub repo, and resume deployment after the team grant is repaired. See `university-current-data.md` for exact official 15 October 2026 source hashes, cohort periods, additive import commands and release evidence.
+
+Keep the directory's purpose clear: QS and THE are separate institutional ranking editions; Scorecard supplies dated U.S. institutional statistics, not a global ranking or individual admission probability. Preserve original profiles, administrator edits, private dossiers and shortlists. Add no fabricated requirements, employability or sustainability figures. The broader 3,000+ SAT question and 40-per-skill IELTS mock requests remain outstanding; do not relabel existing entry-level practice as those completed targets.
+
 ## Latest scope — 20 October marketing and qualification expansion
 
 The user prioritises free online marketing without depending on Telegram. Use existing supported signed-in sessions and permitted public channels; never claim cookies/passwords were imported when they were not. Yandex launched but Windows Computer Use stopped because URL policy enforcement is unsupported for that browser; no password was entered and no further native input was issued. Metricool still has no connected social network; the checked LinkedIn session was signed out. The owned-site public resource release is useful free marketing work that does not depend on those accounts. Do not bypass paywalls or browser security restrictions; no paid spending is authorised.

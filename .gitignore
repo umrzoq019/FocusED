@@ -60,3 +60,4 @@ next-env.d.ts
 /marketing/video/cards/
 /marketing/video/dist/
 /marketing/video/scripts/__pycache__/
+/scripts/__pycache__/

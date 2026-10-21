@@ -156,6 +156,14 @@ test('Paper creation and flashcards do not download unused global questions and 
     }
 });
 
+test('University browsing and dashboard do not download the full directory; the administrator catalog remains available', async () => {
+    for (const path of ['/university', '/dashboard', '/admin']) {
+        const h = provider({ path, role: path === '/admin' ? 'admin' : 'student' });
+        try { await flush(); assert.equal(h.reads.some(row => row.table === 'universities'), path === '/admin'); }
+        finally { h.destroy(); }
+    }
+});
+
 test('Explicit Retry and polling still refresh every loaded scope, even when cached', async () => {
     const h = provider();
     try { await flush(); const initial = h.reads.length;

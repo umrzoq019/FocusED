@@ -171,7 +171,7 @@ export function DataProvider({ children }) {
             read('prep_units').then(rows => assign(setPrepUnits, rows)),
             read('system_settings').then(rows => { if (live()) setSystemSettings(rows); }),
         ];
-        if (manage || pathname.startsWith('/university') || pathname === '/dashboard') tasks.push(
+        if (manage) tasks.push(
             read('universities', q => q.order('rank', { ascending: true })).then(rows => assign(setUniversities, rows)));
         if (wantCourses) tasks.push(
             read('course_subtopics', q => q.order('ord')).then(rows => assign(setCourseSubtopics, rows)),
