@@ -11,6 +11,7 @@ import { prepHref } from '../app/lib/prep-navigation.mjs';
 import { orderedStudyMaterials } from '../app/lib/study-materials.mjs';
 import { officialPaperCatalog } from '../content/official-paper-catalog.mjs';
 import { officialResourceURL, papersForScope } from '../app/lib/official-papers.mjs';
+import { focusCourses } from '../app/lib/workspace-focus.mjs';
 
 const args = process.argv.slice(2), mode = args[0];
 if (!(mode === '--cleanup' && args.length === 1 || mode === '--run-app-ready' && args.length === 2)) {
@@ -157,6 +158,14 @@ async function probeStudyScope() {
     const lessons = orderedStudyMaterials(materials.map(camel)).filter(row => !/^https?:\/\//i.test(row.url || row.content || '') && !/^\s*start here:\s*syllabus/i.test(row.title || ''));
     assert.ok(lessons.length >= 2 && questions.length >= 3, 'The native verification unit needs at least two teaching lessons and three questions.');
     nativeScope = { type:'a-level', subject, unit, courseId, chapter, lessons, questionCount:questions.length, questions };
+    const [catalogCourses, catalogSubjects, catalogLinks] = await Promise.all([
+        checked(admin.from('courses').select('id,name').order('id')),
+        checked(admin.from('prep_subjects').select('id,exam_type').order('id')),
+        checked(admin.from('course_prep_subjects').select('course_id,subject_id').order('course_id').order('subject_id')),
+    ]);
+    const nativeCourses = catalogCourses.map(row=>({id:row.id,title:row.name}));
+    nativeScope.focusCourses = Object.fromEntries(['sat','ielts'].map(id=>[id,focusCourses(id,nativeCourses,catalogSubjects.map(camel),catalogLinks.map(camel))]));
+    assert.ok(nativeScope.focusCourses.sat.length && nativeScope.focusCourses.ielts.length,'Both qualification catalogs require real native course links.');
     report.content = { subject:subject.name, unit:unit.name, lessonCount:lessons.length, questionCount:questions.length };
 }
 async function installReadOnlyGuard(context, allowLogin = false) {
@@ -302,6 +311,54 @@ async function nativeBrowser() {
     await check('Mobile topic actions remain reachable without horizontal overflow',async()=>{
         await page.goto(origin+subjectHref,{waitUntil:'domcontentloaded'}); await page.getByRole('button',{name:'Practise: '+nativeScope.unit.name,exact:true}).waitFor();
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)); await screenshot('topics-mobile');
+    });
+    await page.setViewportSize({width:1365,height:900});
+    await check('Native qualification catalogs stay scoped and an explicit IELTS course link aligns a saved SAT focus',async()=>{
+        await page.goto(origin+'/courses?tab=catalog',{waitUntil:'domcontentloaded'});
+        const focus=page.locator('#course-workspace-focus'); await focus.waitFor();
+        await page.getByRole('button',{name:'Browse catalog',exact:true}).click();
+        for(const id of ['ielts','sat']) {
+            await focus.selectOption(id);
+            const expected=nativeScope.focusCourses[id].map(row=>normalize(row.title)).sort();
+            await until('Only native '+id+' course cards',async()=>digest((await page.locator('article h2').allTextContents()).map(normalize).sort())===digest(expected));
+            assert.equal(await page.locator('#workspace-focus').inputValue(),id,'Sidebar and catalog must share one focus preference.');
+        }
+        const target=nativeScope.focusCourses.ielts[0];
+        await page.goto(origin+'/courses?course='+encodeURIComponent(target.id),{waitUntil:'domcontentloaded'});
+        await page.getByRole('heading',{level:1,name:target.title,exact:true}).waitFor();
+        assert.equal(await page.locator('#course-workspace-focus').inputValue(),'ielts');
+        assert.equal(await page.locator('#workspace-focus').inputValue(),'ielts');
+        await page.reload({waitUntil:'domcontentloaded'}); await page.getByRole('heading',{level:1,name:target.title,exact:true}).waitFor();
+        assert.equal(await page.locator('#course-workspace-focus').inputValue(),'ielts');
+        await screenshot('qualification-course-deep-link');
+    });
+    await check('A student with no enrollments sees no course flashcard decks in either a qualification or All learning',async()=>{
+        const native=await fetch(databaseURL+'/rest/v1/prep_flashcards?select=id&user_id=is.null',{headers:{apikey:process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,Authorization:'Bearer '+accessToken},signal:AbortSignal.timeout(30000)});
+        assert.equal(native.status,200); assert.deepEqual(await native.json(),[],'Native RLS must withhold shared course cards before enrollment.');
+        await page.goto(origin+'/flashcards',{waitUntil:'domcontentloaded'});
+        const focus=page.locator('#flashcard-workspace-focus'); await focus.waitFor();
+        const empty=page.getByText('Enroll in a course to unlock its flashcard topics. You can create personal cards any time.',{exact:true});
+        await empty.waitFor(); assert.equal(await focus.inputValue(),'ielts');
+        for(const id of ['all','sat']) {
+            await focus.selectOption(id); await empty.waitFor();
+            assert.equal(await page.locator('button strong').count(),0,'Unenrolled course deck buttons must remain absent.');
+            assert.equal(await page.getByRole('button',{name:/^Open deck/}).count(),1,'The private personal-card entry remains separate.');
+        }
+        await screenshot('unenrolled-flashcards');
+    });
+    await check('Classrooms focus removes course navigation and a direct catalog visit offers the classroom destination without course cards',async()=>{
+        await page.locator('#workspace-focus').selectOption('classrooms');
+        await page.waitForURL(url=>url.pathname==='/classes');
+        const sidebar=page.locator('#workspace-sidebar');
+        await until('Classrooms navigation boundary',async()=>await page.locator('#workspace-focus').inputValue()==='classrooms'&&await sidebar.locator('a[href="/classes"]').count()===1&&await sidebar.locator('a[href="/courses"]').count()===0);
+        assert.equal(await sidebar.locator('a[href="/flashcards"]').count(),0);
+        await page.goto(origin+'/courses?tab=catalog',{waitUntil:'domcontentloaded'});
+        await page.getByRole('heading',{level:1,name:'Classrooms courses',exact:true}).waitFor();
+        assert.equal(await page.locator('#course-workspace-focus').inputValue(),'classrooms');
+        await page.getByRole('link',{name:'Open Classrooms',exact:true}).waitFor();
+        assert.equal(await page.locator('article h2').count(),0);
+        assert.equal(await page.locator('#workspace-sidebar a[href="/courses"]').count(),0);
+        await screenshot('classrooms-navigation-boundary');
     });
     await check('Guests do not resume another account lesson and preserve the worksheet sign-in destination',async()=>{
         const guest=await browser.newContext({viewport:{width:390,height:844},locale:'en-US'});
