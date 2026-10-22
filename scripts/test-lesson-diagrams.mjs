@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import * as diagrams from '../app/lib/lesson-diagrams.mjs';
+import * as charts from '../app/lib/ielts-task-one-chart.mjs';
 const { parseLessonDiagram,logicCircuitLayout } = diagrams;
 import { parseLessonContent } from '../app/lib/lesson-reading.mjs';
 
@@ -28,9 +29,12 @@ test('Diagram input is bounded and only documented text fields survive',()=>{
 });
 test('Actual figures escape labels, expose ordered steps and include accessible binary transcripts',async()=>{
     const require=createRequire(import.meta.url),swc=require('next/dist/build/swc');await swc.loadBindings();
+    const chartModule={exports:{}};
+    const chartCode=await swc.transform(readFileSync(new URL('../app/components/IeltsTaskOneChart.js',import.meta.url),'utf8'),{filename:'IeltsTaskOneChart.js',jsc:{parser:{syntax:'ecmascript',jsx:true},transform:{react:{runtime:'automatic'}}},module:{type:'commonjs'}});
+    vm.runInNewContext(chartCode.code,{module:chartModule,exports:chartModule.exports,require:name=>name.endsWith('ielts-task-one-chart.mjs')?charts:name.endsWith('.module.css')?{__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})}:require(name)});
     const {code}=await swc.transform(readFileSync(new URL('../app/components/LessonDiagram.js',import.meta.url),'utf8'),{filename:'LessonDiagram.js',jsc:{parser:{syntax:'ecmascript',jsx:true},transform:{react:{runtime:'automatic'}}},module:{type:'commonjs'}});
     const module={exports:{}};
-    vm.runInNewContext(code,{module,exports:module.exports,require:name=>name.endsWith('lesson-diagrams.mjs')?diagrams:name.endsWith('.module.css')?{__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})}:require(name)});
+    vm.runInNewContext(code,{module,exports:module.exports,require:name=>name.endsWith('IeltsTaskOneChart')?chartModule.exports:name.endsWith('lesson-diagrams.mjs')?diagrams:name.endsWith('.module.css')?{__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})}:require(name)});
     const React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
     const render=diagram=>renderToStaticMarkup(React.createElement(module.exports.default,{diagram}));
     const html=render({...flow,title:'<script>alert(1)</script>'});

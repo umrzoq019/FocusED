@@ -1,0 +1,123 @@
+// Read-only browser → published bank → practice/review verification. No account,
+// provider request, content mutation, or learner result is written to the cloud.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import dotenv from 'dotenv';
+import { createClient } from '@supabase/supabase-js';
+import { loadSatModule, SAT_CALCULATOR_URL } from '../app/lib/sat-module.mjs';
+import { IELTS_LISTENING_SETS } from '../content/ielts-listening-practice.mjs';
+
+const [mode, origin] = process.argv.slice(2);
+if (mode !== '--run-app-ready' || !['http://127.0.0.1:3000', 'https://focused-edu.vercel.app'].includes(origin)) {
+    console.log('After app-ready: node scripts/verify-exam-environments.mjs --run-app-ready http://127.0.0.1:3000'); process.exit(0);
+}
+const production = origin.startsWith('https:'), expected = process.env.FOCUSED_EXPECTED_DEPLOYMENT;
+if (production) assert.match(expected || '', /^dpl_[A-Za-z0-9]+$/);
+dotenv.config({ path: '.env.local', quiet: true });
+assert.equal(new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname, 'ibizdudgcrimzqmhzpui.supabase.co');
+const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+const prefix = '.codex-temp/exam-environment-' + (production ? 'production' : 'local');
+mkdirSync('.codex-temp', { recursive: true });
+const report = { origin, checkedAt: new Date().toISOString(), checks: [], errors: [], serverErrors: [], blockedWrites: [], providerCalls: 0, cloudMutations: 0 };
+let browser, context, page, publishedSat;
+const check = async (name, action) => { try { await action(); report.checks.push({ name, passed: true }); console.log('PASS ' + name); } catch (error) { report.checks.push({ name, passed: false, error: error.message.slice(0, 300) }); throw error; } };
+const screenshot = async label => { const file = prefix + '-' + label + '.png'; await page.screenshot({ path: file }); };
+try {
+    const html = await fetch(origin + '/exam-prep/sat', { cache: 'no-store', signal: AbortSignal.timeout(30000) }); assert.equal(html.status, 200);
+    report.deployment = (await html.text()).match(/data-dpl-id="([^"]+)"/)?.[1] || null;
+    if (production) assert.equal(report.deployment, expected);
+    let playwright; try { playwright = await import('playwright'); } catch { playwright = createRequire('C:/Users/Talaba/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/package.json')('playwright'); }
+    browser = await playwright.chromium.launch({ channel: 'msedge', headless: true });
+    context = await browser.newContext({ viewport: { width: 1366, height: 900 }, locale: 'en-US' });
+    await context.addInitScript(() => localStorage.setItem('focused_lang', 'en'));
+    await context.route('**/*', async route => { const req = route.request(); if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method())) { report.blockedWrites.push(new URL(req.url()).pathname); await route.abort(); } else await route.continue(); });
+    page = await context.newPage(); page.setDefaultTimeout(30000);
+    page.on('pageerror', error => report.errors.push(error.message));
+    page.on('response', response => { if (response.status() >= 500) report.serverErrors.push({ path: new URL(response.url()).pathname, status: response.status() }); });
+    const sat = () => page.getByRole('region', { name: 'SAT module practice', exact: true });
+    await check('Published SAT modules contain 27 Reading/Writing and 22 Math questions in the existing domains', async () => {
+        const [reading, math] = await Promise.all([loadSatModule(db, 'reading-writing'), loadSatModule(db, 'math')]);
+        assert.equal(reading.length, 27); assert.equal(math.length, 22); assert.ok(math.some(row => row.format === 'numeric'));
+        publishedSat = { reading, math };
+        report.satInventory = { readingWriting: reading.length, math: math.length, numeric: math.filter(row => row.format === 'numeric').length };
+    });
+    await check('SAT timed questions support answers, review flags, highlighting and explicit submission', async () => {
+        await page.goto(origin + '/exam-prep/sat', { waitUntil: 'domcontentloaded' });
+        await page.getByRole('button', { name: 'Open module practice', exact: true }).click();
+        await sat().getByRole('button', { name: 'Start 32-minute module', exact: true }).click();
+        await sat().getByRole('heading', { name: 'Question 1 of 27', exact: true }).waitFor();
+        assert.equal(await sat().getByLabel('Module questions').getByRole('button').count(), 27);
+        assert.match(await sat().getByLabel('Time remaining', { exact: true }).innerText(), /^(?:32:00|31:\d\d)$/);
+        await sat().getByRole('radio').first().check(); await sat().getByRole('button', { name: 'Mark for review', exact: true }).click();
+        const passage = sat().locator('div[tabindex="0"]').first();
+        await passage.evaluate(node => { const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT); let text; while ((text = walker.nextNode()) && text.textContent.trim().length < 10) {} if (!text) throw Error('No selectable question text'); const range = document.createRange(); range.setStart(text, 0); range.setEnd(text, Math.min(40, text.textContent.length)); const selected = window.getSelection(); selected.removeAllRanges(); selected.addRange(range); node.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); });
+        await sat().getByRole('button', { name: 'Highlight selection', exact: true }).click(); assert.equal(await passage.locator('mark').count(), 1);
+        await sat().getByRole('button', { name: 'Next question', exact: true }).click(); await sat().getByRole('button', { name: /^Question 1, answered, marked for review$/, exact: true }).click();
+        assert.equal(await sat().getByRole('radio').first().isChecked(), true);
+        assert.equal(await passage.locator('mark').count(), 1);
+        await sat().getByRole('button', { name: 'Clear highlight', exact: true }).click();
+        await passage.locator('mark').waitFor({ state: 'detached' });
+        const tableIndex = publishedSat.reading.findIndex(question => question.prompt.includes('| Garden |'));
+        assert.ok(tableIndex >= 0, 'The reviewed quantitative-evidence item is present');
+        await sat().getByLabel('Module questions').getByRole('button').nth(tableIndex).click();
+        const evidence = sat().getByRole('table', { name: 'Question data', exact: true });
+        await evidence.waitFor(); assert.match(await evidence.innerText(), /East\s+6\s+12/);
+        await sat().getByRole('button', { name: /^Question 1, answered, marked for review$/, exact: true }).click();
+        await sat().getByRole('button', { name: 'Review and submit', exact: true }).click();
+        await sat().getByRole('region', { name: 'Confirm module submission', exact: true }).getByRole('button', { name: 'Submit module', exact: true }).click();
+        await sat().getByText(/Raw practice marks, not a scaled SAT score/).waitFor(); assert.equal(await sat().getByRole('radio').first().isDisabled(), true);
+        const expectedCorrect = publishedSat.reading[0].correct === 'A' ? 1 : 0;
+        await sat().getByRole('heading', { name: `${expectedCorrect} / 27 correct`, exact: true }).waitFor();
+        await screenshot('sat-review');
+    });
+    await check('SAT Math has the official external testing calculator, numeric responses and mobile containment', async () => {
+        await sat().getByRole('button', { name: 'Math', exact: true }).click();
+        assert.equal(await sat().getByRole('link', { name: 'Open the official Desmos SAT calculator ↗', exact: true }).getAttribute('href'), SAT_CALCULATOR_URL);
+        await sat().getByRole('button', { name: 'Start 35-minute module', exact: true }).click();
+        const numeric = publishedSat.math.findIndex(row => row.format === 'numeric');
+        await sat().getByLabel('Module questions').getByRole('button').nth(numeric).click();
+        await sat().getByRole('textbox', { name: 'Your numeric answer', exact: true }).fill('1/2');
+        const before = await sat().getByLabel('Time remaining', { exact: true }).innerText();
+        await sat().getByRole('button', { name: 'Reading and Writing', exact: true }).click();
+        await sat().getByText(/Raw practice marks, not a scaled SAT score/).waitFor();
+        await sat().getByRole('button', { name: 'Math', exact: true }).click();
+        const restored = sat().getByRole('textbox', { name: 'Your numeric answer', exact: true });
+        await restored.waitFor(); assert.equal(await restored.inputValue(), '1/2');
+        const after = await sat().getByLabel('Time remaining', { exact: true }).innerText();
+        const seconds = value => value.split(':').reduce((total, part) => total * 60 + Number(part), 0);
+        assert.ok(seconds(after) <= seconds(before), 'Switching sections preserves the guest attempt without extending its timer');
+        await page.setViewportSize({ width: 390, height: 844 });
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); await screenshot('sat-mobile');
+    });
+    await check('IELTS Task 1 lessons render original charts with exact-value tables', async () => {
+        await page.setViewportSize({ width: 1366, height: 900 });
+        await page.goto(origin + '/exam-prep/ielts?subject=focused-international-v1-subject-ielts-academic-writing&unit=focused-international-v1-unit-ielts-academic-writing-task-one-data&view=study', { waitUntil: 'domcontentloaded' });
+        const lessons = page.getByRole('navigation', { name: 'Choose a lesson', exact: true });
+        await lessons.getByRole('button').filter({ hasText: 'Task 1 visual workshop: read, compare and report a bar chart' }).click();
+        await page.getByRole('img', { name: /How students travelled to a fictional college/ }).waitFor();
+        assert.ok(await page.getByRole('table').count() >= 1); assert.ok((await page.getByRole('table').first().innerText()).includes('48'));
+        await screenshot('ielts-task-one');
+    });
+    await check('IELTS Listening loads real playable audio, transcripts, map/MCQ types and once-only controls', async () => {
+        await page.goto(origin + '/exam-prep/ielts?subject=focused-international-v1-subject-ielts-academic-listening&unit=focused-international-v1-unit-ielts-academic-listening-listening-evidence&view=practice', { waitUntil: 'domcontentloaded' });
+        const listening = page.getByRole('region', { name: 'Listen for meaning, then check the evidence', exact: true });
+        await listening.getByRole('textbox', { name: 'Your answer', exact: true }).waitFor();
+        for (const set of IELTS_LISTENING_SETS) {
+            await listening.getByRole('combobox', { name: 'Practice recording', exact: true }).selectOption(set.key);
+            await page.waitForFunction(expected => { const audio = document.querySelector('audio'); return audio?.currentSrc.endsWith(expected) && audio.readyState >= 1 && Number.isFinite(audio.duration) && audio.duration > 30; }, set.audio);
+            report.audio ||= []; report.audio.push(await listening.locator('audio').evaluate(audio => ({ path: new URL(audio.currentSrc).pathname, duration: audio.duration, readyState: audio.readyState })));
+            await listening.getByRole('combobox', { name: 'Mode', exact: true }).selectOption('exam');
+            assert.equal(await listening.locator('audio').getAttribute('controls'), null); assert.equal(await listening.locator('summary').filter({ hasText: 'Transcript and evidence review' }).count(), 0);
+            await listening.getByRole('combobox', { name: 'Mode', exact: true }).selectOption('study');
+        }
+        await listening.getByRole('combobox', { name: 'Practice recording', exact: true }).selectOption('campus-map'); await listening.getByRole('img', { name: /^Campus map/ }).waitFor();
+        await listening.getByRole('combobox', { name: 'Mode', exact: true }).selectOption('exam');
+        await listening.getByRole('button', { name: 'Start once-only practice', exact: true }).click(); await listening.getByText(/^Audio playing/).waitFor();
+        await page.waitForFunction(() => document.querySelector('audio')?.currentTime > 0.4);
+        assert.equal(await listening.getByRole('combobox', { name: 'Practice recording', exact: true }).isDisabled(), true);
+        await page.setViewportSize({ width: 390, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); await screenshot('ielts-listening-mobile');
+    });
+    assert.deepEqual(report.errors, []); assert.deepEqual(report.serverErrors, []); assert.deepEqual(report.blockedWrites, []);
+} catch (error) { report.failure = error.message.slice(0, 1000); process.exitCode = 1; if (page) try { await screenshot('failure'); } catch {} }
+finally { if (browser) await browser.close(); writeFileSync(prefix + '-results.json', JSON.stringify(report, null, 2)); console.log(JSON.stringify({ passed: report.checks.filter(row => row.passed).length, checks: report.checks.length, errors: report.errors, serverErrors: report.serverErrors, blockedWrites: report.blockedWrites, failure: report.failure || null, report: prefix + '-results.json' }, null, 2)); }

@@ -7,6 +7,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useToast } from '../../components/Toast';
 import AttachmentList from '../../components/AttachmentList';
+import { communityRequest } from '../../lib/community-client';
 
 const EDU_LEVELS = ['All', 'IGCSE', 'SAT', 'IELTS', 'A-levels', 'High School', 'Gap Year', 'Bachelor', 'Masters'];
 const POST_TYPES = ['all', 'application', 'essay', 'resource', 'discussion'];
@@ -32,7 +33,7 @@ export default function UniversityPage() {
     const [showCreatePost, setShowCreatePost] = useState(false);
     const [showCreateGroup, setShowCreateGroup] = useState(false);
     const [postForm, setPostForm] = useState({ type: 'application', title: '', content: '', university: '', status: 'applied', eduLevel: 'Bachelor', groupId: null });
-    const [groupForm, setGroupForm] = useState({ name: '', description: '', isPrivate: false, password: '' });
+    const [groupForm, setGroupForm] = useState({ name: '', description: '', isPrivate: true, password: '' });
     const [commentTexts, setCommentTexts] = useState({});
     const [mounted, setMounted] = useState(false);
     const [joinPassword, setJoinPassword] = useState('');
@@ -54,7 +55,7 @@ export default function UniversityPage() {
     useEffect(() => {
         setActiveGroupId(null); setShowCreatePost(false); setShowCreateGroup(false); setPostAttachment(null); setUploadedAttachment(null); setCommentTexts({}); setActionError(''); setEditingPost(null); setPendingGroupId(null); setJoinPassword('');
         setPostForm({ type: 'application', title: '', content: '', university: '', status: 'applied', eduLevel: 'Bachelor', groupId: null });
-        setGroupForm({ name: '', description: '', isPrivate: false, password: '' });
+        setGroupForm({ name: '', description: '', isPrivate: true, password: '' });
         let saved = [];
         try { saved = JSON.parse(localStorage.getItem(`focused_post_bookmarks_${user?.id}`) || '[]'); } catch { }
         setBookmarks(Array.isArray(saved) ? saved.filter(id => typeof id === 'string') : []);
@@ -126,7 +127,7 @@ export default function UniversityPage() {
         if (groupForm.isPrivate && groupForm.password.trim().length < 8) throw new Error('Private groups need a password of at least 8 characters.');
         await createCommunityGroup({ ...groupForm, name: groupForm.name.trim() });
     }, () => {
-        setGroupForm({ name: '', description: '', isPrivate: false, password: '' });
+        setGroupForm({ name: '', description: '', isPrivate: true, password: '' });
         setShowCreateGroup(false);
     }, 'Group created.');
 
@@ -193,7 +194,7 @@ export default function UniversityPage() {
                                         {g.name}
                                     </button>
                                     {activeGroupId === g.id && <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                                        <button className="btn btn-ghost btn-sm" onClick={() => copyLink(`${window.location.origin}/university/community?join=${encodeURIComponent(g.id)}`)}>Invite</button>
+                                        <button className="btn btn-ghost btn-sm" onClick={() => copyLink(`${window.location.origin}/university/community?join=${encodeURIComponent(g.id)}`)}>Copy invitation link</button>{g.ownerId === user.id && <button className="btn btn-ghost btn-sm" disabled={isUploading} onClick={() => run(async () => { const result = await communityRequest(`/api/community?view=legacy_invitation&groupId=${encodeURIComponent(g.id)}`, { authenticated: true }); await navigator.clipboard.writeText(result.invitationCode); }, null, "Invitation code copied. Share it privately with the invitation link.")}>Copy invitation code</button>}
                                         {g.ownerId === user.id ? <button className="btn btn-ghost btn-sm" disabled={isUploading} onClick={() => { if (confirm('Permanently delete this group, its posts, and all comments?')) run(() => deleteCommunityGroup(g.id), () => setActiveGroupId(null), 'Group deleted.'); }}>Delete group</button> : <button className="btn btn-ghost btn-sm" disabled={isUploading} onClick={() => run(() => leaveCommunityGroup(g.id), () => setActiveGroupId(null), 'You left the group.')}>Leave group</button>}
                                     </div>}
                                 </div>
@@ -249,7 +250,7 @@ export default function UniversityPage() {
                         </div>
 
                         <div style={{ borderTop: '1px solid var(--border-light)', paddingTop: 'var(--space-md)' }}>
-                            <h4 style={{ margin: '0 0 var(--space-sm) 0', fontSize: '0.9rem', color: 'var(--text-secondary)' }}><ProductIcon name="globe" size={17} /> Discover</h4>
+                            <h4 style={{ margin: '0 0 var(--space-sm) 0', fontSize: '0.9rem', color: 'var(--text-secondary)' }}><ProductIcon name="globe" size={17} /> Your groups</h4>
                             <div style={{ position: 'relative', marginBottom: 'var(--space-md)' }}>
                                 <input
                                     className="form-input"
@@ -264,7 +265,7 @@ export default function UniversityPage() {
 
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                                 {communityGroups
-                                    .filter(g => !g.members.includes(user.id) && !g.isPrivate)
+                                    .filter(g => g.members.includes(user.id))
                                     .filter(g => !groupSearch || g.name.toLowerCase().includes(groupSearch))
                                     .slice(0, 5) // Show top 5 search matches
                                     .map(g => (
@@ -279,7 +280,7 @@ export default function UniversityPage() {
                                         </button>
                                     ))
                                 }
-                                {groupSearch && communityGroups.filter(g => !g.members.includes(user.id) && !g.isPrivate && g.name.toLowerCase().includes(groupSearch)).length === 0 && (
+                                {groupSearch && communityGroups.filter(g => g.members.includes(user.id) && g.name.toLowerCase().includes(groupSearch)).length === 0 && (
                                     <p style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', textAlign: 'center' }}>No groups found</p>
                                 )}
                             </div>
@@ -575,7 +576,7 @@ export default function UniversityPage() {
                                 <label htmlFor="community-group-description">Description</label><textarea id="community-group-description" className="form-input" disabled={isUploading} placeholder="Description" rows={3} value={groupForm.description} onChange={e => setGroupForm({ ...groupForm, description: e.target.value })} />
 
                                 <label className="checkbox-label" style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
-                                    <input type="checkbox" disabled={isUploading} checked={groupForm.isPrivate} onChange={e => setGroupForm({ ...groupForm, isPrivate: e.target.checked })} />
+                                    <input type="checkbox" disabled={isUploading} checked readOnly />
                                     Make Private Group
                                 </label>
 
@@ -598,7 +599,7 @@ export default function UniversityPage() {
                                 <button className="btn btn-ghost btn-icon" disabled={isUploading} aria-label="Close invitation" onClick={() => setPendingGroupId(null)}><ProductIcon name="close" size={18} /></button>
                             </div>
                             <div style={{ padding: 'var(--space-md) 0' }}>
-                                <p style={{ marginBottom: 'var(--space-md)', color: 'var(--text-secondary)' }}>Enter the password for a private group. Leave it blank for a public invitation.</p>
+                                <p style={{ marginBottom: 'var(--space-md)', color: 'var(--text-secondary)' }}>Enter the invitation code supplied by the group owner. All additional groups are private.</p>
                                 {actionError && <p role="alert" style={{ color: 'var(--color-red)', marginBottom: 'var(--space-md)' }}>{actionError}</p>}
                                 <label htmlFor="community-join-password">Group password</label>
                                 <input

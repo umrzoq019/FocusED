@@ -9,6 +9,9 @@ import { availableFlashcards, filterFlashcards, flashcardDecks, flashcardLibrary
 import { flashcardWorkspace } from '../locales/flashcard-workspace.mjs';
 import { ProductIcon } from '../components/AppIcons';
 import StudyMath from '../components/StudyMath';
+import { focusCourses, focusHasCourses } from '../lib/workspace-focus.mjs';
+import { useWorkspaceFocus } from '../lib/use-workspace-focus';
+import WorkspaceFocusSelect from '../components/WorkspaceFocusSelect';
 import styles from './flashcards.module.css';
 
 export default function FlashcardsPage() {
@@ -17,13 +20,14 @@ export default function FlashcardsPage() {
     const copy = flashcardWorkspace[language] || flashcardWorkspace.en;
     const { prepFlashcards, flashcardProgress, courses, userCourses, prepUnits, prepSubjects = [], coursePrepSubjects = [], addStudySession, addPrepFlashcard, ratePrepFlashcard, resetFlashcardProgress, loading: dataLoading } = useData();
     const router = useRouter();
+    const { focus, ready: focusReady, selectFocus } = useWorkspaceFocus(user?.id);
     const [courseId, setCourseId] = useState(''), [unitId, setUnitId] = useState(''), [search, setSearch] = useState('');
     const [currentIndex, setCurrentIndex] = useState(0), [flipped, setFlipped] = useState(false), [view, setView] = useState('study');
     const [saving, setSaving] = useState(false), [error, setError] = useState(''), [showCreate, setShowCreate] = useState(false);
     const [front, setFront] = useState(''), [back, setBack] = useState('');
     const busyRef = useRef(false), actorRef = useRef(user?.id), modalRef = useRef(null), cardRef = useRef(null);
     actorRef.current = user?.id;
-    const decks = useMemo(() => flashcardDecks(courses, user?.role === 'admin' ? courses.map(course => ({ courseId: course.id })) : userCourses.filter(row => row.userId === user?.id), prepUnits, coursePrepSubjects), [courses, userCourses, prepUnits, coursePrepSubjects, user?.id, user?.role]);
+    const decks = useMemo(() => flashcardDecks(focusReady ? focusCourses(focus.id, courses, prepSubjects, coursePrepSubjects) : [], userCourses.filter(row => row.userId === user?.id), prepUnits, coursePrepSubjects), [courses, userCourses, prepUnits, prepSubjects, coursePrepSubjects, user?.id, focus.id, focusReady]);
     const available = useMemo(() => availableFlashcards(prepFlashcards, user, decks), [prepFlashcards, decks, user?.id, user?.role]);
     const library = useMemo(() => flashcardLibrary(available, decks, flashcardProgress), [available, decks, flashcardProgress]);
     const selectedCourse = library.find(row => row.courseId === courseId);
@@ -95,9 +99,11 @@ export default function FlashcardsPage() {
     const statusText = status => status === 'notSure' ? copy.again : copy[status];
     const filtered = library.filter(row => String(row.course?.title || row.course?.name || '').toLocaleLowerCase().includes(search.toLocaleLowerCase()));
     return <div className={styles.page}>
+        <WorkspaceFocusSelect focus={focus} selectFocus={selectFocus} language={language} id="flashcard-workspace-focus"/>
         <header className={styles.header}><div><span className={styles.eyebrow}>{copy.library}</span><h1>{copy.title}</h1><p>{copy.intro}</p></div><div className={styles.actions}><Link href="/courses" className="btn btn-secondary">{copy.manage}</Link><button className="btn btn-primary" disabled={saving} onClick={() => setShowCreate(true)}>{copy.newCard}</button></div></header>
         {error && <p className={styles.error} role="alert">{error}</p>}
-        {dataLoading && <p role="status">{copy.loading}</p>}
+        {(dataLoading || !focusReady) && <p role="status">{copy.loading}</p>}
+        {!focusHasCourses(focus.id) && <p className={styles.notice}>Choose a qualification above for enrolled-course flashcards. <Link href={focus.href}>Open {focus.label}</Link></p>}
         {courseId && <nav className={styles.breadcrumb} aria-label={copy.library}><button onClick={() => selectCourse('')} disabled={saving}>{copy.backLibrary}</button><span aria-hidden="true">/</span>{unitId ? <><button onClick={() => setUnitId('')} disabled={saving}>{courseTitle}</button><span aria-hidden="true">/</span><span aria-current="page">{topicTitle}</span></> : <span aria-current="page">{courseTitle}</span>}</nav>}
         {!courseId ? <>
             <div className={styles.sectionHeading}><h2>{copy.courses}</h2><label className={styles.search}><span className={styles.hidden}>{copy.search}</span><input type="search" className="form-input" placeholder={copy.search} value={search} onChange={event => setSearch(event.target.value)} /></label></div>

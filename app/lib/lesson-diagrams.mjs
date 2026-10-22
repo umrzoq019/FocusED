@@ -1,3 +1,4 @@
+import { parseTaskOneChart } from './ielts-task-one-chart.mjs';
 // Declarative teaching figures only: no HTML, scripts, URLs or remote assets.
 const text = (value, limit) => typeof value === 'string' && value.trim() && value.length <= limit;
 const plain = value => value && typeof value === 'object' && !Array.isArray(value);
@@ -6,6 +7,7 @@ export function parseLessonDiagram(source) {
     let value; try { value = JSON.parse(source); } catch { return null; }
     if (!plain(value) || !text(value.title, 160) || value.caption != null && !text(value.caption, 700)) return null;
     const common = { type: value.type, title: value.title.trim(), caption: value.caption?.trim() || '' };
+    if (value.type === 'data-chart') return parseTaskOneChart(value, common);
     if (value.type === 'flow') {
         if (!Array.isArray(value.steps) || value.steps.length < 2 || value.steps.length > 8 || value.steps.some(step => !plain(step) || !text(step.label, 100) || step.detail != null && !text(step.detail, 320))) return null;
         return { ...common, steps: value.steps.map(step => ({ label: step.label.trim(), detail: step.detail?.trim() || '' })) };

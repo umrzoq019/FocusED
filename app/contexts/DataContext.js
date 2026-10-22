@@ -185,7 +185,7 @@ export function DataProvider({ children }) {
         if (manage) tasks.push(read('prep_questions').then(rows => assign(setPrepQuestions, rows)));
         if (manage || pathname.startsWith('/flashcards')) tasks.push(
             read('prep_flashcards').then(rows => assign(setPrepFlashcards, rows)));
-        if (user && (manage || pathname.startsWith('/flashcards') || pathname.startsWith('/exam-prep'))) tasks.push(
+        if (user && (manage || pathname.startsWith('/courses') || pathname.startsWith('/flashcards') || pathname.startsWith('/exam-prep'))) tasks.push(
             read('course_prep_subjects', query => query.order('subject_id')).then(rows => assign(setCoursePrepSubjects, rows)));
         if (user) {
             if (pathname === '/flashcards') tasks.push(read('flashcard_progress', q => q.eq('user_id', user.id)).then(rows => assign(setFlashcardProgress, rows)));

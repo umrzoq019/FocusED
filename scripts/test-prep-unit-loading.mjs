@@ -14,9 +14,9 @@ await swc.loadBindings();
 const {code}=await swc.transform(readFileSync('app/lib/use-prep-unit.js','utf8'),{filename:'use-prep-unit.js',jsc:{parser:{syntax:'ecmascript'}},module:{type:'commonjs'}});
 const same=(a,b)=>a&&b&&a.length===b.length&&a.every((value,index)=>Object.is(value,b[index]));
 const flush=async()=>{for(let index=0;index<6;index++)await new Promise(done=>setTimeout(done,0));};
-function harness({actor='guest',unitId='unit-a'}={}){
+function harness({actor='guest',unitId='unit-a',includeFlashcards=true}={}){
     const hooks=[],effects=[],requests=[];
-    let currentActor=actor,currentUnit=unitId,cursor=0,scheduled=false,dead=false,value;
+    let currentActor=actor,currentUnit=unitId,currentInclude=includeFlashcards,cursor=0,scheduled=false,dead=false,value;
     const schedule=()=>{if(!dead&&!scheduled){scheduled=true;queueMicrotask(()=>{scheduled=false;render();});}};
     const react={
         useState(initial){const at=cursor++;if(!hooks[at])hooks[at]={value:initial};return[hooks[at].value,next=>{if(dead)return;const result=typeof next==='function'?next(hooks[at].value):next;if(!Object.is(result,hooks[at].value)){hooks[at].value=result;schedule();}}];},
@@ -33,11 +33,11 @@ function harness({actor='guest',unitId='unit-a'}={}){
     }};
     const module={exports:{}};
     vm.runInNewContext(code,{module,exports:module.exports,AbortController,require:name=>name==='react'?react:name==='./supabase'?{supabase}:name==='./study-materials.mjs'?studyMaterials:name==='../contexts/AuthContext'?{useAuth:()=>({user:currentActor==='guest'?null:{id:currentActor}})}:require(name)});
-    function render(){if(dead)return;cursor=0;value=module.exports.usePrepUnit(currentUnit);for(const effect of effects.splice(0))effect();}
+    function render(){if(dead)return;cursor=0;value=module.exports.usePrepUnit(currentUnit,{includeFlashcards:currentInclude});for(const effect of effects.splice(0))effect();}
     render();
     return{
         requests,get value(){return value;},
-        update(next){if('actor'in next)currentActor=next.actor;if('unitId'in next)currentUnit=next.unitId;render();},
+        update(next){if('actor'in next)currentActor=next.actor;if('unitId'in next)currentUnit=next.unitId;if('includeFlashcards'in next)currentInclude=next.includeFlashcards;render();},
         finish(batch=requests.filter(request=>!request.settled),{failure='',marker='current'}={}){for(const request of batch)request.resolve(request.table===failure?{data:null,error:{code:'42501',message:'Native read denied'}}:{data:[{id:marker+'-'+request.table,unit_id:request.unitId,body_text:marker}],error:null});},
         destroy(){dead=true;for(const hook of hooks)hook?.cleanup?.();},
     };
@@ -53,6 +53,7 @@ await test('No selected unit performs no database reads',async()=>{
 await test('Guests load public materials and questions without requesting private flashcards',async()=>{
     const h=harness();try{await flush();assert.deepEqual(tables(h.requests),['prep_materials','prep_questions']);assert.equal(h.value.loading,true);h.finish();await flush();assert.equal(h.value.loading,false);assert.equal(h.value.error,'');assert.equal(h.value.materials[0].unitId,'unit-a');assert.equal(h.value.questions[0].bodyText,'current');assert.equal(h.value.flashcards.length,0);assert.equal(h.value.flashcardsRequireSignIn,true);}finally{h.destroy();}
 });
+await test('Unenrolled signed-in readers never request private cards and permission loss clears in-flight cards',async()=>{const h=harness({actor:'student-a',includeFlashcards:false});try{await flush();assert.deepEqual(tables(h.requests),['prep_materials','prep_questions']);h.finish();await flush();assert.equal(h.value.flashcards.length,0);h.update({includeFlashcards:true});await flush();const previous=h.requests.slice(2);assert.deepEqual(tables(previous),['prep_materials','prep_questions','prep_flashcards']);h.update({includeFlashcards:false});assertEmpty(h.value);await flush();assert.ok(previous.every(r=>r.signal.aborted));h.finish(previous);h.finish(h.requests.slice(5));await flush();assert.equal(h.value.flashcards.length,0);}finally{h.destroy();}});
 await test('Signed-in accounts query all resources using the selected unit and native abort signal',async()=>{
     const h=harness({actor:'student-a'});try{await flush();assert.deepEqual(tables(h.requests),['prep_materials','prep_questions','prep_flashcards']);for(const request of h.requests){assert.equal(request.columns,'*');assert.equal(request.column,'unit_id');assert.equal(request.unitId,'unit-a');assert.equal(request.order,'id');assert.equal(request.signal.aborted,false);}h.finish();await flush();assert.equal(h.value.flashcards.length,1);assert.equal(h.value.flashcardsRequireSignIn,false);assert.equal(h.value.error,'');}finally{h.destroy();}
 });

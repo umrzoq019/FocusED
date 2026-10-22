@@ -1,5 +1,6 @@
 import styles from './lesson-diagram.module.css';
 import { logicCircuitLayout } from '../lib/lesson-diagrams.mjs';
+import IeltsTaskOneChart from './IeltsTaskOneChart';
 
 function LogicCircuit({ diagram }) {
     const {positions,width,height} = logicCircuitLayout(diagram);
@@ -40,7 +41,7 @@ export default function LessonDiagram({ diagram }) {
     if (!diagram) return null;
     return <figure className={styles.figure} aria-label={diagram.title}>
         <figcaption className={styles.title}>{diagram.title}</figcaption>
-        {diagram.type === 'logic' ? <LogicCircuit diagram={diagram}/> : diagram.type === 'flow' ? <ol className={styles.flow} data-horizontal={diagram.steps.length <= 4} style={{ '--steps': diagram.steps.length }}>
+        {diagram.type === 'data-chart' ? <IeltsTaskOneChart diagram={diagram}/> : diagram.type === 'logic' ? <LogicCircuit diagram={diagram}/> : diagram.type === 'flow' ? <ol className={styles.flow} data-horizontal={diagram.steps.length <= 4} style={{ '--steps': diagram.steps.length }}>
             {diagram.steps.map((step, index) => <li key={index}><div className={styles.step}><span className={styles.number} aria-hidden="true">{index + 1}</span><strong>{step.label}</strong>{step.detail && <p>{step.detail}</p>}</div>{index < diagram.steps.length - 1 && <svg className={styles.arrow} viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>}</li>)}
         </ol> : <div className={styles.groups}>{diagram.groups.map((group, index) => <div className={styles.bitGroup} key={index}><strong>{group.label}</strong><div className={styles.bits} role="img" aria-label={`${group.label}: ${group.bits.split('').join(' ')}`}>{[...group.bits].map((bit, position) => <span key={position} data-value={bit} aria-hidden="true">{bit}</span>)}</div><code>{group.bits}</code></div>)}</div>}
         {diagram.caption && <p className={styles.caption}>{diagram.caption}</p>}

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "generated": "2026-10-21T23:50:46.504Z",
+  "originalText": true,
+  "syntheticVoice": "Piper en_GB-cori-medium",
+  "tracks": [
+    {
+      "key": "visitor-booking",
+      "file": "/audio/ielts-listening/visitor-booking.mp3",
+      "bytes": 960566,
+      "seconds": 95.9677097505669,
+      "sha256": "72a8683c428f56289cf2356678d90994912793cba1156589909082507fb43491",
+      "transcriptSha256": "2536fdf0ffdf1a3895c75057c1ff2728b1c2dfaccd3db3502e5d74802a4998bb"
+    },
+    {
+      "key": "campus-map",
+      "file": "/audio/ielts-listening/campus-map.mp3",
+      "bytes": 1000795,
+      "seconds": 99.99002267573697,
+      "sha256": "625afd03a0971ca9e971e2df60f8afa768bb9c038200b5c0c52dbede34f060ef",
+      "transcriptSha256": "feed9af5ec490e8faa272227a12b19c8ca175204483575aa334d2c8955601d51"
+    },
+    {
+      "key": "irrigation-lecture",
+      "file": "/audio/ielts-listening/irrigation-lecture.mp3",
+      "bytes": 1254966,
+      "seconds": 125.39791383219955,
+      "sha256": "9503b6cd0ff6f60dfd171a1df6992c0ab2b70c50a563fa62d82e86cb8279d3ea",
+      "transcriptSha256": "92b46a79187aa15f07e1740e2b77debd24aee6291d92d8948ac1014d4ebb56ec"
+    }
+  ]
+}

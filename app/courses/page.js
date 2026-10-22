@@ -10,6 +10,9 @@ import LessonReader from '../components/LessonReader';
 import { ProductIcon } from '../components/AppIcons';
 import { coursePrepHref, courseStudyProgress } from '../lib/prep-navigation.mjs';
 import { courseHref, courseLocation, nextIncompleteLesson, orderedCourseLessons, resolveCourseLocation } from '../lib/learning-navigation.mjs';
+import { courseWorkspaceFocus, focusCourses, focusHasCourses } from '../lib/workspace-focus.mjs';
+import { useWorkspaceFocus } from '../lib/use-workspace-focus';
+import WorkspaceFocusSelect from '../components/WorkspaceFocusSelect';
 import styles from '../components/workspace.module.css';
 
 function videoSource(value) {
@@ -31,7 +34,9 @@ function CoursesWorkspace() {
     const searchParams = useSearchParams();
     const queryString = searchParams.toString();
     const { user } = useAuth();
-    const { courses, courseSubtopics, courseLectures, userCourses, enrollCourse, dropCourse, updateCourseProgress, loading, dataReady, dataErrors, refreshAll } = useData();
+    const { courses, prepSubjects, coursePrepSubjects, courseSubtopics, courseLectures, userCourses, enrollCourse, dropCourse, updateCourseProgress, loading, dataReady, dataErrors, refreshAll } = useData();
+    const { focus, ready: focusReady, selectFocus } = useWorkspaceFocus(user?.id);
+    const scopedCourses = focusReady ? focusCourses(focus.id, courses, prepSubjects || [], coursePrepSubjects || []) : [];
     const [tab,setTab] = useState('enrolled'), [search,setSearch] = useState('');
     const [courseId,setCourseId] = useState(null), [lectureId,setLectureId] = useState(null);
     const [busy,setBusy] = useState(false), [message,setMessage] = useState(null);
@@ -48,13 +53,16 @@ function CoursesWorkspace() {
     }, [user?.id]);
     useEffect(() => { appliedLocation.current = null; setLocationRequest({ actor: user?.id, request: courseLocation(queryString) }); }, [user?.id, queryString]);
     useEffect(() => {
-        if (!user || !dataReady || loading || !locationRequest || locationRequest.actor !== user.id || appliedLocation.current === locationRequest) return;
-        if (dataErrors.some(row => ['courses','course_subtopics','course_lectures','user_courses'].includes(row.table))) return;
+        if (!user || !focusReady || !dataReady || loading || !locationRequest || locationRequest.actor !== user.id || appliedLocation.current === locationRequest) return;
+        if (dataErrors.some(row => ['courses','course_subtopics','course_lectures','user_courses','prep_subjects','course_prep_subjects'].includes(row.table))) return;
         const result = resolveCourseLocation(locationRequest.request, { courses, subtopics: courseSubtopics, lectures: courseLectures, enrollments: userCourses.filter(row => row.userId === user.id) });
         appliedLocation.current = locationRequest;
+        if (result.courseId && !focusCourses(focus.id, courses, prepSubjects || [], coursePrepSubjects || []).some(row => row.id === result.courseId)) {
+            selectFocus(courseWorkspaceFocus(result.courseId, prepSubjects, coursePrepSubjects, focus.id).id);
+        }
         setCourseId(result.courseId); setLectureId(result.lectureId); setTab(result.catalog ? 'catalog' : 'enrolled');
         setMessage(result.error ? { error: true, text: result.error === 'lesson' ? 'This lesson is not part of the selected course. Choose a lesson from its curriculum.' : 'This course is unavailable. Choose another course from the catalog.' } : null);
-    }, [user?.id, dataReady, loading, locationRequest, courses, courseSubtopics, courseLectures, userCourses, dataErrors]);
+    }, [user?.id, focusReady, focus.id, selectFocus, dataReady, loading, locationRequest, courses, prepSubjects, coursePrepSubjects, courseSubtopics, courseLectures, userCourses, dataErrors]);
     const lessonBody = useCourseLesson(lectureId);
     useEffect(() => {
         if (pendingReaderFocus.current !== lectureId || !lectureId || lessonBody.loading || lessonBody.error || !lessonBody.content) return;
@@ -63,17 +71,17 @@ function CoursesWorkspace() {
         return () => cancelAnimationFrame(frame);
     }, [lectureId, lessonBody.loading, lessonBody.error, lessonBody.content]);
     if (!user) return null;
-    const enrollments = userCourses.filter(row => row.userId === user.id);
+    const enrollments = userCourses.filter(row => row.userId === user.id && scopedCourses.some(course => course.id === row.courseId));
     const enrolled = new Set(enrollments.map(row => row.courseId));
-    const course = courses.find(row => row.id === courseId);
+    const course = scopedCourses.find(row => row.id === courseId);
     const enrollment = enrollments.find(row => row.courseId === courseId);
     const { units, lessons } = orderedCourseLessons(courseId, courseSubtopics, courseLectures);
     const lecture = lessons.find(row => row.id === lectureId);
     const completed = new Set(enrollment?.completedLectures || []);
     const displayedProgress = courseStudyProgress(enrollment, lessons);
     const practiceHref = lecture ? coursePrepHref(courseId,lecture.subtopicId) : null;
-    const courseLoadError = dataErrors.some(row => ['courses','course_subtopics','course_lectures','user_courses'].includes(row.table));
-    const metadataReady = dataReady && !loading && !courseLoadError;
+    const courseLoadError = dataErrors.some(row => ['courses','course_subtopics','course_lectures','user_courses','course_prep_subjects','prep_subjects'].includes(row.table));
+    const metadataReady = focusReady && dataReady && !loading && !courseLoadError;
     const act = async action => {
         const savingActor = user.id, version = ++mutationVersion.current;
         const live = () => activeActor.current === savingActor && mutationVersion.current === version;
@@ -97,8 +105,9 @@ function CoursesWorkspace() {
         const valid = [...updated].filter(id => lessons.some(lesson => lesson.id === id));
         await updateCourseProgress(courseId, lessons.length ? valid.length/lessons.length*100 : 0, valid);
     });
-    const visible = courses.filter(row => (tab === 'enrolled' ? enrolled.has(row.id) : !enrolled.has(row.id)) && (row.title+' '+(row.description||'')).toLowerCase().includes(search.toLowerCase()));
+    const visible = scopedCourses.filter(row => (tab === 'enrolled' ? enrolled.has(row.id) : !enrolled.has(row.id)) && (row.title+' '+(row.description||'')).toLowerCase().includes(search.toLowerCase()));
     return <div className={`${styles.page} ${styles.coursePage}`}>
+        <WorkspaceFocusSelect focus={focus} selectFocus={selectFocus} language={language}/>
         {message && <div className={`${styles.notice} ${message.error ? styles.error : ''}`} role="status">{message.text}</div>}
         {!dataReady && <p role="status" className={styles.muted}>Loading your course workspace…</p>}
         {courseLoadError && <div className={styles.notice} role="alert">Some course information could not load. <button className="btn btn-outline btn-sm" disabled={loading} onClick={refreshAll}>Retry courses</button></div>}
@@ -129,9 +138,9 @@ function CoursesWorkspace() {
                 </section>
             </div>
         </> : <>
-            <header className={styles.header}><div><p className={styles.eyebrow}>Structured learning</p><h1>Course center</h1><p className={styles.muted}>Choose a subject, follow its lessons, and see your progress grow.</p></div><span className={styles.badge}>{enrollments.length} courses enrolled</span></header>
+            <header className={styles.header}><div><p className={styles.eyebrow}>{focus.label}</p><h1>{focus.id === 'all' ? 'Course center' : focus.label + ' courses'}</h1><p className={styles.muted}>{focusHasCourses(focus.id) ? 'Choose a subject, follow its lessons, and see your progress grow.' : 'This workspace has its own tools. Choose a qualification above to see its courses.'}</p>{!focusHasCourses(focus.id) && <Link className="btn btn-primary" href={focus.href}>Open {focus.label}</Link>}</div><span className={styles.badge}>{enrollments.length} courses enrolled</span></header>
             <div className={styles.toolbar}><div className="tabs"><button className={`tab ${tab==='enrolled'?'active':''}`} onClick={()=>{setTab('enrolled');window.history.replaceState(null,'','/courses');}}>My courses ({enrollments.length})</button><button className={`tab ${tab==='catalog'?'active':''}`} onClick={()=>{setTab('catalog');window.history.replaceState(null,'','/courses?tab=catalog');}}>Browse catalog</button></div><input className={styles.search} type="search" aria-label="Search courses" placeholder="Search courses…" value={search} onChange={event=>setSearch(event.target.value)}/></div>
-            {loading && !courses.length ? <p className={styles.muted} role="status">Loading courses…</p> : !visible.length ? <div className={styles.empty}><h2>{search ? 'No matching courses' : tab==='enrolled' ? 'Choose your first course' : 'You are up to date'}</h2><p>{search ? 'Try another subject or course name.' : tab==='enrolled' ? 'Browse the catalog and enroll to follow a complete curriculum.' : 'New courses will appear here when your teachers add them.'}</p>{tab==='enrolled' && <button className="btn btn-primary" onClick={()=>setTab('catalog')}>Explore courses</button>}</div> : <div className={styles.grid}>
+            {!focusReady || loading && !courses.length ? <p className={styles.muted} role="status">Loading courses…</p> : !visible.length ? <div className={styles.empty}><h2>{search ? 'No matching courses' : !focusHasCourses(focus.id) ? 'Choose a qualification to study' : tab==='enrolled' ? 'Choose your first course' : 'You are up to date'}</h2><p>{search ? 'Try another subject or course name.' : tab==='enrolled' ? 'Browse the catalog and enroll to follow a complete curriculum.' : 'New courses will appear here when your teachers add them.'}</p>{tab==='enrolled' && focusHasCourses(focus.id) && <button className="btn btn-primary" onClick={()=>setTab('catalog')}>Explore courses</button>}</div> : <div className={styles.grid}>
                 {visible.map(row => { const item=enrollments.find(item=>item.courseId===row.id), outline=orderedCourseLessons(row.id,courseSubtopics,courseLectures); return <article className={`${styles.card} ${styles.courseCard}`} key={row.id}><div className={styles.courseCardTop}><span className={styles.courseSymbol}><ProductIcon name={/math|calculus|statistics|physics/i.test(row.title)?'calculator':/listening|speaking/i.test(row.title)?'headphones':/writing/i.test(row.title)?'edit':'book'} size={26}/></span><span className={styles.badge}>{item?'Your course':toolsCopy.available}</span></div><h2>{row.title}</h2><p className={`${styles.muted} ${styles.courseDescription}`}>{row.description || 'Explore the lessons in this course.'}</p><p className={styles.courseScope}><ProductIcon name="list" size={15}/>{outline.units.length} units<span>·</span>{outline.lessons.length} lessons</p>
                     {item && <><div className={styles.progress}><span style={{width:courseStudyProgress(item,outline.lessons)+'%'}}/></div><small className={styles.muted}>{courseStudyProgress(item,outline.lessons)}% complete</small></>}
                     <div className={`${styles.row} ${styles.courseCardActions}`} style={{marginTop:'auto'}}>{item ? <><button className="btn btn-primary" disabled={!metadataReady} onClick={()=>openCourse(row.id)}>Continue learning <ProductIcon name="arrowRight" size={17}/></button><button className="btn btn-ghost" disabled={busy || !metadataReady} onClick={()=>{if(window.confirm('Leave this course? Your saved course progress will be removed.'))act(async live=>{const result=await dropCourse(row.id);if(live()&&!result?.stale)setMessage({text:'You left the course.'});});}}>Leave</button></> : <><button className="btn btn-outline" disabled={!metadataReady} onClick={()=>openCourse(row.id)}>{toolsCopy.preview}</button><button className="btn btn-primary" disabled={busy || !metadataReady} onClick={()=>act(async live=>{const result=await enrollCourse(row.id);if(!result.success)throw new Error(result.error);if(live()&&!result.stale){setTab('enrolled');openCourse(row.id);}})}>{busy?'Enrolling…':'Enroll in course'}</button></>}</div>

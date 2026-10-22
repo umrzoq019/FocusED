@@ -15,7 +15,6 @@ export function flashcardDecks(courses = [], enrollments = [], units = [], links
 export function availableFlashcards(cards, actor, decks) {
     return cards.filter(card => {
         if (card.userId) return card.userId === actor?.id;
-        if (actor?.role === 'admin') return true;
         const unit = decks.unitById.get(card.unitId);
         if (card.unitId && !unit) return false;
         const subjectId = card.subjectId || unit?.subjectId;

@@ -12,7 +12,8 @@ import AppearanceControls from './AppearanceControls';
 import AssessmentViewSync from './AssessmentViewSync';
 import { useLanguage } from '../contexts/LanguageContext';
 import { workspaceNavigation } from '../locales/workspace-navigation.mjs';
-import { WORKSPACE_FOCUSES, workspaceFocus, focusForPath, focusStorageKey, focusLabels } from '../lib/workspace-focus.mjs';
+import { WORKSPACE_FOCUSES, focusHasCourses, focusLabels } from '../lib/workspace-focus.mjs';
+import { useWorkspaceFocus } from '../lib/use-workspace-focus';
 import focusStyles from './sidebar-focus.module.css';
 import {
     IconDashboard, IconCreator, IconPrep, IconUni, IconMessages, IconClasses, IconAI,
@@ -43,21 +44,8 @@ export default function Sidebar() {
     const [mobileOpen, setMobileOpen] = useState(false);
     const [checkerSelected, setCheckerSelected] = useState(false);
     const asideRef = useRef(null), menuRef = useRef(null);
-    const [savedFocus, setSavedFocus] = useState({ actor: null, id: 'all' });
+    const { focus: selectedFocus, selectFocus } = useWorkspaceFocus(user?.id);
     const focusCopy = focusLabels[language] || focusLabels.en;
-    const selectedFocus = workspaceFocus(focusForPath(pathname) || (savedFocus.actor === user?.id ? savedFocus.id : 'all'));
-    useEffect(() => {
-        if (!user?.id) return;
-        let id = 'all';
-        try { id = workspaceFocus(window.localStorage.getItem(focusStorageKey(user.id))).id; } catch {}
-        setSavedFocus({ actor: user.id, id });
-    }, [user?.id]);
-    useEffect(() => {
-        const id = focusForPath(pathname);
-        if (!user?.id || !id) return;
-        setSavedFocus({ actor: user.id, id });
-        try { window.localStorage.setItem(focusStorageKey(user.id), id); } catch {}
-    }, [pathname, user?.id]);
     useEffect(() => { setMobileOpen(false); }, [pathname]);
     useEffect(() => {
         if (!mobileOpen) return;
@@ -94,11 +82,11 @@ export default function Sidebar() {
         sections.push({
             label: user.role === 'teacher' ? 'TEACHING' : 'LEARNING',
             items: [
-                { icon: IconCourses, label: 'My Courses', href: '/courses' },
-                { icon: IconClasses, label: 'Classrooms', href: '/classes' },
-                { icon: IconCreator, label: 'Exam Creator', href: '/exam-creator' },
-                { icon: IconCreator, label: focusCopy.checker, href: '/exam-creator?view=checker', isChecker: true },
-                ...(user.role !== 'teacher' ? [
+                ...(focusHasCourses(selectedFocus.id) ? [{ icon: IconCourses, label: 'My Courses', href: '/courses' }] : []),
+                ...(['all','classrooms'].includes(selectedFocus.id) ? [{ icon: IconClasses, label: 'Classrooms', href: '/classes' }] : []),
+                ...(selectedFocus.id !== 'university' ? [{ icon: IconCreator, label: 'Exam Creator', href: '/exam-creator' },
+                { icon: IconCreator, label: focusCopy.checker, href: '/exam-creator?view=checker', isChecker: true }] : []),
+                ...(user.role !== 'teacher' && focusHasCourses(selectedFocus.id) ? [
                     { icon: IconPrep, label: selectedFocus.id !== 'all' ? focusCopy.prepare : 'Exam Prep', href: selectedFocus.id !== 'all' && selectedFocus.id !== 'university' ? selectedFocus.href : '/exam-prep', focusPrep: true },
                     { icon: IconStudyPlans, label: 'Study Plans', href: '/study-plans' },
                     { icon: IconFlashcards, label: 'Flashcards', href: '/flashcards' },
@@ -112,7 +100,7 @@ export default function Sidebar() {
         sections.push({
             label: 'SOCIAL',
             items: [
-                { icon: IconUni, label: ui.nav.university, href: '/university' },
+                ...(['all','university'].includes(selectedFocus.id) ? [{ icon: IconUni, label: ui.nav.university, href: '/university' }] : []),
                 { icon: IconMessages, label: ui.nav.community, href: '/community' },
                 { icon: IconNotes, label: ui.nav.notices, href: '/notices' },
                 { icon: IconMessages, label: 'Messages', href: '/messages' },
@@ -165,12 +153,10 @@ export default function Sidebar() {
                 <div className={focusStyles.selector}>
                     <IconPrep size={18} />
                     <select id="workspace-focus" aria-label={focusCopy.choose} title={selectedFocus.label} value={selectedFocus.id} onChange={event => {
-                        const next = workspaceFocus(event.target.value);
-                        setSavedFocus({ actor: user.id, id: next.id });
-                        try { window.localStorage.setItem(focusStorageKey(user.id), next.id); } catch {}
+                        const next = selectFocus(event.target.value);
                         setMobileOpen(false); router.push(next.href);
                     }} className={!isOpen ? focusStyles.collapsed : ''}>
-                        {WORKSPACE_FOCUSES.map(focus => <option key={focus.id} value={focus.id}>{focus.id === 'all' ? focusCopy.all : focus.id === 'university' ? focusCopy.university : focus.label}</option>)}
+                        {WORKSPACE_FOCUSES.map(focus => <option key={focus.id} value={focus.id}>{focus.id === 'all' ? focusCopy.all : focus.id === 'university' ? focusCopy.university : focus.id === 'classrooms' ? focusCopy.classrooms : focus.label}</option>)}
                     </select>
                 </div>
             </div>}

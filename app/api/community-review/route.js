@@ -12,7 +12,7 @@ export async function GET(req) {
     const result = await auth.admin.from('community_requests').select('*', { count: 'exact' }).eq('status', status).order('created_at', { ascending: status === 'pending' }).order('id').range((page - 1) * size, page * size - 1);
     const requests = checked(result, 'Review queue');
     const people = checked(await auth.admin.from('users').select('id,first_name,surname,username,disabled_at').order('first_name').limit(500));
-    const groups = checked(await auth.admin.from('community_spaces').select('id,name,description,status,creator_id').order('name').limit(500));
+    const groups = checked(await auth.admin.from('community_spaces').select('id,name,description,status,creator_id,is_public,join_code').order('name').limit(500));
     const publishers = checked(await auth.admin.from('community_publishers').select('user_id'));
     const memberships = checked(await auth.admin.from('community_memberships').select('group_id,user_id,role').order('joined_at', { ascending: false }).limit(500));
     return response({ success: true, requests, people, groups, publishers, memberships, page, hasMore: page * size < (result.count || 0), total: result.count || 0 });
@@ -44,6 +44,9 @@ export async function POST(req) {
     if (body.action === 'group') {
       const groupId = recordId(body.groupId, 'Group');
       if (!['approved','archived'].includes(body.status)) return response({ success: false, error: 'Choose active or archived group access.' }, 400);
+      const current = checked(await auth.admin.from('community_spaces').select('id,is_public').eq('id', groupId).maybeSingle(), 'Group');
+      if (!current) return response({ success: false, error: 'The group is unavailable.' }, 404);
+      if (current.is_public && body.status !== 'approved') return response({ success: false, error: 'Keep the public community active. Other groups can be archived.' }, 409);
       const saved = checked(await auth.admin.from('community_spaces').update({ name: text(body.name, 'Group name', 80), description: text(body.description || '', 'Description', 2000, false), status: body.status }).eq('id', groupId).select('id').maybeSingle());
       if (!saved) return response({ success: false, error: 'The group is unavailable.' }, 404); return response({ success: true });
     }
