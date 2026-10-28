@@ -69,3 +69,55 @@ test('calls share a deadline; a late failure does not start a correction or over
     assert.equal(calls, 1);
     await assert.rejects(generateReviewedExam({ ...options, now: () => 109_500, generate: async () => { throw Error('Must not call'); } }), error => error instanceof ExamValidationError && error.status === 504);
 });
+
+
+const binaryPaper = word => {
+    const assessment = paper();
+    assessment.questions[2].type = 'structured';
+    assessment.questions[2].parts = [{label:'(b)',text:'Convert the denary value 650 into a 12-bit unsigned binary word, showing the weights or method used.',marks:25}];
+    assessment.markScheme[2].answers = `(b) 512 + 128 + 8 = ${word} in 12 bits.`;
+    assessment.markScheme[2].criteria = [{id:'binary',description:`Correct 12-bit binary word with leading zeros (${word})`,marks:25,partLabel:'(b)'}];
+    return assessment;
+};
+
+test('the observed incorrect 650 key triggers one correction before AI review', async () => {
+    const calls = [], outputs = [binaryPaper('001010001000'),binaryPaper('001010001010'),review()];
+    const result = await generateReviewedExam({ ...options, questionType:'mixed', generate:async args => { calls.push(args); return response(outputs.shift()); } });
+    assert.equal(result.automaticCorrections,1); assert.equal(calls.length,3);
+    assert.match(JSON.parse(calls[1].prompt).validationFeedback,/Question 3 part \(b\).*incorrect unsigned binary conversion/);
+    assert.equal(result.quality.teacherReviewRequired,true);
+});
+
+test('the same binary error after correction cannot become an accepted assessment', async () => {
+    let calls=0;
+    await assert.rejects(generateReviewedExam({ ...options, questionType:'mixed',generate:async () => { calls++; return response(binaryPaper('001010001000')); }}),/automatic correction.*incorrect unsigned binary conversion/);
+    assert.equal(calls,2);
+});
+
+test('binary checking is narrow, checks separately labeled criteria and leaves unsupported cases to teacher review', async () => {
+    const {findUnsignedBinaryKeyMismatch} = await import('../app/lib/exam-binary-check.mjs');
+    const bad = binaryPaper('001010001000'), good = binaryPaper('001010001010');
+    assert.deepEqual(findUnsignedBinaryKeyMismatch(bad.questions,bad.markScheme),{questionId:3,partLabel:'(b)'});
+    assert.equal(findUnsignedBinaryKeyMismatch(good.questions,good.markScheme),null);
+    good.markScheme[2].criteria[0].description='Correct 12-bit binary word with leading zeros (001010001000)';
+    assert.ok(findUnsignedBinaryKeyMismatch(good.questions,good.markScheme));
+    good.questions[2].parts[0].text='Convert -650 to 12-bit two\'s complement binary.';
+    assert.equal(findUnsignedBinaryKeyMismatch(good.questions,good.markScheme),null);
+    good.questions[2].parts[0].text='Convert the denary value 650 into a 9-bit unsigned binary word.';
+    assert.equal(findUnsignedBinaryKeyMismatch(good.questions,good.markScheme),null);
+    good.questions[2].parts[0].text='Convert the denary value 650 into a 12-bit unsigned binary word.';
+    good.markScheme[2].answers='(b) Work out the binary expansion.'; good.markScheme[2].criteria=[];
+    assert.equal(findUnsignedBinaryKeyMismatch(good.questions,good.markScheme),null);
+});
+
+
+test('explanation prompts and ambiguous multiple intermediate words are left for teacher review', async () => {
+    const {findUnsignedBinaryKeyMismatch} = await import('../app/lib/exam-binary-check.mjs');
+    const assessment=binaryPaper('001010001000');
+    assessment.questions[2].parts[0].text='Explain how to convert the denary value 650 into a 12-bit unsigned binary word.';
+    assert.equal(findUnsignedBinaryKeyMismatch(assessment.questions,assessment.markScheme),null);
+    assessment.questions[2].parts[0].text='Convert the denary value 650 into a 12-bit unsigned binary word.';
+    assessment.markScheme[2].answers='(b) 001010000000 in 12 bits is an intermediate step; 001010001010 is the final answer.';
+    assessment.markScheme[2].criteria[0].description='Correct 12-bit binary word: intermediate (001010000000), final (001010001010).';
+    assert.equal(findUnsignedBinaryKeyMismatch(assessment.questions,assessment.markScheme),null);
+});

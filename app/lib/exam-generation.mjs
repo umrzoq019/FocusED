@@ -2,6 +2,7 @@ import { ExamValidationError, normalizeExam } from './exam-validation.mjs';
 import { examOutputSchema } from './exam-output-schema.mjs';
 import { validateExamBlueprint, validateExamReview, examReviewSchema } from './exam-blueprint.mjs';
 import { gradeObjectiveAnswers } from './objective-grading.mjs';
+import { findUnsignedBinaryKeyMismatch } from './exam-binary-check.mjs';
 
 function validateDraft(data, { count, questionType, blueprint, scope }) {
     if (data?.questions?.some(question => question?.type !== 'mcq' && question?.options?.length)) throw new ExamValidationError('Only multiple-choice questions may contain answer options.', 502);
@@ -12,6 +13,8 @@ function validateDraft(data, { count, questionType, blueprint, scope }) {
         if (question.type === 'structured' && !question.parts?.length) throw new ExamValidationError(`Question ${question.id} is missing its structured parts.`, 502);
         if (question.type === 'mcq' && !gradeObjectiveAnswers({ questions: [question], markScheme: [scheme], studentAnswers: {} })) throw new ExamValidationError(`Question ${question.id} needs one explicit multiple-choice answer key.`, 502);
     }
+    const binaryMismatch = findUnsignedBinaryKeyMismatch(exam.questions, exam.markScheme);
+    if (binaryMismatch) throw new ExamValidationError(`Question ${binaryMismatch.questionId}${binaryMismatch.partLabel ? ` part ${binaryMismatch.partLabel}` : ''} has an incorrect unsigned binary conversion in its answer or marking criteria. Recalculate the answer and every marking point.`, 502);
     return exam;
 }
 

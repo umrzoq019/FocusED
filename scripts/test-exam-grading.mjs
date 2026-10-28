@@ -85,3 +85,14 @@ test('special question identifiers cannot inherit fabricated answers from object
     const partial = planStructuredGrading({ questions: special, markScheme: scheme, studentAnswers: own });
     assert.deepEqual(partial.pendingQuestions.map(question => question.id), ['__proto__']); assert.equal(partial.answers[1].answer, 'My submitted work');
 });
+
+
+test('grading rejects a proven incorrect unsigned conversion key before planning marks', () => {
+    const questions=[{id:3,type:'structured',text:'Convert a value.',marks:2,parts:[{label:'(b)',text:'Convert the denary value 650 into a 12-bit unsigned binary word.',marks:2}]}];
+    const markScheme=[{questionId:3,answers:'(b) 001010001000 in 12 bits.',criteria:[{id:'m',description:'Correct 12-bit binary word (001010001000)',marks:2,partLabel:'(b)'}]}];
+    assert.throws(() => planStructuredGrading({questions,markScheme,studentAnswers:{}}), error => error.status === 422 && /teacher.*review/i.test(error.message));
+    markScheme[0].answers='(b) 001010001010 in 12 bits.';
+    markScheme[0].criteria[0].description='Correct 12-bit binary word (001010001010)';
+    const plan=planStructuredGrading({questions,markScheme,studentAnswers:{}});
+    assert.equal(plan.fixedResults.length,1);
+});

@@ -1,5 +1,6 @@
 import { ExamValidationError, normalizeAnswers, normalizeGrade } from './exam-validation.mjs';
 import { gradeObjectiveAnswers } from './objective-grading.mjs';
+import { findUnsignedBinaryKeyMismatch } from './exam-binary-check.mjs';
 
 const sameId = (a, b) => String(a) === String(b);
 const compact = value => String(value || '').replace(/\s+/g, ' ').trim();
@@ -9,6 +10,8 @@ const criterionFeedback = (criteria, awarded, feedback, evidence = '') => criter
 // contain additional work, so their presence deliberately disables blank/key
 // shortcuts rather than treating an empty text field as an empty submission.
 export function planStructuredGrading({ questions, markScheme, studentAnswers = {}, hasAttachments = false }) {
+    const binaryMismatch = findUnsignedBinaryKeyMismatch(questions, markScheme);
+    if (binaryMismatch) throw new ExamValidationError(`Question ${binaryMismatch.questionId}${binaryMismatch.partLabel ? ` part ${binaryMismatch.partLabel}` : ''} has an incorrect unsigned binary conversion in its marking scheme. Ask the teacher to review it before grading.`, 422);
     const answers = normalizeAnswers(studentAnswers, questions);
     const typedAnswers = Object.create(null);
     for (const [id, answer] of (Array.isArray(studentAnswers) ? studentAnswers.map(row => [String(row.questionId), row.answer]) : Object.entries(studentAnswers))) typedAnswers[id] = answer;
