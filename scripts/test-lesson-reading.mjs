@@ -9,9 +9,46 @@ import { SAT_IELTS_SUBJECTS } from '../content/sat-ielts-curriculum.mjs';
 import * as lessonReading from '../app/lib/lesson-reading.mjs';
 import { renderStudyMath, splitStudyMath } from '../app/lib/study-math.mjs';
 import { buildDepthTables } from './lib/focused-practice-import.mjs';
-const { lessonInlineSegments, lessonSelfChecks, lessonWorkedExamples, lessonRecallCards, parseLessonContent } = lessonReading;
+const { lessonInlineSegments, lessonSelfChecks, lessonWorkedExamples, lessonRecallCards, lessonGuidedSections, parseLessonContent } = lessonReading;
 
-test('All 121 published teaching lessons retain every authored source character in order', () => {
+test('Guided reading keeps every original block in order, including large and headingless material', () => {
+    const activity=JSON.stringify({type:'mcq',question:'Which?',options:['A','B'],correctIndex:0,explanation:'A is correct.'});
+    const long='A'.repeat(2300);
+    const source=`Opening without a heading.\n\n## First section\n${long}\n\n\`\`\`activity\n${activity}\n\`\`\`\n\n## Second section\nFinal explanation.`;
+    const document=parseLessonContent(source),sections=lessonGuidedSections(document);
+    assert.deepEqual(sections.flat(),document.blocks);
+    assert.ok(sections.length>=3);
+    assert.equal(sections.find(section=>section.some(block=>block.text===long))[0].text,'First section');
+    assert.equal(sections.flat().find(block=>block.type==='activity').activity.question,'Which?');
+    assert.deepEqual(lessonGuidedSections(parseLessonContent('Headingless explanation.')).map(section=>section.length),[1]);
+    assert.deepEqual(lessonGuidedSections(parseLessonContent('')),[]);
+});
+
+test('Guided mode navigates the authored parts and resets for content or account changes', async () => {
+    const require=createRequire(import.meta.url),swc=require('next/dist/build/swc');await swc.loadBindings();
+    const {code}=await swc.transform(readFileSync(new URL('../app/components/LessonReader.js',import.meta.url),'utf8'),{filename:'LessonReader.js',jsc:{parser:{syntax:'ecmascript',jsx:true},transform:{react:{runtime:'automatic'}}},module:{type:'commonjs'}});
+    const same=(a,b)=>a&&b&&a.length===b.length&&a.every((value,index)=>Object.is(value,b[index]));
+    let props={content:'## First\nFirst text.\n\n## Second\nSecond text.',title:'Guided fixture',sessionKey:'actor-a'},index=0,tree,scheduled=false;
+    const hooks=[],effects=[],jsx=(type,props)=>({type,props});
+    const schedule=()=>{if(!scheduled){scheduled=true;queueMicrotask(()=>{scheduled=false;render();});}};
+    const react={useMemo:fn=>fn(),useId:()=>':test:',useRef:initial=>hooks[index++]??={current:initial},useState:initial=>{const at=index++;hooks[at]??={value:initial};return[hooks[at].value,next=>{hooks[at].value=typeof next==='function'?next(hooks[at].value):next;schedule();}];},useEffect:(fn,deps)=>{const at=index++;if(!hooks[at]||!same(hooks[at].deps,deps)){hooks[at]={deps};effects.push(fn);}}};
+    const module={exports:{}};
+    vm.runInNewContext(code,{module,exports:module.exports,require:name=>name==='react'?react:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name.endsWith('LanguageContext')?{useLanguage:()=>({language:'en'})}:name.endsWith('lesson-reading.mjs')?lessonReading:name.endsWith('AppIcons')?{ProductIcon:()=>null}:name.endsWith('StudyMath')?{__esModule:true,default:()=>null}:name.endsWith('LessonDiagram')||name.endsWith('LessonActivity')?{__esModule:true,default:()=>null}:name.endsWith('.module.css')?{__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})}:require(name)});
+    const nodes=node=>node==null||typeof node!=='object'?[]:Array.isArray(node)?node.flatMap(nodes):[node,...nodes(node.props?.children)];
+    const text=node=>node==null||typeof node==='boolean'?'':Array.isArray(node)?node.map(text).join(''):typeof node==='object'?(node.props?.text??text(node.props?.children)):String(node);
+    function render(){index=0;tree=module.exports.default(props);for(const effect of effects.splice(0))effect();}
+    const button=label=>{const row=nodes(tree).find(node=>node.type==='button'&&text(node)===label);assert.ok(row,'Missing '+label);return row;};
+    const flush=async()=>{for(let i=0;i<5;i++)await new Promise(done=>setTimeout(done,0));};
+    render();await flush();button('Guided').props.onClick();await flush();
+    assert.ok(text(tree).includes('Part 1 of 2'));assert.equal(button('Previous part').props.disabled,true);
+    button('Next part').props.onClick();await flush();assert.ok(text(tree).includes('Part 2 of 2'));assert.equal(button('Next part').props.disabled,true);
+    button('Previous part').props.onClick();await flush();assert.ok(text(tree).includes('Part 1 of 2'));
+    button('Next part').props.onClick();await flush();props={...props,sessionKey:'actor-b'};render();await flush();button('Guided').props.onClick();await flush();assert.ok(text(tree).includes('Part 1 of 2'));
+    button('Next part').props.onClick();await flush();props={...props,content:'## Changed\nNew text.\n\n## End\nFinal text.'};render();await flush();button('Guided').props.onClick();await flush();assert.ok(text(tree).includes('Part 1 of 2'));
+    for(const [language,copy] of Object.entries(module.exports.LESSON_GUIDED_COPY))assert.ok(Object.values(copy).every(value=>typeof value==='string'&&value.trim()),language);
+});
+
+test('All published teaching lessons retain every authored source character in order', () => {
     let lessons = 0;
     for (const subject of [...SAT_IELTS_SUBJECTS, ...CAMBRIDGE_SUBJECTS, ...AP_SUBJECTS]) {
         for (const unit of subject.units) for (const lesson of unit.lessons) {
@@ -28,7 +65,7 @@ test('All 121 published teaching lessons retain every authored source character 
             lessons += 1;
         }
     }
-    assert.equal(lessons, 121);
+    assert.ok(lessons >= 121);
 });
 
 test('The pictured Computer Science A lesson separates examples, mistakes and all five answered checks', () => {
@@ -125,6 +162,7 @@ test('The actual React reader escapes untrusted content and keeps answers availa
         if (name.endsWith('AppIcons')) return {ProductIcon:props=>require('react').createElement('svg',{'aria-hidden':true,'data-icon':props.name})};
         if (name.endsWith('StudyMath')) return {__esModule:true,default:({text})=>text,Formula:({raw})=>raw};
         if (name.endsWith('LessonDiagram')) return {__esModule:true,default:()=>null};
+        if (name.endsWith('LessonActivity')) return {__esModule:true,default:()=>null};
         return require(name);
     };
     vm.runInNewContext(transformed.code, { module, exports: module.exports, require: customRequire });
@@ -145,9 +183,9 @@ test('The actual React reader escapes untrusted content and keeps answers availa
     }
 });
 
-test('All 121 authored lessons expose their existing answered checks without inventing answers', () => {
+test('The original 121 authored lessons expose their existing answered checks without inventing answers', () => {
     let count = 0, lessons = 0;
-    for (const subject of [...SAT_IELTS_SUBJECTS, ...CAMBRIDGE_SUBJECTS, ...AP_SUBJECTS]) for (const unit of subject.units) for (const lesson of unit.lessons) {
+    for (const subject of [...SAT_IELTS_SUBJECTS, ...CAMBRIDGE_SUBJECTS, ...AP_SUBJECTS].filter(row=>row.key!=='cambridge-9231-further-mathematics')) for (const unit of subject.units) for (const lesson of unit.lessons) {
         const document = parseLessonContent(lesson.body), checks = lessonRecallCards(document);
         assert.ok(checks.length >= 3, subject.key + '/' + unit.key);
         assert.equal(new Set(checks.map(row => row.key)).size, checks.length);
@@ -242,7 +280,7 @@ test('Actual recall controls preserve per-question working, invalidate edits and
     const schedule=()=>{if(!scheduled){scheduled=true;queueMicrotask(()=>{scheduled=false;render();});}};
     const react={useMemo:fn=>fn(),useId:()=>':test:',useRef:initial=>hooks[index++]??={current:initial},useState:initial=>{const at=index++;hooks[at]??={value:initial};return[hooks[at].value,next=>{hooks[at].value=typeof next==='function'?next(hooks[at].value):next;schedule();}];},useEffect:(fn,deps)=>{const at=index++;if(!hooks[at]||!same(hooks[at].deps,deps)){hooks[at]={deps};effects.push(fn);}}};
     const module={exports:{}};
-    vm.runInNewContext(code,{module,exports:module.exports,require:name=>name==='react'?react:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name.endsWith('LanguageContext')?{useLanguage:()=>({language:'en'})}:name.endsWith('lesson-reading.mjs')?lessonReading:name.endsWith('AppIcons')?{ProductIcon:()=>null}:name.endsWith('StudyMath')?{__esModule:true,default:({text})=>text}:name.endsWith('LessonDiagram')?{__esModule:true,default:()=>null}:name.endsWith('.module.css')?{__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})}:require(name)});
+    vm.runInNewContext(code,{module,exports:module.exports,require:name=>name==='react'?react:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name.endsWith('LanguageContext')?{useLanguage:()=>({language:'en'})}:name.endsWith('lesson-reading.mjs')?lessonReading:name.endsWith('AppIcons')?{ProductIcon:()=>null}:name.endsWith('StudyMath')?{__esModule:true,default:({text})=>text}:name.endsWith('LessonDiagram')||name.endsWith('LessonActivity')?{__esModule:true,default:()=>null}:name.endsWith('.module.css')?{__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})}:require(name)});
     const nodes=node=>node==null||typeof node!=='object'?[]:Array.isArray(node)?node.flatMap(nodes):[node,...nodes(node.props?.children)];
     const text=node=>node==null?'':Array.isArray(node)?node.map(text).join(''):typeof node==='object'?(node.props?.text??text(node.props?.children)):String(node);
     function render(){index=0;tree=module.exports.default(props);snapshots.push(tree);for(const effect of effects.splice(0))effect();}

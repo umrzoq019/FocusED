@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { generateReviewedExam } from '../app/lib/exam-generation.mjs';
+import { ExamValidationError } from '../app/lib/exam-validation.mjs';
+
+const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const quote = 'A binary digit has the value zero or one. Eight bits form one byte.';
+const scope = { courseId: id(100), courseName: 'Cambridge 9618 Computer Science', chapters: [1, 2, 3].map(n => ({ id: id(n), title: `Chapter ${n}` })), lessons: [1, 2, 3].map(n => ({ id: id(100 + n), chapterId: id(n), content: quote })) };
+const paper = () => ({ title: 'Original computing practice', questions: [1, 2, 3].map(n => ({ id: n, type: 'short', text: 'Convert the binary number 1010 to denary and show the place values.', topic: 'Data representation', marks: 25, parts: null, options: null, sourceChapterId: id(n), sourceLessonId: id(100 + n), sourceQuote: quote })), markScheme: [1, 2, 3].map(n => ({ questionId: n, answers: '8 + 2 = 10.', markAllocation: 'Show and add place values, then state 10.', totalMarks: 25, criteria: [{ id: 'm1', description: 'Correct place values, addition and denary result.', marks: 25, partLabel: '' }] })) });
+// Arithmetic budgets here deliberately reproduce the reported 77/75 failure;
+// the fixtures are validator probes, not published teaching questions.
+const review = () => ({ questions: [1, 2, 3].map(questionId => ({ questionId, inScope: true, answerCorrect: true, rubricComplete: true, selfContained: true })) });
+const options = { system: 'Create an original computing paper.', request: { subject: 'Cambridge 9618', curriculum: 'A-level', teacherBrief: 'First three chapters only.', requestedTotalMarks: 75 }, count: 3, questionType: 'short', blueprint: { totalMarks: 75 }, scope, deadline: 110_000, now: () => 0 };
+const response = data => ({ data: structuredClone(data), model: 'offline-controlled' });
+
+test('a 77-mark draft is automatically rebuilt to the requested 75, then independently reviewed', async () => {
+    const invalid = paper(); invalid.questions[2].marks = 27; invalid.markScheme[2].totalMarks = 27; invalid.markScheme[2].criteria[0].marks = 27;
+    const calls = [], outputs = [invalid, paper(), review()];
+    const result = await generateReviewedExam({ ...options, generate: async args => { calls.push(args); return response(outputs.shift()); } });
+    assert.equal(result.exam.totalMarks, 75); assert.equal(result.automaticCorrections, 1); assert.equal(calls.length, 3);
+    const correction = JSON.parse(calls[1].prompt);
+    assert.match(correction.validationFeedback, /77.*75/); assert.equal(correction.originalRequest.requestedTotalMarks, 75);
+    assert.ok(calls.every(call => call.timeoutMs === 45_000));
+});
+
+test('a missing answer for Question 3 is repaired without returning an incomplete paper', async () => {
+    const invalid = paper(); invalid.markScheme[2].answers = '';
+    const calls = [], outputs = [invalid, paper(), review()];
+    const result = await generateReviewedExam({ ...options, generate: async args => { calls.push(args); return response(outputs.shift()); } });
+    assert.match(JSON.parse(calls[1].prompt).validationFeedback, /Question 3.*worked answer/);
+    assert.ok(result.exam.markScheme[2].answers); assert.equal(result.quality.automatedReview, 'passed');
+});
+
+test('a source citation for chapter 14 cannot survive either correction or review', async () => {
+    const invalid = paper(); invalid.questions[2].sourceChapterId = id(14);
+    let calls = 0;
+    await assert.rejects(generateReviewedExam({ ...options, generate: async () => { calls++; return response(invalid); } }), /automatic correction.*Question 3.*selected chapters/);
+    assert.equal(calls, 2);
+});
+
+test('a substantively out-of-scope or incorrect answer triggers correction and a new full review', async () => {
+    const failed = review(); failed.questions[2].inScope = false; failed.questions[2].answerCorrect = false;
+    const calls = [], outputs = [paper(), failed, paper(), review()];
+    const result = await generateReviewedExam({ ...options, generate: async args => { calls.push(args); return response(outputs.shift()); } });
+    assert.equal(calls.length, 4); assert.equal(result.automaticCorrections, 1);
+    assert.match(JSON.parse(calls[2].prompt).validationFeedback, /Question 3.*concepts within.*correct, unambiguous/);
+    assert.ok(calls[3].system.startsWith('You are a strict educational assessment reviewer'));
+});
+
+test('a second failed review or repeated wrong total never becomes an accepted paper', async () => {
+    const failed = review(); failed.questions[2].rubricComplete = false;
+    const outputs = [paper(), failed, paper(), failed]; let calls = 0;
+    await assert.rejects(generateReviewedExam({ ...options, generate: async () => { calls++; return response(outputs.shift()); } }), /automatic correction.*Question 3.*marking rubric/);
+    assert.equal(calls, 4);
+});
+
+test('provider failures are not retried by the automatic draft correction', async () => {
+    for (const status of [401, 429, 502, 503]) {
+        let calls = 0; const failure = Object.assign(new Error('Controlled provider failure'), { status });
+        await assert.rejects(generateReviewedExam({ ...options, generate: async () => { calls++; throw failure; } }), error => error === failure);
+        assert.equal(calls, 1);
+    }
+});
+
+test('calls share a deadline; a late failure does not start a correction or overrun the budget', async () => {
+    let now = 0, calls = 0;
+    const invalid = paper(); invalid.markScheme[2].answers = '';
+    await assert.rejects(generateReviewedExam({ ...options, now: () => now, generate: async args => { calls++; assert.equal(args.timeoutMs, 45_000); now = 100_000; return response(invalid); } }), /within the time limit/);
+    assert.equal(calls, 1);
+    await assert.rejects(generateReviewedExam({ ...options, now: () => 109_500, generate: async () => { throw Error('Must not call'); } }), error => error instanceof ExamValidationError && error.status === 504);
+});

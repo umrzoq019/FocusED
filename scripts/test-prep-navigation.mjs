@@ -49,7 +49,7 @@ test('Unknown tabs and unavailable topics offer scoped selection instead of acti
     assert.deepEqual(resolvePrepLocation('ielts',{subjectId:'ielts-reading',view:'papers'},{subjects,units:[]}),{subjectId:'ielts-reading',unitId:null,view:'study'});
 });
 
-test('All 15 native courses and 108 unit links match real stable preparation identifiers without browser crypto',()=>{
+test('All 16 native courses and 132 unit links match real stable preparation identifiers without browser crypto',()=>{
     const types={'SAT':'sat','IELTS':'ielts','A-level':'a-level','AP':'ap','IGCSE':'igcse'};let total=0;
     for(const subject of [...SAT_IELTS_SUBJECTS,...CAMBRIDGE_SUBJECTS,...AP_SUBJECTS]) {
         const courseId=curriculumUUID('course',subject.key),subjectId='focused-international-v1-subject-'+subject.key;
@@ -61,7 +61,7 @@ test('All 15 native courses and 108 unit links match real stable preparation ide
             assert.deepEqual(parsePrepLocation(url.search),{subjectId,unitId,view:'practice'});total++;
         }
     }
-    assert.equal(Object.keys(COURSE_PREP_LINKS).length,15);assert.equal(total,108);
+    assert.equal(Object.keys(COURSE_PREP_LINKS).length,16);assert.equal(total,132);
 });
 
 test('The final 9618 chapter opens its exact practice route and preserves lesson sequence after reload',()=>{
@@ -89,7 +89,7 @@ test('Every published core lesson has a generated default order including later 
         const id='focused-international-v1-lesson-'+subject.key+'-'+unit.key+'-'+lesson.key;
         assert.equal(PREP_LESSON_ORDER[id],(index+1)*10,id);total++;
     });
-    assert.equal(total,121);
+    assert.equal(total,145);
 });
 
 test('Custom courses, unknown course units and object-prototype names never receive guessed links',()=>{

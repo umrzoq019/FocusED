@@ -52,14 +52,14 @@ export function normalizeExam(data, { expectedCount, questionType = 'mixed', req
     const questions = data.questions.map((q, index) => {
         const marks = Number(q.marks), type = String(q.type || 'short').toLowerCase();
         if (!String(q.text || '').trim() || String(q.text).length > 15000 || !TYPES.has(type) || !Number.isInteger(marks) || marks < 1 || marks > 100 || (questionType !== 'mixed' && type !== questionType)) {
-            throw new ExamValidationError('AI returned an invalid question or mark allocation. Please try again.', 502);
+            throw new ExamValidationError(`Question ${index + 1} needs complete question text, the requested type and valid whole-number marks.`, 502);
         }
         if (q.parts?.length && (type !== 'structured' || q.parts.length > 20)) throw new ExamValidationError('Only structured questions may have up to 20 parts.', 502);
         const parts = Array.isArray(q.parts) && q.parts.length ? q.parts.map(p => {
             if (!p.label || !p.text || !Number.isInteger(Number(p.marks)) || Number(p.marks) < 1) throw new ExamValidationError('AI returned incomplete question parts. Please try again.', 502);
             return { label: String(p.label), text: String(p.text), marks: Number(p.marks) };
         }) : null;
-        if (parts && (new Set(parts.map(p => p.label)).size !== parts.length || parts.reduce((sum, p) => sum + p.marks, 0) !== marks)) throw new ExamValidationError('Question parts do not match their total marks or contain repeated labels. Please try again.', 502);
+        if (parts && (new Set(parts.map(p => p.label)).size !== parts.length || parts.reduce((sum, p) => sum + p.marks, 0) !== marks)) throw new ExamValidationError(`Question ${index + 1}: part marks must total ${marks}, with a unique label for every part.`, 502);
         const options = type === 'mcq' && Array.isArray(q.options) ? q.options.map(option => String(option).trim()) : null;
         if (type === 'mcq' && (!options || options.length < 2 || options.length > 5 || options.some(option => !option || option.length > 5000) || new Set(options.map(option => option.toLowerCase())).size !== options.length)) throw new ExamValidationError('AI returned incomplete multiple-choice options. Please try again.', 502);
         return { id: index + 1, type, text: String(q.text), parts, options, marks, topic: String(q.topic || 'General'), ...(typeof q.sourceChapterId === 'string' && typeof q.sourceLessonId === 'string' && typeof q.sourceQuote === 'string' ? { sourceChapterId: q.sourceChapterId, sourceLessonId: q.sourceLessonId, sourceQuote: q.sourceQuote } : {}) };
@@ -69,7 +69,9 @@ export function normalizeExam(data, { expectedCount, questionType = 'mixed', req
     const markScheme = questions.map((q, index) => {
         const sourceId = data.questions[index].id ?? index + 1;
         const scheme = data.markScheme.find(m => String(m.questionId) === String(sourceId));
-        if (!scheme || !String(scheme.answers || '').trim() || String(scheme.answers).length > 20000 || String(scheme.markAllocation || '').length > 20000 || Number(scheme.totalMarks) !== q.marks) throw new ExamValidationError('AI mark scheme does not match every question. Please try again.', 502);
+        if (!scheme) throw new ExamValidationError(`Question ${q.id} is missing its matching mark scheme.`, 502);
+        if (!String(scheme.answers || '').trim() || String(scheme.answers).length > 20000) throw new ExamValidationError(`Question ${q.id} is missing a complete worked answer.`, 502);
+        if (String(scheme.markAllocation || '').length > 20000 || Number(scheme.totalMarks) !== q.marks) throw new ExamValidationError(`Question ${q.id}: its mark scheme must match the question's ${q.marks} marks and include readable marking instructions.`, 502);
         const criteria = normalizeMarkingCriteria(scheme.criteria, q, requireCriteria);
         return { questionId: q.id, answers: String(scheme.answers), markAllocation: String(scheme.markAllocation || ''), totalMarks: q.marks, ...(criteria ? { criteria } : {}) };
     });

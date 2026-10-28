@@ -1,4 +1,5 @@
 import { parseLessonDiagram } from './lesson-diagrams.mjs';
+import { parseLessonActivity } from './lesson-activity.mjs';
 // Deliberately small lesson parser. Every block retains its exact
 // source slice; HTML, embedded scripts and arbitrary Markdown extensions are
 // never interpreted. Existing teaching is presented, not rewritten.
@@ -105,9 +106,11 @@ export function parseLessonContent(content) {
             const close = new RegExp('^\\s*' + fenced[1][0] + '{' + fenced[1].length + ',}\\s*$');
             while (index < lines.length && !close.test(lines[index])) index += 1;
             const text = lines.slice(first, index).join('\n');
-            if (index < lines.length) index += 1;
+            const closed = index < lines.length;
+            if (closed) index += 1;
             const diagram = fenced[2] === 'diagram' ? parseLessonDiagram(text) : null;
-            push(diagram ? 'diagram' : 'code', start, index, diagram ? { diagram } : { text, language: fenced[2] }); continue;
+            const activity = closed && fenced[2] === 'activity' ? parseLessonActivity(text) : null;
+            push(diagram ? 'diagram' : activity ? 'activity' : 'code', start, index, diagram ? { diagram } : activity ? { activity } : { text, language: fenced[2] }); continue;
         }
         if (heading) {
             index += 1; push('heading', start, index, { text: heading[2], level: Math.min(4, Math.max(2, heading[1].length)), kind: kindOf(heading[2]) }); continue;
@@ -183,6 +186,22 @@ export function lessonInlineSegments(value) {
     }
     if (cursor < source.length) segments.push({ type: 'text', text: source.slice(cursor) });
     return segments;
+}
+
+/** Group original blocks in order for progressive reading. A heading starts a
+ * new step; long sections split only between blocks, never inside authored
+ * text, tables, code, diagrams or activities. */
+export function lessonGuidedSections(document) {
+    const sections = []; let current = [], characters = 0;
+    const flush = () => { if (current.length) sections.push(current); current = []; characters = 0; };
+    for (const block of document?.blocks || []) {
+        const length = block.raw?.length || 0;
+        const headingOnly = current.length === 1 && current[0].type === 'heading';
+        if (current.length && (block.type === 'heading' || (!headingOnly && (current.length >= 5 || characters + length > 2200)))) flush();
+        current.push(block); characters += length;
+    }
+    flush();
+    return sections;
 }
 
 /** Split only an explicit, consecutive answered self-check sequence. */

@@ -1,9 +1,10 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import styles from './admin.module.css';
+import { isPrimaryAdmin, canManageAdministratorAccounts } from '../lib/primary-admin.mjs';
 
 /** onUpdate is AuthContext.adminUpdateUser; onRefresh reloads the directory even after partial failures. */
-export default function AccountAccess({ target, currentUser, onUpdate, onRefresh, onSaved, disabled = false }) {
+export default function AccountAccess({ target, currentUser, onUpdate, onRefresh, onSaved, onRequestDelete, disabled = false }) {
     const [busy, setBusy] = useState(false);
     const [confirmDisable, setConfirmDisable] = useState(false);
     const [error, setError] = useState('');
@@ -12,9 +13,9 @@ export default function AccountAccess({ target, currentUser, onUpdate, onRefresh
     const disabledAt = target?.disabledAt ?? target?.disabled_at ?? null;
     const isDisabled = !!disabledAt;
     const isSelf = target?.id === currentUser?.id;
-    const unrestricted = currentUser?.role === 'admin' && currentUser.adminPermissions == null;
+    const unrestricted = currentUser?.role === 'admin' && (isPrimaryAdmin(currentUser) || currentUser.adminPermissions == null);
     const hasPermission = currentUser?.role === 'admin' && (unrestricted || currentUser.adminPermissions?.can_manage_users === true);
-    const canChange = hasPermission && (target?.role !== 'admin' || unrestricted) && !isSelf && typeof onUpdate === 'function';
+    const canChange = hasPermission && !isPrimaryAdmin(target) && (target?.role !== 'admin' || canManageAdministratorAccounts(currentUser)) && !isSelf && typeof onUpdate === 'function';
     useEffect(() => {
         operation.current++;
         setBusy(false); setConfirmDisable(false); setError(''); setMessage('');
@@ -46,16 +47,18 @@ export default function AccountAccess({ target, currentUser, onUpdate, onRefresh
     if (!target?.id) return null;
     return <section className={styles.panel} aria-label="Account access">
         <h3>Account access: {isDisabled ? 'Disabled' : 'Active'}</h3>
+        {isPrimaryAdmin(target) && <p className={styles.notice}>Primary administrator. This account keeps full platform authority and cannot be disabled, demoted or deleted.</p>}
         <p>{isDisabled ? 'This member cannot sign in or access their learning records. Restoring access keeps their courses, classroom work and progress.' : 'This member can sign in and use the features allowed for their account.'}</p>
         {disabledAt && <p>Disabled on {Number.isNaN(Date.parse(disabledAt)) ? 'an earlier date' : new Date(disabledAt).toLocaleDateString()}.</p>}
         <p className={styles.help}>To help a member regain password access, enter a new password in the account editor. A password change takes effect immediately. No recovery email is sent by this control.</p>
         {error && <div className={styles.error} role="alert">{error}</div>}
         {message && <div className={styles.notice} role="status">{message}</div>}
-        {isSelf ? <p className={styles.help}>Use another unrestricted administrator account to change your own access.</p> : !canChange ? <p className={styles.help}>Your administrator permissions do not allow changes to this account's access.</p> : <div className={styles.inlineActions}>
+        {isSelf ? <p className={styles.help}>Administrator controls cannot disable or permanently delete your own account.</p> : !canChange ? <p className={styles.help}>Your administrator permissions do not allow changes to this account's access.</p> : <div className={styles.inlineActions}>
             {isDisabled ? <button type="button" className={styles.primaryButton} disabled={disabled || busy} onClick={() => changeAccess('active')}>{busy ? 'Restoring access…' : 'Restore access'}</button> : confirmDisable ? <>
                 <button type="button" className={styles.button} disabled={disabled || busy} onClick={() => setConfirmDisable(false)}>Cancel</button>
                 <button type="button" className={styles.dangerButton} disabled={disabled || busy} onClick={() => changeAccess('disabled')}>{busy ? 'Disabling access…' : 'Confirm disable access'}</button>
             </> : <button type="button" className={styles.dangerButton} disabled={disabled || busy} onClick={() => setConfirmDisable(true)}>Disable access</button>}
+            {typeof onRequestDelete === 'function' && <button type="button" className={styles.dangerButton} disabled={disabled || busy} onClick={() => onRequestDelete(target)}>Delete account permanently…</button>}
         </div>}
         {confirmDisable && !isDisabled && <p className={styles.help}>Disable access for {target.firstName || target.username || 'this member'}? Their learning records will be kept.</p>}
     </section>;

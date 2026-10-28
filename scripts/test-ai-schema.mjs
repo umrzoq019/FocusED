@@ -9,6 +9,7 @@ import { examOutputSchema } from '../app/lib/exam-output-schema.mjs';
 import { examReviewSchema } from '../app/lib/exam-blueprint.mjs';
 import { gradingOutputSchema } from '../app/lib/exam-grading.mjs';
 import { describeAIError } from '../app/lib/ai-errors.mjs';
+import { NoObjectGeneratedError } from 'ai';
 
 const require = createRequire(import.meta.url), swc = require('next/dist/build/swc');
 await swc.loadBindings();
@@ -83,4 +84,43 @@ test('an endpoint rejecting strict schemas fails closed without a JSON-mode fall
     const h = openAIHarness({ status: 400, message: 'private upstream details' });
     await assert.rejects(h.generate({ prompt: 'Assessment.', json: true, schema: examOutputSchema(1) }), error => !error.message.includes('private upstream'));
     assert.equal(h.requests.length, 1); assert.equal(h.requests[0].response_format.type, 'json_schema');
+});
+
+test('only a known SDK structured-output failure is classified as a repairable model draft', async () => {
+    const module = { exports: {} };
+    let failure;
+    class AuthError extends Error { constructor(message, status) { super(message); this.status = status; } }
+    vm.runInNewContext(code, { module, exports: module.exports, Buffer, AbortSignal, require(name) {
+        if (name === 'openai') return {};
+        if (name.endsWith('/serverAuth')) return { AuthError };
+        if (name.endsWith('/ai-errors.mjs')) return { describeAIError };
+        if (name === '@ai-sdk/google') return { createGoogleGenerativeAI: () => () => ({}) };
+        if (name === 'ai') return { generateText: async () => { throw failure; }, Output:{ object: value => value }, jsonSchema: value => value, NoObjectGeneratedError };
+        throw new Error('Unexpected transport dependency.');
+    } });
+    const call = () => module.exports.generateTutorText({prompt:'Return a paper.',json:true,schema:examOutputSchema(1),settings:{provider:'google',apiKey:'offline-test-only',model:'configured-model'}});
+    failure = new NoObjectGeneratedError({ text:'private invalid draft', response:undefined, usage:undefined, finishReason:'stop', cause: new Error('Schema mismatch') });
+    await assert.rejects(call(), error => error.outputInvalid === true && error.status === 502 && !error.message.includes('private'));
+    for (const upstream of [{status:401}, {status:429}, {name:'TimeoutError'}]) {
+        failure = upstream;
+        await assert.rejects(call(), error => !error.outputInvalid && [503,504].includes(error.status));
+    }
+});
+
+test('exam settings lookup consumes the same bounded budget and only invalid model output becomes repairable', async () => {
+    const source = (await swc.transform(readFileSync('app/lib/exam-ai.js','utf8'),{filename:'app/lib/exam-ai.js',jsc:{parser:{syntax:'ecmascript'}},module:{type:'commonjs'}})).code;
+    const module = {exports:{}}; let now = 0, lookupTime = 12_000, providerCalls = 0, providerError = null;
+    class Clock extends Date { static now() { return now; } }
+    const validation = await import('../app/lib/exam-validation.mjs');
+    vm.runInNewContext(source,{module,exports:module.exports,Date:Clock,AbortSignal,require(name){
+        if(name.endsWith('/serverAuth'))return {getAISettings:async ({signal})=>{assert.ok(signal);now+=lookupTime;return{apiKey:'offline-test-only',model:'configured-model'};}};
+        if(name.endsWith('/exam-validation.mjs'))return validation;
+        if(name.endsWith('/ai-text'))return {generateTutorText:async args=>{providerCalls++;assert.equal(args.timeoutMs,33_000);if(providerError)throw providerError;return '{}';}};
+        throw Error('Unexpected transport dependency.');
+    }});
+    await module.exports.generateExamJSON({timeoutMs:45_000,deadline:110_000});assert.equal(providerCalls,1);
+    now=0;lookupTime=46_000;
+    await assert.rejects(module.exports.generateExamJSON({timeoutMs:45_000,deadline:110_000}),error=>error.status===504);assert.equal(providerCalls,1);
+    now=0;lookupTime=12_000;providerError=Object.assign(new Error('private'),{outputInvalid:true});
+    await assert.rejects(module.exports.generateExamJSON({timeoutMs:45_000,deadline:110_000}),error=>error instanceof validation.ExamValidationError&&error.status===502&&!error.message.includes('private'));
 });

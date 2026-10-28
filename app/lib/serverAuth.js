@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 
-export const PROFILE_COLUMNS = 'id,auth_user_id,first_name,surname,username,email,role,badges,streak,last_login_date,avatar,is_premium,language,vision_mode,created_at,telegram_id,admin_permissions,xp,level,study_plans,bio,disabled_at';
+export const PROFILE_COLUMNS = 'id,auth_user_id,first_name,surname,username,email,role,is_primary_admin,badges,streak,last_login_date,avatar,is_premium,language,vision_mode,created_at,telegram_id,admin_permissions,xp,level,study_plans,bio,disabled_at';
 
 export class AuthError extends Error {
   constructor(message, status = 401) { super(message); this.status = status; }
@@ -15,7 +15,7 @@ export function getAdminClient() {
 }
 
 export function hasAdminPermission(profile, permission) {
-  return profile?.role === 'admin' && (!permission || profile.admin_permissions == null || profile.admin_permissions[permission] === true || permission === 'can_manage_uni' && profile.admin_permissions.can_manage_universities === true);
+  return profile?.role === 'admin' && (!permission || profile.is_primary_admin === true || profile.admin_permissions == null || profile.admin_permissions[permission] === true || permission === 'can_manage_uni' && profile.admin_permissions.can_manage_universities === true);
 }
 
 export async function requireAuth(req, options = {}) {
@@ -48,8 +48,10 @@ export async function requireFeature(auth, featureKey) {
   if (data ? !data.enabled : !defaultAllowed) throw new AuthError('This feature is not enabled for your account type.', 403);
 }
 
-export async function getAISettings() {
-  const { data, error } = await getAdminClient().from('system_settings').select('key,value').in('key', ['ai_provider','ai_model','ai_base_url','api_openai','api_google_gemini']);
+export async function getAISettings({ signal } = {}) {
+  let query = getAdminClient().from('system_settings').select('key,value').in('key', ['ai_provider','ai_model','ai_base_url','api_openai','api_google_gemini']);
+  if (signal) query = query.abortSignal(signal);
+  const { data, error } = await query;
   if (error) throw new AuthError('AI settings could not be loaded.', 503);
   const settings = Object.fromEntries((data || []).map(row => [row.key, row.value?.trim()]));
   const provider = settings.ai_provider || 'google';

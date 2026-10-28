@@ -47,7 +47,7 @@ export default function ClassroomSessions({ classId, canManage = false }) {
     const [timezone, setTimezone] = useState('your local timezone');
     const generation = useRef(0);
     const mutation = useRef(null);
-    const identity = `${user?.authUserId || ''}:${user?.id || ''}:${user?.role || ''}:${JSON.stringify(user?.adminPermissions || null)}:${classId || ''}:${canManage}`;
+    const identity = `${user?.authUserId || ''}:${user?.id || ''}:${user?.role || ''}:${user?.isPrimaryAdmin === true}:${JSON.stringify(user?.adminPermissions || null)}:${classId || ''}:${canManage}`;
     const available = !authLoading && Boolean(user && classId) && ['student', 'teacher', 'admin'].includes(user.role);
     const editable = available && canManage && serverCanManage;
 

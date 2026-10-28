@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
+import * as primaryAdmin from '../app/lib/primary-admin.mjs';
 
 // Execute the actual route with controlled Auth/database boundaries. No cloud
 // account, password, session or status is changed by this verification.
@@ -16,16 +17,17 @@ vm.runInNewContext(await compile('app/lib/security.js'), { module: securityModul
 const routeCode = await compile('app/api/admin/users/route.js');
 const { NextResponse } = require('next/server');
 class AuthError extends Error { constructor(message, status = 401) { super(message); this.status = status; } }
-const superAdmin = { id: 'actor', role: 'admin', admin_permissions: null };
+const superAdmin = { id: 'actor', role: 'admin', is_primary_admin: true, admin_permissions: null };
 const restricted = { id: 'actor', role: 'admin', admin_permissions: { can_manage_users: true } };
-const targetStudent = { id: 'member', auth_user_id: 'native-member', role: 'student', disabled_at: '2026-10-08T08:00:00Z' };
-function harness({ actor = superAdmin, target = targetStudent, lookupError, databaseError, nativeErrors = [] } = {}) {
+const targetStudent = { id: 'member', username: 'member', auth_user_id: 'native-member', role: 'student', disabled_at: '2026-10-08T08:00:00Z' };
+function harness({ actor = superAdmin, target = targetStudent, lookupError, databaseError, nativeErrors = [], pendingDeletion = null } = {}) {
     let row = target ? { ...target } : null;
     const calls = [];
     class Query {
         constructor(table) { this.table = table; this.payload = null; }
         select() { return this; }
         eq(column, value) { this.column = column; this.value = value; return this; }
+        neq() { return this; }
         update(payload) { this.payload = payload; return this; }
         upsert(payload) { this.payload = payload; return this; }
         async execute() {
@@ -37,6 +39,7 @@ function harness({ actor = superAdmin, target = targetStudent, lookupError, data
                 return { data: row, error: null };
             }
             calls.push({ kind: 'lookup', table: this.table, value: this.value });
+            if (this.table === 'admin_account_deletions') return { data: pendingDeletion, error: null };
             return { data: row?.id === this.value ? { ...row } : null, error: lookupError || null };
         }
         maybeSingle() { return this.execute(); }
@@ -56,14 +59,19 @@ function harness({ actor = superAdmin, target = targetStudent, lookupError, data
         requireAuth: async (req, options) => {
             calls.push({ kind: 'authorization', permission: options.permission });
             if (!req.headers.get('authorization')) throw new AuthError('Please sign in.');
-            if (actor.disabled_at || actor.role !== 'admin' || actor.admin_permissions != null && actor.admin_permissions.can_manage_users !== true) throw new AuthError('Permission denied.', 403);
+            if (actor.disabled_at || actor.role !== 'admin' || !actor.is_primary_admin && actor.admin_permissions != null && actor.admin_permissions.can_manage_users !== true) throw new AuthError('Permission denied.', 403);
             return { profile: actor, admin };
         },
     };
     const routeModule = { exports: {} };
     vm.runInNewContext(routeCode, {
         module: routeModule, exports: routeModule.exports,
-        require: id => id === 'next/server' ? { NextResponse } : id === 'node:crypto' ? require(id) : id.includes('serverAuth') ? authHelpers : id.includes('security') ? securityModule.exports : (() => { throw new Error('Unexpected import: ' + id); })(),
+        require: id => id === 'next/server' ? { NextResponse } : id === 'node:crypto' ? require(id) : id.includes('serverAuth') ? authHelpers : id.includes('security') ? securityModule.exports : id.includes('primary-admin') ? primaryAdmin : id.includes('admin-account-deletion') ? { permanentlyDeleteAccount: async (auth, target, confirmation, username) => {
+            if (target.role === 'admin' && !primaryAdmin.isPrimaryAdmin(auth.profile)) throw new AuthError('Only the primary administrator can permanently delete administrator accounts.',403);
+            if (confirmation !== 'DELETE' || username !== target.username) throw new AuthError('Confirm permanent deletion.',400);
+            if (target.id === auth.profile.id) throw new AuthError('Cannot delete yourself.',400);
+            throw new Error('Deletion lifecycle is tested separately.');
+        } } : (() => { throw new Error('Unexpected import: ' + id); })(),
         Date,
     });
     const invoke = async (method, body, { token = true, malformed = false } = {}) => {
@@ -124,7 +132,7 @@ await test('Restricted admins cannot promote a member or assign administrator pe
         const h = harness({ actor: restricted }); assert.equal((await h.patch(updates)).status, 403); assert.equal(writes(h).length, 0);
     }
 });
-await test('Unrestricted administrators can restore another administrator', async () => {
+await test('The primary administrator can restore another administrator', async () => {
     const h = harness({ target: { ...targetStudent, role: 'admin' } }); assert.equal((await h.patch({ accountStatus: 'active' })).status, 200);
 });
 await test('Administrators cannot disable, demote or restrict their own account', async () => {
@@ -139,7 +147,7 @@ await test('Restore removes the native ban before clearing the database restrict
     assert.deepEqual(writes(h).map(call => call.kind), ['native', 'database']); assert.equal(writes(h)[0].payload.ban_duration, 'none'); assert.equal(h.row().disabled_at, null);
 });
 await test('Disable preserves learning records and saves the database guard before banning sign-in', async () => {
-    const h = harness({ target: { ...targetStudent, disabled_at: null, study_plans: { preserved: true } } }); const result = await h.invoke('DELETE', { targetId: 'member' });
+    const h = harness({ target: { ...targetStudent, disabled_at: null, study_plans: { preserved: true } } }); const result = await h.patch({ accountStatus: 'disabled' });
     assert.equal(result.status, 200); assert.equal(result.accountStatus, 'disabled'); assert.ok(result.disabledAt);
     assert.deepEqual(writes(h).map(call => call.kind), ['database', 'native']); assert.equal(writes(h)[1].payload.ban_duration, '876000h'); assert.deepEqual(h.row().study_plans, { preserved: true });
 });
@@ -192,5 +200,19 @@ await test('Native details saved before a failed profile write are reported trut
 await test('Invalid account creation roles and restricted administrator creation are rejected', async () => {
     const bad = harness(); assert.equal((await bad.invoke('POST', { role: 'owner' })).status, 400); assert.equal(writes(bad).length, 0);
     const limited = harness({ actor: restricted }); assert.equal((await limited.invoke('POST', { role: 'admin' })).status, 403); assert.equal(writes(limited).length, 0);
+});
+await test('Even unrestricted secondary administrators cannot edit another administrator', async () => {
+    const actor = { ...superAdmin, is_primary_admin: false };
+    for (const updates of [{ firstName:'Changed' },{ email:'new@example.test' },{ newPassword:'ControlledNew42' },{ accountStatus:'active' },{ role:'student' }]) {
+        const h = harness({ actor, target:{ ...targetStudent,role:'admin' } }); assert.equal((await h.patch(updates)).status,403); assert.equal(writes(h).length,0);
+    }
+});
+await test('The primary administrator cannot be disabled, demoted or edited by another admin', async () => {
+    for (const updates of [{ firstName:'Changed' },{ email:'new@example.test' },{ accountStatus:'disabled' },{ role:'student' }]) {
+        const h = harness({ actor:restricted,target:{ ...targetStudent,role:'admin',is_primary_admin:true,disabled_at:null } }); assert.equal((await h.patch(updates)).status,403); assert.equal(writes(h).length,0);
+    }
+});
+await test('A deletion in progress cannot be edited or restored', async () => {
+    const h=harness({pendingDeletion:{id:'reserved'}}); assert.equal((await h.patch({accountStatus:'active'})).status,409); assert.equal(writes(h).length,0);
 });
 console.log(`\n${passed} account access checks passed. No live accounts were changed.`);

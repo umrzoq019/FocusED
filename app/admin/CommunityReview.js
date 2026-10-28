@@ -15,7 +15,7 @@ export default function CommunityReview() {
   const c = useCommunityLocale();
   const kinds = {group_create:c("Open a group"),group_join:c("Group access"),notice:c("Publish a notice"),tag:c("Profile tag")};
 
-  const {user}=useAuth(), permitted=user?.role==='admin'&&(user.adminPermissions==null||user.adminPermissions.can_manage_community===true);
+  const {user}=useAuth(), permitted=user?.role==='admin'&&(user.isPrimaryAdmin===true||user.adminPermissions==null||user.adminPermissions.can_manage_community===true);
   const [tab,setTab]=useState('requests'),[status,setStatus]=useState('pending'),[page,setPage]=useState(1),[review,setReview]=useState(null),[note,setNote]=useState(''),[tag,setTag]=useState(defaultTag('')),[target,setTarget]=useState(''),[filter,setFilter]=useState(''),[group,setGroup]=useState(null),[confirm,setConfirm]=useState(null);
   const resource=useCommunityResource(permitted?`/api/community-review?status=${status}&page=${page}`:null,{poll:20000}), action=useCommunityAction();
   useEffect(()=>{setReview(null);setGroup(null);setTarget('');setConfirm(null);},[user?.id]);

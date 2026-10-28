@@ -80,6 +80,36 @@ export const COURSE_PREP_LINKS = Object.freeze({
       "5f35a9a6-52fc-87a2-a270-38d159dec6f9": "focused-international-v1-unit-cambridge-9618-information-representation-further-programming"
     }
   },
+  "b429b048-8994-8d13-b3bc-d09eaedbb6b6": {
+    "type": "a-level",
+    "subjectId": "focused-international-v1-subject-cambridge-9231-further-mathematics",
+    "units": {
+      "9b0b0b75-db45-89c4-bba7-729bf5dadf60": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp1-polynomial-roots",
+      "9fa1d124-321c-84c3-8f75-68454796c048": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp1-rational-graphs",
+      "8745ae39-b123-8f47-945b-0b4a92963b5c": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp1-summation",
+      "bbddc6f5-c3c7-8b7c-8b95-951e1cd77fed": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp1-matrices",
+      "fbf14582-f383-81cc-8f88-46d173ac8b1e": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp1-polar",
+      "e903338d-7d8d-8f4e-b28f-ad762f8fe572": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp1-vectors",
+      "39b16c81-2fa4-82be-8ef8-4b6b1ec24a75": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp1-induction",
+      "689e7643-5159-8648-a9fe-da21465d0a86": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp2-hyperbolic",
+      "3b3cae3b-719b-8897-8838-e2a662c2940f": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp2-eigenvalues",
+      "6a47e9aa-1f8d-8b8d-9700-ca0037e24efd": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp2-differentiation",
+      "8c1730ec-b13f-88e7-b638-679321563b18": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp2-integration",
+      "75508cac-b621-8ce7-8149-948ef566062a": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp2-complex",
+      "96f3b776-a6ac-8763-9ca4-8f52ea8e1764": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp2-differential-equations",
+      "958ffb6f-ce10-8683-955e-a98a8450593a": "focused-international-v1-unit-cambridge-9231-further-mathematics-mechanics-projectiles",
+      "de635af4-9e40-84e0-b595-98280ffef06b": "focused-international-v1-unit-cambridge-9231-further-mathematics-mechanics-equilibrium",
+      "4a6d520c-3b48-84d0-8516-4e970e9fb5f5": "focused-international-v1-unit-cambridge-9231-further-mathematics-mechanics-circular",
+      "0d6a98fe-e6d5-8ff2-92f6-97d47fe66875": "focused-international-v1-unit-cambridge-9231-further-mathematics-mechanics-elasticity",
+      "8d7c6bc2-274f-8e0d-9018-80e391e7b283": "focused-international-v1-unit-cambridge-9231-further-mathematics-mechanics-variable-force",
+      "6ea0473d-77bf-8d22-8327-6851b4c653dc": "focused-international-v1-unit-cambridge-9231-further-mathematics-mechanics-momentum",
+      "2b3bbe25-5bce-89fd-baf6-1a62c7b37364": "focused-international-v1-unit-cambridge-9231-further-mathematics-statistics-continuous",
+      "81cb289f-b3f4-836d-b491-09d32bd5a165": "focused-international-v1-unit-cambridge-9231-further-mathematics-statistics-inference",
+      "cacb0743-3bd4-88f7-8bcf-b293bc013884": "focused-international-v1-unit-cambridge-9231-further-mathematics-statistics-chi-square",
+      "139b518f-eff9-8611-a1f8-85d8bf88b922": "focused-international-v1-unit-cambridge-9231-further-mathematics-statistics-nonparametric",
+      "bbd7f2fe-e058-8117-9d95-dc030334a346": "focused-international-v1-unit-cambridge-9231-further-mathematics-statistics-pgf"
+    }
+  },
   "09d8d8a8-52e9-854c-a899-54509fd0d4f2": {
     "type": "a-level",
     "subjectId": "focused-international-v1-subject-cambridge-9709-as-mathematics",

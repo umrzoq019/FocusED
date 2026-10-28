@@ -43,7 +43,7 @@ function uid(prefix = 'id') {
 export function DataProvider({ children }) {
      const { user, loading: authLoading } = useAuth();
     const pathname = usePathname() || '/';
-    const permissionsFingerprint = JSON.stringify(user?.adminPermissions || null);
+    const permissionsFingerprint = JSON.stringify([user?.isPrimaryAdmin === true, user?.adminPermissions || null]);
     const cache = useRef(null);
     if (!cache.current) cache.current = createScopedReadCache();
     const loadVersion = useRef(0);

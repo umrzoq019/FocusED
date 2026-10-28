@@ -8,6 +8,7 @@ import * as validation from '../app/lib/exam-validation.mjs';
 import * as grading from '../app/lib/exam-grading.mjs';
 import * as objective from '../app/lib/objective-grading.mjs';
 import * as blueprint from '../app/lib/exam-blueprint.mjs';
+import * as generation from '../app/lib/exam-generation.mjs';
 import { CURRICULUM_SUBJECTS } from '../app/lib/exam-curricula.mjs';
 
 const require = createRequire(import.meta.url), swc = require('next/dist/build/swc');
@@ -74,6 +75,7 @@ async function route(file, { profile = { id: 'owner', role: 'student', is_premiu
         '../../lib/exam-ai': { generateExamJSON: async args => { calls.generation++; return { data: await generate(args), model: 'controlled' }; } },
         '../../lib/exam-validation.mjs': validation, '../../lib/exam-grading.mjs': grading,
         '../../lib/objective-grading.mjs': objective, '../../lib/exam-blueprint.mjs': blueprint,
+        '../../lib/exam-generation.mjs': generation,
         '../../lib/exam-curricula.mjs': { CURRICULUM_SUBJECTS }, '../../lib/exam-output-schema.mjs': { examOutputSchema: () => ({}) },
         '../../lib/exam-course-scope': { loadExamCourseScope: async () => null }, '../../lib/classroom-access': { managesClassroom: async () => false },
     });
@@ -253,6 +255,23 @@ test('A successfully reviewed generated paper returns its one-use save receipt a
     const response = await h.post({ curriculum: 'Other', subject: 'Arithmetic', numQuestions: 1, difficulty: 'easy', questionType: 'mcq', totalMarks: 1 });
     assert.equal(response.status, 200); assert.equal(response.body.metadata.quotaReceipt, uuid);
     assert.deepEqual(h.calls.reserve, ['creator']); assert.deepEqual(h.calls.finish, [[uuid, true]]); assert.deepEqual(h.calls.credits, [1]); assert.equal(h.calls.generation, 2);
+});
+
+test('Creator automatically repairs a missing third answer and charges one slot only after the corrected review', async () => {
+    const paper = { title: 'Original arithmetic practice', questions: [1,2,3].map(id => ({ id, type:'short', text:'Calculate 2 + 2.', marks:1, parts:null, options:null })), markScheme: [1,2,3].map(questionId => ({ questionId, answers:'4', markAllocation:'One mark for 4.', totalMarks:1, criteria:[{id:'m1',description:'4',marks:1,partLabel:''}] })) };
+    const invalid = structuredClone(paper); invalid.markScheme[2].answers = '';
+    let drafts = 0;
+    const h = await route('app/api/generate-exam/route.js', { generate: async args => args.system.startsWith('You are a strict educational assessment reviewer') ? { questions:[1,2,3].map(questionId => ({ questionId,inScope:true,answerCorrect:true,rubricComplete:true,selfContained:true })) } : ++drafts === 1 ? invalid : paper });
+    const response = await h.post({curriculum:'Other',subject:'Arithmetic',numQuestions:3,difficulty:'easy',questionType:'short',totalMarks:3});
+    assert.equal(response.status,200);assert.equal(response.body.metadata.automaticCorrections,1);assert.equal(h.calls.generation,3);
+    assert.deepEqual(h.calls.reserve,['creator']);assert.deepEqual(h.calls.finish,[[uuid,true]]);assert.deepEqual(h.calls.credits,[1]);
+});
+
+test('Creator never charges or finalizes a successful slot when automatic correction remains invalid', async () => {
+    const h = await route('app/api/generate-exam/route.js', { generate: async () => ({title:'Incomplete',questions:[]}) });
+    const response = await h.post({curriculum:'Other',subject:'Arithmetic',numQuestions:3,difficulty:'easy',questionType:'short',totalMarks:75});
+    assert.equal(response.status,502);assert.match(response.body.error,/automatic correction/);assert.equal(h.calls.generation,2);
+    assert.deepEqual(h.calls.finish,[[uuid,false]]);assert.deepEqual(h.calls.credits,[]);
 });
 test('Credit preflight uses the existing balance/reset rules and exempts only legacy grants/admins', async () => {
     const previousMonth = new Date(); previousMonth.setUTCMonth(previousMonth.getUTCMonth() - 1);

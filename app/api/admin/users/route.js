@@ -2,9 +2,12 @@ import { NextResponse } from 'next/server';
 import { randomUUID } from 'node:crypto';
 import { requireAuth, AuthError, authErrorResponse } from '../../../lib/serverAuth';
 import { sanitize, validateEmail, validatePassword, validateUsername } from '../../../lib/security';
+import { canManageAdministratorAccounts, isPrimaryAdmin, primaryTargetError } from '../../../lib/primary-admin.mjs';
+import { permanentlyDeleteAccount } from '../../../lib/admin-account-deletion';
+
+export const maxDuration = 120;
 
 const ROLES = ['student', 'teacher', 'parent', 'admin'];
-const isSuperAdmin = profile => profile.role === 'admin' && profile.admin_permissions == null;
 const validPermissions = value => value === null || value && typeof value === 'object' && !Array.isArray(value) && Object.entries(value).every(([key, enabled]) => /^can_manage_[a-z_]+$/.test(key) && typeof enabled === 'boolean');
 const PATCH_FIELDS = new Set(['firstName', 'surname', 'username', 'role', 'isPremium', 'badges', 'streak', 'adminPermissions', 'credits', 'email', 'newPassword', 'accountStatus']);
 
@@ -17,7 +20,7 @@ async function readValues(req) {
 
 async function findTarget(auth, targetId) {
   if (typeof targetId !== 'string' || !targetId.trim() || targetId.length > 200) throw new AuthError('Select a valid user.', 400);
-  const { data, error } = await auth.admin.from('users').select('id,auth_user_id,role,admin_permissions,disabled_at').eq('id', targetId).maybeSingle();
+  const { data, error } = await auth.admin.from('users').select('id,username,email,auth_user_id,role,is_primary_admin,admin_permissions,disabled_at').eq('id', targetId).maybeSingle();
   if (error) throw new AuthError('The account could not be checked. Please try again.', 503);
   if (!data) throw new AuthError('The user was not found.', 404);
   return data;
@@ -31,7 +34,9 @@ async function saveStatus(auth, target, disabledAt) {
 
 async function changeAccountAccess(auth, target, status) {
   if (!['active', 'disabled'].includes(status)) throw new AuthError('Choose active or disabled account access.', 400);
-  if (target.role === 'admin' && !isSuperAdmin(auth.profile)) throw new AuthError('Only an unrestricted administrator can change administrator access.', 403);
+  const protectedError = primaryTargetError(auth.profile, target, { operation: status === 'disabled' ? 'disable' : 'update' });
+  if (protectedError) throw new AuthError(protectedError, 403);
+  if (target.role === 'admin' && !canManageAdministratorAccounts(auth.profile)) throw new AuthError('Only the primary administrator can change administrator access.', 403);
   if (target.id === auth.profile.id && status === 'disabled') throw new AuthError('You cannot disable your own account.', 400);
   if (status === 'disabled') {
     // The database restriction takes effect even if Auth is temporarily unavailable.
@@ -66,7 +71,7 @@ export async function POST(req) {
     const values = await readValues(req);
     const role = values.role || 'student';
     if (!ROLES.includes(role)) throw new AuthError('Invalid role.', 400);
-    if (role === 'admin' && !isSuperAdmin(auth.profile)) throw new AuthError('Only an unrestricted administrator can create administrators.', 403);
+    if (role === 'admin' && !canManageAdministratorAccounts(auth.profile)) throw new AuthError('Only the primary administrator can create administrators.', 403);
     if (!validateEmail(values.email) || !validateUsername(values.username) || !validatePassword(values.password) || typeof values.firstName !== 'string' || typeof values.surname !== 'string' || !sanitize(values.firstName) || !sanitize(values.surname)) throw new AuthError('Check the names, username, email and password requirements.', 400);
     if (values.adminPermissions !== undefined && !validPermissions(values.adminPermissions)) throw new AuthError('Administrator permissions must contain enabled or disabled permission values.', 400);
     const linkToken = randomUUID();
@@ -90,9 +95,15 @@ export async function PATCH(req) {
     if (updates.role !== undefined && !ROLES.includes(updates.role)) throw new AuthError('Invalid role.', 400);
     if (updates.accountStatus !== undefined && Object.keys(updates).length !== 1) throw new AuthError('Change account access separately from profile or password details.', 400);
     const target = await findTarget(auth, targetId);
+    const pending = await auth.admin.from('admin_account_deletions').select('id').eq('profile_id', targetId).neq('state', 'completed').maybeSingle();
+    if (pending.error) throw new AuthError('The account deletion state could not be checked.', 503);
+    if (pending.data) throw new AuthError('Permanent deletion is already in progress. Retry permanent deletion to finish; this account cannot be edited or restored.', 409);
+    const protectedError = primaryTargetError(auth.profile, target);
+    if (protectedError) throw new AuthError(protectedError, 403);
     if (updates.accountStatus !== undefined) return NextResponse.json(await changeAccountAccess(auth, target, updates.accountStatus));
-    if ((target.role === 'admin' || updates.role === 'admin' || updates.adminPermissions !== undefined) && !isSuperAdmin(auth.profile)) throw new AuthError('Only an unrestricted administrator can change administrator accounts.', 403);
-    if (targetId === auth.profile.id && (updates.role && updates.role !== 'admin' || updates.adminPermissions !== undefined)) throw new AuthError('Use another administrator account to change your own access.', 400);
+    if ((target.role === 'admin' || updates.role === 'admin' || updates.adminPermissions !== undefined) && targetId !== auth.profile.id && !canManageAdministratorAccounts(auth.profile)) throw new AuthError('Only the primary administrator can change administrator accounts.', 403);
+    if (updates.role === 'admin' && target.role !== 'admin' && !canManageAdministratorAccounts(auth.profile)) throw new AuthError('Only the primary administrator can promote administrators.', 403);
+    if (targetId === auth.profile.id && (updates.role && updates.role !== target.role || updates.adminPermissions !== undefined)) throw new AuthError(isPrimaryAdmin(auth.profile) ? 'The primary administrator keeps full management authority.' : 'Ask the primary administrator to change your administrator access.', 400);
     const mapped = {};
     const fields = { firstName: 'first_name', surname: 'surname', username: 'username', role: 'role', isPremium: 'is_premium', badges: 'badges', streak: 'streak', adminPermissions: 'admin_permissions' };
     for (const [key, column] of Object.entries(fields)) if (updates[key] !== undefined) mapped[column] = typeof updates[key] === 'string' ? sanitize(updates[key]) : updates[key];
@@ -128,8 +139,8 @@ export async function PATCH(req) {
 export async function DELETE(req) {
   try {
     const auth = await requireAuth(req, { permission: 'can_manage_users' });
-    const { targetId } = await readValues(req);
+    const { targetId, confirmation, confirmedUsername } = await readValues(req);
     const target = await findTarget(auth, targetId);
-    return NextResponse.json(await changeAccountAccess(auth, target, 'disabled'));
+    return NextResponse.json(await permanentlyDeleteAccount(auth, target, confirmation, confirmedUsername), { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) { return authErrorResponse(error); }
 }

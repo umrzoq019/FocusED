@@ -10,6 +10,7 @@ export const RELEASED_UNIT_COUNTS = {
     'ielts-academic-speaking':2,
     'cambridge-9709-as-mathematics':13,
     'cambridge-9709-a2-mathematics':14,
+    'cambridge-9231-further-mathematics':24,
     'cambridge-0580-mathematics':9,
     'calculus-ab':8,
     'calculus-bc':10,

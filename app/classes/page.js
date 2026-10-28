@@ -57,7 +57,7 @@ export default function ClassesPage() {
     const [refreshing, setRefreshing] = useState(false);
     const [copyStatus, setCopyStatus] = useState('');
     const [notice, setNotice] = useState('');
-    const actor = `${user?.id || ''}:${user?.role || ''}:${JSON.stringify(user?.adminPermissions ?? null)}`;
+    const actor = `${user?.id || ''}:${user?.role || ''}:${user?.isPrimaryAdmin === true}:${JSON.stringify(user?.adminPermissions ?? null)}`;
     const actorRef = useRef(actor), operation = useRef(0), busyRef = useRef(false), copyTimer = useRef(null);
     actorRef.current = actor;
 
@@ -110,7 +110,7 @@ export default function ClassesPage() {
     };
 
     if (!mounted || loading || !user || !dataReady) return <div className={styles.loading} role="status"><div className="spinner" aria-hidden="true" /><p>{copy.loading}</p></div>;
-    const canCreate = user.role === 'admin' ? user.adminPermissions == null || user.adminPermissions.can_manage_classes === true : user.role === 'teacher' && rolePermissions.find(row => row.role === user.role && row.feature_key === 'can_create_class')?.enabled !== false;
+    const canCreate = user.role === 'admin' ? user.isPrimaryAdmin === true || user.adminPermissions == null || user.adminPermissions.can_manage_classes === true : user.role === 'teacher' && rolePermissions.find(row => row.role === user.role && row.feature_key === 'can_create_class')?.enabled !== false;
     const classrooms = getMyClasses().map(classroom => classroomOverview(classroom, user));
     const teachingCount = classrooms.filter(classroom => classroom.teaching).length;
     const joinedCount = classrooms.length - teachingCount;

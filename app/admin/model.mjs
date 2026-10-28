@@ -67,7 +67,7 @@ export const SECTIONS = [
 
 export function canManage(user, permission) {
     if (user?.role !== 'admin') return false;
-    if (user.adminPermissions == null) return true;
+    if (user.isPrimaryAdmin === true || user.is_primary_admin === true || user.adminPermissions == null) return true;
     if (permission === 'can_manage_uni') return user.adminPermissions.can_manage_uni === true || user.adminPermissions.can_manage_universities === true;
     return user.adminPermissions[permission] === true;
 }

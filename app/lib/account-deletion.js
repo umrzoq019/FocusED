@@ -31,6 +31,7 @@ export async function removeAccountStorage(admin, ownerIds) {
 }
 
 export async function deleteOwnAccount(auth, password, confirmation, createAuthClient = createClient) {
+    if (auth.profile.is_primary_admin === true) throw new AuthError('The primary administrator account cannot be deleted.', 403);
     if (confirmation !== 'DELETE' || typeof password !== 'string' || !password || password.length > 128) throw new AuthError('Enter your current password and type DELETE to confirm.', 400);
     const client = createAuthClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
     const verified = await client.auth.signInWithPassword({ email: auth.profile.email, password });

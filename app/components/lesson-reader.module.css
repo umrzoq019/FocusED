@@ -12,6 +12,12 @@
 .studyModes > button[aria-pressed='true'] { background: var(--bg-card); color: var(--brand-primary-light); border-color: var(--border-default); box-shadow: 0 2px 6px #00000008; }
 .studyModes small { background: var(--brand-primary-bg); padding: 1px 6px; border-radius: 5px; font-size: .7rem; }
 .studyGuide { margin: 12px 2px 0; color: var(--text-secondary); font-size: .8rem; line-height: 1.65; }
+.guided { margin-top: 24px; }
+.guidedProgress { margin: 0 0 8px; font-size: .8rem; font-weight: 650; color: var(--text-secondary); }
+.guidedTrack { height: 5px; border-radius: 999px; background: var(--bg-tertiary); overflow: hidden; }
+.guidedTrack > span { display: block; height: 100%; background: var(--brand-primary); }
+.guidedActions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 28px auto 0; max-width: 68ch; }
+.guidedActions button:disabled { opacity: .4; cursor: default; }
 .textControl { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border-default); border-radius: 9px; padding: 7px 11px; background: var(--bg-secondary); color: var(--text-primary); font: inherit; font-size: .8rem; cursor: pointer; }
 .textControl > span { font-weight: 700; font-size: 1rem; }
 .textControl:hover, .textControl[aria-pressed='true'] { border-color: var(--brand-primary); background: var(--brand-primary-bg); }
@@ -105,8 +111,8 @@ h3.heading, h4.heading { font-size: 1.15em; }
     .toolbar { gap: 10px; padding-bottom: 16px; }
     .contents > summary > span { display: inline-block; }
     .codeBlock pre { padding: 16px; font-size: .8rem; }
-    .studyModes { gap: 3px; padding: 4px; }
-    .studyModes > button { flex-direction: column; gap: 5px; padding: 10px 5px; font-size: .72rem; line-height: 1.45; }
+    .studyModes { gap: 3px; padding: 4px; flex-wrap: wrap; }
+    .studyModes > button { flex: 1 1 calc(50% - 4px); flex-direction: row; gap: 5px; padding: 10px 5px; font-size: .72rem; line-height: 1.45; }
     .studyModes small { display: none; }
     .exampleCard { padding: 20px 17px; }
     .recallActions { gap: 8px; }

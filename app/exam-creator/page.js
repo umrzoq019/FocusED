@@ -116,7 +116,7 @@ export default function ExamCreatorPage() {
             if (!live(owner, attempt)) return;
             if (!response.ok) throw new Error(data.error || 'The assessment could not be generated. Your setup is preserved; retry or build it yourself.');
             open({ ...data, title: setup.title.trim() || data.title, curriculum: setup.curriculum, subject: setup.subject, difficulty: setup.difficulty, language: setup.language, generatedAt: new Date().toISOString() });
-            setNotice('Draft passed automated scope, answer and rubric checks. A teacher must still review every question before assigning.');
+            setNotice(`${data.metadata?.automaticCorrections ? 'The draft was corrected automatically and passed' : 'Draft passed'} automated scope, answer and rubric checks. A teacher must still review every question before assigning.`);
         } catch (error) { if (live(owner, attempt)) setError(error.message); }
         finally { if (live(owner, attempt)) setBusy(''); }
     };

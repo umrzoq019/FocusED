@@ -63,7 +63,7 @@ export function normalizeClassSession(input, existing = null) {
 
 export function canManageClassSessions(profile, classroom) {
     if (!profile || profile.disabled_at || !classroom) return false;
-    if (profile.role === 'admin') return profile.admin_permissions == null || profile.admin_permissions.can_manage_classes === true;
+    if (profile.role === 'admin') return profile.is_primary_admin === true || profile.isPrimaryAdmin === true || profile.admin_permissions == null || profile.admin_permissions.can_manage_classes === true;
     return profile.role === 'teacher' && classroom.teacher_id === profile.id;
 }
 

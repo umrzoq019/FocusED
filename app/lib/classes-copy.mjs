@@ -67,7 +67,7 @@ export function classroomOverview(classroom, user, now = Date.now()) {
         ...classroom, teaching, memberCount: Array.isArray(classroom.students) ? classroom.students.length : 0,
         assignmentCount: assignments.length, readyCount: ready.length, upcomingCount: open.length - ready.length, nextDue: due,
         canSeeCode: !!classroom.code && ((teaching && ['student', 'teacher', 'admin'].includes(user.role)) ||
-            (user.role === 'admin' && (user.adminPermissions == null || user.adminPermissions.can_manage_classes === true))),
+            (user.role === 'admin' && (user.isPrimaryAdmin === true || user.adminPermissions == null || user.adminPermissions.can_manage_classes === true))),
     };
 }
 

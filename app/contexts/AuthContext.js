@@ -4,7 +4,7 @@ import { sanitize, validatePassword, validateEmail, validateUsername } from '../
 import { supabase, authVerification } from '../lib/supabase';
 
 const AuthContext = createContext(null);
-const PROFILE_COLUMNS = 'id,auth_user_id,first_name,surname,username,email,role,badges,streak,last_login_date,avatar,is_premium,language,vision_mode,created_at,telegram_id,admin_permissions,xp,level,study_plans,bio,disabled_at';
+const PROFILE_COLUMNS = 'id,auth_user_id,first_name,surname,username,email,role,badges,streak,last_login_date,avatar,is_premium,language,vision_mode,created_at,telegram_id,admin_permissions,xp,level,study_plans,bio,disabled_at,is_primary_admin';
 const sessionChanged = () => Object.assign(new Error('Your session changed. Please sign in again.'), { code: 'AUTH_CHANGED' });
 
 async function verifiedUser() {
@@ -16,7 +16,7 @@ async function verifiedUser() {
 }
 
 function normaliseUser(row) {
-  return { id: row.id, authUserId: row.auth_user_id, firstName: row.first_name || '', surname: row.surname || '', username: row.username || '', email: row.email || '', role: row.role || 'student', badges: row.badges || [], streak: row.streak || 1, lastLoginDate: row.last_login_date, avatar: row.avatar || '', isPremium: !!row.is_premium, language: row.language || 'en', visionMode: row.vision_mode || 'normal', createdAt: row.created_at, telegramId: row.telegram_id || null, adminPermissions: row.admin_permissions ?? null, credits: row.credits || 0, bio: row.bio || '', xp: row.xp || 0, level: row.level || 1, studyPlans: row.study_plans || {}, disabledAt: row.disabled_at || null };
+  return { id: row.id, authUserId: row.auth_user_id, firstName: row.first_name || '', surname: row.surname || '', username: row.username || '', email: row.email || '', role: row.role || 'student', badges: row.badges || [], streak: row.streak || 1, lastLoginDate: row.last_login_date, avatar: row.avatar || '', isPremium: !!row.is_premium, language: row.language || 'en', visionMode: row.vision_mode || 'normal', createdAt: row.created_at, telegramId: row.telegram_id || null, adminPermissions: row.admin_permissions ?? null, isPrimaryAdmin: row.is_primary_admin === true && row.role === 'admin' && !row.disabled_at, credits: row.credits || 0, bio: row.bio || '', xp: row.xp || 0, level: row.level || 1, studyPlans: row.study_plans || {}, disabledAt: row.disabled_at || null };
 }
 
 export function AuthProvider({ children }) {
@@ -41,7 +41,7 @@ export function AuthProvider({ children }) {
     const target = activeUser || userRef.current;
     if (!isCurrentAuth(generation, target?.authUserId)) return;
     if (!target) { setUsers([]); return; }
-    const canManageUsers = target.role === 'admin' && (target.adminPermissions == null || target.adminPermissions.can_manage_users === true);
+    const canManageUsers = target.role === 'admin' && (target.isPrimaryAdmin || target.adminPermissions == null || target.adminPermissions.can_manage_users === true);
     if (!canManageUsers) { setUsers([target]); return; }
     const { data, error } = await supabase.from('users').select(PROFILE_COLUMNS).order('created_at', { ascending: false });
     if (!isCurrentAuth(generation, target.authUserId)) return;
@@ -55,7 +55,7 @@ export function AuthProvider({ children }) {
       rows = rows.map(row => ({ ...row, credits: balances.get(row.id) ?? 30 }));
     }
     const current = userRef.current;
-    const stillCanManage = current?.role === 'admin' && (current.adminPermissions == null || current.adminPermissions.can_manage_users === true);
+    const stillCanManage = current?.role === 'admin' && (current.isPrimaryAdmin || current.adminPermissions == null || current.adminPermissions.can_manage_users === true);
     if (isCurrentAuth(generation, target.authUserId) && current?.id === target.id && stillCanManage === canManageUsers) setUsers(rows.map(normaliseUser));
   }, [isCurrentAuth]);
 
@@ -114,7 +114,7 @@ export function AuthProvider({ children }) {
     return () => { disposed = true; clearTimeout(timer); mounted.current = false; authGeneration.current++; subscription.unsubscribe(); };
   }, [loadProfile, isCurrentAuth, requireCurrentAuth]);
 
-  const canManageUsers = user?.role === 'admin' && (user.adminPermissions == null || user.adminPermissions.can_manage_users === true);
+  const canManageUsers = user?.role === 'admin' && (user.isPrimaryAdmin || user.adminPermissions == null || user.adminPermissions.can_manage_users === true);
   useEffect(() => {
     if (!user?.authUserId) return;
     const authUserId = user.authUserId;
@@ -272,11 +272,11 @@ export function AuthProvider({ children }) {
     }
     return result;
   };
-  const adminDeleteUser = async targetId => {
-    const result = await authorizedRequest('/api/admin/users', { method: 'DELETE', body: JSON.stringify({ targetId }) });
+  const adminDeleteUser = async (targetId, confirmation, confirmedUsername) => {
+    const result = await authorizedRequest('/api/admin/users', { method: 'DELETE', body: JSON.stringify({ targetId, confirmation, confirmedUsername }) });
     if (result.success) {
       try { await fetchAllUsers(); }
-      catch { return { ...result, warning: 'Account access was disabled, but the member directory could not be refreshed. Reload to check its status.' }; }
+      catch { return { ...result, warning: 'Account deleted, but the member directory could not be refreshed. Reload to check the latest directory.' }; }
     }
     return result;
   };

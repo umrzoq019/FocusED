@@ -10,6 +10,7 @@ import { CURRICULUM_SUBJECTS } from '../app/lib/exam-curricula.mjs';
 import { examCheckerCopy } from '../app/lib/exam-checker-copy.mjs';
 import { interfaceCopy } from '../app/locales/interface.mjs';
 import * as blueprint from '../app/lib/exam-blueprint.mjs';
+import * as generation from '../app/lib/exam-generation.mjs';
 import * as classroomControls from '../app/lib/classroom-controls.mjs';
 import * as grading from '../app/lib/exam-grading.mjs';
 import * as readiness from '../app/lib/assessment-readiness.mjs';
@@ -260,6 +261,7 @@ function apiHarness(code, output, { scope = null, review = null, classroom = nul
         if (name.endsWith('/exam-curricula.mjs')) return { CURRICULUM_SUBJECTS };
         if (name.endsWith('/exam-output-schema.mjs')) return { examOutputSchema: () => ({}) };
         if (name.endsWith('/exam-blueprint.mjs')) return blueprint;
+        if (name.endsWith('/exam-generation.mjs')) return generation;
         if (name.endsWith('/classroom-access')) return { managesClassroom: async () => !!classroom };
         if (name.endsWith('/exam-course-scope')) return { loadExamCourseScope: async () => scope };
         throw new Error('Unexpected API dependency ' + name);
@@ -335,7 +337,7 @@ test('generation validates returned question count before consuming credits', as
     assert.equal(created.status, 200); assert.equal(created.body.totalMarks, 3); assert.deepEqual(good.credits, [3]); assert.ok(good.calls[0].system.includes('original educational practice'));
 });
 
-test('generation rejects prose-only or unbalanced rubrics and ambiguous MCQ keys before independent review or credits', async () => {
+test('generation retries invalid rubrics once and rejects them before review or credits', async () => {
     for (const mutate of [
         value => delete value.markScheme[1].criteria,
         value => value.markScheme[1].criteria[0].marks = 1,
@@ -345,17 +347,17 @@ test('generation rejects prose-only or unbalanced rubrics and ambiguous MCQ keys
     ]) {
         const output = clone(generatedExam); mutate(output);
         const h = apiHarness(generateCode, output), response = await h.post({ curriculum: 'AP', subject: 'Calculus AB', numQuestions: 2, totalMarks: 3 });
-        assert.equal(response.status, 502); assert.equal(h.calls.length, 1); assert.deepEqual(h.credits, []);
+        assert.equal(response.status, 502); assert.equal(h.calls.length, 2); assert.match(h.calls[1].system, /AUTOMATIC CORRECTION/); assert.ok(h.calls.every(call=>!call.system.startsWith('You are a strict educational assessment reviewer'))); assert.deepEqual(h.credits, []);
     }
 });
 
 test('generation enforces the teacher mark total and rejects a failed independent scope review without charging', async () => {
     const wrongTotal = apiHarness(generateCode, generatedExam);
     assert.equal((await wrongTotal.post({ curriculum: 'AP', subject: 'Calculus AB', numQuestions: 2, totalMarks: 9 })).status, 502);
-    assert.deepEqual(wrongTotal.credits, []); assert.equal(wrongTotal.calls.length, 1);
+    assert.deepEqual(wrongTotal.credits, []); assert.equal(wrongTotal.calls.length, 2); assert.match(wrongTotal.calls[1].system, /AUTOMATIC CORRECTION/);
     const failed = apiHarness(generateCode, generatedExam, { review: { questions: exam.questions.map(q => ({ questionId: q.id, inScope: false, answerCorrect: true, rubricComplete: true, selfContained: true })) } });
     assert.equal((await failed.post({ curriculum: 'AP', subject: 'Calculus AB', numQuestions: 2, totalMarks: 3 })).status, 502);
-    assert.equal(failed.calls.length, 2); assert.deepEqual(failed.credits, []);
+    assert.equal(failed.calls.length, 4); assert.match(failed.calls[2].system, /AUTOMATIC CORRECTION/); assert.ok(failed.calls[1].system.startsWith('You are a strict educational assessment reviewer')); assert.ok(failed.calls[3].system.startsWith('You are a strict educational assessment reviewer')); assert.deepEqual(failed.credits, []);
     const good = apiHarness(generateCode, generatedExam), response = await good.post({ curriculum: 'AP', subject: 'Calculus AB', numQuestions: 2, totalMarks: 3 });
     assert.equal(response.status, 200); assert.equal(response.body.metadata.requestedTotalMarks, 3); assert.equal(response.body.metadata.teacherReviewRequired, true); assert.equal(good.calls.length, 2); assert.deepEqual(good.credits, [3]);
 });
