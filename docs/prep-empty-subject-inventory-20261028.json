@@ -1,0 +1,272 @@
+{
+  "date": "2026-10-28",
+  "status": "Read-only inventory; no deletion has been performed. None is certified safe with unknown administrator-edit provenance or external links.",
+  "query": "select s.* from public.prep_subjects s where not exists(select 1 from public.prep_units u where u.subject_id=s.id) and not exists(select 1 from public.prep_flashcards f where f.subject_id=s.id) and not exists(select 1 from public.course_prep_subjects p where p.subject_id=s.id) order by s.exam_type,s.name",
+  "scanned": "All 54 other public base tables searched for ID substrings and exact names in nested JSON; only sub_igcse_phys matched bin, summatives and universities. This excludes browser bookmarks, external records, and history.",
+  "rows": [
+    {
+      "id": "sub_1772034598105n2skov",
+      "exam_type": "A-level",
+      "name": "Arabic - 9680",
+      "created_at": "2026-02-25 15:50:39.238604+00"
+    },
+    {
+      "id": "sub_17720346076289wobvv",
+      "exam_type": "A-level",
+      "name": "Chemistry - 9701",
+      "created_at": "2026-02-25 15:50:48.773102+00"
+    },
+    {
+      "id": "sub_177203465303951jyiy",
+      "exam_type": "A-level",
+      "name": "Economics - 9708",
+      "created_at": "2026-02-25 15:51:34.18386+00"
+    },
+    {
+      "id": "sub_1772034557111ms2rnf",
+      "exam_type": "A-level",
+      "name": "Mathematics - Further - 9231",
+      "created_at": "2026-02-25 15:49:58.24983+00"
+    },
+    {
+      "id": "sub_177203464100100k4s4",
+      "exam_type": "A-level",
+      "name": "Physics - 9702",
+      "created_at": "2026-02-25 15:51:22.140051+00"
+    },
+    {
+      "id": "sub_1772035831385jldfuo",
+      "exam_type": "AP",
+      "name": "AP Art History",
+      "created_at": "2026-02-25 16:11:12.515091+00"
+    },
+    {
+      "id": "sub_1772036006991xa87k5",
+      "exam_type": "AP",
+      "name": "AP Biology",
+      "created_at": "2026-02-25 16:14:08.137258+00"
+    },
+    {
+      "id": "sub_1772035943936pe6l3d",
+      "exam_type": "AP",
+      "name": "AP Calculus AB",
+      "created_at": "2026-02-25 16:13:05.406157+00"
+    },
+    {
+      "id": "sub_1772035957098rh6d2x",
+      "exam_type": "AP",
+      "name": "AP Calculus BC",
+      "created_at": "2026-02-25 16:13:18.256615+00"
+    },
+    {
+      "id": "sub_1772036011560kliv5t",
+      "exam_type": "AP",
+      "name": "AP Chemistry",
+      "created_at": "2026-02-25 16:14:12.724845+00"
+    },
+    {
+      "id": "sub_1772035970129pm2yzh",
+      "exam_type": "AP",
+      "name": "AP Computer Science A",
+      "created_at": "2026-02-25 16:13:31.326198+00"
+    },
+    {
+      "id": "sub_17720359996358arye3",
+      "exam_type": "AP",
+      "name": "AP Computer Science Principles",
+      "created_at": "2026-02-25 16:14:00.854833+00"
+    },
+    {
+      "id": "sub_177203585495430659i",
+      "exam_type": "AP",
+      "name": "AP Macroeconomics",
+      "created_at": "2026-02-25 16:11:36.09357+00"
+    },
+    {
+      "id": "sub_1772035898858nvcm6h",
+      "exam_type": "AP",
+      "name": "AP Microeconomics",
+      "created_at": "2026-02-25 16:12:20.304618+00"
+    },
+    {
+      "id": "sub_1772036043430e6jxnl",
+      "exam_type": "AP",
+      "name": "AP Physics 1: Alhebra Based",
+      "created_at": "2026-02-25 16:14:44.584759+00"
+    },
+    {
+      "id": "sub_177203605231793nyyk",
+      "exam_type": "AP",
+      "name": "AP Physics 2: Algebra Based",
+      "created_at": "2026-02-25 16:14:53.582802+00"
+    },
+    {
+      "id": "sub_1772036068207q7h4ff",
+      "exam_type": "AP",
+      "name": "AP Physics C: Electricity and Magnetism",
+      "created_at": "2026-02-25 16:15:09.518899+00"
+    },
+    {
+      "id": "sub_1772036078289h6ec8b",
+      "exam_type": "AP",
+      "name": "AP Physics C: Mechanics",
+      "created_at": "2026-02-25 16:15:19.505959+00"
+    },
+    {
+      "id": "sub_17720360283335ayi78",
+      "exam_type": "AP",
+      "name": "AP Statistics",
+      "created_at": "2026-02-25 16:14:29.51895+00"
+    },
+    {
+      "id": "sub_1772083046040cbjm02",
+      "exam_type": "Duolingo",
+      "name": "Culture and Travel",
+      "created_at": "2026-02-26 05:18:07.478595+00"
+    },
+    {
+      "id": "sub_1772083040266vsn9zy",
+      "exam_type": "Duolingo",
+      "name": "Daily Life and Society",
+      "created_at": "2026-02-26 05:18:01.702675+00"
+    },
+    {
+      "id": "sub_17720830646413uh2fk",
+      "exam_type": "Duolingo",
+      "name": "Describe a Photo",
+      "created_at": "2026-02-26 05:18:26.083678+00"
+    },
+    {
+      "id": "sub_1772083031932yy9i2f",
+      "exam_type": "Duolingo",
+      "name": "Education and Work",
+      "created_at": "2026-02-26 05:17:53.468592+00"
+    },
+    {
+      "id": "sub_1772083058818ccp6t1",
+      "exam_type": "Duolingo",
+      "name": "Interactive Speaking",
+      "created_at": "2026-02-26 05:18:20.249754+00"
+    },
+    {
+      "id": "sub_17720830232227d7g9f",
+      "exam_type": "Duolingo",
+      "name": "Personal Life and Experience",
+      "created_at": "2026-02-26 05:17:45.048019+00"
+    },
+    {
+      "id": "sub_17720830849864ffvuy",
+      "exam_type": "Duolingo",
+      "name": "Read and Select",
+      "created_at": "2026-02-26 05:18:46.407939+00"
+    },
+    {
+      "id": "sub_1772083080457wbs4j1",
+      "exam_type": "Duolingo",
+      "name": "Read then Write/Speak",
+      "created_at": "2026-02-26 05:18:41.875619+00"
+    },
+    {
+      "id": "sub_17720830729120rhq8s",
+      "exam_type": "Duolingo",
+      "name": "Speak about a topic",
+      "created_at": "2026-02-26 05:18:34.347192+00"
+    },
+    {
+      "id": "sub_17720349815951r1j5g",
+      "exam_type": "IB",
+      "name": "Biology HL",
+      "created_at": "2026-02-25 15:57:03.194006+00"
+    },
+    {
+      "id": "sub_1772034986903eyb0n1",
+      "exam_type": "IB",
+      "name": "Biology SL",
+      "created_at": "2026-02-25 15:57:08.045797+00"
+    },
+    {
+      "id": "sub_17720349955757ayk1j",
+      "exam_type": "IB",
+      "name": "Chemistry HL",
+      "created_at": "2026-02-25 15:57:16.72049+00"
+    },
+    {
+      "id": "sub_17720349994455umk60",
+      "exam_type": "IB",
+      "name": "Chemistry SL",
+      "created_at": "2026-02-25 15:57:20.592211+00"
+    },
+    {
+      "id": "sub_1772035006203lif138",
+      "exam_type": "IB",
+      "name": "Computer Science HL",
+      "created_at": "2026-02-25 15:57:27.333482+00"
+    },
+    {
+      "id": "sub_1772035015047fm215b",
+      "exam_type": "IB",
+      "name": "Computer Science SL",
+      "created_at": "2026-02-25 15:57:36.166827+00"
+    },
+    {
+      "id": "sub_1772035073193d7fc2t",
+      "exam_type": "IB",
+      "name": "Mathematics AA Hl",
+      "created_at": "2026-02-25 15:58:34.351569+00"
+    },
+    {
+      "id": "sub_17720350687263vq3pv",
+      "exam_type": "IB",
+      "name": "Mathematics AA SL",
+      "created_at": "2026-02-25 15:58:30.126875+00"
+    },
+    {
+      "id": "sub_1772035082945yw9pus",
+      "exam_type": "IB",
+      "name": "Mathematics AI HL",
+      "created_at": "2026-02-25 15:58:44.103074+00"
+    },
+    {
+      "id": "sub_177203507918000gdbi",
+      "exam_type": "IB",
+      "name": "Mathematics AI SL",
+      "created_at": "2026-02-25 15:58:40.321152+00"
+    },
+    {
+      "id": "sub_1772035026130l1i2c7",
+      "exam_type": "IB",
+      "name": "Physics HL",
+      "created_at": "2026-02-25 15:57:47.25451+00"
+    },
+    {
+      "id": "sub_1772035030201wyojti",
+      "exam_type": "IB",
+      "name": "Physics SL",
+      "created_at": "2026-02-25 15:57:51.355616+00"
+    },
+    {
+      "id": "sub_1772034828134iesxq1",
+      "exam_type": "IGCSE",
+      "name": "Computer Science(9-1)",
+      "created_at": "2026-02-25 15:54:29.333441+00"
+    },
+    {
+      "id": "sub_igcse_phys",
+      "exam_type": "IGCSE",
+      "name": "Physics",
+      "created_at": "2026-02-25 15:21:44.849083+00"
+    },
+    {
+      "id": "sub_17720348101781th9oj",
+      "exam_type": "IGCSE",
+      "name": "Physics(9-1)",
+      "created_at": "2026-02-25 15:54:11.316648+00"
+    },
+    {
+      "id": "sub_1772035713101cffmj4",
+      "exam_type": "SAT",
+      "name": "SAT Math Problem-Solving and Data Analysis",
+      "created_at": "2026-02-25 16:09:14.326932+00"
+    }
+  ]
+}
