@@ -7,6 +7,7 @@ import { useData } from '../contexts/DataContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useCourseLesson } from '../lib/use-course-lesson';
 import LessonReader from '../components/LessonReader';
+import CourseOutline from '../components/CourseOutline';
 import { ProductIcon } from '../components/AppIcons';
 import { coursePrepHref, courseStudyProgress } from '../lib/prep-navigation.mjs';
 import { courseHref, courseLocation, indexCourseLessons, nextIncompleteLesson, resolveCourseLocation } from '../lib/learning-navigation.mjs';
@@ -117,12 +118,7 @@ function CoursesWorkspace() {
             <header className={styles.header}><div><p className={styles.eyebrow}>{enrollment ? 'Your course' : 'Course preview'}</p><h1>{course.title}</h1>{course.description && <details className={styles.courseAbout}><summary>About this course</summary><p className={styles.muted}>{course.description}</p></details>}</div>{enrollment ? <span className={styles.badge}>{displayedProgress}% complete</span> : <button className="btn btn-primary" disabled={busy || !metadataReady} onClick={()=>act(async()=>{const result=await enrollCourse(course.id);if(!result.success)throw new Error(result.error);})}>{busy ? 'Enrolling…' : 'Enroll in course'}</button>}</header>
             <div className={styles.readerToolbar}><button type="button" className="btn btn-outline btn-sm" aria-expanded={outlineOpen} aria-controls="course-curriculum" onClick={()=>setOutlineOpen(value=>!value)}>{outlineOpen ? 'Hide course outline' : 'Show course outline'}</button>{lecture && <span className={styles.muted}>Lesson {lessons.indexOf(lecture)+1} of {lessons.length}</span>}</div>
             <div className={`${styles.curriculum} ${!outlineOpen ? styles.readingFocus : ''}`}>
-                <section className={`${styles.card} ${styles.lessonOutline}`} hidden={!outlineOpen} id="course-curriculum"><h2>Course outline</h2><p className={styles.muted}>{units.length} units · {lessons.length} lessons</p>
-                    {!units.length && <p className={styles.muted}>{loading ? 'Loading curriculum…' : 'Your teacher has not added lessons yet.'}</p>}
-                    {units.map((unit,index) => <details className={styles.unit} key={unit.id} open={lecture ? lecture.subtopicId === unit.id : index === 0}><summary><span>{unit.title}</span><small>{lessons.filter(row=>row.subtopicId===unit.id&&completed.has(row.id)).length}/{lessons.filter(row=>row.subtopicId===unit.id).length}</small></summary>{lessons.filter(row => row.subtopicId===unit.id).map(row =>
-                        <button className={`${styles.lesson} ${lecture?.id===row.id ? styles.active : ''}`} key={row.id} onClick={()=>selectLesson(row.id)} aria-current={lecture?.id===row.id ? 'step' : undefined}><ProductIcon name={completed.has(row.id) ? 'checkCircle' : 'circle'} size={16}/><span>{row.title}</span></button>)}
-                    </details>)}
-                </section>
+                <CourseOutline key={user.id + ':' + courseId} units={units} lessons={lessons} completed={completed} lessonId={lecture?.id} onSelect={selectLesson} language={language} loading={loading} hidden={!outlineOpen}/>
                 <section className={`${styles.card} ${styles.lessonReader}`}>
                     {lecture ? <><div className={styles.lessonTitle}><p className={styles.eyebrow}>{units.find(unit=>unit.id===lecture.subtopicId)?.title}</p><h2 ref={readerHeading} tabIndex={-1}>{lecture.title}</h2></div>
                         {lecture.videoUrl && videoSource(lecture.videoUrl) && <iframe className={styles.video} src={videoSource(lecture.videoUrl)} title={lecture.title} loading="lazy" allow="fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>}

@@ -162,6 +162,7 @@ function courseHarness(initialFocus) {
         if (name.endsWith('/WorkspaceFocusSelect')) return { __esModule: true, default: 'focus-select' };
         if (name.endsWith('/use-course-lesson')) return { useCourseLesson: () => ({}) };
         if (name.endsWith('/LessonReader')) return { __esModule: true, default: 'reader' };
+        if (name.endsWith('/CourseOutline')) return { __esModule: true, default: 'course-outline' };
         if (name.endsWith('/AppIcons')) return { ProductIcon: 'icon' };
         if (name.endsWith('/prep-navigation.mjs')) return { coursePrepHref: () => null, courseStudyProgress: () => 0 };
         if (name.endsWith('/learning-navigation.mjs')) return learningNavigation;
@@ -216,6 +217,7 @@ function courseDeepLinkHarness(savedFocus, query = 'course=reading&lesson=readin
         if(name.endsWith('/WorkspaceFocusSelect'))return {__esModule:true,default:'focus-select'};
         if(name.endsWith('/use-course-lesson'))return {useCourseLesson:()=>({content:'Original lesson content',loading:false})};
         if(name.endsWith('/LessonReader'))return {__esModule:true,default:'reader'};
+        if(name.endsWith('/CourseOutline'))return {__esModule:true,default:'course-outline'};
         if(name.endsWith('/AppIcons'))return {ProductIcon:'icon'};
         if(name.endsWith('/prep-navigation.mjs'))return {coursePrepHref:()=>null,courseStudyProgress:()=>0};
         if(name.endsWith('/learning-navigation.mjs'))return learningNavigation;

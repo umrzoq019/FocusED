@@ -1,0 +1,9 @@
+# Course outline navigation · 28 October 2026
+
+The course reader had an unbounded outline above the teaching material at widths below 1050px. Opening a long course outline could move the actual lesson many screens below its navigation. On desktop, resuming a later chapter selected the correct lesson but did not reveal its button within the independently scrolling outline. Long unbroken administrator labels could also widen flex content.
+
+The course outline is now a separate accessible component with a fixed header and a scrollable lesson list. At narrow widths it occupies at most 55% of the viewport or 440px. Selection reveals its own outline button without scrolling the document. Unit expansion is tracked independently of progress and lesson fetch renders; selecting a different chapter opens that chapter. Titles wrap, each row has a minimum 44px target, and the outline is keyboard-scrollable. Courses with more than eight lessons can search unit and lesson titles locally. Search preserves authored ordering and shows completion against the complete unit, rather than its filtered subset. Labels support all five interface languages.
+
+The preparation-material sidebar also has a viewport height limit and independent scrolling. This avoids a sticky navigation taller than the screen. Course grouping is computed once per outline metadata change, replacing three repeated full lesson-array scans per displayed unit. No lesson body, course enrollment, cloud row, or administrator edit is changed.
+
+Focused checks pass: course outline 6/6, focus/navigation 11/11, study workspace 7/7 and learning navigation 13/13. They cover chapter expansion, lesson selection, search, progress counts, local scrolling and language/loading behavior. Responsive height and text-wrap rules are checked from source. These do not establish browser visual or native production correctness; the integrated release still needs its build and live verification.
