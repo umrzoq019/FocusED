@@ -235,7 +235,7 @@ export default function ClassroomPage() {
                         <div className="glass-card-static" style={{ padding: 'var(--space-lg)' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-lg)' }}>
                                 <h3><ProductIcon name="message" size={20} /> Community</h3>
-                                <Link href="/university/community" className="btn btn-primary btn-sm">Open class community</Link>
+                                <Link href="/community/archive" className="btn btn-primary btn-sm">Open class community</Link>
                             </div>
                             <p style={{ color: 'var(--text-secondary)' }}>
                                 To discuss with your class, please visit the Community Hub and select your class group on the left.

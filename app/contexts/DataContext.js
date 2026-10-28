@@ -163,7 +163,7 @@ export function DataProvider({ children }) {
         }
         const wantPrep = manage || pathname.startsWith('/exam-prep');
         const wantCourses = manage || pathname.startsWith('/courses');
-        const wantCommunity = manage || ['/university', '/messages', '/classes', '/classroom'].some(route => pathname.startsWith(route));
+        const wantCommunity = manage || ['/messages', '/classes', '/classroom', '/community/archive'].some(route => pathname.startsWith(route));
         const wantHistory = manage || ['/dashboard', '/metrics', '/study-room', '/study-archive', '/mistake-log', '/exam-creator', '/study-plans', '/profile'].some(route => pathname.startsWith(route));
         const tasks = [
             read('courses').then(rows => assign(setCourses, rows, row => ({ ...camel(row), title: row.name || row.title || 'Untitled course' }))),
@@ -288,7 +288,7 @@ export function DataProvider({ children }) {
             }, 600);
         };
         const shared = ['system_settings', 'role_permissions', 'courses', 'course_subtopics', 'course_lectures', 'prep_subjects', 'prep_units', 'prep_materials', 'prep_questions', 'prep_flashcards', 'course_prep_subjects', 'classes', 'class_students', 'class_teachers', 'summatives', 'student_papers', 'parent_student_links'];
-        if (user.role === 'admin' || ['/messages', '/university', '/classroom', '/classes'].some(route => pathname.startsWith(route))) shared.push('messages', 'uni_posts', 'post_comments', 'community_groups', 'community_group_members');
+        if (user.role === 'admin' || ['/messages', '/classroom', '/classes', '/community/archive'].some(route => pathname.startsWith(route))) shared.push('messages', 'uni_posts', 'post_comments', 'community_groups', 'community_group_members');
         let channel = supabase.channel('focused-data-' + user.id);
         shared.forEach(table => { channel = channel.on('postgres_changes', { event: '*', schema: 'public', table }, () => refresh(table)); });
         ['user_courses', 'user_credits', 'uni_journeys'].forEach(table => { channel = channel.on('postgres_changes', { event: '*', schema: 'public', table, filter: 'user_id=eq.' + user.id }, () => refresh(table)); });

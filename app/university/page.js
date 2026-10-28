@@ -19,7 +19,7 @@ export default function UniversityPage() {
  const [tab, setTab] = useState('discover');
  const applicant = useApplicantWorkspace(user);
  const router = useRouter();
- useEffect(() => { const params = new URLSearchParams(window.location.search); if (params.has('join') || window.location.hash.startsWith('#post-')) router.replace(`/university/community${window.location.search}${window.location.hash}`); }, [router]);
+ useEffect(() => { const params = new URLSearchParams(window.location.search); if (params.has('join') || window.location.hash.startsWith('#post-')) router.replace(`/community/archive${window.location.search}${window.location.hash}`); }, [router]);
  useEffect(() => {
   const requested = new URLSearchParams(window.location.search).get('tab');
   setTab(['discover', 'roadmap', 'workspace', 'journey'].includes(requested) ? requested : 'discover');
@@ -35,6 +35,6 @@ export default function UniversityPage() {
    {applicant.notice && <div className={styles.notice} role="status">{applicant.notice}</div>}
    <div className={styles.content}>{tab === 'discover' ? <UniversityCatalog applicant={applicant}/> : tab === 'roadmap' ? <AdmissionsRoadmap applicant={applicant}/> : tab === 'workspace' ? <ApplicantWorkspace applicant={applicant}/> : <><div className={styles.sectionHeading}><div><h2>Your saved journey</h2><p>Your earlier targets, test records and AI planning remain available here. Use Application workspace for the detailed private dossier and new admission checklist.</p></div></div><UniversityJourney/></>}</div>
   </>}
-  <div className={styles.communityLink}><span>Discuss your preparation with other learners.</span><Link href="/community">Open community →</Link><Link href="/university/community">Previous discussions →</Link></div>
+  <div className={styles.communityLink}><span>Discuss your preparation with other learners.</span><Link href="/community">Open community →</Link></div>
  </div>;
 }
