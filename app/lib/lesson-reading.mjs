@@ -17,7 +17,7 @@ const proseWarning = /^(Common errors|Common mistakes)(?=\s+(?:include|are)\b)/i
 function kindOf(text) {
     if (/^Worked solution$/.test(text)) return 'answer';
     if (/^worked example/i.test(text)) return 'example';
-    if (/self-check|checkpoint|check your understanding/i.test(text)) return 'check';
+    if (/self-check|checkpoint|check your understanding/i.test(text) || /^Independent practice with worked answers$/i.test(text)) return 'check';
     if (/common (?:errors|mistakes)/i.test(text)) return 'warning';
     if (/^(?:answers?|solution)/i.test(text)) return 'answer';
     if (/^learning outcomes/i.test(text)) return 'outcomes';
@@ -155,8 +155,12 @@ export function parseLessonContent(content) {
         else if (prefix) push('callout', start, index, { label: prefix[1], text: text.slice(prefix[0].length).trimStart(), kind: kindOf(prefix[1]) });
         else push('paragraph', start, index, { text });
     }
-    const outline = [];
+    const outline = []; let checking = false;
     blocks.forEach((block, blockIndex) => {
+        if (block.type === 'heading') checking = block.kind === 'check';
+        const previous = blocks[blockIndex - 1];
+        if (checking && block.type === 'callout' && block.kind === 'answer'
+            && previous?.type === 'list' && previous.ordered && previous.items.length === 1) block.practiceAnswer = true;
         if (block.type === 'heading' || block.type === 'callout' && block.kind !== 'answer') {
             const label = block.type === 'heading' ? block.text : block.label;
             const anchor = 'section-' + (outline.length + 1);

@@ -11,6 +11,29 @@ import { renderStudyMath, splitStudyMath } from '../app/lib/study-math.mjs';
 import { buildDepthTables } from './lib/focused-practice-import.mjs';
 const { lessonInlineSegments, lessonSelfChecks, lessonWorkedExamples, lessonRecallCards, lessonGuidedSections, parseLessonContent } = lessonReading;
 
+test('Authored numbered practice is available for recall, with its answers concealed in the reading view', () => {
+    const further = CAMBRIDGE_SUBJECTS.find(subject => subject.key === 'cambridge-9231-further-mathematics');
+    assert.equal(further.units.length, 24);
+    for (const unit of further.units) {
+        const document = parseLessonContent(unit.lessons[0].body);
+        const cards = lessonRecallCards(document);
+        assert.equal(cards.length, 4, unit.key);
+        assert.equal(document.blocks.filter(block => block.practiceAnswer).length, 4, unit.key);
+        assert.ok(cards.every(card => card.question && card.answer));
+    }
+    for (const subject of CAMBRIDGE_SUBJECTS.filter(row => /9709|0580|9618/.test(row.name))) {
+        for (const lesson of subject.units.flatMap(unit => unit.lessons)) {
+            const document = parseLessonContent(lesson.body);
+            const matching = document.blocks.filter(block => block.practiceAnswer);
+            assert.ok(matching.length > 0, subject.key + '/' + lesson.key);
+            assert.ok(matching.every(block => block.kind === 'answer' && block.text));
+        }
+    }
+    const unrelated = parseLessonContent('## Worked example\n1. First step\n\nAnswer: This explanation belongs to the worked example.');
+    assert.equal(unrelated.blocks.find(block => block.kind === 'answer').practiceAnswer, undefined);
+    assert.equal(lessonRecallCards(unrelated).length, 0);
+});
+
 test('Guided reading keeps every original block in order, including large and headingless material', () => {
     const activity=JSON.stringify({type:'mcq',question:'Which?',options:['A','B'],correctIndex:0,explanation:'A is correct.'});
     const long='A'.repeat(2300);
@@ -177,6 +200,11 @@ test('The actual React reader escapes untrusted content and keeps answers availa
     assert.ok(html.includes('aria-label="Reader safety"'));
     assert.ok(html.includes('aria-pressed="false"'));
     assert.ok(html.includes('In this lesson'));
+    const practiceHtml = renderToStaticMarkup(React.createElement(module.exports.default, {
+        content: '## Independent practice with worked answers\n1. What is 2 + 3?\n\nAnswer: 5.\n\n## Worked example\n1. First step\n\nAnswer: This is teaching.', title: 'Practice fixture',
+    }));
+    assert.match(practiceHtml, /<details class="answerReveal"><summary>Show answer<\/summary><p class="paragraph">5\.<\/p><\/details>/);
+    assert.match(practiceHtml, /This is teaching\./);
     for (const [language, copy] of Object.entries(module.exports.LESSON_READER_COPY)) {
         assert.deepEqual(Object.keys(copy).sort(),Object.keys(module.exports.LESSON_READER_COPY.en).sort(),language);
         assert.ok(Object.values(copy).every(value=>typeof value==='string'&&value.trim()),language);
