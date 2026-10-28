@@ -1,5 +1,5 @@
 'use client';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../contexts/AuthContext';
@@ -9,7 +9,7 @@ import { useCourseLesson } from '../lib/use-course-lesson';
 import LessonReader from '../components/LessonReader';
 import { ProductIcon } from '../components/AppIcons';
 import { coursePrepHref, courseStudyProgress } from '../lib/prep-navigation.mjs';
-import { courseHref, courseLocation, nextIncompleteLesson, orderedCourseLessons, resolveCourseLocation } from '../lib/learning-navigation.mjs';
+import { courseHref, courseLocation, indexCourseLessons, nextIncompleteLesson, resolveCourseLocation } from '../lib/learning-navigation.mjs';
 import { courseWorkspaceFocus, focusCourses, focusHasCourses } from '../lib/workspace-focus.mjs';
 import { useWorkspaceFocus } from '../lib/use-workspace-focus';
 import WorkspaceFocusSelect from '../components/WorkspaceFocusSelect';
@@ -35,6 +35,7 @@ function CoursesWorkspace() {
     const queryString = searchParams.toString();
     const { user } = useAuth();
     const { courses, prepSubjects, coursePrepSubjects, courseSubtopics, courseLectures, userCourses, enrollCourse, dropCourse, updateCourseProgress, loading, dataReady, dataErrors, refreshAll } = useData();
+    const outlines = useMemo(() => indexCourseLessons(courseSubtopics, courseLectures), [courseSubtopics, courseLectures]);
     const { focus, ready: focusReady, selectFocus } = useWorkspaceFocus(user?.id);
     const scopedCourses = focusReady ? focusCourses(focus.id, courses, prepSubjects || [], coursePrepSubjects || []) : [];
     const [tab,setTab] = useState('enrolled'), [search,setSearch] = useState('');
@@ -75,7 +76,7 @@ function CoursesWorkspace() {
     const enrolled = new Set(enrollments.map(row => row.courseId));
     const course = scopedCourses.find(row => row.id === courseId);
     const enrollment = enrollments.find(row => row.courseId === courseId);
-    const { units, lessons } = orderedCourseLessons(courseId, courseSubtopics, courseLectures);
+    const { units, lessons } = outlines.get(courseId) || { units: [], lessons: [] };
     const lecture = lessons.find(row => row.id === lectureId);
     const completed = new Set(enrollment?.completedLectures || []);
     const displayedProgress = courseStudyProgress(enrollment, lessons);
@@ -92,7 +93,7 @@ function CoursesWorkspace() {
     };
     const remember = (id, selectedLesson) => window.history.replaceState(null, '', id ? courseHref(id, selectedLesson) : '/courses');
     const openCourse = id => {
-        const selected = id ? nextIncompleteLesson(orderedCourseLessons(id, courseSubtopics, courseLectures).lessons, enrollments.find(row => row.courseId === id)?.completedLectures)?.id || null : null;
+        const selected = id ? nextIncompleteLesson(outlines.get(id)?.lessons || [], enrollments.find(row => row.courseId === id)?.completedLectures)?.id || null : null;
         setCourseId(id); setLectureId(selected); setMessage(null); remember(id, selected);
     };
     const selectLesson = id => {
@@ -141,7 +142,7 @@ function CoursesWorkspace() {
             <header className={styles.header}><div><p className={styles.eyebrow}>{focus.label}</p><h1>{focus.id === 'all' ? 'Course center' : focus.label + ' courses'}</h1><p className={styles.muted}>{focusHasCourses(focus.id) ? 'Choose a subject, follow its lessons, and see your progress grow.' : 'This workspace has its own tools. Choose a qualification above to see its courses.'}</p>{!focusHasCourses(focus.id) && <Link className="btn btn-primary" href={focus.href}>Open {focus.label}</Link>}</div><span className={styles.badge}>{enrollments.length} courses enrolled</span></header>
             <div className={styles.toolbar}><div className="tabs"><button className={`tab ${tab==='enrolled'?'active':''}`} onClick={()=>{setTab('enrolled');window.history.replaceState(null,'','/courses');}}>My courses ({enrollments.length})</button><button className={`tab ${tab==='catalog'?'active':''}`} onClick={()=>{setTab('catalog');window.history.replaceState(null,'','/courses?tab=catalog');}}>Browse catalog</button></div><input className={styles.search} type="search" aria-label="Search courses" placeholder="Search courses…" value={search} onChange={event=>setSearch(event.target.value)}/></div>
             {!focusReady || loading && !courses.length ? <p className={styles.muted} role="status">Loading courses…</p> : !visible.length ? <div className={styles.empty}><h2>{search ? 'No matching courses' : !focusHasCourses(focus.id) ? 'Choose a qualification to study' : tab==='enrolled' ? 'Choose your first course' : 'You are up to date'}</h2><p>{search ? 'Try another subject or course name.' : tab==='enrolled' ? 'Browse the catalog and enroll to follow a complete curriculum.' : 'New courses will appear here when your teachers add them.'}</p>{tab==='enrolled' && focusHasCourses(focus.id) && <button className="btn btn-primary" onClick={()=>setTab('catalog')}>Explore courses</button>}</div> : <div className={styles.grid}>
-                {visible.map(row => { const item=enrollments.find(item=>item.courseId===row.id), outline=orderedCourseLessons(row.id,courseSubtopics,courseLectures); return <article className={`${styles.card} ${styles.courseCard}`} key={row.id}><div className={styles.courseCardTop}><span className={styles.courseSymbol}><ProductIcon name={/math|calculus|statistics|physics/i.test(row.title)?'calculator':/listening|speaking/i.test(row.title)?'headphones':/writing/i.test(row.title)?'edit':'book'} size={26}/></span><span className={styles.badge}>{item?'Your course':toolsCopy.available}</span></div><h2>{row.title}</h2><p className={`${styles.muted} ${styles.courseDescription}`}>{row.description || 'Explore the lessons in this course.'}</p><p className={styles.courseScope}><ProductIcon name="list" size={15}/>{outline.units.length} units<span>·</span>{outline.lessons.length} lessons</p>
+                {visible.map(row => { const item=enrollments.find(item=>item.courseId===row.id), outline=outlines.get(row.id) || {units:[],lessons:[]}; return <article className={`${styles.card} ${styles.courseCard}`} key={row.id}><div className={styles.courseCardTop}><span className={styles.courseSymbol}><ProductIcon name={/math|calculus|statistics|physics/i.test(row.title)?'calculator':/listening|speaking/i.test(row.title)?'headphones':/writing/i.test(row.title)?'edit':'book'} size={26}/></span><span className={styles.badge}>{item?'Your course':toolsCopy.available}</span></div><h2>{row.title}</h2><p className={`${styles.muted} ${styles.courseDescription}`}>{row.description || 'Explore the lessons in this course.'}</p><p className={styles.courseScope}><ProductIcon name="list" size={15}/>{outline.units.length} units<span>·</span>{outline.lessons.length} lessons</p>
                     {item && <><div className={styles.progress}><span style={{width:courseStudyProgress(item,outline.lessons)+'%'}}/></div><small className={styles.muted}>{courseStudyProgress(item,outline.lessons)}% complete</small></>}
                     <div className={`${styles.row} ${styles.courseCardActions}`} style={{marginTop:'auto'}}>{item ? <><button className="btn btn-primary" disabled={!metadataReady} onClick={()=>openCourse(row.id)}>Continue learning <ProductIcon name="arrowRight" size={17}/></button><button className="btn btn-ghost" disabled={busy || !metadataReady} onClick={()=>{if(window.confirm('Leave this course? Your saved course progress will be removed.'))act(async live=>{const result=await dropCourse(row.id);if(live()&&!result?.stale)setMessage({text:'You left the course.'});});}}>Leave</button></> : <><button className="btn btn-outline" disabled={!metadataReady} onClick={()=>openCourse(row.id)}>{toolsCopy.preview}</button><button className="btn btn-primary" disabled={busy || !metadataReady} onClick={()=>act(async live=>{const result=await enrollCourse(row.id);if(!result.success)throw new Error(result.error);if(live()&&!result.stale){setTab('enrolled');openCourse(row.id);}})}>{busy?'Enrolling…':'Enroll in course'}</button></>}</div>
                 </article>; })}

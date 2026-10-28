@@ -147,7 +147,7 @@ test('Administrator learner view still requires enrollment and active qualificat
 const courseCompiled = await swc.transform(readFileSync('app/courses/page.js', 'utf8'), { filename: 'courses-page.js', jsc: { parser: { syntax: 'ecmascript', jsx: true }, transform: { react: { runtime: 'automatic' } } }, module: { type: 'commonjs' } });
 function courseHarness(initialFocus) {
     const state = [], module = { exports: {} }; let cursor = 0, focusId = initialFocus;
-    const react = { Suspense: 'suspense', useState(initial) { const index = cursor++; if (!(index in state)) state[index] = initial; return [state[index], next => { state[index] = typeof next === 'function' ? next(state[index]) : next; }]; }, useEffect() {}, useRef: value => ({ current: value }) };
+    const react = { Suspense: 'suspense', useState(initial) { const index = cursor++; if (!(index in state)) state[index] = initial; return [state[index], next => { state[index] = typeof next === 'function' ? next(state[index]) : next; }]; }, useMemo: fn => fn(), useEffect() {}, useRef: value => ({ current: value }) };
     const data = { courses, prepSubjects: [{ id: 'ap-maths', examType: 'AP' }, { id: 'ielts-reading', examType: 'IELTS' }], coursePrepSubjects: links, courseSubtopics: [], courseLectures: [], userCourses: [{ userId: actor.id, courseId: 'maths' }], dataReady: true, dataErrors: [], loading: false };
     vm.runInNewContext(courseCompiled.code, { module, exports: module.exports, window: { history: { replaceState() {} } }, URL, console, require: name => {
         if (name === 'react') return react;
@@ -164,7 +164,7 @@ function courseHarness(initialFocus) {
         if (name.endsWith('/LessonReader')) return { __esModule: true, default: 'reader' };
         if (name.endsWith('/AppIcons')) return { ProductIcon: 'icon' };
         if (name.endsWith('/prep-navigation.mjs')) return { coursePrepHref: () => null, courseStudyProgress: () => 0 };
-        if (name.endsWith('/learning-navigation.mjs')) return { orderedCourseLessons: () => ({ units: [], lessons: [] }), nextIncompleteLesson: () => null };
+        if (name.endsWith('/learning-navigation.mjs')) return learningNavigation;
         if (name.endsWith('.module.css')) return new Proxy({}, { get: (_, key) => String(key) });
         throw new Error(name);
     } });
@@ -197,6 +197,7 @@ function courseDeepLinkHarness(savedFocus, query = 'course=reading&lesson=readin
         Suspense: 'suspense',
         useState(initial) { const index=cursor++; hooks[index] ??= { value: initial }; return [hooks[index].value, next => { const result=typeof next==='function'?next(hooks[index].value):next; if (!Object.is(result,hooks[index].value)) { hooks[index].value=result; dirty=true; } }]; },
         useRef(value) { const index=cursor++; return hooks[index] ??= { current: value }; },
+        useMemo(fn,deps) { const index=cursor++; if (!hooks[index] || !same(hooks[index].deps,deps)) hooks[index]={deps,value:fn()}; return hooks[index].value; },
         useEffect(fn,deps) { const index=cursor++; if (!hooks[index] || !same(hooks[index].deps,deps)) { const previous=hooks[index]; hooks[index]={deps}; effects.push(()=>{previous?.cleanup?.();hooks[index].cleanup=fn();}); } },
     };
     const selectFocus=id=>{focusId=id;selections.push(id);dirty=true;};
