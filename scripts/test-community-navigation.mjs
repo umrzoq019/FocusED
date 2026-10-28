@@ -28,3 +28,28 @@ test('Earlier discussions require a signed-in workspace', () => {
   assert.equal(requiresWorkspaceAuth('/community/archive'), true);
   assert.equal(requiresWorkspaceAuth('/community'), false);
 });
+
+const featureSource = readFileSync('app/lib/features.js', 'utf8');
+const compiledFeatures = await swc.transform(featureSource, { filename: 'features.js', jsc: { parser: { syntax: 'ecmascript' } }, module: { type: 'commonjs' } });
+const featureModule = { exports: {} };
+vm.runInNewContext(compiledFeatures.code, { module: featureModule, exports: featureModule.exports });
+const { canAccess } = featureModule.exports;
+test('Earlier discussion routes retain their previous university access policy', () => {
+  const member = { id: 'u', role: 'student' };
+  for (const universityEnabled of [true, false]) for (const communityEnabled of [true, false]) {
+    const permissions = [
+      { role:'student', feature_key:'access_university_hub', enabled: universityEnabled },
+      { role:'student', feature_key:'access_community', enabled: communityEnabled },
+    ];
+    assert.equal(canAccess(member, permissions, '/university/community'), universityEnabled);
+    assert.equal(canAccess(member, permissions, '/community/archive'), universityEnabled);
+    assert.equal(canAccess(member, permissions, '/community'), communityEnabled);
+  }
+});
+test('Only existing classroom groups can start legacy discussions', async () => {
+  const { canStartLegacyDiscussion } = await import('../app/lib/legacy-community.mjs');
+  assert.equal(canStartLegacyDiscussion(null), false);
+  assert.equal(canStartLegacyDiscussion(''), false);
+  assert.equal(canStartLegacyDiscussion('   '), false);
+  assert.equal(canStartLegacyDiscussion('classroom-123'), true);
+});

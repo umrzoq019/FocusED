@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useToast } from '../../components/Toast';
 import AttachmentList from '../../components/AttachmentList';
 import { communityRequest } from '../../lib/community-client';
+import { canStartLegacyDiscussion } from '../../lib/legacy-community.mjs';
 
 const EDU_LEVELS = ['All', 'IGCSE', 'SAT', 'IELTS', 'A-levels', 'High School', 'Gap Year', 'Bachelor', 'Masters'];
 const POST_TYPES = ['all', 'application', 'essay', 'resource', 'discussion'];
@@ -112,6 +113,7 @@ export default function UniversityPage() {
         finally { working.current = false; setIsUploading(false); }
     };
     const handleCreatePost = () => run(async () => {
+        if (!editingPost && !canStartLegacyDiscussion(activeGroupId)) throw new Error('Start a new public conversation in the community.');
         if (!postForm.title.trim() || (!postForm.content.trim() && !postAttachment && !editingPost?.attachments?.length)) throw new Error('Add a title and post content or attachment.');
         let uploaded = uploadedAttachment;
         if (postAttachment && !uploaded) { uploaded = await uploadFile('attachments', 'community', postAttachment); if (!uploaded?.path) throw new Error('The upload failed. Try again.'); setUploadedAttachment(uploaded); }
@@ -302,7 +304,7 @@ export default function UniversityPage() {
                         <h1 style={{ marginBottom: 'var(--space-md)' }}>
                             <ProductIcon name="users" size={28} /> {activeGroupId
                                 ? communityGroups.find(g => g.id === activeGroupId)?.name
-                                : 'Community'}
+                                : 'Earlier discussions'}
                             <span className="text-gradient"> Hub</span>
                         </h1>
 
@@ -350,7 +352,7 @@ export default function UniversityPage() {
                             <p style={{ color: 'var(--text-secondary)' }}>
                                 {activeGroupId
                                     ? communityGroups.find(g => g.id === activeGroupId)?.description
-                                    : 'The open space for all FocusED users to connect, share resources, and help each other.'}
+                                    : 'These earlier posts remain available. Start new public conversations in the FocusED community.'}
                             </p>
                         ) : viewMode === 'explorer' ? (
                             <p style={{ color: 'var(--text-secondary)' }}>Explore top global universities, rankings, and scholarship opportunities.</p>
@@ -361,10 +363,10 @@ export default function UniversityPage() {
 
                     {viewMode === 'feed' ? (
                         <>
-                            {/* Create Post Button */}
-                            <button className="btn btn-primary animate-fadeInUp delay-1" disabled={isUploading} onClick={() => { if (editingPost) { setPostForm({ type: 'application', title: '', content: '', university: '', status: 'applied', eduLevel: 'Bachelor', groupId: null }); setPostAttachment(null); setUploadedAttachment(null); setEditingPost(null); } setActionError(''); setShowCreatePost(true); }} style={{ marginBottom: 'var(--space-lg)' }}>
+                            {/* Existing classroom groups can continue their discussions. */}
+                            {canStartLegacyDiscussion(activeGroupId) ? <button className="btn btn-primary animate-fadeInUp delay-1" disabled={isUploading} onClick={() => { if (editingPost) { setPostForm({ type: 'application', title: '', content: '', university: '', status: 'applied', eduLevel: 'Bachelor', groupId: null }); setPostAttachment(null); setUploadedAttachment(null); setEditingPost(null); } setActionError(''); setShowCreatePost(true); }} style={{ marginBottom: 'var(--space-lg)' }}>
                                 + Create Post
-                            </button>
+                            </button> : <Link href="/community" className="btn btn-primary" style={{ marginBottom: 'var(--space-lg)' }}>Open community</Link>}
 
                             {/* Filters */}
                             <div className="animate-fadeInUp delay-2" style={{ marginBottom: 'var(--space-lg)' }}>
