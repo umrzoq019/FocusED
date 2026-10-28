@@ -1,0 +1,11 @@
+# Focused AI endpoint review — 28 October 2026
+
+Reviewed the tutor, exam creator, paper checker, shared AI transport, configured-setting lookup and the existing test boundaries. No provider generation requests or production record changes were made.
+
+The concrete fix is in `generateTutorText`: previously, its provider timeout started only after an unbounded AI-settings read. A slow settings lookup could consume the tutor's 60-second function lifetime, then attempt another 50 seconds of provider work. The transport now creates one abort signal before reading settings, passes it to the settings query and the Google/OpenAI request, and refuses to start a provider call if that signal has expired. Provider retries retain the same signal. Timeout errors are mapped to fixed public text instead of exposing upstream details. Preloaded settings still skip the extra lookup; assessment schemas and grading rules are unchanged.
+
+Nine offline schema/transport tests and three existing error-sanitization tests passed. New checks prove signal identity across settings and both configured provider transports, no provider call after an expired settings read, sanitized timeout responses on rejected reads and provider failures, and no redundant settings read when already supplied. These tests do not establish a provider's actual availability or latency.
+
+Existing protections verified in source include authenticated feature checks and rate limits before generation; selected-course loading through the caller's Supabase client; explicit treatment of lesson/document text as untrusted reference data; teacher-reviewed grading with rubric/evidence validation; verified classroom membership and server-loaded stored rubric/submission; limits on question counts, per-answer text and attachments; and success-only assessment completion.
+
+Separate follow-ups remain: request JSON is parsed before the application validates its contents, request cancellation is not yet propagated from the browser through every generation path, and the tutor's request validator should explicitly handle null/non-object message entries and strip unneeded message properties. These were left outside this small release patch rather than presenting them as resolved.

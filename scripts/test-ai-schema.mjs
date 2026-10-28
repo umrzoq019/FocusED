@@ -124,3 +124,50 @@ test('exam settings lookup consumes the same bounded budget and only invalid mod
     now=0;lookupTime=12_000;providerError=Object.assign(new Error('private'),{outputInvalid:true});
     await assert.rejects(module.exports.generateExamJSON({timeoutMs:45_000,deadline:110_000}),error=>error instanceof validation.ExamValidationError&&error.status===502&&!error.message.includes('private'));
 });
+
+function timeoutHarness(provider, behavior = {}) {
+    const module = { exports: {} }, controller = new AbortController();
+    const state = { settings: [], providers: [], deadlines: [] };
+    const settings = { provider, apiKey: 'offline-test-only', model: 'configured-model' };
+    class AuthError extends Error { constructor(message, status) { super(message); this.status = status; } }
+    class OpenAI { constructor() { this.chat = { completions: { create: async (_body, options) => { state.providers.push(options.signal); if (behavior.provider) return behavior.provider(controller); return { choices: [{ message: { content: '{}' } }] }; } } }; } }
+    vm.runInNewContext(code, { module, exports: module.exports, Buffer,
+        AbortSignal: { timeout: milliseconds => { state.deadlines.push(milliseconds); return controller.signal; } },
+        require(name) {
+            if (name === 'openai') return { __esModule: true, default: OpenAI };
+            if (name.endsWith('/serverAuth')) return { AuthError, getAISettings: async options => { state.settings.push(options.signal); if (behavior.settings) await behavior.settings(controller); return settings; } };
+            if (name.endsWith('/ai-errors.mjs')) return { describeAIError };
+            if (name === '@ai-sdk/google') return { createGoogleGenerativeAI: () => () => ({}) };
+            if (name === 'ai') return { generateText: async options => { state.providers.push(options.abortSignal); if (behavior.provider) return behavior.provider(controller); return { text: '{}' }; } };
+            throw Error('Unexpected transport dependency.');
+        },
+    });
+    return { state, signal: controller.signal, generate: args => module.exports.generateTutorText({ prompt: 'Offline timeout check.', timeoutMs: 45_000, ...args }) };
+}
+
+test('Google and OpenAI settings reads and provider retries receive one shared timeout signal', async () => {
+    for (const provider of ['google', 'openai']) {
+        const h = timeoutHarness(provider);
+        assert.equal(await h.generate(), '{}');
+        assert.deepEqual(h.state.deadlines, [45_000]);
+        assert.equal(h.state.settings[0], h.signal);
+        assert.equal(h.state.providers[0], h.signal);
+    }
+});
+
+test('Expired settings lookups never start a provider request and expose only a fixed timeout error', async () => {
+    const timeout = () => new DOMException('Private upstream request and credential details', 'TimeoutError');
+    for (const rejectLookup of [false, true]) {
+        const h = timeoutHarness('google', { settings: async controller => { controller.abort(timeout()); if (rejectLookup) throw Object.assign(new Error('Private settings lookup'), { status: 503 }); } });
+        await assert.rejects(h.generate(), error => error.status === 504 && /timed out/.test(error.message) && !/Private/.test(error.message));
+        assert.equal(h.state.providers.length, 0);
+    }
+});
+
+test('Provider expiration keeps the original budget and supplied settings avoid an extra lookup', async () => {
+    for (const provider of ['google', 'openai']) {
+        const h = timeoutHarness(provider, { provider: async controller => { controller.abort(new DOMException('Private provider details', 'TimeoutError')); throw new Error('Private provider retry failed'); } });
+        await assert.rejects(h.generate({ settings: { provider, apiKey: 'offline-test-only', model: 'configured-model' } }), error => error.status === 504 && !/Private/.test(error.message));
+        assert.equal(h.state.settings.length, 0); assert.deepEqual(h.state.deadlines, [45_000]); assert.equal(h.state.providers.length, 1);
+    }
+});
