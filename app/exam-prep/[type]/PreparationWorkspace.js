@@ -12,6 +12,7 @@ import { ProductIcon } from '../../components/AppIcons';
 import { officialPaperCatalog } from '../../../content/official-paper-catalog.mjs';
 import { papersForScope, practiceProvenance } from '../../lib/official-papers.mjs';
 import { prepHref, parsePrepLocation, resolvePrepLocation } from '../../lib/prep-navigation.mjs';
+import { groupPreparationSubjects } from '../../lib/prep-catalog.mjs';
 import { studyAssessmentHref } from '../../lib/study-assessment-link.mjs';
 import { lessonResumeKey, restoredLessonId, practiceReviewSummary } from '../../lib/study-session.mjs';
 import styles from './prep.module.css';
@@ -55,6 +56,14 @@ const COPY = {
         cardsSignInHint: '登录后可使用学习卡片。无需账户也能阅读资料和练习题目。', cardsSignInAction: '登录使用学习卡片',
         prep: '考试准备', backPrep: '全部考试准备', chooseSubject: '选择科目', subjectIntro: '按顺序学习各单元，再进行练习。', noSubjects: '暂无科目。', units: '单元', chooseUnit: '选择单元', backSubjects: '全部科目', noUnits: '暂无单元。', unit: '单元', study: '学习', practice: '练习', cards: '学习卡片', resources: '学习资料', open: '打开资料', read: '阅读资料', emptyMaterial: '此资料暂无内容。', noMaterials: '暂无学习资料。', loading: '正在加载资料…', loadingUnit: '正在加载课程和练习…', errorTitle: '无法打开此单元', retry: '重试', notFound: '未找到考试类型', subject: '科目', backUnits: '全部单元', unitOverview: '单元概览', practiceIntro: '每次完成一道题。写下答案，与解析比较，再标记需要复习的题。', startPractice: '开始练习', resumePractice: '打开练习', questionCount: '道题', cardCount: '张卡片', resourceCount: '份资料', noQuestions: '暂无练习题。', noCards: '暂无卡片。', question: '题目', of: '/', selfCheck: '自查练习', yourAnswer: '我的答案和解题过程', answerHint: '查看解析前，写下答案、思路或笔记。', placeholder: '在这里开始作答…', compare: '与解析比较', reveal: '直接查看解析', solution: '答案与解析', compareHint: '逐步比较你的解题过程，然后选择下方的自查状态。', missingSolution: '此题暂无解析。', understood: '我理解了', revisit: '稍后复习此题', previous: '上一题', next: '下一题', reviewed: '已自查', answered: '已作答', navigator: '本单元题目', unanswered: '未开始', draft: '已写答案', viewed: '已查看解析', confident: '已理解', flagged: '需要复习', localSaved: '答案和自查状态会保存在此浏览器中，按你的账户区分。', memoryOnly: '答案仅保留在本次会话中，浏览器存储不可用。', guestDraft: '答案仅保留在本次会话中。登录后可在此浏览器中保存。', reviewedAll: '你已自查这组题目', reviewedAllHint: '随时可以修改答案或再次查看解析。', revisitAction: '复习标记的题目', continueStudy: '返回学习资料', noScore: '进度记录的是你的自查状态，并非考试分数。', flip: '翻转卡片', front: '题面', back: '答案', flipHint: '选择卡片即可查看答案。', previousCard: '上一张卡片', nextCard: '下一张卡片', unavailable: '此内容不可用。', englishContent: '课程与练习内容为英文。',
     },
+};
+
+const OUTLINE_COPY = {
+    en: { heading: 'Subjects without listed study materials', note: 'These subjects have unit outlines but no study materials listed yet. Practice questions or other resources may still be available.', noLessons: 'No study materials are listed for this subject yet. Practice questions or other resources may still be available.' },
+    uz: { heading: 'O‘quv materiali kiritilmagan fanlar', note: 'Bu fanlarda bo‘limlar ro‘yxati bor, ammo o‘quv materiallari hali kiritilmagan. Mashq savollari yoki boshqa manbalar mavjud bo‘lishi mumkin.', noLessons: 'Bu fan uchun o‘quv materiallari hali kiritilmagan. Mashq savollari yoki boshqa manbalar mavjud bo‘lishi mumkin.' },
+    ru: { heading: 'Предметы без учебных материалов', note: 'Для этих предметов есть список разделов, но учебные материалы ещё не добавлены. Вопросы или другие ресурсы могут быть доступны.', noLessons: 'Учебные материалы для этого предмета ещё не добавлены. Вопросы или другие ресурсы могут быть доступны.' },
+    ko: { heading: '학습 자료가 아직 없는 과목', note: '단원 목록은 있지만 학습 자료는 아직 등록되지 않았습니다. 연습 문제나 다른 자료는 있을 수 있습니다.', noLessons: '이 과목의 학습 자료는 아직 등록되지 않았습니다. 연습 문제나 다른 자료는 있을 수 있습니다.' },
+    zh: { heading: '尚未列出学习资料的科目', note: '这些科目已有单元目录，但尚未列出学习资料。可能仍有练习题或其他资源。', noLessons: '此科目尚未列出学习资料，可能仍有练习题或其他资源。' },
 };
 
 const STUDY_COPY = {
@@ -294,7 +303,7 @@ function PracticeQuestions({ questions, unitId, actor, copy, onStudy, active, la
 
 export default function ExamTypePage() {
     const params = useParams();
-    const { prepSubjects, prepUnits, userCourses=[], coursePrepSubjects=[], loading, dataReady, dataErrors=[] } = useData();
+    const { prepSubjects, prepUnits, prepMaterials=[], userCourses=[], coursePrepSubjects=[], loading, dataReady, dataErrors=[] } = useData();
     const { user } = useAuth();
     const { language } = useLanguage();
     const copy = COPY[language] || COPY.en;
@@ -359,7 +368,10 @@ export default function ExamTypePage() {
     useEffect(() => { setListeningOpened(false); }, [selectedUnitId, actor]);
     useEffect(() => { if (viewMode === 'questions' && selectedUnitId === 'focused-international-v1-unit-ielts-academic-listening-listening-evidence') setListeningOpened(true); }, [viewMode, selectedUnitId, actor]);
     const subjects = prepSubjects.filter(subject => subject.examType === examTypeKey);
-    const availableSubjects = subjects.filter(subject => prepUnits.some(unit => unit.subjectId === subject.id));
+    const materialsAvailable = dataReady && !loading && !dataErrors.some(row => row.table === 'prep_materials');
+    const { withMaterials, withoutMaterials } = groupPreparationSubjects(subjects, prepUnits, prepMaterials, materialsAvailable);
+    const availableSubjects = [...withMaterials, ...withoutMaterials];
+    const outlineCopy = OUTLINE_COPY[language] || OUTLINE_COPY.en;
     const units = selectedSubjectId ? prepUnits.filter(unit => unit.subjectId === selectedSubjectId).sort((a, b) => (a.ord || 0) - (b.ord || 0) || a.name.localeCompare(b.name, undefined, { numeric: true })) : [];
     const subject = subjects.find(item => item.id === selectedSubjectId);
     const unit = units.find(item => item.id === selectedUnitId);
@@ -373,6 +385,7 @@ export default function ExamTypePage() {
     // early click can be overwritten by the observer's pending restoration.
     const navigationPending = queryString === null || !navigationReady || navigationReady !== appliedRequest.current || navigationReady.actor !== actor || navigationReady.type !== params.type;
     const catalogLoading = !prepSubjects.length && (loading || !dataReady);
+    const subjectCard = item => <button type="button" key={item.id} disabled={navigationPending} className={styles.subjectCard} onClick={() => {setSelectedSubjectId(item.id);setUnitSearch('');}}><ProductIcon name={examTypeKey==='IELTS'?'headphones':'book'} size={25}/><span className={styles.eyebrow}>{copy.subject}</span><h2>{item.name}</h2><span>{prepUnits.filter(value => value.subjectId === item.id).length} {copy.units.toLowerCase()} <b aria-hidden="true">→</b></span></button>;
     if (!examTypeKey) return <div className={styles.page}><h1>{copy.notFound}</h1><Link href="/exam-prep" className="btn btn-primary">← {copy.backPrep}</Link></div>;
 
     return <div className={`${styles.page} page-enter`}>
@@ -389,9 +402,15 @@ export default function ExamTypePage() {
         {!selectedSubjectId && <div className={styles.subjectGrid}>
             {catalogLoading && <div className={styles.catalogLoading} role="status"><span className="spinner"/><p>{copy.loading}</p></div>}
             {!catalogLoading && !availableSubjects.length && <p className={styles.empty}>{copy.noSubjects}</p>}
-            {availableSubjects.map(item => <button type="button" key={item.id} disabled={navigationPending} className={styles.subjectCard} onClick={() => {setSelectedSubjectId(item.id);setUnitSearch('');}}><ProductIcon name={examTypeKey==='IELTS'?'headphones':'book'} size={25}/><span className={styles.eyebrow}>{copy.subject}</span><h2>{item.name}</h2><span>{prepUnits.filter(value => value.subjectId === item.id).length} {copy.units.toLowerCase()} <b aria-hidden="true">→</b></span></button>)}
+            {withMaterials.map(subjectCard)}
         </div>}
+        {!selectedSubjectId && !catalogLoading && withoutMaterials.length > 0 && <details className={styles.outlineSection}>
+            <summary>{outlineCopy.heading} ({withoutMaterials.length})</summary>
+            <p>{outlineCopy.note}</p>
+            <div className={styles.subjectGrid}>{withoutMaterials.map(subjectCard)}</div>
+        </details>}
         {selectedSubjectId && !selectedUnitId && <section aria-label={copy.chooseUnit}>
+            {withoutMaterials.some(item => item.id === selectedSubjectId) && <p role="status">{outlineCopy.noLessons}</p>}
             <div className={styles.sectionHeading}><h2>{copy.chooseUnit}</h2><button type="button" className={styles.textButton} onClick={() => setSelectedSubjectId(null)}>← {copy.backSubjects}</button></div>
             {units.length>3 && <label className={styles.topicSearch}>{copy.topicSearch}<input type="search" value={unitSearch} onChange={event=>setUnitSearch(event.target.value)} placeholder={copy.topicSearch}/></label>}
             <div className={styles.unitList}>{!units.length && <p className={styles.empty}>{copy.noUnits}</p>}{units.length>0&&!filteredUnits.length&&<p className={styles.empty}>{copy.noTopics}</p>}{filteredUnits.map(item => {

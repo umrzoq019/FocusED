@@ -192,3 +192,7 @@
 .sourceLabel{font-size:.74rem;color:var(--brand-primary);font-weight:650;margin:0 0 14px}.topicSearch{display:grid;gap:8px;font-size:.8rem;color:var(--text-secondary);margin:0 0 20px}.topicSearch input{padding:12px 14px;border:1px solid var(--border-default);border-radius:10px;background:var(--bg-card);color:var(--text-primary);font:inherit;max-width:520px}.papersPreview{margin-top:28px;border-top:1px solid var(--border-default);padding-top:20px}.papersPreview>summary{cursor:pointer;font-size:.9rem;font-weight:650;padding:8px 0}.papersPreview>section{margin-top:22px}.materialText{padding:20px 0;white-space:normal!important}.modeTabs{flex-wrap:wrap}.solutionText{line-height:1.85;white-space:pre-line}
 .examPracticeEntry{padding:22px;margin:0 0 28px;border:1px solid var(--border-light);border-radius:14px;background:var(--bg-card)}
 .examPracticeEntry>div:first-child{max-width:760px}.examPracticeEntry h2{font-size:21px;margin:0 0 8px}.examPracticeEntry p{font-size:14px;line-height:1.65;color:var(--text-secondary);margin:0 0 16px}
+
+.outlineSection { margin-top: 1.5rem; padding: 1rem; border: 1px solid var(--border-color, #cbd5e1); border-radius: 0.75rem; }
+.outlineSection > summary { cursor: pointer; font-weight: 600; }
+.outlineSection > p { line-height: 1.5; }

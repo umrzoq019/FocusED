@@ -108,3 +108,17 @@ test('New workshop lessons lower displayed completion without overwriting saved 
     assert.equal(courseStudyProgress({progress:120}),100);
     assert.equal(courseStudyProgress(null,lessons),0);
 });
+
+
+test('Subject browsing separates outlines without removing them or changing deep links', async () => {
+    const {groupPreparationSubjects} = await import('../app/lib/prep-catalog.mjs');
+    const list = [{id:'ready'}, {id:'outline'}, {id:'empty'}];
+    const topics = [{id:'a',subjectId:'ready'}, {id:'b',subjectId:'outline'}];
+    const before = structuredClone({list,topics});
+    assert.deepEqual(groupPreparationSubjects(list, topics, [{unitId:'a'}]), {withMaterials:[list[0]],withoutMaterials:[list[1]]});
+    assert.deepEqual(groupPreparationSubjects(list, topics, [{unit_id:'b'}]), {withMaterials:[list[1]],withoutMaterials:[list[0]]});
+    assert.deepEqual(groupPreparationSubjects(list, topics, [], false), {withMaterials:[list[0],list[1]],withoutMaterials:[]});
+    assert.deepEqual({list,topics}, before);
+    const location = resolvePrepLocation('ielts',{subjectId:'outline',unitId:'b',view:'practice'}, {subjects:[{id:'outline',examType:'IELTS'}],units:topics});
+    assert.deepEqual(location,{subjectId:'outline',unitId:'b',view:'practice'});
+});
