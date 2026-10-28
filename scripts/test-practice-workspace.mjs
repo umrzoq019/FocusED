@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import * as officialPapers from '../app/lib/official-papers.mjs';
 import * as prepNavigation from '../app/lib/prep-navigation.mjs';
 import * as prepCatalog from '../app/lib/prep-catalog.mjs';
+import * as practiceBank from '../app/lib/practice-bank.mjs';
 import * as studySession from '../app/lib/study-session.mjs';
 import * as studyAssessment from '../app/lib/study-assessment-link.mjs';
 import {officialPaperCatalog} from '../content/official-paper-catalog.mjs';
@@ -18,23 +19,47 @@ const text=node=>node==null?'':Array.isArray(node)?node.map(text).join(''):typeo
 function nodes(node){if(node==null||typeof node!=='object')return [];if(Array.isArray(node))return node.flatMap(nodes);return [node,...nodes(node.props?.children)];}
 function harness({actor='owner-a',unitId='unit-a',storage=new Map(),failStorage=false,language='en'}={}){
  let props={questions:structuredClone(questions),unitId,actor,active:true},tree,index=0,scheduled=false,dead=false;
- const hooks=[],effects=[],writes=[],snapshots=[],reads=[];
+ const hooks=[],effects=[],writes=[],snapshots=[],reads=[];let revisionComputations=0;
  const schedule=()=>{if(!dead&&!scheduled){scheduled=true;queueMicrotask(()=>{scheduled=false;render();});}};
  const react={
   useState:initial=>{const at=index++;if(!hooks[at])hooks[at]={value:initial};return[hooks[at].value,next=>{const result=typeof next==='function'?next(hooks[at].value):next;if(!Object.is(result,hooks[at].value)){hooks[at].value=result;schedule();}}];},
   useRef:initial=>{const at=index++;return hooks[at]??={current:initial};},
+  useMemo:(fn,deps)=>{const at=index++;if(!hooks[at]||!same(hooks[at].deps,deps))hooks[at]={value:fn(),deps};return hooks[at].value;},
   useEffect:(fn,deps)=>{const at=index++;if(!hooks[at]||!same(hooks[at].deps,deps)){const old=hooks[at];hooks[at]={deps};effects.push(()=>{old?.cleanup?.();hooks[at].cleanup=fn();});}},
  };
  const jsx=(type,props)=>({type,props:type==='study-math'?{...props,children:props.text}:props});
  const module={exports:{}};
- vm.runInNewContext(code,{module,exports:module.exports,localStorage:{getItem:key=>{reads.push(key);if(failStorage)throw Error('blocked');return storage.get(key)||null;},setItem:(key,value)=>{if(failStorage)throw Error('blocked');writes.push(key);storage.set(key,value);}},require:name=>name==='next/dynamic'?{__esModule:true,default:loader=>loader.toString().includes('LessonReader')?'lesson-reader':'study-math'}:name==='react'?react:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name.endsWith('.module.css')?{default:{}}:name.startsWith('next/')?{}:name.includes('contexts/')||name.includes('use-prep-unit')?{}:name.endsWith('/StudyMath')?{__esModule:true,default:'study-math'}:name.endsWith('/PrepLocationSync')?{__esModule:true,default:'prep-location-sync'}:name.includes('/components/')?{__esModule:true,default:'component',ProductIcon:'icon'}:name.includes('official-paper-catalog')?{officialPaperCatalog}:name.includes('official-papers.mjs')?officialPapers:name.includes('study-session.mjs')?studySession:name.includes('study-assessment-link.mjs')?studyAssessment:name.includes('prep-navigation.mjs')?prepNavigation:name.endsWith('prep-catalog.mjs')?prepCatalog:require(name)});
+ vm.runInNewContext(code,{module,exports:module.exports,localStorage:{getItem:key=>{reads.push(key);if(failStorage)throw Error('blocked');return storage.get(key)||null;},setItem:(key,value)=>{if(failStorage)throw Error('blocked');writes.push(key);storage.set(key,value);}},require:name=>name==='next/dynamic'?{__esModule:true,default:loader=>loader.toString().includes('LessonReader')?'lesson-reader':'study-math'}:name==='react'?react:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name.endsWith('.module.css')?{default:{}}:name.startsWith('next/')?{}:name.includes('contexts/')||name.includes('use-prep-unit')?{}:name.endsWith('/StudyMath')?{__esModule:true,default:'study-math'}:name.endsWith('/PrepLocationSync')?{__esModule:true,default:'prep-location-sync'}:name.includes('/components/')?{__esModule:true,default:'component',ProductIcon:'icon'}:name.includes('official-paper-catalog')?{officialPaperCatalog}:name.includes('official-papers.mjs')?officialPapers:name.includes('study-session.mjs')?studySession:name.includes('study-assessment-link.mjs')?studyAssessment:name.includes('prep-navigation.mjs')?prepNavigation:name.endsWith('practice-bank.mjs')?{bankRevision(rows){revisionComputations++;return practiceBank.bankRevision(rows);}}:name.endsWith('prep-catalog.mjs')?prepCatalog:require(name)});
  function render(){if(dead)return;index=0;tree=module.exports.PracticeQuestions({...props,copy:module.exports.COPY[language],language,onStudy(){}});snapshots.push(tree);for(const effect of effects.splice(0))effect();}
  render();
  const find=(kind,predicate)=>nodes(tree).find(node=>node.type===kind&&predicate(node));
- return{storage,writes,reads,snapshots,get tree(){return tree;},get allText(){return text(tree);},button(label){const found=find('button',node=>text(node)===label);assert.ok(found,'Missing button '+label);return found;},queue(label){const found=find('button',node=>node.props['aria-pressed']!==undefined&&text(node).startsWith(label));assert.ok(found,'Missing queue '+label);return found;},chooseQueue(label){this.queue(label).props.onClick();},answer(){return find('textarea',()=>true);},click(label){this.button(label).props.onClick();},fill(value){this.answer().props.onChange({target:{value}});},update(next){props={...props,...next};render();},get reviewed(){return find('progress',()=>true)?.props.value;},destroy(){dead=true;for(const hook of hooks)hook?.cleanup?.();}};
+ return{storage,writes,reads,snapshots,get revisionComputations(){return revisionComputations;},get tree(){return tree;},get allText(){return text(tree);},button(label){const found=find('button',node=>text(node)===label);assert.ok(found,'Missing button '+label);return found;},queue(label){const found=find('button',node=>node.props['aria-pressed']!==undefined&&text(node).startsWith(label));assert.ok(found,'Missing queue '+label);return found;},chooseQueue(label){this.queue(label).props.onClick();},answer(){return find('textarea',()=>true);},click(label){this.button(label).props.onClick();},fill(value){this.answer().props.onChange({target:{value}});},update(next){props={...props,...next};render();},get reviewed(){return find('progress',()=>true)?.props.value;},destroy(){dead=true;for(const hook of hooks)hook?.cleanup?.();}};
 }
 const results=[];
 async function test(name,action){await action();results.push({name,passed:true});console.log('PASS '+name);}
+await test('Typing and reviewing reuse the bank revision until fresh bank content arrives',async()=>{
+ const h=harness();try{
+  await flush();assert.equal(h.revisionComputations,1);
+  for(let length=1;length<=25;length++){h.fill('x'.repeat(length));await flush();}
+  h.click('Compare with solution');await flush();h.click('✓ I understand this');await flush();
+  h.click('Next question →');await flush();h.chooseQueue('To review');await flush();
+  assert.equal(h.revisionComputations,1,'Answer and navigation state must not re-hash the unit bank');
+  h.update({questions:structuredClone(questions)});await flush();
+  assert.equal(h.revisionComputations,2,'A fresh cloud array must be checked');
+  h.chooseQueue('All questions');await flush();
+  assert.equal(h.answer().props.value,'x'.repeat(25),'Unchanged cloud content preserves the saved answer');
+  h.update({questions:[{...questions[0],answer:'Updated answer from the administrator'},questions[1]]});await flush();
+  assert.equal(h.revisionComputations,3);assert.equal(h.answer().props.value,'');assert.equal(h.reviewed,0);
+ }finally{h.destroy();}
+});
+await test('Bank revisions track IDs, prompt, answer and ordering while ignoring presentation-only fields',async()=>{
+ const revision=practiceBank.bankRevision(questions);
+ assert.equal(practiceBank.bankRevision(structuredClone(questions)),revision);
+ assert.equal(practiceBank.bankRevision(questions.map(row=>({...row,unusedDisplay:'metadata'}))),revision);
+ for(const field of ['id','question','answer'])assert.notEqual(practiceBank.bankRevision([{...questions[0],[field]:'Changed value'},questions[1]]),revision);
+ assert.notEqual(practiceBank.bankRevision([...questions].reverse()),revision);
+ assert.notEqual(practiceBank.bankRevision([...questions,{id:'new',question:'New question',answer:'New worked solution'}]),revision);
+});
 await test('Typed answers, comparison and explicit self-review preserve bank order and drafts',async()=>{
  const h=harness();try{await flush();assert.equal(h.button('Compare with solution').props.disabled,true);h.fill('x = 3');await flush();assert.equal(h.button('Compare with solution').props.disabled,false);h.click('Compare with solution');await flush();assert.ok(h.allText.includes(questions[0].answer));assert.equal(h.reviewed,0);h.click('✓ I understand this');await flush();assert.equal(h.reviewed,1);h.click('Next question →');await flush();assert.equal(h.answer().props.value,'');assert.ok(h.allText.includes(questions[1].question));h.click('← Previous');await flush();assert.equal(h.answer().props.value,'x = 3');assert.equal(h.reviewed,1);}finally{h.destroy();}
 });

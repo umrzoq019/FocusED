@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -13,6 +13,7 @@ import { officialPaperCatalog } from '../../../content/official-paper-catalog.mj
 import { papersForScope, practiceProvenance } from '../../lib/official-papers.mjs';
 import { prepHref, parsePrepLocation, resolvePrepLocation } from '../../lib/prep-navigation.mjs';
 import { groupPreparationSubjects } from '../../lib/prep-catalog.mjs';
+import { bankRevision } from '../../lib/practice-bank.mjs';
 import { studyAssessmentHref } from '../../lib/study-assessment-link.mjs';
 import { lessonResumeKey, restoredLessonId, practiceReviewSummary } from '../../lib/study-session.mjs';
 import styles from './prep.module.css';
@@ -152,14 +153,6 @@ function StudyMaterials({ materials, questions, flashcards, flashcardsRequireSig
     </div>;
 }
 
-function bankRevision(questions) {
-    // Revision changes invalidate draft review flags when an administrator edits the bank.
-    const source = JSON.stringify(questions.map(question => [question.id, question.question, question.answer]));
-    let hash = 2166136261;
-    for (let i = 0; i < source.length; i++) hash = Math.imul(hash ^ source.charCodeAt(i), 16777619);
-    return (hash >>> 0).toString(36);
-}
-
 function questionStatus(entry, copy) {
     if (entry?.review === 'understood') return copy.confident;
     if (entry?.review === 'revisit') return copy.flagged;
@@ -178,7 +171,9 @@ function practicePositions(questions, entries, filter) {
 
 function PracticeQuestions({ questions, unitId, actor, copy, onStudy, active, language = 'en' }) {
     const labels = ENTRY_COPY[language] || ENTRY_COPY.en;
-    const revision = bankRevision(questions);
+    // usePrepUnit replaces the question array when fresh bank data arrives.
+    // Answer edits must not re-hash every question in the unit.
+    const revision = useMemo(() => bankRevision(questions), [questions]);
     const storageKey = `focused_practice_v1:${actor}:${unitId}`;
     const sessionKey = `${storageKey}:${revision}`;
     const [session, setSession] = useState({ key: '', revision: '', entries: {}, index: 0 });
