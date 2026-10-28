@@ -325,10 +325,18 @@ export function DataProvider({ children }) {
 
     const joinClass = async (code) => {
         if (!user) return { success: false, error: 'Please sign in.' };
+        const generation = actorGeneration.current;
         const { data, error } = await supabase.rpc('join_class_by_code', { class_code: code.trim().toUpperCase() });
         if (error) return { success: false, error: error.message };
-        await loadAll();
-        return { success: true, classId: typeof data === 'string' ? data : data?.id || data?.class_id };
+        if (generation !== actorGeneration.current) return { success: false, error: 'Your account changed. Please try again.' };
+        const classroom = Array.isArray(data) && data.length === 1 ? data[0] : data;
+        const classId = typeof classroom === 'string' ? classroom : classroom?.id || classroom?.class_id;
+        if (typeof classId !== 'string' || !classId || /[\s/\\?#]/.test(classId)) return { success: false, error: 'The classroom could not be opened. Refresh and try again.' };
+        // Membership is already committed by the RPC. Opening its destination
+        // must not wait for unrelated catalogs, messages or account history.
+        const membership = ['classes', 'class_students', 'class_teachers', 'community_groups', 'community_group_members'];
+        cache.current.invalidate(membership);
+        return { success: true, classId };
     };
 
     const addClass_student = async (classId, studentUserId) => {
@@ -347,7 +355,7 @@ export function DataProvider({ children }) {
         if (!result?.success) throw new Error(result?.error || 'Classroom settings could not be saved.');
         if (['delete', 'leave'].includes(action)) {
             cache.current.invalidate(['classes', 'class_students', 'class_teachers', 'community_groups', 'community_group_members', 'messages']);
-        } else await loadAll(true, true);
+        } else await loadAll(true, true, ['classes', 'class_students', 'class_teachers', 'community_groups', 'community_group_members']);
         return result;
     };
 
