@@ -121,3 +121,30 @@ test('explanation prompts and ambiguous multiple intermediate words are left for
     assessment.markScheme[2].criteria[0].description='Correct 12-bit binary word: intermediate (001010000000), final (001010001010).';
     assert.equal(findUnsignedBinaryKeyMismatch(assessment.questions,assessment.markScheme),null);
 });
+
+test('a transformed final result and a lone intermediate result are not mistaken for conversion answers', async () => {
+    const {findUnsignedBinaryKeyMismatch} = await import('../app/lib/exam-binary-check.mjs');
+    const paper = binaryPaper('001010001000');
+    paper.questions[2].parts[0].text = 'Convert the denary value 650 into a 12-bit unsigned binary word, then invert every bit.';
+    paper.markScheme[2].answers = '(b) 110101110101 as a 12-bit word';
+    paper.markScheme[2].criteria = [{id:'result',description:'Correct 12-bit binary word (110101110101)',marks:25,partLabel:'(b)'}];
+    assert.equal(findUnsignedBinaryKeyMismatch(paper.questions,paper.markScheme),null);
+    paper.questions[2].parts[0].text = 'Convert the denary value 650 into a 12-bit unsigned binary word.';
+    paper.markScheme[2].answers = '(b) 001010000000 as a 12-bit intermediate step';
+    paper.markScheme[2].criteria[0].description = 'Do not award for incorrect 12-bit binary word (001010000000)';
+    assert.equal(findUnsignedBinaryKeyMismatch(paper.questions,paper.markScheme),null);
+});
+
+test('criteria belong to the exact part, and normalized label collisions do not borrow answers', async () => {
+    const {findUnsignedBinaryKeyMismatch} = await import('../app/lib/exam-binary-check.mjs');
+    const paper = binaryPaper('001010001000');
+    paper.questions[2].parts = [
+        {label:'(b)',text:'Convert the denary value 650 into a 12-bit unsigned binary word.',marks:12},
+        {label:'B',text:'Give a different binary example.',marks:13},
+    ];
+    paper.markScheme[2].answers = '(b) 001010001000';
+    paper.markScheme[2].criteria = [{id:'other',description:'Correct 12-bit binary word (001010001000)',marks:13,partLabel:'B'}];
+    assert.equal(findUnsignedBinaryKeyMismatch(paper.questions,paper.markScheme),null);
+    paper.markScheme[2].criteria.push({id:'own',description:'Correct 12-bit binary word (001010001000)',marks:12,partLabel:'(b)'});
+    assert.deepEqual(findUnsignedBinaryKeyMismatch(paper.questions,paper.markScheme),{questionId:3,partLabel:'(b)'});
+});

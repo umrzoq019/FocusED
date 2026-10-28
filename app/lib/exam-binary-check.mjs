@@ -4,7 +4,9 @@
 const labelKey = label => String(label || '').replace(/[()\s.]/g, '').toLowerCase();
 
 function conversionPrompt(text) {
-    const match = String(text || '').match(/^\s*convert\b[^.?!;]{0,120}\b(?:denary|decimal)(?:\s+(?:number|value|integer))?\s+(\d+)\s+(?:in)?to\s+an?\s+(\d{1,3})[- ]bit\s+unsigned\s+binary\b/i);
+    // Only check a standalone conversion. Other instructions in the same
+    // sentence may change the requested final result (e.g. invert every bit).
+    const match = String(text || '').match(/^\s*convert\s+(?:the\s+)?(?:denary|decimal)(?:\s+(?:number|value|integer))?\s+(\d+)\s+(?:in)?to\s+an?\s+(\d{1,3})[- ]bit\s+unsigned\s+binary(?:\s+(?:word|number|representation))?(?:,?\s+showing\s+(?:the\s+weights\s+or\s+method\s+used|your\s+working))?\s*[.!?]?\s*$/i);
     if (!match) return null;
     const width = Number(match[2]);
     if (width < 1 || width > 256 || match[1].length > 80) return null;
@@ -31,13 +33,10 @@ function assertedFinalWords(text, width, fromCriterion = false) {
     const allWords = [...raw.matchAll(new RegExp(`(?<![0-9])[01]{${width}}(?![0-9])`, 'g'))];
     if (allWords.length !== 1) return [];
     const word = `([01]{${width}})`;
-    const patterns = [
-        new RegExp(`\\b${word}\\b\\s+(?:in|as)\\s+(?:an?\\s+)?${width}[- ]bit\\b`, 'gi'),
-        new RegExp(`^\\s*(?:0b)?${word}\\s*[.!]?\\s*$`, 'gi'),
-    ];
-    if (fromCriterion && /\b(?:correct|final)\b[^.]{0,80}\b(?:binary|word|representation)\b/i.test(raw)) {
-        patterns.push(new RegExp(`\\((?:0b)?${word}\\)`, 'gi'));
-    }
+    // An isolated word is unambiguous; a word embedded in prose may describe
+    // a common error or an intermediate step, so do not guess its meaning.
+    const patterns = [new RegExp(`^\\s*(?:0b)?${word}\\s*[.!]?\\s*$`, 'gi')];
+    if (fromCriterion) patterns.push(new RegExp(`^\\s*(?:correct|final)\\s+${width}[- ]bit\\s+binary\\s+(?:word|number|representation)(?:\\s+with\\s+leading\\s+zeros)?\\s*(?:is\\s*)?\\((?:0b)?${word}\\)\\s*[.!]?\\s*$`, 'gi'));
     return patterns.flatMap(pattern => [...raw.matchAll(pattern)].map(match => match[1]));
 }
 
@@ -50,8 +49,11 @@ export function findUnsignedBinaryKeyMismatch(questions, markScheme) {
         for (const part of parts) {
             const conversion = conversionPrompt(part.text);
             if (!conversion) continue;
-            const answers = assertedFinalWords(answerForPart(scheme.answers, part.label), conversion.width);
-            const criteria = (scheme.criteria || []).filter(row => labelKey(row.partLabel) === labelKey(part.label));
+            const ambiguousLabel = part.label && parts.filter(other => labelKey(other.label) === labelKey(part.label)).length !== 1;
+            const answers = ambiguousLabel ? [] : assertedFinalWords(answerForPart(scheme.answers, part.label), conversion.width);
+            // Criteria labels have exact identity in normalizeMarkingCriteria.
+            // Avoid attributing '(A)' or 'a' to the separate '(a)' part.
+            const criteria = (scheme.criteria || []).filter(row => String(row.partLabel || '') === String(part.label || ''));
             const words = [...answers, ...criteria.flatMap(row => assertedFinalWords(row.description, conversion.width, true))];
             if (words.some(word => word !== conversion.expected)) return { questionId: question.id, partLabel: part.label || '' };
         }
