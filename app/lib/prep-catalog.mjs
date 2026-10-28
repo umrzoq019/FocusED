@@ -1,4 +1,5 @@
-// Group by lesson metadata only. This does not assert whether practice or cards exist.
+// Group by listed preparation-material metadata only. A listed row is not a quality check;
+// it does not assert whether content, linked courses, practice or cards exist.
 // On a failed read, leave every subject in the main list rather than guessing.
 export function groupPreparationSubjects(subjects, units, materials, materialsAvailable = true) {
     const unitsBySubject = new Map();

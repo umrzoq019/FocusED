@@ -59,11 +59,11 @@ const COPY = {
 };
 
 const OUTLINE_COPY = {
-    en: { heading: 'Subjects without listed study materials', note: 'These subjects have unit outlines but no study materials listed yet. Practice questions or other resources may still be available.', noLessons: 'No study materials are listed for this subject yet. Practice questions or other resources may still be available.' },
-    uz: { heading: 'O‘quv materiali kiritilmagan fanlar', note: 'Bu fanlarda bo‘limlar ro‘yxati bor, ammo o‘quv materiallari hali kiritilmagan. Mashq savollari yoki boshqa manbalar mavjud bo‘lishi mumkin.', noLessons: 'Bu fan uchun o‘quv materiallari hali kiritilmagan. Mashq savollari yoki boshqa manbalar mavjud bo‘lishi mumkin.' },
-    ru: { heading: 'Предметы без учебных материалов', note: 'Для этих предметов есть список разделов, но учебные материалы ещё не добавлены. Вопросы или другие ресурсы могут быть доступны.', noLessons: 'Учебные материалы для этого предмета ещё не добавлены. Вопросы или другие ресурсы могут быть доступны.' },
-    ko: { heading: '학습 자료가 아직 없는 과목', note: '단원 목록은 있지만 학습 자료는 아직 등록되지 않았습니다. 연습 문제나 다른 자료는 있을 수 있습니다.', noLessons: '이 과목의 학습 자료는 아직 등록되지 않았습니다. 연습 문제나 다른 자료는 있을 수 있습니다.' },
-    zh: { heading: '尚未列出学习资料的科目', note: '这些科目已有单元目录，但尚未列出学习资料。可能仍有练习题或其他资源。', noLessons: '此科目尚未列出学习资料，可能仍有练习题或其他资源。' },
+    en: { heading: 'Subjects without listed preparation materials', note: 'These subjects have unit outlines but no preparation materials listed yet. Practice questions, courses or other resources may still be available.', noLessons: 'No preparation materials are listed for this subject yet. Practice questions, courses or other resources may still be available.' },
+    uz: { heading: 'Tayyorgarlik materiallari ro‘yxatga kiritilmagan fanlar', note: 'Bu fanlarda bo‘limlar ro‘yxati bor, ammo tayyorgarlik materiallari hali kiritilmagan. Mashq savollari, kurslar yoki boshqa manbalar mavjud bo‘lishi mumkin.', noLessons: 'Bu fan uchun tayyorgarlik materiallari hali ro‘yxatga kiritilmagan. Mashq savollari, kurslar yoki boshqa manbalar mavjud bo‘lishi mumkin.' },
+    ru: { heading: 'Предметы без материалов для подготовки', note: 'Для этих предметов есть список разделов, но материалы для подготовки ещё не добавлены. Вопросы, курсы или другие ресурсы могут быть доступны.', noLessons: 'Для этого предмета материалы для подготовки ещё не добавлены. Вопросы, курсы или другие ресурсы могут быть доступны.' },
+    ko: { heading: '대비 자료가 아직 등록되지 않은 과목', note: '단원 목록은 있지만 대비 자료는 아직 등록되지 않았습니다. 연습 문제, 강좌 또는 다른 자료는 있을 수 있습니다.', noLessons: '이 과목의 대비 자료는 아직 등록되지 않았습니다. 연습 문제, 강좌 또는 다른 자료는 있을 수 있습니다.' },
+    zh: { heading: '尚未列出备考资料的科目', note: '这些科目已有单元目录，但尚未列出备考资料。可能仍有练习题、课程或其他资源。', noLessons: '此科目尚未列出备考资料，可能仍有练习题、课程或其他资源。' },
 };
 
 const STUDY_COPY = {

@@ -122,3 +122,11 @@ test('Subject browsing separates outlines without removing them or changing deep
     const location = resolvePrepLocation('ielts',{subjectId:'outline',unitId:'b',view:'practice'}, {subjects:[{id:'outline',examType:'IELTS'}],units:topics});
     assert.deepEqual(location,{subjectId:'outline',unitId:'b',view:'practice'});
 });
+
+
+test('Catalog grouping reports listed preparation metadata rather than claiming content quality', async () => {
+    const { groupPreparationSubjects } = await import('../app/lib/prep-catalog.mjs');
+    const subject = { id: 's' }, unit = { id:'u', subjectId:'s' };
+    assert.deepEqual(groupPreparationSubjects([subject], [unit], [{ unitId:'u', content:'', url:'' }]), {withMaterials:[subject],withoutMaterials:[]});
+    assert.deepEqual(groupPreparationSubjects([subject], [unit], [{ unitId:null }]), {withMaterials:[],withoutMaterials:[subject]});
+});
