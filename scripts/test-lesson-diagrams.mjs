@@ -34,7 +34,7 @@ test('Actual figures escape labels, expose ordered steps and include accessible 
     vm.runInNewContext(chartCode.code,{module:chartModule,exports:chartModule.exports,require:name=>name.endsWith('ielts-task-one-chart.mjs')?charts:name.endsWith('.module.css')?{__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})}:require(name)});
     const {code}=await swc.transform(readFileSync(new URL('../app/components/LessonDiagram.js',import.meta.url),'utf8'),{filename:'LessonDiagram.js',jsc:{parser:{syntax:'ecmascript',jsx:true},transform:{react:{runtime:'automatic'}}},module:{type:'commonjs'}});
     const module={exports:{}};
-    vm.runInNewContext(code,{module,exports:module.exports,require:name=>name.endsWith('IeltsTaskOneChart')?chartModule.exports:name.endsWith('lesson-diagrams.mjs')?diagrams:name.endsWith('.module.css')?{__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})}:require(name)});
+    vm.runInNewContext(code,{module,exports:module.exports,require:name=>name.endsWith('LogicCircuitExplorer')?{__esModule:true,default:()=>null}:name.endsWith('IeltsTaskOneChart')?chartModule.exports:name.endsWith('lesson-diagrams.mjs')?diagrams:name.endsWith('.module.css')?{__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})}:require(name)});
     const React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
     const render=diagram=>renderToStaticMarkup(React.createElement(module.exports.default,{diagram}));
     const html=render({...flow,title:'<script>alert(1)</script>'});
