@@ -1,1 +1,5 @@
-export { default } from '../../university/community/LegacyCommunity';
+import { redirect } from 'next/navigation';
+
+export default function PreviousCommunityRedirect() {
+    redirect('/community');
+}

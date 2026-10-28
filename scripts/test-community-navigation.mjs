@@ -1,55 +1,45 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { requiresWorkspaceAuth } from '../app/lib/workspace-routes.mjs';
 
-const require = createRequire(import.meta.url);
-const swc = require('next/dist/build/swc');
+const require = createRequire(import.meta.url), swc = require('next/dist/build/swc');
 await swc.loadBindings();
-const source = readFileSync('app/university/community/page.js', 'utf8');
-const { code } = await swc.transform(source, { filename: 'page.js', jsc: { parser: { syntax: 'ecmascript', jsx: true }, transform: { react: { runtime: 'automatic' } } }, module: { type: 'commonjs' } });
-
-for (const [search, hash] of [['?join=private-group', ''], ['', '#post-old-post'], ['?join=abc%2D123', '#post-old-post'], ['', '']]) {
-  test(`Old discussion link preserves query and fragment ${search}${hash}`, () => {
-    const effects = [], redirects = [], module = { exports: {} };
-    vm.runInNewContext(code, { module, exports: module.exports, window: { location: { search, hash } }, require: name => {
-      if (name === 'react') return { useEffect: fn => effects.push(fn) };
-      if (name === 'next/navigation') return { useRouter: () => ({ replace: url => redirects.push(url) }) };
-      if (name === 'react/jsx-runtime') return { jsx: (type, props) => ({ type, props }) };
-      throw new Error(`Unexpected import: ${name}`);
-    } });
-    module.exports.default(); effects.forEach(effect => effect());
-    assert.deepEqual(redirects, [`/community/archive${search}${hash}`]);
-  });
+for (const path of ['app/university/community/page.js', 'app/community/archive/page.js']) {
+    const { code } = await swc.transform(readFileSync(path, 'utf8'), { filename: 'page.js', jsc: { parser: { syntax: 'ecmascript' } }, module: { type: 'commonjs' } });
+    test(`${path} redirects directly to the sole community interface`, () => {
+        const module = { exports: {} }, redirects = [];
+        vm.runInNewContext(code, { module, exports: module.exports, require: name => {
+            if (name === 'next/navigation') return { redirect: url => redirects.push(url) };
+            throw Error('Retired community route must not load data or its former UI: ' + name);
+        } });
+        module.exports.default(); assert.deepEqual(redirects, ['/community']);
+    });
 }
-test('Earlier discussions require a signed-in workspace', () => {
-  assert.equal(requiresWorkspaceAuth('/community/archive'), true);
-  assert.equal(requiresWorkspaceAuth('/community'), false);
+
+test('Community redirects are public and do not force guests through an unrelated sign-in screen', () => {
+    for (const path of ['/community', '/community/archive', '/university/community']) assert.equal(requiresWorkspaceAuth(path), false);
+    assert.equal(requiresWorkspaceAuth('/classroom/private-class'), true);
+    assert.equal(requiresWorkspaceAuth('/messages'), true);
 });
 
-const featureSource = readFileSync('app/lib/features.js', 'utf8');
-const compiledFeatures = await swc.transform(featureSource, { filename: 'features.js', jsc: { parser: { syntax: 'ecmascript' } }, module: { type: 'commonjs' } });
-const featureModule = { exports: {} };
-vm.runInNewContext(compiledFeatures.code, { module: featureModule, exports: featureModule.exports });
-const { canAccess } = featureModule.exports;
-test('Earlier discussion routes retain their previous university access policy', () => {
-  const member = { id: 'u', role: 'student' };
-  for (const universityEnabled of [true, false]) for (const communityEnabled of [true, false]) {
-    const permissions = [
-      { role:'student', feature_key:'access_university_hub', enabled: universityEnabled },
-      { role:'student', feature_key:'access_community', enabled: communityEnabled },
-    ];
-    assert.equal(canAccess(member, permissions, '/university/community'), universityEnabled);
-    assert.equal(canAccess(member, permissions, '/community/archive'), universityEnabled);
-    assert.equal(canAccess(member, permissions, '/community'), communityEnabled);
-  }
+const { code } = await swc.transform(readFileSync('app/lib/features.js', 'utf8'), { filename: 'features.js', jsc: { parser: { syntax: 'ecmascript' } }, module: { type: 'commonjs' } });
+const module = { exports: {} }; vm.runInNewContext(code, { module, exports: module.exports });
+test('All community entry routes share the community feature policy', () => {
+    const user = { id: 'member', role: 'student' };
+    for (const enabled of [true, false]) {
+        const permissions = [{ role: 'student', feature_key: 'access_community', enabled }, { role: 'student', feature_key: 'access_university_hub', enabled: !enabled }];
+        for (const path of ['/community', '/community/archive', '/university/community']) assert.equal(module.exports.canAccess(user, permissions, path), enabled);
+    }
 });
-test('Only existing classroom groups can start legacy discussions', async () => {
-  const { canStartLegacyDiscussion } = await import('../app/lib/legacy-community.mjs');
-  assert.equal(canStartLegacyDiscussion(null), false);
-  assert.equal(canStartLegacyDiscussion(''), false);
-  assert.equal(canStartLegacyDiscussion('   '), false);
-  assert.equal(canStartLegacyDiscussion('classroom-123'), true);
+
+test('The old feed is removed and classroom links use private messages', () => {
+    assert.equal(existsSync('app/university/community/LegacyCommunity.js'), false);
+    assert.equal(readFileSync('app/community/page.js', 'utf8').includes('/community/archive'), false);
+    const classroom = readFileSync('app/classroom/[classId]/page.js', 'utf8');
+    assert.ok(classroom.includes('href="/messages"'));
+    assert.equal(classroom.includes('/community/archive'), false);
+    assert.ok(classroom.includes('Classroom conversations stay private'));
 });

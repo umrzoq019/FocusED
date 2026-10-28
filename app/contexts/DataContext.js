@@ -163,7 +163,7 @@ export function DataProvider({ children }) {
         }
         const wantPrep = manage || pathname.startsWith('/exam-prep');
         const wantCourses = manage || pathname.startsWith('/courses');
-        const wantCommunity = manage || ['/messages', '/classes', '/classroom', '/community/archive'].some(route => pathname.startsWith(route));
+        const wantMessages = manage || pathname.startsWith('/messages');
         const wantHistory = manage || ['/dashboard', '/metrics', '/study-room', '/study-archive', '/mistake-log', '/exam-creator', '/study-plans', '/profile'].some(route => pathname.startsWith(route));
         const tasks = [
             read('courses').then(rows => assign(setCourses, rows, row => ({ ...camel(row), title: row.name || row.title || 'Untitled course' }))),
@@ -242,16 +242,19 @@ export function DataProvider({ children }) {
                 row => ({ ...row.data, binId: row.id, id: row.id, originalId: row.data?.id, owner_id: row.owner_id, type: row.type, deletedAt: row.deleted_at }))));
             if (manage || pathname.startsWith('/university') || pathname === '/metrics') tasks.push(read('uni_journeys', q => q.eq('user_id', user.id)).then(rows => assign(setUniJourneys, rows)));
             if (manage) tasks.push(read('parent_student_links').then(rows => assign(setParentLinks, rows)));
-            if (wantCommunity) tasks.push((async () => {
-                const [groups, members, posts, comments] = await Promise.all([
+            if (wantMessages) tasks.push((async () => {
+                const [groups, members] = await Promise.all([
                     read('community_groups', q => q.select('id,owner_id,owner_name,name,description,is_private,created_at')), read('community_group_members'),
-                    read('uni_posts', q => q.order('created_at', { ascending: false }).limit(100)), read('post_comments'),
                 ]);
                 assign(setCommunityGroups, groups, row => ({ ...camel(row), members: members.filter(m => m.group_id === row.id).map(m => m.user_id) }));
-                assign(setUniPosts, posts, row => ({ ...camel(row), likes: row.likes || [], tags: row.tags || [],
-                    comments: comments.filter(c => c.post_id === row.id).map(camel) }));
                 const messages = await read('messages', q => q.order('timestamp', { ascending: false }).limit(200));
                 assign(setMessages, [...messages].reverse());
+            })());
+            if (manage) tasks.push((async () => {
+                const [posts, comments] = await Promise.all([
+                    read('uni_posts', q => q.order('created_at', { ascending: false }).limit(100)), read('post_comments'),
+                ]);
+                assign(setUniPosts, posts, row => ({ ...camel(row), likes: row.likes || [], tags: row.tags || [], comments: comments.filter(comment => comment.post_id === row.id).map(camel) }));
             })());
         }
         await Promise.all(tasks);
@@ -288,7 +291,8 @@ export function DataProvider({ children }) {
             }, 600);
         };
         const shared = ['system_settings', 'role_permissions', 'courses', 'course_subtopics', 'course_lectures', 'prep_subjects', 'prep_units', 'prep_materials', 'prep_questions', 'prep_flashcards', 'course_prep_subjects', 'classes', 'class_students', 'class_teachers', 'summatives', 'student_papers', 'parent_student_links'];
-        if (user.role === 'admin' || ['/messages', '/classroom', '/classes', '/community/archive'].some(route => pathname.startsWith(route))) shared.push('messages', 'uni_posts', 'post_comments', 'community_groups', 'community_group_members');
+        if (pathname.startsWith('/messages') || user.role === 'admin' && pathname.startsWith('/admin')) shared.push('messages', 'community_groups', 'community_group_members');
+        if (user.role === 'admin' && pathname.startsWith('/admin')) shared.push('uni_posts', 'post_comments');
         let channel = supabase.channel('focused-data-' + user.id);
         shared.forEach(table => { channel = channel.on('postgres_changes', { event: '*', schema: 'public', table }, () => refresh(table)); });
         ['user_courses', 'user_credits', 'uni_journeys'].forEach(table => { channel = channel.on('postgres_changes', { event: '*', schema: 'public', table, filter: 'user_id=eq.' + user.id }, () => refresh(table)); });

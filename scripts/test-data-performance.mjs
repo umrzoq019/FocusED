@@ -60,7 +60,7 @@ function provider({ path = '/messages', role = 'student', messageRows = [] } = {
     function render() { if (disposed) return; cursor = 0; value = module.exports.DataProvider({ children: null }).value; for (const effect of effects.splice(0)) effect(); }
     render();
     return {
-        reads, get value() { return value; },
+        reads, channels, get value() { return value; },
         delayWrites() { delayWrites = true; }, pendingWrites,
         event(table) { for (const channel of channels.filter(channel => !channel.removed)) for (const handler of channel.handlers) if (handler.filter.table === table) handler.callback({ table }); },
         timers() { for (const [id, fn] of [...timers]) { timers.delete(id); fn(); } },
@@ -107,7 +107,7 @@ test('Rejected reads are retriable and never replace a retained stale fallback w
 
 test('Actual messaging provider rereads one changed message table, retaining classroom and catalog caches', async () => {
     const h = provider();
-    try { await flush(); const initial = h.reads.length; assert.ok(initial >= 15); assert.equal(h.value.dataReady, true);
+    try { await flush(); const initial = h.reads.length; assert.ok(h.reads.some(read => read.table === 'messages')); assert.equal(h.value.dataReady, true);
         h.event('messages'); h.timers(); await flush();
         assert.deepEqual(h.reads.slice(initial).map(row => row.table), ['messages']);
         console.log(`Measured provider reads for one message: ${initial} before broad refresh; ${h.reads.length - initial} after scoped refresh.`);
@@ -117,8 +117,8 @@ test('Actual messaging provider rereads one changed message table, retaining cla
 test('Debounced changes are combined and classroom result changes refresh only their protected API', async () => {
     const h = provider();
     try { await flush(); let count = h.reads.length;
-        h.event('messages'); h.event('uni_posts'); h.timers(); await flush();
-        assert.deepEqual(h.reads.slice(count).map(row => row.table).sort(), ['messages', 'uni_posts']);
+        h.event('messages'); h.event('courses'); h.timers(); await flush();
+        assert.deepEqual(h.reads.slice(count).map(row => row.table).sort(), ['courses', 'messages']);
         count = h.reads.length; h.event('student_papers'); h.timers(); await flush();
         assert.deepEqual(h.reads.slice(count).map(row => row.table), ['classroom']);
         assert.match(h.reads.at(-1).url, /summary=1/);
@@ -132,7 +132,7 @@ test('Classroom summary and selected-class responses use distinct native authori
         assert.match(h.reads.at(-1).url, /classId=read-only-class/); assert.doesNotMatch(h.reads.at(-1).url, /summary/);
         h.update({ path: '/classes' }); await flush(); assert.equal(h.reads.length, count + 1);
         h.update({ actor: { id: 'second-fixture', role: 'student' } }); await flush();
-        assert.ok(h.reads.slice(count + 1).length > 10); assert.ok(h.reads.slice(count + 1).every(row => row.actor === 'second-fixture'));
+        assert.ok(h.reads.slice(count + 1).some(read => read.table === 'classes')); assert.ok(h.reads.slice(count + 1).every(row => row.actor === 'second-fixture'));
     } finally { h.destroy(); }
 });
 
@@ -140,7 +140,7 @@ test('Membership access changes invalidate message, group and classroom-dependen
     const h = provider();
     try { await flush(); const count = h.reads.length; h.event('class_students'); h.timers(); await flush();
         assert.deepEqual(h.reads.slice(count).map(row => row.table).sort(),
-            ['class_students', 'classes', 'classroom', 'community_group_members', 'community_groups', 'messages', 'post_comments', 'uni_posts'].sort());
+            ['class_students', 'classes', 'classroom', 'community_group_members', 'community_groups', 'messages'].sort());
     } finally { h.destroy(); }
 });
 
@@ -162,6 +162,26 @@ test('University browsing and dashboard do not download the full directory; the 
         try { await flush(); assert.equal(h.reads.some(row => row.table === 'universities'), path === '/admin'); }
         finally { h.destroy(); }
     }
+});
+
+test('Retired community feeds do not load on university and classroom routes; private chats remain available', async () => {
+    for (const path of ['/university', '/classes', '/classroom/example', '/community/archive', '/university/community']) {
+        const h = provider({ path });
+        try {
+            await flush();
+            for (const table of ['uni_posts', 'post_comments', 'community_groups', 'community_group_members', 'messages']) {
+                assert.equal(h.reads.some(read => read.table === table), false, path + ' must not load ' + table);
+                assert.equal(h.channels.some(channel => channel.handlers.some(handler => handler.filter.table === table)), false, path + ' must not subscribe to ' + table);
+            }
+        } finally { h.destroy(); }
+    }
+    const h = provider({ path: '/messages' });
+    try {
+        await flush();
+        assert.ok(h.reads.some(read => read.table === 'messages'));
+        assert.ok(h.reads.some(read => read.table === 'community_groups'));
+        assert.equal(h.reads.some(read => ['uni_posts', 'post_comments'].includes(read.table)), false);
+    } finally { h.destroy(); }
 });
 
 test('Explicit Retry and polling still refresh every loaded scope, even when cached', async () => {

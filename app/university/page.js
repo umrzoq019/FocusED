@@ -19,7 +19,7 @@ export default function UniversityPage() {
  const [tab, setTab] = useState('discover');
  const applicant = useApplicantWorkspace(user);
  const router = useRouter();
- useEffect(() => { const params = new URLSearchParams(window.location.search); if (params.has('join') || window.location.hash.startsWith('#post-')) router.replace(`/community/archive${window.location.search}${window.location.hash}`); }, [router]);
+ useEffect(() => { const params = new URLSearchParams(window.location.search); if (params.has('join') || window.location.hash.startsWith('#post-')) router.replace('/community'); }, [router]);
  useEffect(() => {
   const requested = new URLSearchParams(window.location.search).get('tab');
   setTab(['discover', 'roadmap', 'workspace', 'journey'].includes(requested) ? requested : 'discover');
