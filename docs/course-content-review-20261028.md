@@ -18,4 +18,4 @@ The numbers count detected question-answer pairs in core source lessons only. Ad
 
 Priority gaps remain substantial. The 49-question SAT timed-module set is not the requested 3,000-question bank or a full adaptive SAT; IELTS has three short audio drills rather than forty complete Listening mocks and lacks forty complete mocks for each other skill. Further Mathematics contains core treatment of 24 mapped units, not an exhaustive past-paper bank. AP, IELTS, SAT and Cambridge material needs additional reviewed visual, interactive and question coverage, and a separate subject-matter audit of explanations and keys. The exam creator's live trials showed that valid structure and totals do not guarantee an accurate or unambiguous mark scheme; teacher review remains necessary. Do not copy third-party questions or characterize instructional exercises as official past papers.
 
-This reader change is a source change; production deployment and any live verification must be recorded separately.
+The reader change is live in deployment `dpl_GZnYF7z11PyZKMKj5egsn2Dix7nw`; live browser verification and release evidence are recorded in `community-catalog-cleanup-20261028.md`.
