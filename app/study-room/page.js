@@ -6,6 +6,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useData } from '../contexts/DataContext';
 import { useToast } from '../components/Toast';
 import { useRouter } from 'next/navigation';
+import { DEFAULT_STUDY_MINUTES, STUDY_MINUTE_BOUNDS, studyMinutes, studyTimerKey, restoreStudyTimer } from '../lib/study-timer.mjs';
 
 const MODES = {
     focus: { label: 'Focus', duration: 25 * 60, color: '#6C3CE1' },
@@ -21,19 +22,42 @@ export default function StudyRoomPage() {
     const [mounted, setMounted] = useState(false);
     const [mode, setMode] = useState('focus');
     const [timeLeft, setTimeLeft] = useState(MODES.focus.duration);
+    const [minutes, setMinutes] = useState(DEFAULT_STUDY_MINUTES);
+    const [durationDraft, setDurationDraft] = useState(DEFAULT_STUDY_MINUTES);
+    const [sessionDuration, setSessionDuration] = useState(MODES.focus.duration);
+    const [timerActor, setTimerActor] = useState(null);
+    const [settingsMessage, setSettingsMessage] = useState('');
+    const [storageAvailable, setStorageAvailable] = useState(true);
     const [isRunning, setIsRunning] = useState(false);
     const [savingSession, setSavingSession] = useState(false);
     const [sessionError, setSessionError] = useState('');
     const intervalRef = useRef(null);
     const deadlineRef = useRef(0);
     const completedRef = useRef(false);
+    const actorRef = useRef(user?.id); actorRef.current = user?.id;
 
     useEffect(() => { setMounted(true); }, []);
+    useEffect(() => {
+        clearInterval(intervalRef.current);
+        const key = studyTimerKey(user?.id);
+        let raw = null;
+        if (key) { try { raw = localStorage.getItem(key); setStorageAvailable(true); } catch { setStorageAvailable(false); } }
+        const saved = restoreStudyTimer(raw, Date.now());
+        setMinutes(saved.minutes); setDurationDraft(saved.minutes); setMode(saved.mode);
+        setSessionDuration(saved.total); setTimeLeft(saved.remaining); setIsRunning(saved.running);
+        deadlineRef.current = saved.deadline; completedRef.current = saved.remaining === 0;
+        setSavingSession(false); setSessionError(''); setSettingsMessage(''); setTimerActor(user?.id || null);
+    }, [user?.id]);
+    useEffect(() => {
+        if (!user?.id || timerActor !== user.id) return;
+        try { localStorage.setItem(studyTimerKey(user.id), JSON.stringify({ version: 1, minutes, mode, total: sessionDuration, remaining: isRunning ? sessionDuration : timeLeft, running: isRunning, deadline: isRunning ? deadlineRef.current : 0 })); setStorageAvailable(true); } catch { setStorageAvailable(false); }
+    }, [user?.id, timerActor, minutes, mode, sessionDuration, isRunning, isRunning ? 0 : timeLeft]);
     useEffect(() => {
         if (mounted && !loading && !isAuthenticated) router.push('/login');
     }, [mounted, loading, isAuthenticated, router]);
 
     const tick = useCallback(() => {
+        if (timerActor !== user?.id) return;
         const remaining = Math.max(0, Math.ceil((deadlineRef.current - Date.now()) / 1000));
         setTimeLeft(remaining);
         if (remaining || completedRef.current) return;
@@ -45,20 +69,25 @@ export default function StudyRoomPage() {
         }
         setSavingSession(true);
         setSessionError('');
+        const owner = user?.id, durationMinutes = sessionDuration / 60;
+        const live = () => actorRef.current === owner;
         (async () => {
             try {
-                await addStudySession({ type: 'pomodoro', minutes: 25 });
-                toast.success('25 minutes saved to your study history. Time for a break!');
-                const points = await awardFocusPoints(15);
-                if (points.success) toast.fp(15);
+                await addStudySession({ type: 'pomodoro', minutes: durationMinutes });
+                if (!live()) return;
+                toast.success(`${durationMinutes} minutes saved to your study history. Time for a break!`);
+                const amount = Math.min(100, Math.max(1, Math.floor(durationMinutes * .6)));
+                const points = await awardFocusPoints(amount);
+                if (!live()) return;
+                if (points.success) toast.fp(amount);
                 else toast.info(points.error || 'Session saved. Focus points could not be awarded.');
             } catch (error) {
-                setSessionError(error.message || 'Your completed session could not be saved. Check your connection.');
+                if (live()) setSessionError(error.message || 'Your completed session could not be saved. Check your connection.');
             } finally {
-                setSavingSession(false);
+                if (live()) setSavingSession(false);
             }
         })();
-    }, [mode, addStudySession, awardFocusPoints, toast]);
+    }, [mode, sessionDuration, timerActor, user?.id, addStudySession, awardFocusPoints, toast]);
 
     useEffect(() => {
         if (isRunning) {
@@ -68,19 +97,24 @@ export default function StudyRoomPage() {
     }, [isRunning, tick]);
 
     const switchMode = (newMode) => {
+        if (actorRef.current !== user?.id) return;
+        if (newMode === mode) return;
+        if ((isRunning || timeLeft > 0 && timeLeft < sessionDuration) && !window.confirm('End the current timer and start a new mode? Unfinished time will not be added to your history.')) return;
         setIsRunning(false);
         setMode(newMode);
-        setTimeLeft(MODES[newMode].duration);
+        setSessionDuration(minutes[newMode] * 60); setTimeLeft(minutes[newMode] * 60);
         completedRef.current = false;
     };
 
     const toggleTimer = () => {
+        if (actorRef.current !== user?.id) return;
         if (isRunning) {
             setTimeLeft(Math.max(0, Math.ceil((deadlineRef.current - Date.now()) / 1000)));
             setIsRunning(false);
             return;
         }
-        const duration = timeLeft || MODES[mode].duration;
+        const duration = timeLeft || minutes[mode] * 60;
+        if (!timeLeft) setSessionDuration(duration);
         setTimeLeft(duration);
         deadlineRef.current = Date.now() + duration * 1000;
         completedRef.current = false;
@@ -89,18 +123,19 @@ export default function StudyRoomPage() {
     };
 
     const resetTimer = () => {
+        if (actorRef.current !== user?.id) return;
         setIsRunning(false);
-        setTimeLeft(MODES[mode].duration);
+        setSessionDuration(minutes[mode] * 60); setTimeLeft(minutes[mode] * 60);
         completedRef.current = false;
     };
 
     const min = Math.floor(timeLeft / 60);
     const sec = timeLeft % 60;
-    const progress = 1 - (timeLeft / MODES[mode].duration);
+    const progress = Math.max(0, Math.min(1, 1 - (timeLeft / sessionDuration)));
     const circumference = 2 * Math.PI * 110;
     const dashOffset = circumference * (1 - progress);
 
-    if (!mounted || loading || !user) return <div className="spinner-container" style={{ display: 'flex', justifyContent: 'center', margin: '80px' }}><div className="spinner" /></div>;
+    if (!mounted || loading || !user || timerActor !== user.id) return <div className="spinner-container" style={{ display: 'flex', justifyContent: 'center', margin: '80px' }}><div className="spinner" /></div>;
 
     return (
         <div className="container-fluid page-enter" style={{ maxWidth: '700px', margin: '0 auto' }}>
@@ -125,6 +160,24 @@ export default function StudyRoomPage() {
                     </button>
                 ))}
             </div>
+
+            <details style={{ margin: '0 0 var(--space-xl)', border: '1px solid var(--border-light)', borderRadius: 10, padding: 14 }}>
+                <summary style={{ cursor: 'pointer', fontWeight: 600 }}>Timer settings · {minutes.focus} / {minutes.short} / {minutes.long} minutes</summary>
+                <form style={{ display: 'grid', gap: 12, marginTop: 14 }} onSubmit={event => {
+                    event.preventDefault();
+                    if (actorRef.current !== user?.id) return;
+                    const next = studyMinutes(durationDraft);
+                    if (!next) { setSettingsMessage('Enter whole minutes within the ranges shown.'); return; }
+                    setMinutes(next);
+                    if (!isRunning && timeLeft === sessionDuration) { setSessionDuration(next[mode] * 60); setTimeLeft(next[mode] * 60); }
+                    setSettingsMessage('Durations applied. A session already in progress keeps its current duration; Reset starts with the new settings.');
+                }}>
+                    {Object.entries(MODES).map(([key, value]) => <label key={key} style={{ display: 'grid', gap: 5 }}>{value.label} · {STUDY_MINUTE_BOUNDS[key][0]}–{STUDY_MINUTE_BOUNDS[key][1]} minutes<input className="form-input" type="number" min={STUDY_MINUTE_BOUNDS[key][0]} max={STUDY_MINUTE_BOUNDS[key][1]} step="1" required value={durationDraft[key]} onChange={event => setDurationDraft(previous => ({ ...previous, [key]: event.target.value }))}/></label>)}
+                    <button type="submit" className="btn btn-outline" disabled={savingSession}>Save durations</button>
+                    {settingsMessage && <p role="status" style={{ color: 'var(--text-secondary)', fontSize: '.85rem' }}>{settingsMessage}</p>}
+                    <p style={{ color: 'var(--text-secondary)', fontSize: '.8rem' }}>{storageAvailable ? 'Your timer and settings stay on this browser for this account. Running timers keep counting while you are away. An already finished timer restored after reopening is not added to history again.' : 'Browser storage is unavailable. Your timer and settings are kept for this visit only.'}</p>
+                </form>
+            </details>
 
             {/* Timer Ring */}
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 'var(--space-xl)' }}>
@@ -215,7 +268,7 @@ export default function StudyRoomPage() {
                     <li>Put your phone in another room or on airplane mode</li>
                     <li>Close unnecessary browser tabs before starting</li>
                     <li>Take a real break — stretch, hydrate, look away from the screen</li>
-                    <li>After 4 focus sessions, take a long 15-minute break</li>
+                    <li>After 4 focus sessions, take a longer break at your chosen duration</li>
                 </ul>
             </div>
         </div>
