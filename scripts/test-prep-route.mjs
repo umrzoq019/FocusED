@@ -18,8 +18,8 @@ const nodes=node=>node==null||typeof node!=='object'?[]:Array.isArray(node)?node
 const same=(a,b)=>a&&b&&a.length===b.length&&a.every((v,i)=>Object.is(v,b[i]));
 const flush=async()=>{for(let i=0;i<8;i++)await new Promise(done=>setTimeout(done,0));};
 function harness({search='',type='sat',actor='guest',ready=true,queryReady=true}={}){
- let current={search,type,actor,ready,queryReady},tree,index=0,scheduled=false,dead=false,observedQuery;const hooks=[],effects=[],writes=[];
- const data={prepSubjects:[{id:'math',examType:'SAT',name:'SAT Maths'},{id:'english',examType:'SAT',name:'SAT English'},{id:'ap-math',examType:'AP',name:'AP Maths'}],prepUnits:[{id:'algebra',subjectId:'math',name:'Algebra',ord:1},{id:'advanced',subjectId:'math',name:'Advanced Maths',ord:2},{id:'reading',subjectId:'english',name:'Reading',ord:1},{id:'limits',subjectId:'ap-math',name:'Limits',ord:1}],dataErrors:[]};
+ let current={search,type,actor,ready,queryReady},tree,index=0,scheduled=false,dead=false,observedQuery,retries=0;const hooks=[],effects=[],writes=[];
+ const data={prepSubjects:[{id:'math',examType:'SAT',name:'SAT Maths'},{id:'english',examType:'SAT',name:'SAT English'},{id:'ap-math',examType:'AP',name:'AP Maths'}],prepUnits:[{id:'algebra',subjectId:'math',name:'Algebra',ord:1},{id:'advanced',subjectId:'math',name:'Advanced Maths',ord:2},{id:'reading',subjectId:'english',name:'Reading',ord:1},{id:'limits',subjectId:'ap-math',name:'Limits',ord:1}],dataErrors:[],refreshData:()=>{retries++;}};
  const schedule=()=>{if(!dead&&!scheduled){scheduled=true;queueMicrotask(()=>{scheduled=false;render();});}};
  const react={useState(initial){const i=index++;if(!hooks[i])hooks[i]={value:initial};return[hooks[i].value,next=>{const v=typeof next==='function'?next(hooks[i].value):next;if(!Object.is(v,hooks[i].value)){hooks[i].value=v;schedule();}}];},useRef(initial){const i=index++;return hooks[i]??={current:initial};},useEffect(fn,deps){const i=index++;if(!hooks[i]||!same(hooks[i].deps,deps)){const old=hooks[i];hooks[i]={deps};effects.push(()=>{old?.cleanup?.();hooks[i].cleanup=fn();});}}};
  const location={pathname:'/exam-prep/'+type,search:search?'?'+search:''};
@@ -27,8 +27,32 @@ function harness({search='',type='sat',actor='guest',ready=true,queryReady=true}
  const jsx=(type,props)=>({type,props}),module={exports:{}};
  vm.runInNewContext(code,{module,exports:module.exports,window,require:name=>name==='next/dynamic'?{__esModule:true,default:loader=>loader.toString().includes('LessonReader')?'lesson-reader':'study-math'}:name==='react'?react:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name==='next/navigation'?{useParams:()=>({type:current.type}),useSearchParams:()=>new URLSearchParams(current.search)}:name==='next/link'?{__esModule:true,default:'link'}:name.includes('DataContext')?{useData:()=>({...data,dataReady:current.ready,loading:!current.ready})}:name.includes('AuthContext')?{useAuth:()=>({user:current.actor==='guest'?null:{id:current.actor}})}:name.includes('LanguageContext')?{useLanguage:()=>({language:'en'})}:name.includes('use-prep-unit')?{usePrepUnit:()=>({materials:[],questions:[],flashcards:[],flashcardsRequireSignIn:current.actor==='guest',loading:false,error:''})}:name.endsWith('/PrepLocationSync')?{__esModule:true,default:'prep-location-sync'}:name.includes('/components/')?{__esModule:true,default:'component',ProductIcon:'icon'}:name.includes('official-paper-catalog')?{officialPaperCatalog}:name.includes('official-papers.mjs')?papers:name.includes('study-session.mjs')?studySession:name.includes('study-assessment-link.mjs')?studyAssessment:name.includes('prep-navigation.mjs')?navigation:name.endsWith('prep-catalog.mjs')?prepCatalog:name.endsWith('.css')?{__esModule:true,default:{}}:(()=>{throw Error(name)})()});
  function render(){if(dead)return;index=0;tree=module.exports.default();const key=current.type+'?'+current.search;if(current.queryReady&&observedQuery!==key){observedQuery=key;nodes(tree).find(node=>node.type==='prep-location-sync')?.props.onChange({type:current.type,search:current.search});}for(const effect of effects.splice(0))effect();}render();
- return{writes,get tree(){return tree;},get title(){return text(nodes(tree).find(row=>row.type==='h1'));},get location(){return location.pathname+location.search;},click(label){const b=nodes(tree).find(row=>row.type==='button'&&text(row)===label);assert.ok(b,label);b.props.onClick();},selectUnit(value){const select=nodes(tree).find(row=>row.type==='select');assert.ok(select);select.props.onChange({target:{value}});},update(next){current={...current,...next};location.pathname='/exam-prep/'+current.type;location.search=current.search?'?'+current.search:'';render();},destroy(){dead=true;for(const row of hooks)row?.cleanup?.();}};
+ return{writes,get tree(){return tree;},get title(){return text(nodes(tree).find(row=>row.type==='h1'));},get location(){return location.pathname+location.search;},get retries(){return retries;},setData(next){Object.assign(data,next);render();},click(label){const b=nodes(tree).find(row=>row.type==='button'&&text(row)===label);assert.ok(b,label);b.props.onClick();},selectUnit(value){const select=nodes(tree).find(row=>row.type==='select');assert.ok(select);select.props.onChange({target:{value}});},update(next){current={...current,...next};location.pathname='/exam-prep/'+current.type;location.search=current.search?'?'+current.search:'';render();},destroy(){dead=true;for(const row of hooks)row?.cleanup?.();}};
 }
+
+test('A partially hydrated catalog shows loading, then subjects or a true empty state',async()=>{
+ const h=harness({type:'igcse',ready:false});try{
+  await flush();assert.match(text(h.tree),/Loading preparation content/);assert.doesNotMatch(text(h.tree),/No subjects are available yet/);
+  h.setData({prepSubjects:[{id:'cambridge',examType:'IGCSE',name:'Cambridge'}]});assert.match(text(h.tree),/Loading preparation content/);assert.doesNotMatch(text(h.tree),/No subjects are available yet/);
+  h.setData({prepUnits:[{id:'u',subjectId:'cambridge',name:'Topic'}]});h.update({ready:true});await flush();assert.match(text(h.tree),/Cambridge/);assert.doesNotMatch(text(h.tree),/No subjects are available yet/);
+  h.setData({prepSubjects:[],prepUnits:[]});await flush();assert.match(text(h.tree),/No subjects are available yet/);
+ }finally{h.destroy();}
+});
+test('A failed catalog read shows an error and retry without reporting an empty catalog',async()=>{
+ const h=harness({type:'igcse'});try{
+  h.setData({dataErrors:[{table:'prep_units',message:'network'}]});await flush();assert.match(text(h.tree),/Subjects could not be loaded/);assert.doesNotMatch(text(h.tree),/No subjects are available yet/);
+  assert.ok(nodes(h.tree).some(node=>node.props?.role==='alert'));h.click('Try again');assert.equal(h.retries,1);
+  h.update({ready:false});assert.match(text(h.tree),/Loading preparation content/);assert.doesNotMatch(text(h.tree),/Subjects could not be loaded/);
+  h.setData({dataErrors:[],prepSubjects:[],prepUnits:[]});h.update({ready:true});await flush();assert.match(text(h.tree),/No subjects are available yet/);
+ }finally{h.destroy();}
+});
+test('An open lesson remains mounted during catalog refresh, preserving study state',async()=>{
+ const h=harness({search:'subject=math&unit=algebra&view=study'});try{
+  await flush();const lesson=()=>nodes(h.tree).find(row=>typeof row.type==='function'&&row.type.name==='StudyMaterials');assert.ok(lesson());
+  h.update({ready:false});assert.ok(lesson());assert.ok(nodes(h.tree).some(node=>node.props?.hidden===true&&nodes(node).includes(lesson())));
+  h.update({ready:true});await flush();assert.ok(lesson());assert.equal(lesson().props.unitId,'algebra');
+ }finally{h.destroy();}
+});
 test('A saved practice destination waits for native metadata and restores its exact subject/topic/mode',async()=>{
  const search='subject=math&unit=advanced&view=practice',h=harness({search,ready:false});try{await flush();assert.equal(h.writes.length,0);h.update({ready:true});await flush();assert.equal(h.title,'Advanced Maths');assert.equal(h.location,'/exam-prep/sat?'+search);assert.equal(h.writes.length,0);}finally{h.destroy();}
 });

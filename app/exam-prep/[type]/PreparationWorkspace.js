@@ -66,6 +66,15 @@ const OUTLINE_COPY = {
     zh: { heading: '尚未列出备考资料的科目', note: '这些科目已有单元目录，但尚未列出备考资料。可能仍有练习题、课程或其他资源。', noLessons: '此科目尚未列出备考资料，可能仍有练习题、课程或其他资源。' },
 };
 
+const CATALOG_ERROR_COPY = {
+    en: 'Subjects could not be loaded. Check your connection and try again.',
+    uz: 'Fanlarni yuklab bo‘lmadi. Ulanishni tekshirib, qayta urinib ko‘ring.',
+    ru: 'Не удалось загрузить предметы. Проверьте подключение и повторите попытку.',
+    ko: '과목을 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요.',
+    zh: '无法加载科目。请检查网络连接后重试。',
+};
+const CATALOG_RETRY_COPY = {en:'Try again',uz:'Qayta urinish',ru:'Повторить',ko:'다시 시도',zh:'重试'};
+
 const STUDY_COPY = {
     en: { lessons: 'Lessons in this unit', lesson: 'Lesson', previous: 'Previous lesson', next: 'Next lesson', guide: 'Syllabus and study guide', sources: 'Reference sources', choose: 'Choose a lesson', sequence: 'Read the lesson, work through its examples, then try the topic questions.', tools: 'Practise this unit' },
     uz: { lessons: 'Bo‘lim darslari', lesson: 'Dars', previous: 'Oldingi dars', next: 'Keyingi dars', guide: 'Dastur va o‘rganish yo‘riqnomasi', sources: 'Qo‘shimcha manbalar', choose: 'Darsni tanlang', sequence: 'Darsni o‘qing, misollarni yeching, keyin mavzu savollarini ishlang.', tools: 'Bo‘limni mashq qilish' },
@@ -303,7 +312,7 @@ function PracticeQuestions({ questions, unitId, actor, copy, onStudy, active, la
 
 export default function ExamTypePage() {
     const params = useParams();
-    const { prepSubjects, prepUnits, prepMaterials=[], userCourses=[], coursePrepSubjects=[], loading, dataReady, dataErrors=[] } = useData();
+    const { prepSubjects, prepUnits, prepMaterials=[], userCourses=[], coursePrepSubjects=[], loading, dataReady, dataErrors=[], refreshData } = useData();
     const { user } = useAuth();
     const { language } = useLanguage();
     const copy = COPY[language] || COPY.en;
@@ -384,7 +393,8 @@ export default function ExamTypePage() {
     // selection inert until that initial destination is applied, otherwise an
     // early click can be overwritten by the observer's pending restoration.
     const navigationPending = queryString === null || !navigationReady || navigationReady !== appliedRequest.current || navigationReady.actor !== actor || navigationReady.type !== params.type;
-    const catalogLoading = !prepSubjects.length && (loading || !dataReady);
+    const catalogLoading = loading || !dataReady;
+    const catalogError = !catalogLoading && dataErrors.some(row => ['prep_subjects','prep_units'].includes(row.table));
     const subjectCard = item => <button type="button" key={item.id} disabled={navigationPending} className={styles.subjectCard} onClick={() => {setSelectedSubjectId(item.id);setUnitSearch('');}}><ProductIcon name={examTypeKey==='IELTS'?'headphones':'book'} size={25}/><span className={styles.eyebrow}>{copy.subject}</span><h2>{item.name}</h2><span>{prepUnits.filter(value => value.subjectId === item.id).length} {copy.units.toLowerCase()} <b aria-hidden="true">→</b></span></button>;
     if (!examTypeKey) return <div className={styles.page}><h1>{copy.notFound}</h1><Link href="/exam-prep" className="btn btn-primary">← {copy.backPrep}</Link></div>;
 
@@ -399,16 +409,20 @@ export default function ExamTypePage() {
         <header className={styles.header}><div><span className={styles.eyebrow}>{examTypeKey} · {copy.prep}</span><h1>{unit?.name || subject?.name || copy.chooseSubject}</h1><p>{selectedUnitId ? viewMode === 'dashboard' ? (STUDY_COPY[language] || STUDY_COPY.en).sequence : viewMode === 'flashcards' ? entryCopy.cardsIntro : viewMode === 'papers' ? copy.papers : copy.practiceIntro : copy.subjectIntro}</p>{language !== 'en' && <small>{copy.englishContent}</small>}</div></header>
         {locationError && <p className={styles.error} role="status">{copy.locationUnavailable}</p>}
         {params.type === 'sat' && <section hidden={Boolean(selectedUnitId)} className={styles.examPracticeEntry} aria-label="Timed SAT module practice"><div><h2>Practise a timed SAT module</h2><p>Original Reading and Writing or Math questions, a test timer, answer review and the official external Desmos testing calculator. This is single-module practice, with raw marks rather than an adaptive SAT score. Hiding this panel keeps the attempt and its timer running.</p></div><button type="button" className="btn btn-outline" aria-expanded={timedSatOpen} onClick={() => { setTimedSatLoaded(true); setTimedSatOpen(value => !value); }}>{timedSatOpen ? 'Hide module practice' : 'Open module practice'}</button><div hidden={!timedSatOpen}>{timedSatLoaded && <SatModulePractice key={actor} actor={actor}/>}</div></section>}
-        {!selectedSubjectId && <div className={styles.subjectGrid}>
+        {(catalogLoading || catalogError) && <div className={styles.subjectGrid}>
             {catalogLoading && <div className={styles.catalogLoading} role="status"><span className="spinner"/><p>{copy.loading}</p></div>}
-            {!catalogLoading && !availableSubjects.length && <p className={styles.empty}>{copy.noSubjects}</p>}
+            {catalogError && <div className={styles.error} role="alert"><p>{CATALOG_ERROR_COPY[language] || CATALOG_ERROR_COPY.en}</p><button type="button" className="btn btn-outline" onClick={() => refreshData?.()}>{CATALOG_RETRY_COPY[language] || CATALOG_RETRY_COPY.en}</button></div>}
+        </div>}
+        {!selectedSubjectId && !catalogLoading && !catalogError && <div className={styles.subjectGrid}>
+            {!availableSubjects.length && <p className={styles.empty}>{copy.noSubjects}</p>}
             {withMaterials.map(subjectCard)}
         </div>}
-        {!selectedSubjectId && !catalogLoading && withoutMaterials.length > 0 && <details className={styles.outlineSection}>
+        {!selectedSubjectId && !catalogLoading && !catalogError && withoutMaterials.length > 0 && <details className={styles.outlineSection}>
             <summary>{outlineCopy.heading} ({withoutMaterials.length})</summary>
             <p>{outlineCopy.note}</p>
             <div className={styles.subjectGrid}>{withoutMaterials.map(subjectCard)}</div>
         </details>}
+        <div hidden={catalogLoading || catalogError}>
         {selectedSubjectId && !selectedUnitId && <section aria-label={copy.chooseUnit}>
             {withoutMaterials.some(item => item.id === selectedSubjectId) && <p role="status">{outlineCopy.noLessons}</p>}
             <div className={styles.sectionHeading}><h2>{copy.chooseUnit}</h2><button type="button" className={styles.textButton} onClick={() => setSelectedSubjectId(null)}>← {copy.backSubjects}</button></div>
@@ -437,6 +451,7 @@ export default function ExamTypePage() {
                 </section>)}
             </>}</div>
         </>}
+        </div>
     </div>;
 }
 
