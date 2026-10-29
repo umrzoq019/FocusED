@@ -1,5 +1,13 @@
 # Current FocusED development priorities
 
+## 29 October — live checker reliability, then launch materials
+
+Current live deployment is `dpl_3NhQk925BzJjhB9TfpmFyYTPFkSY`, source `fa18e3942d36c319964c3d8679da98853cc47299`. It includes the verified classroom membership repair, responsive/searchable course outline, retired community UI removal, reduced legacy-feed loading, bounded AI timeout and editable study timer. Timer settings persist per account/browser and do not reset an active session. Expired off-page sessions are not automatically credited. Source CI and Vercel builds passed; see [delivery evidence](classroom-sidebar-delivery-20261028.md).
+
+The user's priority is the exam checker for digital/typed and handwritten answers. Current work adds extraction/readback review, exact student-evidence validation, no-score handling for uncertain work, and teacher-only transcription confirmation for saved classroom submissions. It remains under development, not yet deployed. Preserve original answers/files, accounts, enrollments and administrator edits. Use disposable fixtures and clean them; do not make broad OCR or grading-accuracy claims.
+
+After the checker is deployed and verified, the user explicitly requests an approximately 4–5 minute promotional video and a pitch presentation. Use the FocusED name and current `https://focused-edu.vercel.app/` address, verified features and honest product limits. No paid services or budget commitments. Do not ask questions; make reasonable decisions and continue. Larger SAT/IELTS content and exam-environment discoverability remain outstanding.
+
 ## 28 October — interactive study, account controls and cleanup
 
 Guided lesson mode, accessible answer checks, 24 original Cambridge 9231 checkpoints and 10 original questions across five existing SAT, IELTS, AP Calculus and Cambridge 9618 units are live at deployment `dpl_EKb7jS9aGYRRBWgAGVUChAuLAHAf`, source `35f8bdedd309560cfc165512f15bd2a1281e803a`. Exact-source GitHub CI and Vercel build passed. See [the release record](interactive-study-release.md), including the exam creator's still-unresolved subject-accuracy limitations.
