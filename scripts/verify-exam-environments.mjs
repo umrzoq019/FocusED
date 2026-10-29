@@ -112,6 +112,10 @@ try {
         await page.goto(origin + '/exam-prep/ielts?subject=focused-international-v1-subject-ielts-academic-writing&unit=focused-international-v1-unit-ielts-academic-writing-task-one-data&view=study', { waitUntil: 'domcontentloaded' });
         const lessons = page.getByRole('navigation', { name: 'Choose a lesson', exact: true });
         await lessons.getByRole('button').filter({ hasText: 'Task 1 visual workshop: read, compare and report a bar chart' }).click();
+        // Guided reading deliberately mounts only the selected part. The chart
+        // inventory check opens the complete lesson rather than assuming its
+        // diagram is in the first authored part.
+        await page.getByRole('group', { name: 'Study tools', exact: true }).getByRole('button', { name: 'Full lesson', exact: true }).click();
         await page.getByRole('img', { name: /How students travelled to a fictional college/ }).waitFor();
         assert.ok(await page.getByRole('table').count() >= 1); assert.ok((await page.getByRole('table').first().innerText()).includes('48'));
         await screenshot('ielts-task-one');
