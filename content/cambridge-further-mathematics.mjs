@@ -570,10 +570,23 @@ q('Independent X~Bin(2,1/2) and Y~Bin(3,1/2). Find the distribution of X+Y.', 'M
 ], [card('What is G″(1)?', 'E[X(X−1)], a factorial moment.'), card('Why multiply PGFs for a sum?', 'Independence factors E(t^Xt^Y) into the product of expectations.'), card('Why specify a geometric convention?', 'Counting trials starts at 1; counting failures starts at 0, producing different PGFs and means.')]),
 ];
 
+// Keep syllabus identifiers and authored records stable while offering the
+// requested textbook-led teaching sequence. A combined unit is not a book chapter.
+export const FURTHER_MATH_SYLLABUS_UNITS = [...pure1, ...pure2, ...mechanics, ...statistics];
+export const FURTHER_MATH_STUDY_KEYS = [
+  'fp1-matrices', 'fp1-summation', 'fp1-induction', 'fp1-polynomial-roots',
+  'fp1-rational-graphs', 'fp1-polar', 'fp1-vectors',
+  ...pure2.map(row => row.key), ...mechanics.map(row => row.key), ...statistics.map(row => row.key),
+];
+export const FURTHER_MATH_STUDY_NOTE = 'Teaching order follows the first introduction of topics in the Hodder Education Cambridge 9231 series (2018), with FocusED units consolidated. For Further Pure 1, start with matrices, then summation and induction, polynomial roots, rational graphs, polar coordinates and vectors. Our matrices unit combines the book\'s chapters 1 and 6: study matrix operations and transformations first, then return to determinants and inverses after polar coordinates. Summation and induction share book chapter 2 but remain separate FocusED units. Further Mechanics keeps moments and centre of mass together in the equilibrium unit. Other components keep their existing relative order. Labels such as 1.4 are official syllabus references, not the position in this teaching sequence. All lessons, examples and questions remain original FocusED material; no textbook content is reproduced.';
+
 export const FURTHER_MATH_SUBJECT = {
   key: FURTHER_MATH_KEY, examType: 'A-level', name: 'Further Mathematics 9231 · AS & A Level',
   board: 'Cambridge International', code: '9231', years: '2026–2027 (syllabus version 3)', sources: FURTHER_MATH_SOURCES,
   scope: 'All 24 numbered topic domains are ordered by component: seven Further Pure 1, six Further Pure 2, six Further Mechanics and five Further Probability & Statistics. Each has an original core lesson, worked examples, four answered practice questions and three retrieval cards. This is core teaching across the syllabus domains, not exhaustive teaching of every sub-objective, a complete official paper bank or a claim of exam readiness. AS candidates take Paper 1 with either Paper 3 or Paper 4; the full A Level takes all four papers. Paper 2 is not an AS option. Papers 1 and 2 last 2 hours and carry 75 marks each; Papers 3 and 4 last 90 minutes and carry 50 marks each. AS weighting is 60% Pure 1 plus 40% the chosen applied paper; full A Level weighting is 30%,30%,20%,20%. Papers 1 and 2 assume 9709 Pure 1 and Pure 3, with Paper 2 also assuming 9231 Paper 1. Mechanics additionally assumes 9709 Mechanics; Statistics additionally assumes 9709 Statistics 1 and 2. Use the official current syllabus, permitted calculator rules, MF19 formulae/tables and official papers with these original lessons. Graphing/CAS calculators are not a substitute for the permitted scientific calculator. Current scope is 2026–2027; students sitting in 2028 or later must use the separately published syllabus for their year.',
-  units: [...pure1, ...pure2, ...mechanics, ...statistics],
+  // The existing overview/resources remain attached to their original unit.
+  overviewUnitKey: 'fp1-polynomial-roots',
+  studyOrderNote: FURTHER_MATH_STUDY_NOTE,
+  units: FURTHER_MATH_STUDY_KEYS.map((key, index) => ({ ...FURTHER_MATH_SYLLABUS_UNITS.find(row => row.key === key), order: index + 1 })),
 };
 export const FURTHER_MATH_SUBJECTS = [FURTHER_MATH_SUBJECT];

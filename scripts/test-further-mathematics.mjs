@@ -6,6 +6,7 @@ import { buildInternationalTables, planInternationalImport, curriculumUUID } fro
 import { COURSE_PREP_LINKS } from '../app/lib/prep-course-links.mjs';
 import { PREP_LESSON_ORDER } from '../app/lib/prep-lesson-order.mjs';
 import { parseLessonDiagram } from '../app/lib/lesson-diagrams.mjs';
+import './test-further-math-study-order.mjs';
 
 const subject = FURTHER_MATH_SUBJECT;
 const tables = buildInternationalTables([subject]);

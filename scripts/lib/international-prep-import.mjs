@@ -28,6 +28,7 @@ export function validateInternationalSubjects(subjects) {
             if (url.protocol !== 'https:' || url.username || url.password || !['collegeboard.org','ielts.org','cambridgeinternational.org'].some(host => url.hostname === host || url.hostname.endsWith('.'+host))) throw new Error(`Use an official qualification source: ${subject.key}.`);
         }
         uniqueKeys(subject.units,`${subject.key} units`);
+        if (subject.overviewUnitKey && !subject.units.some(unit => unit.key === subject.overviewUnitKey)) throw new Error(`Missing overview unit: ${subject.key}.`);
         if (!RELEASED_UNIT_COUNTS[subject.key] || subject.units.length !== RELEASED_UNIT_COUNTS[subject.key]) throw new Error(`Unfinished or unreleased syllabus sequence: ${subject.key}.`);
         const orders = new Set();
         for (const unit of subject.units) {
@@ -52,7 +53,7 @@ export function validateInternationalSubjects(subjects) {
 }
 export function syllabusOverview(subject) {
     const units = [...subject.units].sort((a,b)=>a.order-b.order);
-    return `${subject.name}\nBoard: ${subject.board}\nQualification/syllabus: ${subject.code}\nExam years/format: ${subject.years}\nTeaching language: English\n\nCoverage and study expectations\n${subject.scope}\n\nStudy in this sequence\n${units.map(unit => `${unit.name}\n${unit.topics.map(topic => '• '+topic).join('\n')}`).join('\n\n')}\n\nHow to use this course\nRead each lesson, reproduce both worked examples without looking at the solution, complete its self-checks, then answer the practice questions before revealing the worked answers. Use flashcards to revisit definitions and decisions. Keep an error log and use official timed papers or sample tasks after the teaching sequence. Course completion records lesson activity; it does not certify exam readiness.\n\nOfficial scope and format references\n${subject.sources.map(source=>`${source.title}\n${source.url}`).join('\n\n')}`;
+    return `${subject.name}\nBoard: ${subject.board}\nQualification/syllabus: ${subject.code}\nExam years/format: ${subject.years}\nTeaching language: English\n\nCoverage and study expectations\n${subject.scope}\n\nStudy in this sequence\n${subject.studyOrderNote ? subject.studyOrderNote+'\n\n' : ''}${units.map(unit => `${unit.name}\n${unit.topics.map(topic => '• '+topic).join('\n')}`).join('\n\n')}\n\nHow to use this course\nRead each lesson, reproduce both worked examples without looking at the solution, complete its self-checks, then answer the practice questions before revealing the worked answers. Use flashcards to revisit definitions and decisions. Keep an error log and use official timed papers or sample tasks after the teaching sequence. Course completion records lesson activity; it does not certify exam readiness.\n\nOfficial scope and format references\n${subject.sources.map(source=>`${source.title}\n${source.url}`).join('\n\n')}`;
 }
 export function buildInternationalTables(subjects) {
     validateInternationalSubjects(subjects);
@@ -62,11 +63,11 @@ export function buildInternationalTables(subjects) {
         const units = [...subject.units].sort((a,b)=>a.order-b.order), overview = syllabusOverview(subject);
         tables.prep_subjects.push({id:subjectId,exam_type:subject.examType,name:subject.name});
         tables.courses.push({id:courseId,code:'FOCUSED-'+subject.key.toUpperCase(),name:subject.name,description: `${subject.board} · ${subject.code} · ${subject.years}. ${units.length} ordered units with original teaching and answered practice.`,teacher_id:null,metadata:{qualification:subject.examType,board:subject.board,syllabusCode:subject.code,examYears:subject.years,teachingLanguage:'English',scope:subject.scope,sources:subject.sources,units:units.length,teachingLessons:units.reduce((sum,unit)=>sum+unit.lessons.length,0),questions:units.reduce((sum,unit)=>sum+unit.questions.length,0),flashcards:units.reduce((sum,unit)=>sum+unit.flashcards.length,0),contentVersion:namespace}});
-        for (const [index,unit] of units.entries()) {
+        for (const unit of units) {
             const unitKey = subject.key+'-'+unit.key, unitId = stable('unit',unitKey), topicId = curriculumUUID('unit',unitKey);
             tables.prep_units.push({id:unitId,subject_id:subjectId,name:unit.name,ord:unit.order});
             tables.course_subtopics.push({id:topicId,course_id:courseId,title:unit.name,ord:unit.order});
-            if (index === 0) {
+            if (unit.key === (subject.overviewUnitKey || units[0].key)) {
                 tables.prep_materials.push({id:stable('overview',subject.key),unit_id:unitId,title:'Start here: syllabus, scope and study order',type:'Text',url:overview});
                 tables.course_lectures.push({id:curriculumUUID('overview',subject.key),subtopic_id:topicId,title:'Start here: syllabus, scope and study order',content:overview,video_url:null,ord:0});
                 subject.sources.forEach((source,i)=>tables.prep_materials.push({id:stable('source',subject.key,String(i+1).padStart(2,'0')),unit_id:unitId,title:source.title,type:source.url.toLowerCase().endsWith('.pdf')?'PDF':'Link',url:source.url}));
