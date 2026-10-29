@@ -26,7 +26,8 @@ let browser, context, page, publishedSat;
 const check = async (name, action) => { try { await action(); report.checks.push({ name, passed: true }); console.log('PASS ' + name); } catch (error) { report.checks.push({ name, passed: false, error: error.message.slice(0, 300) }); throw error; } };
 const screenshot = async label => { const file = prefix + '-' + label + '.png'; await page.screenshot({ path: file }); };
 try {
-    const html = await fetch(origin + '/exam-prep/sat', { cache: 'no-store', signal: AbortSignal.timeout(30000) }); assert.equal(html.status, 200);
+    const html = await fetch(origin + '/exam-prep/sat', { cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(30000) });
+    assert.equal(html.status, 200, 'The target must return a direct public 200 before browser QA; redirects or deployment protection are not bypassed.');
     report.deployment = (await html.text()).match(/data-dpl-id="([^"]+)"/)?.[1] || null;
     if (remote) assert.equal(report.deployment, expected);
     let playwright; try { playwright = await import('playwright'); } catch { playwright = createRequire('C:/Users/Talaba/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/package.json')('playwright'); }
@@ -152,6 +153,41 @@ try {
         await listening.getByText(/^Audio playing/).waitFor();
         assert.equal(await listening.getByRole('combobox', { name: 'Practice recording', exact: true }).isDisabled(), true);
         await page.setViewportSize({ width: 390, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); await screenshot('ielts-listening-mobile');
+    });
+    await check('Further Mathematics uses its native teaching order and guided lessons retain part selection with keyboard focus', async () => {
+        const subjectId = 'focused-international-v1-subject-cambridge-9231-further-mathematics';
+        const expectedFirst = ['fp1-matrices', 'fp1-summation', 'fp1-induction'].map(key => 'focused-international-v1-unit-cambridge-9231-further-mathematics-' + key);
+        const { data: orderedUnits, error } = await db.from('prep_units').select('id,name,ord').eq('subject_id', subjectId).order('ord', { ascending: true });
+        assert.equal(error, null); assert.ok(orderedUnits?.length >= 3);
+        assert.deepEqual(orderedUnits.slice(0, 3).map(unit => unit.id), expectedFirst);
+        assert.ok(orderedUnits[0].ord < orderedUnits[1].ord && orderedUnits[1].ord < orderedUnits[2].ord);
+        report.furtherMathFirstUnits = orderedUnits.slice(0, 3);
+        await page.setViewportSize({ width: 1366, height: 900 });
+        await page.goto(origin + prepHref('a-level', subjectId, expectedFirst[0], 'study'), { waitUntil: 'domcontentloaded' });
+        const switcher = page.getByRole('combobox', { name: 'Move to a unit', exact: true });
+        await switcher.waitFor();
+        assert.deepEqual(await switcher.locator('option').evaluateAll(options => options.slice(0, 3).map(option => option.value)), expectedFirst);
+        const modes = page.getByRole('group', { name: 'Study tools', exact: true });
+        await modes.getByRole('button', { name: 'Guided', exact: true }).waitFor();
+        assert.equal(await modes.getByRole('button', { name: 'Guided', exact: true }).getAttribute('aria-pressed'), 'true');
+        const picker = page.getByRole('combobox', { name: 'Jump to a part', exact: true });
+        assert.ok(await picker.locator('option').count() > 1);
+        await picker.selectOption('1');
+        await page.getByRole('region', { name: 'Guided lesson', exact: true }).getByRole('heading', { name: /^Part 2 of / }).waitFor();
+        await modes.getByRole('button', { name: 'Full lesson', exact: true }).click();
+        assert.equal(await modes.getByRole('button', { name: 'Full lesson', exact: true }).getAttribute('aria-pressed'), 'true');
+        await modes.getByRole('button', { name: 'Guided', exact: true }).click();
+        assert.equal(await picker.inputValue(), '1', 'Returning from Full lesson preserves the current guided part');
+        await picker.selectOption('0');
+        await page.getByRole('button', { name: 'Next part', exact: true }).click();
+        const currentPart = page.getByRole('region', { name: 'Guided lesson', exact: true }).getByRole('heading', { name: /^Part 2 of / });
+        await currentPart.waitFor();
+        assert.equal(await currentPart.evaluate(node => document.activeElement === node), true, 'Next part moves focus to the changed part heading');
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+        await screenshot('guided-reader-desktop');
+        await page.setViewportSize({ width: 390, height: 844 });
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+        await screenshot('guided-reader-mobile');
     });
     assert.deepEqual(report.errors, []); assert.deepEqual(report.serverErrors, []); assert.deepEqual(report.blockedWrites, []);
 } catch (error) { report.failure = error.message.slice(0, 1000); process.exitCode = 1; if (page) try { await screenshot('failure'); } catch {} }
