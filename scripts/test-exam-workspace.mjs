@@ -1,3 +1,4 @@
+import './test-exam-readback-ui.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -8,6 +9,7 @@ import * as validation from '../app/lib/exam-validation.mjs';
 import * as objective from '../app/lib/objective-grading.mjs';
 import { CURRICULUM_SUBJECTS } from '../app/lib/exam-curricula.mjs';
 import { examCheckerCopy } from '../app/lib/exam-checker-copy.mjs';
+import { examTranscriptionCopy } from '../app/lib/exam-transcription-copy.mjs';
 import { interfaceCopy } from '../app/locales/interface.mjs';
 import * as blueprint from '../app/lib/exam-blueprint.mjs';
 import * as generation from '../app/lib/exam-generation.mjs';
@@ -75,6 +77,8 @@ function uiHarness({ checker = false, assessment = null, language = 'en', role =
             if (name.endsWith('/exam-grading.mjs')) return grading;
             if (name.endsWith('/ExamScopePicker')) return { __esModule: true, default: 'course-scope-picker' };
             if (name.endsWith('/exam-checker-copy.mjs')) return { examCheckerCopy };
+            if (name.endsWith('/exam-transcription-copy.mjs')) return { examTranscriptionCopy };
+            if (name.endsWith('/ExamTranscriptionReview')) return { __esModule: true, default: 'transcription-review', ExamTranscriptionEvidence: 'transcription-evidence' };
             if (name.endsWith('/AppIcons')) return { ProductIcon: 'svg' };
             if (name.endsWith('/StudyMath')) return { __esModule: true, default: 'study-math' };
             if (name.endsWith('/AssessmentViewSync')) return { __esModule: true, default: 'assessment-view-sync' };
@@ -85,6 +89,8 @@ function uiHarness({ checker = false, assessment = null, language = 'en', role =
     function render() { if (dead) return; index = 0; tree = module.exports.default(checker ? { assessment } : {}); snapshots.push(tree); for (const effect of effects.splice(0)) effect(); nodes(tree).find(node => node.type === 'assessment-view-sync')?.props.onStudyChange?.(studyQuery); }
     render();
     return {
+        upload(kind, files) { const input = nodes(tree).find(node => node.type === 'input' && node.props.id === 'paper-' + kind + '-files'); assert.ok(input); return input.props.onChange({ target: { files, value: 'selected' } }); },
+        review() { return nodes(tree).find(node => node.type === 'transcription-review'); },
         requests, saves, assignments, downloads, snapshots, get tree() { return tree; }, get allText() { return text(tree); },
         button(label) { const node = nodes(tree).find(n => n.type === 'button' && text(n).trim() === label); assert.ok(node, 'Missing button: ' + label); return node; },
         click(label) { return this.button(label).props.onClick(); },
@@ -240,6 +246,63 @@ test('checker hides previous account work immediately and ignores pending result
 });
 test('checker supplementary workflow controls are localized in all five languages', async () => {
     for (const language of ['en', 'uz', 'ru', 'ko', 'zh']) { const h = uiHarness({ checker: true, language }); try { await flush(); assert.ok(h.allText.includes(examCheckerCopy[language].budget)); assert.ok(h.allText.includes(examCheckerCopy[language].reset)); } finally { h.destroy(); } }
+});
+
+test('uncertain scan review produces no score or retry until the corrected text is explicitly accepted', async () => {
+    const h = uiHarness({ checker: true, assessment: clone(exam) });
+    try {
+        await flush(); const scan = { name: 'page-1.txt', type: 'text/plain', base64: 'YQ==' };
+        await h.upload('paper', [scan]); await flush();
+        const pending = h.click('Grade paper'); await flush();
+        h.requests[0].resolve({ requiresTranscriptionReview: true, extractedAnswers: { 1: 'B', 2: '3x?' }, transcriptions: [], reviewIssues: [{ questionId: '2', partLabel: '', status: 'uncertain', reason: 'Exponent is unclear.' }] });
+        await pending; await flush();
+        assert.ok(h.review()); assert.equal(h.requests.length, 1); assert.ok(!h.allText.includes('(100%)'));
+        assert.equal(h.button('Grade paper').props.disabled, true);
+        await h.click('Grade paper'); await flush(); assert.equal(h.requests.length, 1, 'Pending readback cannot repeat scan extraction');
+        h.review().props.onConfirm({ answers: { 1: 'B', 2: '3x² by the power rule' }, paperText: '' }); await flush();
+        assert.equal(h.review(), undefined); assert.ok(h.allText.includes(examTranscriptionCopy.en.confirmed)); assert.ok(h.allText.includes('page-1.txt'));
+        assert.equal(h.requests.length, 1);
+        const corrected = h.click('Grade paper'); await flush();
+        assert.deepEqual(Array.from(h.requests[1].body.paperFiles), []); assert.equal(h.requests[1].body.studentAnswers[2], '3x² by the power rule');
+        h.requests[1].resolve({ results: [{ questionId: 1, marksAwarded: 1, marksAvailable: 1, feedback: 'Correct.' }, { questionId: 2, marksAwarded: 2, marksAvailable: 2, feedback: 'Correct.' }] });
+        await corrected; await flush(); assert.ok(h.allText.includes('3 / 3 (100%)'));
+    } finally { h.destroy(); }
+});
+
+test('free-form scan correction preserves the rubric and sends corrected typed text without scans', async () => {
+    const h = uiHarness({ checker: true });
+    try {
+        await flush(); h.fill('Or paste marking criteria', 'Question 1, one mark for 2x.'); h.fill('Total marks', '1'); await flush();
+        await h.upload('paper', [{ name: 'page.txt', type: 'text/plain', base64: 'YQ==' }]); await flush();
+        const pending = h.click('Grade paper'); await flush(); h.requests[0].resolve({ requiresTranscriptionReview: true, extractedAnswers: {}, extractedPaperText: '1. 2?' }); await pending; await flush();
+        h.review().props.onConfirm({ answers: {}, paperText: '1. 2x' }); await flush();
+        const corrected = h.click('Grade paper'); await flush();
+        assert.equal(h.requests[1].body.paperText, '1. 2x'); assert.equal(h.requests[1].body.schemeText, 'Question 1, one mark for 2x.'); assert.equal(h.requests[1].body.paperFiles.length, 0);
+        h.requests[1].resolve({ results: [{ questionId: 1, marksAwarded: 1, marksAvailable: 1, feedback: 'Correct.' }] }); await corrected; await flush();
+    } finally { h.destroy(); }
+});
+
+test('student document ordering is editable and a changed scan invalidates transcript confirmation', async () => {
+    const h = uiHarness({ checker: true });
+    try {
+        await flush(); h.fill('Or paste marking criteria', 'Question 1, one mark.'); h.fill('Total marks', '1'); await flush();
+        await h.upload('paper', [{ name: 'last.txt', type: 'text/plain', base64: 'YQ==' }, { name: 'first.txt', type: 'text/plain', base64: 'Yg==' }]); await flush();
+        nodes(h.tree).find(node => node.type === 'button' && node.props['aria-label'] === 'Move up first.txt').props.onClick(); await flush();
+        const pending = h.click('Grade paper'); await flush(); assert.deepEqual(Array.from(h.requests[0].body.paperFiles, row => row.name), ['first.txt', 'last.txt']);
+        h.requests[0].resolve({ requiresTranscriptionReview: true, extractedAnswers: {}, extractedPaperText: '1. correct' }); await pending; await flush();
+        h.review().props.onConfirm({ answers: {}, paperText: '1. correct' }); await flush();
+        await h.upload('paper', [{ name: 'extra.txt', type: 'text/plain', base64: 'Yw==' }]); await flush(); assert.ok(!h.allText.includes(examTranscriptionCopy.en.confirmed));
+    } finally { h.destroy(); }
+});
+
+test('extracted private work is cleared on account change and readback controls are translated', async () => {
+    const h = uiHarness({ checker: true });
+    try {
+        await flush(); h.fill('Or paste marking criteria', 'Question 1, one mark.'); h.fill('Or paste student answers', 'Private input'); h.fill('Total marks', '1'); await flush();
+        const pending = h.click('Grade paper'); await flush(); h.requests[0].resolve({ requiresTranscriptionReview: true, extractedAnswers: {}, extractedPaperText: 'Private reading' }); await pending; await flush(); assert.ok(h.review());
+        h.actor('actor-b'); assert.equal(h.review(), undefined); await flush(); assert.equal(h.review(), undefined);
+        for (const language of ['en','uz','ru','ko','zh']) assert.deepEqual(Object.keys(examTranscriptionCopy[language]).sort(), Object.keys(examTranscriptionCopy.en).sort());
+    } finally { h.destroy(); }
 });
 
 function apiHarness(code, output, { scope = null, review = null, classroom = null } = {}) {
