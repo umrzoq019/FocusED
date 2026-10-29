@@ -6,6 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import dotenv from 'dotenv';
 import { createClient } from '@supabase/supabase-js';
 import { loadSatModule, SAT_CALCULATOR_URL } from '../app/lib/sat-module.mjs';
+import { prepHref } from '../app/lib/prep-navigation.mjs';
 import { IELTS_LISTENING_SETS } from '../content/ielts-listening-practice.mjs';
 
 const [mode, origin] = process.argv.slice(2);
@@ -36,15 +37,22 @@ try {
     page.on('pageerror', error => report.errors.push(error.message));
     page.on('response', response => { if (response.status() >= 500) report.serverErrors.push({ path: new URL(response.url()).pathname, status: response.status() }); });
     const sat = () => page.getByRole('region', { name: 'SAT module practice', exact: true });
+    const tools = type => page.locator(`[data-practice-tools="${type}"]`);
+    const seconds = value => value.split(':').reduce((total, part) => total * 60 + Number(part), 0);
     await check('Published SAT modules contain 27 Reading/Writing and 22 Math questions in the existing domains', async () => {
         const [reading, math] = await Promise.all([loadSatModule(db, 'reading-writing'), loadSatModule(db, 'math')]);
         assert.equal(reading.length, 27); assert.equal(math.length, 22); assert.ok(math.some(row => row.format === 'numeric'));
         publishedSat = { reading, math };
         report.satInventory = { readingWriting: reading.length, math: math.length, numeric: math.filter(row => row.format === 'numeric').length };
     });
-    await check('SAT timed questions support answers, review flags, highlighting and explicit submission', async () => {
-        await page.goto(origin + '/exam-prep/sat', { waitUntil: 'domcontentloaded' });
-        await page.getByRole('button', { name: 'Open module practice', exact: true }).click();
+    await check('SAT practice stays discoverable on a selected topic and preserves a running attempt when collapsed', async () => {
+        const first = publishedSat.reading[0];
+        const topicHref = prepHref('sat', 'focused-international-v1-subject-' + first.subjectKey, first.unitId, 'study');
+        await page.goto(origin + topicHref, { waitUntil: 'domcontentloaded' });
+        await page.getByRole('combobox', { name: 'Move to a unit', exact: true }).waitFor();
+        await tools('sat').getByRole('heading', { name: 'SAT module practice', exact: true }).waitFor();
+        assert.equal(await tools('sat').isVisible(), true);
+        await tools('sat').getByRole('button', { name: 'Open SAT practice', exact: true }).click();
         await sat().getByRole('button', { name: 'Start 32-minute module', exact: true }).click();
         await sat().getByRole('heading', { name: 'Question 1 of 27', exact: true }).waitFor();
         assert.equal(await sat().getByLabel('Module questions').getByRole('button').count(), 27);
@@ -53,6 +61,14 @@ try {
         const passage = sat().locator('div[tabindex="0"]').first();
         await passage.evaluate(node => { const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT); let text; while ((text = walker.nextNode()) && text.textContent.trim().length < 10) {} if (!text) throw Error('No selectable question text'); const range = document.createRange(); range.setStart(text, 0); range.setEnd(text, Math.min(40, text.textContent.length)); const selected = window.getSelection(); selected.removeAllRanges(); selected.addRange(range); node.dispatchEvent(new MouseEvent('mouseup', { bubbles: true })); });
         await sat().getByRole('button', { name: 'Highlight selection', exact: true }).click(); assert.equal(await passage.locator('mark').count(), 1);
+        const timeBeforeHide = await sat().getByLabel('Time remaining', { exact: true }).innerText();
+        await tools('sat').getByRole('button', { name: 'Hide practice', exact: true }).click();
+        assert.equal(await page.locator('section[aria-label="SAT module practice"]').isVisible(), false);
+        await tools('sat').getByRole('button', { name: 'Open SAT practice', exact: true }).click();
+        assert.equal(await sat().getByRole('radio').first().isChecked(), true);
+        assert.equal(await sat().getByRole('button', { name: 'Marked for review', exact: true }).getAttribute('aria-pressed'), 'true');
+        assert.equal(await passage.locator('mark').count(), 1);
+        assert.ok(seconds(await sat().getByLabel('Time remaining', { exact: true }).innerText()) <= seconds(timeBeforeHide), 'Hiding practice never extends the module timer');
         await sat().getByRole('button', { name: 'Next question', exact: true }).click(); await sat().getByRole('button', { name: /^Question 1, answered, marked for review$/, exact: true }).click();
         assert.equal(await sat().getByRole('radio').first().isChecked(), true);
         assert.equal(await passage.locator('mark').count(), 1);
@@ -85,7 +101,6 @@ try {
         const restored = sat().getByRole('textbox', { name: 'Your numeric answer', exact: true });
         await restored.waitFor(); assert.equal(await restored.inputValue(), '1/2');
         const after = await sat().getByLabel('Time remaining', { exact: true }).innerText();
-        const seconds = value => value.split(':').reduce((total, part) => total * 60 + Number(part), 0);
         assert.ok(seconds(after) <= seconds(before), 'Switching sections preserves the guest attempt without extending its timer');
         await page.setViewportSize({ width: 390, height: 844 });
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); await screenshot('sat-mobile');
@@ -99,10 +114,17 @@ try {
         assert.ok(await page.getByRole('table').count() >= 1); assert.ok((await page.getByRole('table').first().innerText()).includes('48'));
         await screenshot('ielts-task-one');
     });
-    await check('IELTS Listening loads real playable audio, transcripts, map/MCQ types and once-only controls', async () => {
-        await page.goto(origin + '/exam-prep/ielts?subject=focused-international-v1-subject-ielts-academic-listening&unit=focused-international-v1-unit-ielts-academic-listening-listening-evidence&view=practice', { waitUntil: 'domcontentloaded' });
+    await check('IELTS Listening opens directly from a Writing lesson and retains answers/audio across collapse and topic changes', async () => {
+        const lessonUrl = page.url();
+        assert.equal(await tools('ielts').isVisible(), true);
+        await tools('ielts').getByRole('button', { name: 'Open listening practice', exact: true }).click();
         const listening = page.getByRole('region', { name: 'Listen for meaning, then check the evidence', exact: true });
         await listening.getByRole('textbox', { name: 'Your answer', exact: true }).waitFor();
+        assert.equal(page.url(), lessonUrl, 'Opening audio does not replace the selected Writing lesson');
+        await listening.getByRole('textbox', { name: 'Your answer', exact: true }).fill('nineteenth');
+        await tools('ielts').getByRole('button', { name: 'Hide practice', exact: true }).click();
+        await tools('ielts').getByRole('button', { name: 'Open listening practice', exact: true }).click();
+        assert.equal(await listening.getByRole('textbox', { name: 'Your answer', exact: true }).inputValue(), 'nineteenth');
         for (const set of IELTS_LISTENING_SETS) {
             await listening.getByRole('combobox', { name: 'Practice recording', exact: true }).selectOption(set.key);
             await page.waitForFunction(expected => { const audio = document.querySelector('audio'); return audio?.currentSrc.endsWith(expected) && audio.readyState >= 1 && Number.isFinite(audio.duration) && audio.duration > 30; }, set.audio);
@@ -115,6 +137,18 @@ try {
         await listening.getByRole('combobox', { name: 'Mode', exact: true }).selectOption('exam');
         await listening.getByRole('button', { name: 'Start once-only practice', exact: true }).click(); await listening.getByText(/^Audio playing/).waitFor();
         await page.waitForFunction(() => document.querySelector('audio')?.currentTime > 0.4);
+        assert.equal(await listening.getByRole('combobox', { name: 'Practice recording', exact: true }).isDisabled(), true);
+        await listening.getByRole('combobox', { name: 'Your answer', exact: true }).selectOption('a');
+        const elapsedBeforeHide = await listening.locator('audio').evaluate(audio => audio.currentTime);
+        await tools('ielts').getByRole('button', { name: 'Hide practice', exact: true }).click();
+        const unitSwitcher = page.getByRole('combobox', { name: 'Move to a unit', exact: true });
+        const otherUnit = await unitSwitcher.locator('option').evaluateAll(options => options.find(option => !option.selected)?.value);
+        assert.ok(otherUnit, 'The current Writing subject has another existing topic');
+        await unitSwitcher.selectOption(otherUnit);
+        await tools('ielts').getByRole('button', { name: 'Open listening practice', exact: true }).click();
+        assert.equal(await listening.getByRole('combobox', { name: 'Your answer', exact: true }).inputValue(), 'a');
+        assert.ok(await listening.locator('audio').evaluate(audio => audio.currentTime) >= elapsedBeforeHide, 'Audio continues without restarting while hidden or changing the lesson topic');
+        await listening.getByText(/^Audio playing/).waitFor();
         assert.equal(await listening.getByRole('combobox', { name: 'Practice recording', exact: true }).isDisabled(), true);
         await page.setViewportSize({ width: 390, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); await screenshot('ielts-listening-mobile');
     });

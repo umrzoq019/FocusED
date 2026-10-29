@@ -8,6 +8,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { usePrepUnit } from '../../lib/use-prep-unit';
 import OfficialPapersPanel from '../../components/OfficialPapersPanel';
+import PreparationPracticeTools from '../../components/PreparationPracticeTools';
 import { ProductIcon } from '../../components/AppIcons';
 import { officialPaperCatalog } from '../../../content/official-paper-catalog.mjs';
 import { papersForScope, practiceProvenance } from '../../lib/official-papers.mjs';
@@ -22,8 +23,6 @@ import PrepLocationSync from './PrepLocationSync';
 // Catalog browsing does not need the lesson editor or the formula renderer.
 const LessonReader = dynamic(() => import('../../components/LessonReader'), { loading: () => <p role="status">Opening lesson…</p> });
 const StudyMath = dynamic(() => import('../../components/StudyMath'));
-const SatModulePractice = dynamic(() => import('../../components/SatModulePractice'), { loading: () => <p role="status">Opening timed SAT practice…</p> });
-const IeltsListeningPractice = dynamic(() => import('../../components/IeltsListeningPractice'), { loading: () => <p role="status">Opening listening practice…</p> });
 
 const EXAM_TYPE_MAP = { 'a-level': 'A-level', ap: 'AP', ib: 'IB', igcse: 'IGCSE', ielts: 'IELTS', sat: 'SAT', duolingo: 'Duolingo', dtm: 'DTM', presidential: 'Presidential' };
 const COPY = {
@@ -320,9 +319,6 @@ export default function ExamTypePage() {
     const [flashcardIndex, setFlashcardIndex] = useState(0);
     const [flashcardFlipped, setFlashcardFlipped] = useState(false);
     const [unitSearch,setUnitSearch] = useState('');
-    const [timedSatOpen,setTimedSatOpen] = useState(false);
-    const [timedSatLoaded,setTimedSatLoaded] = useState(false);
-    const [listeningOpened,setListeningOpened] = useState(false);
     const [navigationReady,setNavigationReady] = useState(null);
     const [locationError,setLocationError] = useState('');
     const [locationQuery,setLocationQuery] = useState(null);
@@ -368,9 +364,6 @@ export default function ExamTypePage() {
         if(window.location.pathname+window.location.search!==href)window.history.replaceState(null,'',href);
     },[params.type,actor,queryString,selectedSubjectId,selectedUnitId,viewMode,navigationReady,dataReady,loading]);
     useEffect(() => { setFlashcardIndex(0); setFlashcardFlipped(false); }, [selectedUnitId, actor, flashcards.length]);
-    useEffect(() => { setTimedSatOpen(false); setTimedSatLoaded(false); }, [params.type, actor]);
-    useEffect(() => { setListeningOpened(false); }, [selectedUnitId, actor]);
-    useEffect(() => { if (viewMode === 'questions' && selectedUnitId === 'focused-international-v1-unit-ielts-academic-listening-listening-evidence') setListeningOpened(true); }, [viewMode, selectedUnitId, actor]);
     const subjects = prepSubjects.filter(subject => subject.examType === examTypeKey);
     const materialsAvailable = dataReady && !loading && !dataErrors.some(row => row.table === 'prep_materials');
     const { withMaterials, withoutMaterials } = groupPreparationSubjects(subjects, prepUnits, prepMaterials, materialsAvailable);
@@ -403,7 +396,7 @@ export default function ExamTypePage() {
         </nav>
         <header className={styles.header}><div><span className={styles.eyebrow}>{examTypeKey} · {copy.prep}</span><h1>{unit?.name || subject?.name || copy.chooseSubject}</h1><p>{selectedUnitId ? viewMode === 'dashboard' ? (STUDY_COPY[language] || STUDY_COPY.en).sequence : viewMode === 'flashcards' ? entryCopy.cardsIntro : viewMode === 'papers' ? copy.papers : copy.practiceIntro : copy.subjectIntro}</p>{language !== 'en' && <small>{copy.englishContent}</small>}</div></header>
         {locationError && <p className={styles.error} role="status">{copy.locationUnavailable}</p>}
-        {params.type === 'sat' && <section hidden={Boolean(selectedUnitId)} className={styles.examPracticeEntry} aria-label="Timed SAT module practice"><div><h2>Practise a timed SAT module</h2><p>Original Reading and Writing or Math questions, a test timer, answer review and the official external Desmos testing calculator. This is single-module practice, with raw marks rather than an adaptive SAT score. Hiding this panel keeps the attempt and its timer running.</p></div><button type="button" className="btn btn-outline" aria-expanded={timedSatOpen} onClick={() => { setTimedSatLoaded(true); setTimedSatOpen(value => !value); }}>{timedSatOpen ? 'Hide module practice' : 'Open module practice'}</button><div hidden={!timedSatOpen}>{timedSatLoaded && <SatModulePractice key={actor} actor={actor}/>}</div></section>}
+        {['sat','ielts'].includes(params.type) && <PreparationPracticeTools key={`${params.type}:${actor}`} examType={params.type} actor={actor} language={language} autoOpenListening={viewMode === 'questions' && selectedUnitId === 'focused-international-v1-unit-ielts-academic-listening-listening-evidence'}/>}
         {(catalogLoading || catalogError) && <div className={styles.subjectGrid}>
             {catalogLoading && <div className={styles.catalogLoading} role="status"><span className="spinner"/><p>{copy.loading}</p></div>}
             {catalogError && <div className={styles.error} role="alert"><p>{CATALOG_ERROR_COPY[language] || CATALOG_ERROR_COPY.en}</p><button type="button" className="btn btn-outline" onClick={() => refreshData?.()}>{CATALOG_RETRY_COPY[language] || CATALOG_RETRY_COPY.en}</button></div>}
@@ -436,11 +429,10 @@ export default function ExamTypePage() {
         {selectedUnitId && <>
             {units.length > 1 && <label className={styles.unitSwitcher}>{copy.switchUnit}<select value={selectedUnitId} onChange={event => { const next = units.find(item => item.id === event.target.value); if (next) { setSelectedUnitId(next.id); setViewMode('dashboard'); setLocationError(''); } }}>{units.map((item,index) => <option key={item.id} value={item.id}>{index+1}. {item.name}</option>)}</select></label>}
             <div className={styles.unitToolbar}><div className={styles.studyActions}><button type="button" className={styles.textButton} onClick={backToUnits}>← {copy.backUnits}</button>{worksheetHref && <Link className={styles.worksheetLink} href={worksheetHref}><ProductIcon name="document" size={16}/>{entryCopy.worksheet}</Link>}</div><div className={styles.modeTabs} role="group" aria-label={copy.unitOverview}>{[['dashboard', copy.study], ['questions', copy.practice], ['flashcards', copy.cards], ...(paperCount>0?[['papers',copy.papers]]:[])].map(([mode, label]) => <button type="button" key={mode} disabled={mode!=='papers'&&unitContent.loading} aria-pressed={viewMode === mode} onClick={() => setViewMode(mode)}>{label}</button>)}</div></div>
-            {listeningOpened && selectedUnitId === 'focused-international-v1-unit-ielts-academic-listening-listening-evidence' && viewMode !== 'questions' && <p role="status">Your listening practice stays open while you read. A once-only recording and its timer continue running. <button type="button" className={styles.textButton} onClick={() => setViewMode('questions')}>Return to listening practice</button></p>}
             {viewMode==='papers' && <OfficialPapersPanel examType={examTypeKey} subjectId={selectedSubjectId} unitId={selectedUnitId} language={language}/>}
             <div hidden={viewMode==='papers'}>{unitContent.loading ? <div className={styles.empty} role="status">{copy.loadingUnit}</div> : unitContent.error ? <div className={styles.error} role="alert"><h2>{copy.errorTitle}</h2><p>{unitContent.error}</p><button type="button" className="btn btn-outline" onClick={unitContent.retry}>{copy.retry}</button></div> : <>
                 <div hidden={viewMode !== 'dashboard'}><StudyMaterials key={`${actor}:${selectedUnitId}`} materials={materials} questions={questions} flashcards={flashcards} flashcardsRequireSignIn={flashcardsRequireSignIn} flashcardsSignInHref={flashcardsSignInHref} actor={actor} unitId={selectedUnitId} copy={copy} language={language} active={viewMode === 'dashboard'} onPractice={() => setViewMode('questions')} onCards={() => setViewMode('flashcards')}/></div>
-                <div hidden={viewMode !== 'questions'}>{listeningOpened && selectedUnitId === 'focused-international-v1-unit-ielts-academic-listening-listening-evidence' && <IeltsListeningPractice key={actor} actor={actor}/>}<PracticeQuestions key={`${actor}:${selectedUnitId}`} questions={questions} unitId={selectedUnitId} actor={actor} copy={copy} language={language} active={viewMode === 'questions'} onStudy={() => setViewMode('dashboard')} /></div>
+                <div hidden={viewMode !== 'questions'}><PracticeQuestions key={`${actor}:${selectedUnitId}`} questions={questions} unitId={selectedUnitId} actor={actor} copy={copy} language={language} active={viewMode === 'questions'} onStudy={() => setViewMode('dashboard')} /></div>
                 {viewMode === 'flashcards' && (flashcardsRequireSignIn ? <section className={styles.empty} aria-label={copy.cards}><h2>{copy.cards}</h2><p>{copy.cardsSignInHint}</p><Link className="btn btn-primary" href={flashcardsSignInHref}>{copy.cardsSignInAction}</Link></section> : flashcardsRequireEnrollment ? <section className={styles.empty} aria-label={copy.cards}><h2>{copy.cards}</h2><p>{enrollmentCopy[0]}</p><Link className="btn btn-primary" href={flashcardCourseId ? '/courses?course=' + encodeURIComponent(flashcardCourseId) : '/courses'}>{enrollmentCopy[1]}</Link></section> : !card ? <p className={styles.empty}>{copy.noCards}</p> : <section className={styles.flashcardWorkspace} aria-label={copy.cards}>
                     <div className={styles.questionMeta}><span>{copy.cards}</span><span>{flashcardIndex + 1} {copy.of} {flashcards.length}</span></div><button type="button" className={styles.flashcard} aria-label={copy.flip} onClick={() => setFlashcardFlipped(value => !value)}><small>{flashcardFlipped ? copy.back : copy.front}</small><span>{flashcardFlipped ? card.back : card.front}</span><small>{copy.flipHint}</small></button><div className={styles.questionFooter}><button type="button" className="btn btn-outline" disabled={flashcardIndex === 0} onClick={() => { setFlashcardIndex(index => index - 1); setFlashcardFlipped(false); }}>← {copy.previousCard}</button><button type="button" className="btn btn-primary" disabled={flashcardIndex >= flashcards.length - 1} onClick={() => { setFlashcardIndex(index => index + 1); setFlashcardFlipped(false); }}>{copy.nextCard} →</button></div>
                 </section>)}

@@ -1,3 +1,4 @@
+import './test-preparation-practice-tools.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -25,7 +26,7 @@ function harness({search='',type='sat',actor='guest',ready=true,queryReady=true}
  const react={useState(initial){const i=index++;if(!hooks[i])hooks[i]={value:initial};return[hooks[i].value,next=>{const v=typeof next==='function'?next(hooks[i].value):next;if(!Object.is(v,hooks[i].value)){hooks[i].value=v;schedule();}}];},useRef(initial){const i=index++;return hooks[i]??={current:initial};},useEffect(fn,deps){const i=index++;if(!hooks[i]||!same(hooks[i].deps,deps)){const old=hooks[i];hooks[i]={deps};effects.push(()=>{old?.cleanup?.();hooks[i].cleanup=fn();});}}};
  const location={pathname:'/exam-prep/'+type,search:search?'?'+search:''};
  const window={location,history:{replaceState(_state,_title,url){writes.push(url);const parsed=new URL(url,'http://localhost');location.pathname=parsed.pathname;location.search=parsed.search;current.search=parsed.search.slice(1);schedule();}}};
- const jsx=(type,props)=>({type,props}),module={exports:{}};
+ const jsx=(type,props,key)=>({type,props,key}),module={exports:{}};
  vm.runInNewContext(code,{module,exports:module.exports,window,require:name=>name==='next/dynamic'?{__esModule:true,default:loader=>loader.toString().includes('LessonReader')?'lesson-reader':'study-math'}:name==='react'?react:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name==='next/navigation'?{useParams:()=>({type:current.type}),useSearchParams:()=>new URLSearchParams(current.search)}:name==='next/link'?{__esModule:true,default:'link'}:name.includes('DataContext')?{useData:()=>({...data,dataReady:current.ready,loading:!current.ready})}:name.includes('AuthContext')?{useAuth:()=>({user:current.actor==='guest'?null:{id:current.actor}})}:name.includes('LanguageContext')?{useLanguage:()=>({language:'en'})}:name.includes('use-prep-unit')?{usePrepUnit:()=>({materials:[],questions:[],flashcards:[],flashcardsRequireSignIn:current.actor==='guest',loading:false,error:''})}:name.endsWith('/PrepLocationSync')?{__esModule:true,default:'prep-location-sync'}:name.includes('/components/')?{__esModule:true,default:'component',ProductIcon:'icon'}:name.includes('official-paper-catalog')?{officialPaperCatalog}:name.includes('official-papers.mjs')?papers:name.includes('study-session.mjs')?studySession:name.includes('study-assessment-link.mjs')?studyAssessment:name.includes('prep-navigation.mjs')?navigation:name.endsWith('practice-bank.mjs')?practiceBank:name.endsWith('prep-catalog.mjs')?prepCatalog:name.endsWith('.css')?{__esModule:true,default:{}}:(()=>{throw Error(name)})()});
  function render(){if(dead)return;index=0;tree=module.exports.default();const key=current.type+'?'+current.search;if(current.queryReady&&observedQuery!==key){observedQuery=key;nodes(tree).find(node=>node.type==='prep-location-sync')?.props.onChange({type:current.type,search:current.search});}for(const effect of effects.splice(0))effect();}render();
  return{writes,get tree(){return tree;},get title(){return text(nodes(tree).find(row=>row.type==='h1'));},get location(){return location.pathname+location.search;},get retries(){return retries;},setData(next){Object.assign(data,next);render();},click(label){const b=nodes(tree).find(row=>row.type==='button'&&text(row)===label);assert.ok(b,label);b.props.onClick();},selectUnit(value){const select=nodes(tree).find(row=>row.type==='select');assert.ok(select);select.props.onChange({target:{value}});},update(next){current={...current,...next};location.pathname='/exam-prep/'+current.type;location.search=current.search?'?'+current.search:'';render();},destroy(){dead=true;for(const row of hooks)row?.cleanup?.();}};
@@ -56,6 +57,27 @@ test('An open lesson remains mounted during catalog refresh, preserving study st
 });
 test('A saved practice destination waits for native metadata and restores its exact subject/topic/mode',async()=>{
  const search='subject=math&unit=advanced&view=practice',h=harness({search,ready:false});try{await flush();assert.equal(h.writes.length,0);h.update({ready:true});await flush();assert.equal(h.title,'Advanced Maths');assert.equal(h.location,'/exam-prep/sat?'+search);assert.equal(h.writes.length,0);}finally{h.destroy();}
+});
+
+test('SAT practice tools remain available above a selected topic and through catalog refresh', async()=>{
+ const h=harness({search:'subject=math&unit=algebra&view=study'});
+ const tools=()=>nodes(h.tree).find(node=>node.props?.examType==='sat'&&node.props?.actor==='guest');
+ try{await flush();assert.ok(tools());assert.equal(h.title,'Algebra');
+  assert.ok(!nodes(h.tree).some(node=>node.props?.hidden===true&&nodes(node).includes(tools())));
+  h.update({ready:false});assert.ok(tools());assert.ok(!nodes(h.tree).some(node=>node.props?.hidden===true&&nodes(node).includes(tools())));
+  h.update({ready:true});await flush();assert.equal(h.location,'/exam-prep/sat?subject=math&unit=algebra&view=study');
+ }finally{h.destroy();}
+});
+
+test('Listening deep links target one qualification-level lab and actor changes remount private attempts', async()=>{
+ const unit='focused-international-v1-unit-ielts-academic-listening-listening-evidence';
+ const h=harness({type:'ielts',search:`subject=listening&unit=${unit}&view=practice`,actor:'owner-a'});
+ const tools=()=>nodes(h.tree).filter(node=>node.props?.examType==='ielts');
+ try{h.setData({prepSubjects:[{id:'listening',examType:'IELTS',name:'Listening'}],prepUnits:[{id:unit,subjectId:'listening',name:'Listening evidence',ord:1}]});await flush();
+  assert.equal(tools().length,1);assert.equal(tools()[0].props.autoOpenListening,true);assert.equal(tools()[0].key,'ielts:owner-a');
+  h.update({actor:'owner-b'});await flush();assert.equal(tools()[0].props.actor,'owner-b');assert.equal(tools()[0].key,'ielts:owner-b');
+  h.update({type:'ap',search:''});await flush();assert.equal(tools().length,0);
+ }finally{h.destroy();}
 });
 test('Known preparation shells are generated without per-request inputs and unknown paths keep dynamic fallback',()=>{
  const module={exports:{}};
