@@ -17,11 +17,11 @@ const COPY = {
 };
 export { COPY as LESSON_READER_COPY };
 const GUIDED_COPY = {
- en:{mode:'Guided',hint:'Study one part at a time, including the lesson’s diagrams and checks.',part:'Part',of:'of',previous:'Previous part',next:'Next part',region:'Guided lesson'},
- uz:{mode:'Bosqichma-bosqich',hint:'Darsning diagramma va tekshiruvlarini ham bir qismdan oʻrganing.',part:'Qism',of:'dan',previous:'Oldingi qism',next:'Keyingi qism',region:'Bosqichli dars'},
- ru:{mode:'По шагам',hint:'Изучайте материал по одной части, включая схемы и задания.',part:'Часть',of:'из',previous:'Предыдущая часть',next:'Следующая часть',region:'Пошаговый урок'},
- ko:{mode:'단계별 학습',hint:'그림과 확인 문제를 포함하여 한 번에 한 부분씩 공부하세요.',part:'부분',of:'/',previous:'이전 부분',next:'다음 부분',region:'단계별 수업'},
- zh:{mode:'分步学习',hint:'每次学习一部分，包括课程中的图表和检查题。',part:'第',of:'部分，共',previous:'上一部分',next:'下一部分',region:'分步课程'},
+ en:{mode:'Guided',full:'Full lesson',hint:'Study one part at a time, including the lesson’s diagrams and checks.',part:'Part',of:'of',previous:'Previous part',next:'Next part',region:'Guided lesson',choose:'Jump to a part',continued:'continued'},
+ uz:{mode:'Bosqichma-bosqich',full:'Toʻliq dars',hint:'Darsning diagramma va tekshiruvlarini ham bir qismdan oʻrganing.',part:'Qism',of:'dan',previous:'Oldingi qism',next:'Keyingi qism',region:'Bosqichli dars',choose:'Qismni tanlang',continued:'davomi'},
+ ru:{mode:'По шагам',full:'Полный урок',hint:'Изучайте материал по одной части, включая схемы и задания.',part:'Часть',of:'из',previous:'Предыдущая часть',next:'Следующая часть',region:'Пошаговый урок',choose:'Перейти к части',continued:'продолжение'},
+ ko:{mode:'단계별 학습',full:'전체 수업',hint:'그림과 확인 문제를 포함하여 한 번에 한 부분씩 공부하세요.',part:'부분',of:'/',previous:'이전 부분',next:'다음 부분',region:'단계별 수업',choose:'부분 선택',continued:'계속'},
+ zh:{mode:'分步学习',full:'完整课程',hint:'每次学习一部分，包括课程中的图表和检查题。',part:'第',of:'部分，共',previous:'上一部分',next:'下一部分',region:'分步课程',choose:'跳转到部分',continued:'续'},
 };
 export { GUIDED_COPY as LESSON_GUIDED_COPY };
 
@@ -62,33 +62,76 @@ export default function LessonReader({content,title,className='',sessionKey=''})
  const examples=useMemo(()=>lessonWorkedExamples(document),[document]),cards=useMemo(()=>lessonRecallCards(document),[document]);
  const guidedSections=useMemo(()=>lessonGuidedSections(document),[document]),guidedCopy=GUIDED_COPY[language]||GUIDED_COPY.en;
  const id=useId().replace(/[^a-zA-Z0-9_-]/g,''),prefix='lesson-'+id;
- const [larger,setLarger]=useState(false),[view,setView]=useState('read'),[position,setPosition]=useState(0);
+ const defaultView=guidedSections.length>1?'guided':'read';
+ const [larger,setLarger]=useState(false),[selectedView,setView]=useState(defaultView),[position,setPosition]=useState(0);
  const [review,setReview]=useState({content,sessionKey,entries:{}});
- const [guided,setGuided]=useState({content,sessionKey,index:0});
+ const [guided,setGuided]=useState({content,sessionKey,index:0,visited:[0],fullRead:defaultView==='read'});
+ const guidedHeading=useRef(null),focusGuidedHeading=useRef(false);
  const activeSession=useRef({content,sessionKey});activeSession.current={content,sessionKey};
  const current=review.content===content&&review.sessionKey===sessionKey;
- const guidedIndex=guided.content===content&&guided.sessionKey===sessionKey?Math.min(guided.index,Math.max(0,guidedSections.length-1)):0;
+ const view=current?selectedView:defaultView;
+ const currentGuided=guided.content===content&&guided.sessionKey===sessionKey;
+ const guidedIndex=currentGuided?Math.min(guided.index,Math.max(0,guidedSections.length-1)):0;
+ const visitedParts=currentGuided?guided.visited:[0],mountAllParts=view==='read'||currentGuided&&guided.fullRead;
+ const partLabels=useMemo(()=>{
+  let heading='';
+  return guidedSections.map((blocks,index)=>{
+   const own=blocks.find(block=>block.type==='heading'||block.type==='callout');
+   if(own)heading=own.label||own.text;
+   const label=own?heading:heading?`${heading} (${guidedCopy.continued})`:title||copy.reader;
+   return `${index+1}. ${label}`;
+  });
+ },[guidedSections,guidedCopy.continued,title,copy.reader]);
  const entries=current?review.entries:{}, index=current?Math.min(position,Math.max(0,cards.length-1)):0;
  const card=cards[index],entry=card?entries[card.key]||{}:{};
  useEffect(()=>{try{setLarger(localStorage.getItem('focused-lesson-large-text')==='1');}catch{}},[]);
- useEffect(()=>{setView('read');setPosition(0);setReview({content,sessionKey,entries:{}});setGuided({content,sessionKey,index:0});},[content,sessionKey]);
+ useEffect(()=>{focusGuidedHeading.current=false;setView(defaultView);setPosition(0);setReview({content,sessionKey,entries:{}});setGuided({content,sessionKey,index:0,visited:[0],fullRead:defaultView==='read'});},[content,sessionKey,defaultView]);
+ useEffect(()=>{
+  if(!focusGuidedHeading.current||view!=='guided')return;
+  focusGuidedHeading.current=false;
+  guidedHeading.current?.focus({preventScroll:true});
+  guidedHeading.current?.scrollIntoView({block:'start',behavior:'auto'});
+ },[guidedIndex,view,content,sessionKey]);
  const update=patch=>{if(!card||activeSession.current.content!==content||activeSession.current.sessionKey!==sessionKey)return;setReview(previous=>({content,sessionKey,entries:{...(previous.content===content&&previous.sessionKey===sessionKey?previous.entries:{}),[card.key]:{...entry,...patch}}}));};
  const toggleText=()=>setLarger(value=>{const next=!value;try{localStorage.setItem('focused-lesson-large-text',next?'1':'0');}catch{}return next;});
  const jump=(event,anchor)=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;globalThis.document.getElementById(prefix+'-'+anchor)?.focus({preventScroll:true});};
- const changeView=value=>{setView(value);};
- const moveGuided=delta=>setGuided(previous=>({content,sessionKey,index:Math.max(0,Math.min(guidedSections.length-1,(previous.content===content&&previous.sessionKey===sessionKey?previous.index:0)+delta))}));
+ const changeView=value=>{
+  if(activeSession.current.content!==content||activeSession.current.sessionKey!==sessionKey)return;
+  setView(value);
+  if(value==='read')setGuided(previous=>({...previous,content,sessionKey,fullRead:true}));
+ };
+ const showGuidedPart=(next,focus=false)=>{
+  if(activeSession.current.content!==content||activeSession.current.sessionKey!==sessionKey||!Number.isInteger(next)||next<0||next>=guidedSections.length||next===guidedIndex)return;
+  focusGuidedHeading.current=focus;
+  setGuided(previous=>{
+   const valid=previous.content===content&&previous.sessionKey===sessionKey;
+   const visited=valid?previous.visited:[0];
+   return {content,sessionKey,index:next,visited:visited.includes(next)?visited:[...visited,next],fullRead:valid&&previous.fullRead};
+  });
+ };
  if(!document.wordCount)return null;
  return <article className={[styles.reader,larger&&styles.larger,className].filter(Boolean).join(' ')} aria-label={title||copy.reader}>
   <div className={styles.toolbar}><span className={styles.readTime} title={copy.estimate}><ProductIcon name="clock" size={16}/>{document.readingMinutes} {copy.minute}</span><button type="button" className={styles.textControl} aria-pressed={larger} onClick={toggleText}><span aria-hidden="true">Aa</span>{copy.larger}</button></div>
-  <div className={styles.studyModes} role="group" aria-label={copy.study}>{[['read','book',copy.read,null],['guided','book',guidedCopy.mode,null],['examples','edit',copy.examples,examples.length],['recall','checkCircle',copy.recall,cards.length]].map(([key,icon,label,count])=><button key={key} type="button" aria-pressed={view===key} onClick={()=>changeView(key)}><ProductIcon name={icon} size={17}/><span>{label}</span>{count!==null&&<small>{count}</small>}</button>)}</div>
+  <div className={styles.studyModes} role="group" aria-label={copy.study}>{[
+   ...(guidedSections.length>1?[['guided','book',guidedCopy.mode,null]]:[]),
+   ['read','book',guidedCopy.full,null],
+   ...(examples.length?[['examples','edit',copy.examples,examples.length]]:[]),
+   ...(cards.length?[['recall','checkCircle',copy.recall,cards.length]]:[]),
+  ].map(([key,icon,label,count])=><button key={key} type="button" aria-pressed={view===key} onClick={()=>changeView(key)}><ProductIcon name={icon} size={17}/><span>{label}</span>{count!==null&&<small>{count}</small>}</button>)}</div>
   <p className={styles.studyGuide}>{view==='read'?copy.guide:view==='guided'?guidedCopy.hint:view==='examples'?copy.exampleHint:copy.recallHint}</p>
-  {view==='read'&&<>{document.outline.length>1&&<details className={styles.contents}><summary>{copy.contents}<span>{document.outline.length} {copy.sections}</span></summary><nav aria-label={copy.contents}><ol>{document.outline.map(row=><li key={row.anchor}><a href={'#'+prefix+'-'+row.anchor} onClick={event=>jump(event,row.anchor)}><Inline text={row.label}/></a></li>)}</ol></nav></details>}<div className={styles.body}><Blocks key={content} blocks={document.blocks} copy={copy} prefix={prefix} language={language} sessionKey={sessionKey}/></div></>}
-  {view==='guided'&&<section className={styles.guided} aria-label={guidedCopy.region}>
-   <p className={styles.guidedProgress} aria-live="polite" aria-atomic="true">{guidedCopy.part} {guidedIndex+1} {guidedCopy.of} {guidedSections.length}</p>
-   <div className={styles.guidedTrack} aria-hidden="true"><span style={{width:`${(guidedIndex+1)/guidedSections.length*100}%`}}/></div>
-   <div className={styles.body}><Blocks key={`${content}:${guidedIndex}`} blocks={guidedSections[guidedIndex]||[]} copy={copy} prefix={prefix+'-guided-'+guidedIndex} language={language} sessionKey={sessionKey}/></div>
-   <div className={styles.guidedActions}><button type="button" className={styles.textControl} disabled={guidedIndex===0} onClick={()=>moveGuided(-1)}><ProductIcon name="arrowLeft" size={16}/>{guidedCopy.previous}</button><button type="button" className={styles.textControl} disabled={guidedIndex===guidedSections.length-1} onClick={()=>moveGuided(1)}>{guidedCopy.next}<ProductIcon name="arrowRight" size={16}/></button></div>
-  </section>}
+  <section className={view==='guided'?styles.guided:undefined} aria-label={view==='guided'?guidedCopy.region:copy.read} hidden={view!=='guided'&&view!=='read'}>
+   {view==='read'&&document.outline.length>1&&<details className={styles.contents}><summary>{copy.contents}<span>{document.outline.length} {copy.sections}</span></summary><nav aria-label={copy.contents}><ol>{document.outline.map(row=><li key={row.anchor}><a href={'#'+prefix+'-'+row.anchor} onClick={event=>jump(event,row.anchor)}><Inline text={row.label}/></a></li>)}</ol></nav></details>}
+   {view==='guided'&&<header className={styles.guidedHeader}>
+    <h2 ref={guidedHeading} tabIndex={-1} className={styles.guidedProgress}>{guidedCopy.part} {guidedIndex+1} {guidedCopy.of} {guidedSections.length}</h2>
+    <label className={styles.partLabel} htmlFor={prefix+'-part'}>{guidedCopy.choose}</label>
+    <select className={styles.partPicker} id={prefix+'-part'} value={guidedIndex} onChange={event=>showGuidedPart(Number(event.target.value))}>{partLabels.map((label,i)=><option key={i} value={i}>{label}</option>)}</select>
+    <div className={styles.guidedTrack} aria-hidden="true"><span style={{width:`${(guidedIndex+1)/guidedSections.length*100}%`}}/></div>
+   </header>}
+   {/* Keep visited parts mounted across modes. Revealing the same original
+       exercise must not discard its working or reset an interactive check. */}
+   <div key={sessionKey+'|'+content} className={styles.body} data-guided={view==='guided'}>{guidedSections.map((blocks,i)=><div className={styles.lessonPart} key={i} hidden={view==='guided'&&i!==guidedIndex}>{(mountAllParts||visitedParts.includes(i))&&<Blocks blocks={blocks} copy={copy} prefix={prefix} language={language} sessionKey={sessionKey}/>}</div>)}</div>
+   {view==='guided'&&<div className={styles.guidedActions}><button type="button" className={styles.textControl} disabled={guidedIndex===0} onClick={()=>showGuidedPart(guidedIndex-1,true)}><ProductIcon name="arrowLeft" size={16}/>{guidedCopy.previous}</button><button type="button" className={styles.textControl} disabled={guidedIndex===guidedSections.length-1} onClick={()=>showGuidedPart(guidedIndex+1,true)}>{guidedCopy.next}<ProductIcon name="arrowRight" size={16}/></button></div>}
+  </section>
   {view==='examples'&&<div className={`${styles.body} ${styles.exampleCollection}`}>{examples.length?examples.map((example,i)=><div className={styles.exampleCard} key={example.key}><div className={styles.exampleNumber}>{String(i+1).padStart(2,'0')}</div><Blocks key={content} blocks={example.blocks} copy={copy} prefix={prefix+'-examples'} language={language} sessionKey={sessionKey}/></div>):<p>{copy.emptyExamples}</p>}<button type="button" className={styles.textControl} onClick={()=>changeView('read')}><ProductIcon name="arrowLeft" size={16}/>{copy.readAgain}</button></div>}
   {view==='recall'&&<div className={`${styles.body} ${styles.recallBody}`}>
    <p className={styles.sessionNote}><ProductIcon name="info" size={16}/>{copy.session}</p>

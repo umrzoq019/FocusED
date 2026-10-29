@@ -9,6 +9,7 @@ import { SAT_IELTS_SUBJECTS } from '../content/sat-ielts-curriculum.mjs';
 import * as lessonReading from '../app/lib/lesson-reading.mjs';
 import { renderStudyMath, splitStudyMath } from '../app/lib/study-math.mjs';
 import { buildDepthTables } from './lib/focused-practice-import.mjs';
+import { createLessonReaderHost } from './lib/lesson-reader-test-host.mjs';
 const { lessonInlineSegments, lessonSelfChecks, lessonWorkedExamples, lessonRecallCards, lessonGuidedSections, parseLessonContent } = lessonReading;
 
 test('Authored numbered practice is available for recall, with its answers concealed in the reading view', () => {
@@ -204,11 +205,63 @@ test('The actual React reader escapes untrusted content and keeps answers availa
         content: '## Independent practice with worked answers\n1. What is 2 + 3?\n\nAnswer: 5.\n\n## Worked example\n1. First step\n\nAnswer: This is teaching.', title: 'Practice fixture',
     }));
     assert.match(practiceHtml, /<details class="answerReveal"><summary>Show answer<\/summary><p class="paragraph">5\.<\/p><\/details>/);
-    assert.match(practiceHtml, /This is teaching\./);
+    assert.ok(!practiceHtml.includes('This is teaching.'), 'Later parts are not mounted until requested.');
+    assert.match(practiceHtml, /<span>Guided<\/span><\/button>/);
     for (const [language, copy] of Object.entries(module.exports.LESSON_READER_COPY)) {
         assert.deepEqual(Object.keys(copy).sort(),Object.keys(module.exports.LESSON_READER_COPY.en).sort(),language);
         assert.ok(Object.values(copy).every(value=>typeof value==='string'&&value.trim()),language);
     }
+});
+
+test('Multi-part reading starts guided, exposes a labelled picker, and omits empty study modes', async()=>{
+    const host=await createLessonReaderHost({content:'## First\nFirst text.\n\n## Second\nSecond text.',title:'Lesson fixture',sessionKey:'actor-a'});
+    assert.equal(host.button('Guided').props['aria-pressed'],true);
+    assert.equal(host.button('Full lesson').props['aria-pressed'],false);
+    assert.equal(host.nodes().some(node=>node.type==='button'&&host.text(node).startsWith('Examples & models')),false);
+    assert.equal(host.nodes().some(node=>node.type==='button'&&host.text(node).startsWith('Recall & practise')),false);
+    assert.ok(!host.text().includes('Second text.'));
+    const picker=host.nodes().find(node=>node.type==='select');
+    assert.ok(picker&&host.nodes().some(node=>node.type==='label'&&node.props.htmlFor===picker.props.id&&host.text(node)==='Jump to a part'));
+    assert.deepEqual(host.nodes().filter(node=>node.type==='option').map(node=>host.text(node)),['1. First','2. Second']);
+    assert.equal(host.focusEvents.length,0,'Initial rendering does not steal focus.');
+    host.button('Next part').props.onClick();await host.flush();
+    assert.ok(host.text().includes('Second text.')&&!host.text().includes('First text.'));
+    assert.equal(host.focusEvents.length,2);
+    assert.equal(host.focusEvents[0].type,'focus');
+    assert.deepEqual({...host.focusEvents[1].options},{block:'start',behavior:'auto'});
+    host.nodes().find(node=>node.type==='select').props.onChange({target:{value:'0'}});await host.flush();
+    assert.ok(host.text().includes('First text.'));
+    assert.equal(host.focusEvents.length,2,'The part picker retains native keyboard focus.');
+    host.button('Full lesson').props.onClick();await host.flush();
+    assert.ok(host.text().includes('First text.')&&host.text().includes('Second text.'));
+    await host.setProps({content:'A short explanation.'});
+    assert.equal(host.nodes().some(node=>node.type==='button'&&host.text(node)==='Guided'),false);
+    assert.equal(host.button('Full lesson').props['aria-pressed'],true);
+});
+
+test('Interactive answers and partial recall survive part and mode changes, but never cross accounts',async()=>{
+    const activity=JSON.stringify({type:'mcq',question:'What is 2 + 2?',options:['3','4'],correctIndex:1,explanation:'Adding two and two gives four.'});
+    const content=`## Learn\n\`\`\`activity\n${activity}\n\`\`\`\n\n## Recall\nSelf-check: (1) Solve x+2=4. Answer: x=2. (2) Solve 2y=8. Answer: y=4.`;
+    const host=await createLessonReaderHost({content,title:'Interactive fixture',sessionKey:'actor-a'});
+    const radio=()=>host.nodes().filter(node=>node.type==='input'&&node.props.type==='radio')[1];
+    radio().props.onChange();await host.flush();host.button('Check answer').props.onClick();await host.flush();
+    assert.equal(radio().props.checked,true);assert.ok(host.text().includes('Adding two and two gives four.'));
+    host.button('Next part').props.onClick();await host.flush();
+    host.button('Full lesson').props.onClick();await host.flush();
+    assert.equal(radio().props.checked,true);assert.equal(radio().props.disabled,true);
+    host.button('Guided').props.onClick();await host.flush();host.button('Previous part').props.onClick();await host.flush();
+    assert.equal(radio().props.checked,true);assert.ok(host.text().includes('Adding two and two gives four.'));
+    host.nodes().find(node=>node.type==='select').props.onChange({target:{value:'0'}});await host.flush();
+    assert.equal(radio().props.checked,true,'Showing the current part cannot reset its activity.');
+    host.button('Recall & practise2').props.onClick();await host.flush();
+    host.nodes().find(node=>node.type==='textarea').props.onChange({target:{value:'Subtract two from both sides.'}});await host.flush();
+    host.button('Compare with answer').props.onClick();await host.flush();host.button('Revisit').props.onClick();await host.flush();
+    host.button('Guided').props.onClick();await host.flush();host.button('Full lesson').props.onClick();await host.flush();host.button('Recall & practise2').props.onClick();await host.flush();
+    assert.equal(host.nodes().find(node=>node.type==='textarea').props.value,'Subtract two from both sides.');
+    assert.equal(host.button('Revisit').props['aria-pressed'],true);
+    await host.setProps({sessionKey:'actor-b'});
+    assert.equal(host.button('Guided').props['aria-pressed'],true);assert.equal(radio().props.checked,false);
+    host.button('Recall & practise2').props.onClick();await host.flush();assert.equal(host.nodes().find(node=>node.type==='textarea').props.value,'');
 });
 
 test('The original 121 authored lessons expose their existing answered checks without inventing answers', () => {
