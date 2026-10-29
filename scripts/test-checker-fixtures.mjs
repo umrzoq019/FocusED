@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs';
 import sharp from 'sharp';
 import { CHECKER_QUESTIONS, CHECKER_SCHEME, CHECKER_TYPED_ANSWER, checkerImageFixtures } from './fixtures/checker-paper.mjs';
 import { normalizeExam, validateAttachments } from '../app/lib/exam-validation.mjs';
+import { assertCheckerRequestsSettled } from './lib/checker-qa-guard.mjs';
 
 test('Original QA paper has two independently checkable algebra marking points', () => {
     const paper = normalizeExam({ questions: CHECKER_QUESTIONS, markScheme: CHECKER_SCHEME }, { requireCriteria: true });
@@ -40,4 +41,15 @@ test('Native checker verifier defaults to help and cannot create a fixture witho
     const denied = spawnSync(process.execPath, ['scripts/verify-exam-checker.mjs', '--run-app-ready', 'https://focused-edu.vercel.app'], { encoding: 'utf8', env, timeout: 30_000 });
     assert.notEqual(denied.status, 0); assert.match(denied.stderr, /Root approval is required/);
     assert.equal(existsSync('.codex-temp/exam-checker-qa-ledger.json'), before);
+});
+
+test('Cleanup retains identity during uncertain extraction even before a quota row exists', () => {
+    const now = Date.parse('2026-10-29T10:00:00Z');
+    const row = { label: 'typed', startedAt: new Date(now - 60_000).toISOString(), requestFingerprint: 'a'.repeat(64) };
+    assert.throws(() => assertCheckerRequestsSettled([row], now), /may still be running/);
+    assert.throws(() => assertCheckerRequestsSettled([{ ...row, finishedAt: new Date(now).toISOString(), transportFailed: true }], now), /may still be running/);
+    assert.doesNotThrow(() => assertCheckerRequestsSettled([{ ...row, startedAt: new Date(now - 180_000).toISOString(), transportFailed: true }], now));
+    assert.doesNotThrow(() => assertCheckerRequestsSettled([{ ...row, finishedAt: new Date(now).toISOString() }], now));
+    assert.throws(() => assertCheckerRequestsSettled([{ ...row, startedAt: 'invalid' }], now), /Invalid checker request start/);
+    assert.throws(() => assertCheckerRequestsSettled([row, row], now), /Duplicate/);
 });

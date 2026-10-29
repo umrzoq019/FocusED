@@ -6,6 +6,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import dotenv from 'dotenv';
 import { CHECKER_QUESTIONS, CHECKER_SCHEME, CHECKER_TYPED_ANSWER, checkerImageFixtures } from './fixtures/checker-paper.mjs';
+import { assertCheckerRequestsSettled } from './lib/checker-qa-guard.mjs';
 import { createClient } from '@supabase/supabase-js';
 
 const args = process.argv.slice(2), mode = args[0];
@@ -216,6 +217,7 @@ async function guardNoOtherOwnedData() {
 }
 async function cleanupFixture() {
     const { profile, native } = await validateFixture();
+    assertCheckerRequestsSettled(fixture.requests);
     if (profile) {
         const owned = await guardNoOtherOwnedData();
         for (const row of owned.usage.filter(row => row.status === 'reserved')) {
