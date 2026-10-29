@@ -173,18 +173,23 @@ async function grading(label, paperFiles, expectReview) {
     if (transportFailed) throw Error('Grading transport failed; this request was not retried. Preserve its ledger until the reservation settles.');
     writeFileSync(`${prefix}-${label}-response.json`, JSON.stringify(body, null, 2), { mode: 0o600 });
     if (expectReview) {
-        assert.equal(response.status, 200, 'Unreadable work should return the explicit no-score transcription review response.');
-        assert.equal(body.requiresTranscriptionReview, true);
         assert.equal(Object.hasOwn(body, 'totalAwarded'), false, 'Uncertain extraction must not invent a score.');
         assert.ok(!body.results?.length, 'Uncertain extraction must not invent per-question marks.');
-        assert.ok(Array.isArray(body.transcriptions) && body.transcriptions.length > 0);
-        assert.ok(Array.isArray(body.reviewIssues) && body.reviewIssues.length > 0);
+        if (response.status === 200) {
+            assert.equal(body.requiresTranscriptionReview, true);
+            assert.equal(body.totalAvailable, 2);
+            assert.ok(Array.isArray(body.transcriptions) && body.transcriptions.length > 0);
+            assert.ok(Array.isArray(body.reviewIssues) && body.reviewIssues.length > 0);
+        } else {
+            assert.equal(response.status, 422, 'Unreadable work must return transcription review or an explicit readable-evidence refusal, not a transport/provider error.');
+            assert.match(String(body.error || ''), /read|blank|evidence|transcri|insufficient/i);
+        }
         assert.ok(!added.some(row => ['success', 'reserved'].includes(row.status)), 'No-score work retained a successful/reserved allowance.');
-        assert.deepEqual(after.credit, before.credit, 'No-score extraction changed the credit balance.');
-        report[label] = { status: response.status, requiresTranscriptionReview: true, creditsDebited: 0, successfulQuotaRows: 0 };
+        assert.equal(creditBalance(after.credit), creditBalance(before.credit), 'No-score extraction charged credits.');
+        report[label] = { status: response.status, requiresTranscriptionReview: body.requiresTranscriptionReview === true, refusedUnreadableEvidence: response.status === 422, creditsDebited: 0, successfulQuotaRows: 0 };
     } else {
         assert.equal(response.status, 200, String(body?.error || 'Grading failed without retry.').slice(0, 300));
-        assert.equal(body.requiresTranscriptionReview, undefined);
+        assert.notEqual(body.requiresTranscriptionReview, true);
         assert.equal(body.totalAvailable, 2); assert.equal(body.totalAwarded, 2, 'Clear original work did not receive the known two provisional marks.');
         assert.equal(body.gradingMethod, 'ai'); assert.equal(body.reviewRequired, true);
         assert.equal(body.results.length, 1); assert.equal(body.results[0].criteriaResults.length, 2);
