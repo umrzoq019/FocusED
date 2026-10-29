@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import sharp from 'sharp';
 import { CHECKER_QUESTIONS, CHECKER_SCHEME, CHECKER_TYPED_ANSWER, checkerImageFixtures } from './fixtures/checker-paper.mjs';
 import { normalizeExam, validateAttachments } from '../app/lib/exam-validation.mjs';
-import { assertCheckerRequestsSettled } from './lib/checker-qa-guard.mjs';
+import { assertCheckerRequestsSettled, checkerReviewOutcome } from './lib/checker-qa-guard.mjs';
 
 test('Original QA paper has two independently checkable algebra marking points', () => {
     const paper = normalizeExam({ questions: CHECKER_QUESTIONS, markScheme: CHECKER_SCHEME }, { requireCriteria: true });
@@ -52,4 +52,14 @@ test('Cleanup retains identity during uncertain extraction even before a quota r
     assert.doesNotThrow(() => assertCheckerRequestsSettled([{ ...row, finishedAt: new Date(now).toISOString() }], now));
     assert.throws(() => assertCheckerRequestsSettled([{ ...row, startedAt: 'invalid' }], now), /Invalid checker request start/);
     assert.throws(() => assertCheckerRequestsSettled([row, row], now), /Duplicate/);
+});
+
+test('Conservative synthetic-image review stays distinct from automatic handwriting marks', () => {
+    assert.equal(checkerReviewOutcome('synthetic-handwriting', 200, { requiresTranscriptionReview: true }), true);
+    assert.equal(checkerReviewOutcome('synthetic-handwriting', 422, { error: 'The work is unreadable.' }), true);
+    assert.equal(checkerReviewOutcome('synthetic-handwriting', 502, { error: 'Unreadable provider response.' }), false);
+    assert.equal(checkerReviewOutcome('synthetic-handwriting', 422, { error: 'Invalid total.' }), false);
+    assert.equal(checkerReviewOutcome('typed', 200, { requiresTranscriptionReview: true }), false);
+    assert.equal(checkerReviewOutcome('synthetic-handwriting', 200, { totalAwarded: 2 }), false);
+    assert.equal(checkerReviewOutcome('unreadable', 200, { requiresTranscriptionReview: true }, true), true);
 });

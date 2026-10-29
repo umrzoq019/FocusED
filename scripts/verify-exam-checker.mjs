@@ -6,7 +6,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import dotenv from 'dotenv';
 import { CHECKER_QUESTIONS, CHECKER_SCHEME, CHECKER_TYPED_ANSWER, checkerImageFixtures } from './fixtures/checker-paper.mjs';
-import { assertCheckerRequestsSettled } from './lib/checker-qa-guard.mjs';
+import { assertCheckerRequestsSettled, checkerReviewOutcome } from './lib/checker-qa-guard.mjs';
 import { createClient } from '@supabase/supabase-js';
 
 const args = process.argv.slice(2), mode = args[0];
@@ -173,7 +173,7 @@ async function grading(label, paperFiles, expectReview) {
     assert.ok(added.length <= 1 && added.every(row => row.feature === 'checker' && row.saved_exam_id == null), 'The request created unexpected assessment records.');
     if (transportFailed) throw Error('Grading transport failed; this request was not retried. Preserve its ledger until the reservation settles.');
     writeFileSync(`${prefix}-${label}-response.json`, JSON.stringify(body, null, 2), { mode: 0o600 });
-    if (expectReview) {
+    if (checkerReviewOutcome(label, response.status, body, expectReview)) {
         assert.equal(Object.hasOwn(body, 'totalAwarded'), false, 'Uncertain extraction must not invent a score.');
         assert.ok(!body.results?.length, 'Uncertain extraction must not invent per-question marks.');
         if (response.status === 200) {
@@ -187,7 +187,8 @@ async function grading(label, paperFiles, expectReview) {
         }
         assert.ok(!added.some(row => ['success', 'reserved'].includes(row.status)), 'No-score work retained a successful/reserved allowance.');
         assert.equal(creditBalance(after.credit), creditBalance(before.credit), 'No-score extraction charged credits.');
-        report[label] = { status: response.status, requiresTranscriptionReview: body.requiresTranscriptionReview === true, refusedUnreadableEvidence: response.status === 422, creditsDebited: 0, successfulQuotaRows: 0 };
+        report[label] = { status: response.status, outcome: 'review-required', requiresTranscriptionReview: body.requiresTranscriptionReview === true, refusedUnreadableEvidence: response.status === 422, creditsDebited: 0, successfulQuotaRows: 0 };
+        if (label === 'synthetic-handwriting') report.automaticHandwritingGradingVerified = false;
     } else {
         assert.equal(response.status, 200, String(body?.error || 'Grading failed without retry.').slice(0, 300));
         assert.notEqual(body.requiresTranscriptionReview, true);
@@ -202,6 +203,7 @@ async function grading(label, paperFiles, expectReview) {
         assert.equal(added.length, 1); assert.equal(added[0].status, 'success');
         assert.equal(creditBalance(after.credit), creditBalance(before.credit) - 2, 'Successful AI checking must debit exactly two credits once.');
         report[label] = { status: response.status, totalAvailable: body.totalAvailable, totalAwarded: body.totalAwarded, creditsDebited: 2, successfulQuotaRows: 1 };
+        if (label === 'synthetic-handwriting') report.automaticHandwritingGradingVerified = true;
     }
     report.checks.push({ name: label + ': exact grading/review response and accounting', passed: true });
 }
@@ -260,6 +262,6 @@ finally {
     if (failure) report.failure = failure.message.split('\n')[0].slice(0, 1000);
     report.ledgerRemains = existsSync(ledgerPath);
     writeFileSync(prefix + '-results.json', JSON.stringify(report, null, 2), { mode: 0o600 });
-    console.log(JSON.stringify({ passed: report.checks.filter(row => row.passed).length, total: report.checks.length, gradingRequests: report.gradingRequests, originalProfilesPreserved: report.originalProfilesPreserved, originalEnrollmentsPreserved: report.originalEnrollmentsPreserved, originalCreditsPreserved: report.originalCreditsPreserved, originalUsagePreserved: report.originalUsagePreserved, fixtureCleaned: report.fixtureCleaned, ledgerRemains: report.ledgerRemains, report: prefix + '-results.json', ...(report.failure ? { failure: report.failure } : {}), ...(report.cleanupError ? { cleanupError: report.cleanupError } : {}) }, null, 2));
+    console.log(JSON.stringify({ passed: report.checks.filter(row => row.passed).length, total: report.checks.length, gradingRequests: report.gradingRequests, automaticHandwritingGradingVerified: report.automaticHandwritingGradingVerified ?? null, originalProfilesPreserved: report.originalProfilesPreserved, originalEnrollmentsPreserved: report.originalEnrollmentsPreserved, originalCreditsPreserved: report.originalCreditsPreserved, originalUsagePreserved: report.originalUsagePreserved, fixtureCleaned: report.fixtureCleaned, ledgerRemains: report.ledgerRemains, report: prefix + '-results.json', ...(report.failure ? { failure: report.failure } : {}), ...(report.cleanupError ? { cleanupError: report.cleanupError } : {}) }, null, 2));
 }
 

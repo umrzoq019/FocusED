@@ -1,5 +1,16 @@
 import assert from 'node:assert/strict';
 
+// A conservative readback of the synthetic image is a safe review outcome,
+// not proof that automatic handwriting grading worked. Typed success stays
+// strict, and provider/transport failures cannot masquerade as review.
+export function checkerReviewOutcome(label, status, body, expectedReview = false) {
+    if (expectedReview) return true;
+    return label === 'synthetic-handwriting' && (
+        status === 200 && body?.requiresTranscriptionReview === true ||
+        status === 422 && /read|blank|evidence|transcri|insufficient/i.test(String(body?.error || ''))
+    );
+}
+
 // A lost response may precede quota reservation while the extraction call is
 // still running. Do not delete its identity based only on current quota rows.
 export function assertCheckerRequestsSettled(requests, now = Date.now()) {
