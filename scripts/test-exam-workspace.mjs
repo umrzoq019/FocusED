@@ -305,7 +305,7 @@ test('extracted private work is cleared on account change and readback controls 
     } finally { h.destroy(); }
 });
 
-function apiHarness(code, output, { scope = null, review = null, classroom = null } = {}) {
+function apiHarness(code, output, { scope = null, review = null, classroom = null, transcription = null } = {}) {
     const calls = [], credits = [], saved = [], module = { exports: {} };
     const auth = { profile: { id: 'disposable-controlled', role: 'teacher' }, admin: { from(table) {
         if (!classroom) throw new Error('Unexpected cloud access in controlled test');
@@ -317,7 +317,7 @@ function apiHarness(code, output, { scope = null, review = null, classroom = nul
         if (name.endsWith('/serverAuth')) return { requireAuth: async () => auth, requireFeature: async () => {}, assertAICredits:async()=>{}, consumeAICredit: async (_, count) => credits.push(count), authErrorResponse: error => ({ status: error.status, body: { error: error.message } }) };
         if (name.endsWith('/serverMonetization')) return {reserveAssessment:async()=> '11111111-1111-4111-8111-111111111111',finishAssessment:async()=>{}};
         if (name.endsWith('/rate-limit')) return { gradeLimiter: () => ({ ok: true }), examLimiter: () => ({ ok: true }) };
-        if (name.endsWith('/exam-ai')) return { generateExamJSON: async args => { calls.push(args); return { data: args.schema?.properties?.questions?.items?.properties?.inScope ? review || { questions: output.questions.map(q => ({ questionId: q.id, inScope: true, answerCorrect: true, rubricComplete: true, selfContained: true })) } : clone(output), model: 'controlled-offline' }; } };
+        if (name.endsWith('/exam-ai')) return { generateExamJSON: async args => { calls.push(args); return { data: args.schema?.properties?.transcriptions ? clone(transcription) : args.schema?.properties?.questions?.items?.properties?.inScope ? review || { questions: output.questions.map(q => ({ questionId: q.id, inScope: true, answerCorrect: true, rubricComplete: true, selfContained: true })) } : clone(output), model: 'controlled-offline' }; } };
         if (name.endsWith('/exam-validation.mjs')) return validation;
         if (name.endsWith('/objective-grading.mjs')) return objective;
         if (name.endsWith('/exam-grading.mjs')) return grading;
@@ -335,14 +335,19 @@ test('objective API marks exact MCQ answers without provider calls or AI credits
     const h = apiHarness(gradeCode, {}), response = await h.post({ questions: [exam.questions[0]], markScheme: [exam.markScheme[0]], studentAnswers: { 1: 'B' } });
     assert.equal(response.status, 200); assert.equal(response.body.totalAwarded, 1); assert.equal(response.body.gradingMethod, 'objective'); assert.equal(h.calls.length, 0); assert.deepEqual(h.credits, []);
 });
-test('subjective API uses typed answers and attachment evidence and charges only validated grades', async () => {
-    const output = { results: [{ questionId: 1, marksAwarded: 1, marksAvailable: 1, feedback: 'Correct.' }, { questionId: 2, marksAwarded: 1, marksAvailable: 2, feedback: 'Method is correct; check the coefficient.' }] }, h = apiHarness(gradeCode, output);
+test('subjective API transcribes uploads without the key and charges only evidence-validated grades', async () => {
+    const output = { results: [{ questionId: 1, marksAwarded: 1, marksAvailable: 1, feedback: 'Correct.', evidence: 'B' }, { questionId: 2, marksAwarded: 1, marksAvailable: 2, feedback: 'Method is correct; check the coefficient.', evidence: 'My written method' }] };
+    const transcription = { transcriptions: [{ questionId: '1', partLabel: '', text: 'B', status: 'clear', sourceFiles: [1], note: '' }, { questionId: '2', partLabel: '', text: 'My written method', status: 'clear', sourceFiles: [1], note: '' }] };
+    const h = apiHarness(gradeCode, output, { transcription });
     const response = await h.post({ ...exam, studentAnswers: { 1: 'B', 2: 'My written method' }, paperFiles: [{ name: 'working.txt', type: 'text/plain', base64: 'YQ==' }] });
-    assert.equal(response.status, 200); assert.equal(response.body.totalAwarded, 2); assert.ok(h.calls[0].prompt.includes('My written method')); assert.ok(h.calls[0].prompt.includes('complementary evidence')); assert.equal(h.calls[0].files.length, 1); assert.deepEqual(h.credits, [2]);
+    assert.equal(response.status, 200); assert.equal(response.body.totalAwarded, 2); assert.equal(h.calls.length, 2);
+    assert.ok(h.calls[0].schema.properties.transcriptions); assert.ok(!h.calls[0].prompt.includes('markScheme')); assert.equal(h.calls[0].files.length, 1);
+    assert.ok(h.calls[1].prompt.includes('My written method')); assert.equal(h.calls[1].files.length, 0);
+    assert.equal(response.body.evidenceSource, 'provisional-transcription'); assert.equal(response.body.transcriptions.length, 2); assert.deepEqual(h.credits, [2]);
 });
 
 test('mixed API protects exact MCQ marks and blank answers while grading only unresolved subjective work', async () => {
-    const h = apiHarness(gradeCode, { results: [{ questionId: 2, marksAwarded: 1, marksAvailable: 2, feedback: 'Correct method; check the coefficient.' }], overallFeedback: 'Review the coefficient.' });
+    const h = apiHarness(gradeCode, { results: [{ questionId: 2, marksAwarded: 1, marksAvailable: 2, feedback: 'Correct method; check the coefficient.', evidence: 'Power rule' }], overallFeedback: 'Review the coefficient.' });
     const response = await h.post({ ...exam, studentAnswers: { 1: 'B', 2: 'Power rule' } });
     assert.equal(response.status, 200); assert.equal(response.body.totalAwarded, 2); assert.equal(response.body.gradingMethod, 'ai');
     assert.equal(response.body.results[0].gradingMethod, 'objective'); assert.equal(response.body.results[1].gradingMethod, 'ai');
@@ -380,7 +385,7 @@ test('classroom mixed papers save exact local marks and keep model-graded totals
     assert.equal(response.status, 200); assert.equal(response.body.totalAwarded, 1); assert.equal(response.body.gradingMethod, 'objective');
     assert.equal(local.saved[0].mark, 1); assert.equal(local.saved[0].is_ai_submission, false); assert.deepEqual(local.credits, []); assert.equal(local.calls.length, 0);
     const subjective = { ...classroom, paper: { ...classroom.paper, answers: { 1: 'B', 2: 'Power rule' } } };
-    const model = apiHarness(gradeCode, { results: [{ questionId: 2, marksAwarded: 1, marksAvailable: 2, feedback: 'Correct method; check the coefficient.' }] }, { classroom: subjective });
+    const model = apiHarness(gradeCode, { results: [{ questionId: 2, marksAwarded: 1, marksAvailable: 2, feedback: 'Correct method; check the coefficient.', evidence: 'Power rule' }] }, { classroom: subjective });
     const provisional = await model.post({ classId: 'class-1', summativeId: 'exam-1' });
     assert.equal(provisional.status, 200); assert.equal(provisional.body.gradingMethod, 'ai'); assert.equal(provisional.body.results[0].gradingMethod, 'objective');
     assert.equal(model.saved[0].mark, null); assert.equal(model.saved[0].is_ai_submission, true); assert.equal(model.saved[0].grading_results.totalAwarded, 2); assert.deepEqual(model.credits, [2]);
