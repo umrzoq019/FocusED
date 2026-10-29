@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { planStructuredGrading, normalizePlannedGrade, gradingOutputSchema } from '../app/lib/exam-grading.mjs';
+import { planStructuredGrading, normalizePlannedGrade, normalizeUnstructuredGrade, gradingOutputSchema, transcriptionSlots, normalizePaperTranscription, mergeTranscribedAnswers, transcriptionSourceConflicts, readGradingRequest } from '../app/lib/exam-grading.mjs';
 import { normalizeGrade } from '../app/lib/exam-validation.mjs';
 
 const questions = [
@@ -14,6 +14,75 @@ const markScheme = [
     { questionId: 11, answers: '0', totalMarks: 1, markAllocation: 'One for zero.' },
 ];
 const ai = { results: [{ questionId: 9, marksAwarded: 2, marksAvailable: 3, feedback: 'Correct derivative; evaluation is missing.', criteriaResults: [{ criterionId: 'a', marksAwarded: 2, marksAvailable: 2, evidence: '3x²', feedback: 'Correct derivative.' }, { criterionId: 'b', marksAwarded: 0, marksAvailable: 1, evidence: '', feedback: 'No evaluation supplied.' }] }], overallFeedback: 'Practise evaluating the derivative.' };
+
+const readback = () => ({ transcriptions: transcriptionSlots(questions).map(slot => ({ ...slot, text: slot.questionId === '9' && slot.partLabel === '(a)' ? '3x²' : '', status: slot.questionId === '9' && slot.partLabel === '(a)' ? 'clear' : 'blank', sourceFiles: slot.questionId === '9' && slot.partLabel === '(a)' ? [1] : [], sourcePages: [], note: '' })) });
+
+test('document readback uses exact known question/part and file references, without inventing unknown marks', () => {
+    const transcript = normalizePaperTranscription(readback(), { questions, fileCount: 1 });
+    assert.equal(transcript.requiresTranscriptionReview, false);
+    assert.equal(transcript.extractedAnswers['9_(a)'], '3x²');
+    for (const mutate of [
+        rows => rows.pop(), rows => rows[0].questionId = 'absent', rows => rows[0].partLabel = '(c)',
+        rows => rows[1] = rows[0], rows => rows[1].sourceFiles = [2], rows => rows[1].sourceFiles = [1, 1],
+        rows => rows[1].sourcePages = [{ fileIndex: 1, page: 0 }], rows => rows[1].status = 'verified',
+        rows => rows[1].text = '', rows => rows[0].text = 'A',
+    ]) { const value = readback(); mutate(value.transcriptions); assert.throws(() => normalizePaperTranscription(value, { questions, fileCount: 1 })); }
+});
+
+test('unreadable, ambiguous and completely blank uploads require review rather than a fabricated zero', () => {
+    for (const status of ['uncertain', 'unreadable']) {
+        const value = readback(); value.transcriptions[1].status = status; value.transcriptions[1].note = 'The exponent is ambiguous.';
+        const result = normalizePaperTranscription(value, { questions, fileCount: 1 });
+        assert.equal(result.requiresTranscriptionReview, true); assert.equal(result.reviewIssues[0].partLabel, '(a)'); assert.equal(result.totalAwarded, undefined);
+    }
+    const blank = readback(); blank.transcriptions[1] = { ...blank.transcriptions[1], status: 'blank', text: '', sourceFiles: [] };
+    assert.equal(normalizePaperTranscription(blank, { questions, fileCount: 1 }).requiresTranscriptionReview, true);
+});
+
+test('different overlapping typed and scanned sources require correction rather than cherry-picking a correct fragment', () => {
+    const transcript = normalizePaperTranscription(readback(), { questions, fileCount: 1 });
+    assert.equal(transcriptionSourceConflicts({ '9_(a)': '4x²' }, questions, transcript).length, 1);
+    assert.equal(transcriptionSourceConflicts({ 9: '4x² and 12' }, questions, transcript).length, 1);
+    assert.equal(transcriptionSourceConflicts({ '9_(a)': '3x²' }, questions, transcript).length, 0);
+    assert.equal(transcriptionSourceConflicts({ '9_(b)': '12' }, questions, transcript).length, 0);
+    const mislabeled = readback(); mislabeled.transcriptions[1].text = '3x[unclear]';
+    assert.equal(normalizePaperTranscription(mislabeled, { questions, fileCount: 1 }).requiresTranscriptionReview, true);
+});
+
+test('transcribed evidence complements typed work and cannot borrow another question or part answer', () => {
+    const transcript = normalizePaperTranscription(readback(), { questions, fileCount: 1 });
+    const merged = mergeTranscribedAnswers({ 7: 'B', '9_(a)': 'Power rule:' }, questions, transcript);
+    assert.match(merged['9_(a)'], /Power rule:/); assert.match(merged['9_(a)'], /3x²/); assert.equal(merged[7], 'B');
+    const plan = planStructuredGrading({ questions, markScheme, studentAnswers: merged, hasAttachments: true });
+    const complete = { results: [{ questionId: 7, marksAwarded: 1, marksAvailable: 1, feedback: 'Correct choice.', criteriaResults: [{ criterionId: 'key', marksAwarded: 1, marksAvailable: 1, evidence: 'B', feedback: 'Choice B.' }] }, ...ai.results, { questionId: 11, marksAwarded: 0, marksAvailable: 1, feedback: 'No answer.', evidence: '' }] };
+    assert.equal(normalizePlannedGrade(complete, plan).totalAwarded, 3);
+    complete.results[1] = structuredClone(ai.results[0]); complete.results[1].criteriaResults[0].evidence = 'B';
+    assert.throws(() => normalizePlannedGrade(complete, plan), /student evidence/);
+});
+
+test('readback conflict checks do not inherit answers for special question identifiers', () => {
+    const special = [{ id: 'toString', type: 'short', text: 'State the answer.', marks: 1 }];
+    const transcript = normalizePaperTranscription({ transcriptions: [{ questionId: 'toString', partLabel: '', text: 'My answer', status: 'clear', sourceFiles: [1], note: '' }] }, { questions: special, fileCount: 1 });
+    assert.deepEqual(transcriptionSourceConflicts({}, special, transcript), []);
+    assert.equal(mergeTranscribedAnswers({}, special, transcript).toString, 'My answer');
+});
+
+test('free-form positive marks require exact quoted student text and metadata survives client normalization', () => {
+    const data = { results: [{ questionId: '1', marksAwarded: 1, marksAvailable: 1, feedback: 'Correct.', evidence: 'x = 4' }], overallFeedback: 'Review your working.' };
+    const grade = normalizeUnstructuredGrade(data, 1, '1. x = 4'); assert.equal(grade.totalAwarded, 1);
+    assert.throws(() => normalizeUnstructuredGrade(data, 1, '1. x = 5'), /exact excerpt/);
+    grade.transcriptions = [{ questionId: 'paper', partLabel: '', text: '1. x = 4', status: 'clear', sourceFiles: [1], sourcePages: [{ fileIndex: 1, page: null }], note: 'Provisional readback.' }]; grade.evidenceSource = 'provisional-transcription';
+    const normalized = normalizeGrade(grade, null, 1); assert.deepEqual(normalized.transcriptions, grade.transcriptions); assert.equal(normalized.evidenceSource, grade.evidenceSource); assert.equal(normalized.results[0].evidence, 'x = 4');
+    const untrusted = normalizeUnstructuredGrade({ ...data, evidenceSource: 'teacher-confirmed-transcription', transcriptions: grade.transcriptions }, 1, '1. x = 4');
+    assert.equal(untrusted.evidenceSource, undefined); assert.equal(untrusted.transcriptions, undefined);
+});
+
+test('grading body reader caps actual streamed bytes before parsing regardless of content-length', async () => {
+    assert.deepEqual(await readGradingRequest(new Request('https://controlled.invalid', { method: 'POST', body: '{"paperText":"4"}' }), 100), { paperText: '4' });
+    await assert.rejects(readGradingRequest(new Request('https://controlled.invalid', { method: 'POST', body: ' '.repeat(101), headers: { 'content-length': '1' } }), 100), error => error.status === 413);
+    await assert.rejects(readGradingRequest({ headers: new Headers({ 'content-length': '101' }), json: async () => { throw Error('Must not parse'); } }, 100), error => error.status === 413);
+    await assert.rejects(readGradingRequest(new Request('https://controlled.invalid', { method: 'POST', body: '{' })), error => error.status === 400);
+});
 
 test('mixed papers resolve MCQs and blanks locally and send only unresolved work for AI review', () => {
     const plan = planStructuredGrading({ questions, markScheme, studentAnswers: { 7: 'B', '9_(a)': 'Power rule gives 3x².', 11: ' ' } });

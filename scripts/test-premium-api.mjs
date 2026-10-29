@@ -62,7 +62,7 @@ function database(tables = {}, options = {}) {
     }, async rpc(name, args) { rpcCalls.push({ name, args: plain(args) }); return options.rpc?.(name, args) || { data: { success: true }, error: null }; } };
     return { db, calls, rpcCalls, tables };
 }
-async function route(file, { profile = { id: 'owner', role: 'student', is_premium: false }, db = database().db, authError, membership = { premium: true }, featureError, generate = async () => 'Controlled tutor answer', creditError, quotaError, finishError } = {}) {
+async function route(file, { profile = { id: 'owner', role: 'student', is_premium: false }, db = database().db, authError, membership = { premium: true }, featureError, generate = async () => 'Controlled tutor answer', creditError, quotaError, finishError, isManager = false } = {}) {
     const calls = { auth: [], feature: [], credits: [], preflight: [], membership: 0, generation: 0, reserve: [], finish: [] };
     const auth = { profile, user: { id: 'native-owner' }, admin: db, supabase: db };
     const server = { ...authHelpers, requireAuth: async (_, options = {}) => { calls.auth.push(options); if (authError) throw authError; if (options.permission && !authHelpers.hasAdminPermission(profile, options.permission)) throw new AuthError('Administrator permission required.', 403); return auth; }, requireFeature: async (_, feature) => { calls.feature.push(feature); if (featureError) throw featureError; }, assertAICredits: async (_, cost) => { calls.preflight.push(cost); if (creditError) throw creditError; }, consumeAICredit: async (_, cost) => calls.credits.push(cost), getAdminClient: () => db };
@@ -77,7 +77,7 @@ async function route(file, { profile = { id: 'owner', role: 'student', is_premiu
         '../../lib/objective-grading.mjs': objective, '../../lib/exam-blueprint.mjs': blueprint,
         '../../lib/exam-generation.mjs': generation,
         '../../lib/exam-curricula.mjs': { CURRICULUM_SUBJECTS }, '../../lib/exam-output-schema.mjs': { examOutputSchema: () => ({}) },
-        '../../lib/exam-course-scope': { loadExamCourseScope: async () => null }, '../../lib/classroom-access': { managesClassroom: async () => false },
+        '../../lib/exam-course-scope': { loadExamCourseScope: async () => null }, '../../lib/classroom-access': { managesClassroom: async () => isManager },
     });
     return { calls, maxDuration:module.maxDuration, async post(body) { const response = await module.POST({ json: async () => body }); return { status: response.status, body: await response.json(), headers: response.headers }; }, async get() { const response = await module.GET(); return { status: response.status, body: await response.json(), headers: response.headers }; } };
 }
@@ -189,6 +189,47 @@ const mcq = { questions: [{ id: 1, type: 'mcq', text: 'What is 2 + 2?', marks: 1
 const literalEvidence=String.raw`\frac{d}{dx}(x^3)=3x^2`;
 const writtenPaper={questions:[{id:1,type:'short',text:'Differentiate x cubed and show your working.',marks:2}],markScheme:[{questionId:1,answers:'Apply the power rule to obtain 3x².',totalMarks:2,markAllocation:'Two marks for correct power-rule working.',criteria:[{id:'m1',description:'Apply the power rule to differentiate x cubed.',marks:2,partLabel:''}]}],studentAnswers:{1:`My working: $${literalEvidence}$.`}};
 const writtenGrade={results:[{questionId:1,marksAwarded:2,marksAvailable:2,feedback:'Correct working.',criteriaResults:[{criterionId:'m1',marksAwarded:2,marksAvailable:2,evidence:literalEvidence,feedback:'The submitted working applies the power rule.'}]}],overallFeedback:'Check each step with your teacher.'};
+const scannedFile = { name: 'original-student-work.png', type: 'image/png', base64: 'dGVzdA==' };
+const scannedReadback = status => ({ transcriptions: [{ questionId: '1', partLabel: '', text: literalEvidence, status, sourceFiles: [1], note: status === 'clear' ? '' : 'The exponent is ambiguous.' }] });
+
+test('clear scanned work is read without its key, then grading uses exact readback under one budget', async () => {
+    const requests = [];
+    const h = await route('app/api/grade-paper/route.js', { generate: async args => { requests.push(args); return requests.length === 1 ? scannedReadback('clear') : structuredClone(writtenGrade); } });
+    const response = await h.post({ ...writtenPaper, studentAnswers: {}, paperFiles: [scannedFile] });
+    assert.equal(response.status, 200); assert.equal(response.body.totalAwarded, 2); assert.equal(response.body.evidenceSource, 'provisional-transcription');
+    assert.equal(response.body.transcriptions[0].text, literalEvidence); assert.equal(requests.length, 2);
+    assert.equal(requests[0].prompt.includes('markScheme'), false); assert.equal(requests[0].prompt.includes(writtenPaper.markScheme[0].answers), false);
+    assert.deepEqual(requests[0].files, [scannedFile]); assert.deepEqual(requests[1].files, []);
+    assert.equal(requests[0].deadline, requests[1].deadline); assert.deepEqual(h.calls.credits, [2]); assert.deepEqual(h.calls.reserve, ['checker']); assert.deepEqual(h.calls.finish, [[uuid, true]]);
+});
+
+test('ambiguous scanned answers return editable readback, no score or debit, preserving typed work', async () => {
+    const h = await route('app/api/grade-paper/route.js', { generate: async () => scannedReadback('uncertain') });
+    const response = await h.post({ ...writtenPaper, paperFiles: [scannedFile] });
+    assert.equal(response.status, 200); assert.equal(response.body.requiresTranscriptionReview, true); assert.equal(response.body.totalAwarded, undefined);
+    assert.match(response.body.extractedAnswers['1'], /My working/); assert.match(response.body.extractedAnswers['1'], /Transcribed student work/);
+    assert.equal(response.body.reviewIssues[0].status, 'uncertain'); assert.equal(h.calls.generation, 1); assert.deepEqual(h.calls.credits, []); assert.deepEqual(h.calls.finish, [[uuid, false]]);
+});
+
+test('unstructured scans always require confirmation and retain pasted student text before marking', async () => {
+    const h = await route('app/api/grade-paper/route.js', { generate: async () => ({ transcriptions: [{ questionId: 'paper', partLabel: '', text: '1. x = 4', status: 'clear', sourceFiles: [1], note: '' }] }) });
+    const response = await h.post({ schemeText: 'One mark for x = 4', paperText: 'My original typed note.', paperFiles: [scannedFile], totalMarks: 1 });
+    assert.equal(response.status, 200); assert.equal(response.body.requiresTranscriptionReview, true); assert.match(response.body.extractedPaperText, /My original typed note/); assert.match(response.body.extractedPaperText, /x = 4/);
+    assert.equal(response.body.totalAwarded, undefined); assert.equal(h.calls.generation, 1); assert.deepEqual(h.calls.finish, [[uuid, false]]); assert.deepEqual(h.calls.credits, []);
+});
+
+test('student cannot override submitted work with a confirmation flag; teacher regrade preserves originals', async () => {
+    const stored = { summative_id: 'assessment', class_id: 'class', student_id: 'owner', submitted_at: new Date().toISOString(), answers: { 1: 'Original answer.' }, files: [scannedFile] };
+    const tables = { classes: [{ id: 'class', teacher_id: 'teacher' }], class_students: [{ class_id: 'class', user_id: 'owner' }], summatives: [{ id: 'assessment', class_id: 'class', questions: writtenPaper.questions, mark_scheme: writtenPaper.markScheme, total_marks: 2 }], student_papers: [stored] };
+    const deniedMemory = database(tables), denied = await route('app/api/grade-paper/route.js', { db: deniedMemory.db });
+    assert.equal((await denied.post({ classId: 'class', summativeId: 'assessment', confirmedTranscription: true, studentAnswers: writtenPaper.studentAnswers })).status, 403);
+    assert.equal(denied.calls.generation, 0); assert.deepEqual(denied.calls.reserve, []); assert.deepEqual(deniedMemory.tables.student_papers, [stored]);
+    const memory = database(tables), requests = [], teacher = await route('app/api/grade-paper/route.js', { profile: { id: 'teacher', role: 'teacher' }, db: memory.db, isManager: true, generate: async args => { requests.push(args); return structuredClone(writtenGrade); } });
+    const response = await teacher.post({ classId: 'class', summativeId: 'assessment', studentId: 'owner', confirmedTranscription: true, studentAnswers: [{ questionId: 1, answer: writtenPaper.studentAnswers[1] }] });
+    assert.equal(response.status, 200); assert.equal(response.body.evidenceSource, 'teacher-confirmed-transcription'); assert.equal(requests.length, 1); assert.deepEqual(plain(requests[0].files), []);
+    assert.equal(response.body.transcriptions[0].text, writtenPaper.studentAnswers[1]);
+    const write = memory.calls.find(call => call.operation === 'upsert'); assert.deepEqual(write.value.answers, stored.answers); assert.equal(Object.hasOwn(write.value, 'files'), false); assert.equal(write.value.mark, null); assert.equal(write.value.is_ai_submission, true);
+});
 test('Objective grading uses one checker slot and zero AI credits; exhausted allowance prevents work', async () => {
     const h = await route('app/api/grade-paper/route.js');
     assert.equal((await h.post(mcq)).status, 200); assert.deepEqual(h.calls.reserve, ['checker']); assert.deepEqual(h.calls.finish, [[uuid, true]]); assert.equal(h.calls.generation, 0); assert.deepEqual(h.calls.credits, []); assert.deepEqual(h.calls.preflight, []);

@@ -117,12 +117,26 @@ export function normalizeGrade(data, questions = null, totalMarks = null) {
             });
             if (new Set(criteriaResults.map(row => row.criterionId)).size !== criteriaResults.length || criteriaResults.reduce((sum, row) => sum + row.marksAwarded, 0) !== awarded || criteriaResults.reduce((sum, row) => sum + row.marksAvailable, 0) !== available) throw new ExamValidationError('AI criterion totals do not match the question. No score was saved.', 502);
         }
-        return { questionId: question?.id ?? result.questionId ?? index + 1, marksAwarded: awarded, marksAvailable: available, feedback: String(result.feedback), status: awarded === available ? 'correct' : awarded === 0 ? 'incorrect' : 'partial', ...(criteriaResults ? { criteriaResults } : {}), ...(['objective', 'unanswered', 'ai'].includes(result.gradingMethod) ? { gradingMethod: result.gradingMethod } : {}) };
+        if (result.evidence != null && (typeof result.evidence !== 'string' || result.evidence.length > 1000)) throw new ExamValidationError('AI returned invalid student-work evidence. No score was saved.', 502);
+        return { questionId: question?.id ?? result.questionId ?? index + 1, marksAwarded: awarded, marksAvailable: available, feedback: String(result.feedback), status: awarded === available ? 'correct' : awarded === 0 ? 'incorrect' : 'partial', ...(criteriaResults ? { criteriaResults } : {}), ...(result.evidence != null ? { evidence: result.evidence } : {}), ...(['objective', 'unanswered', 'ai'].includes(result.gradingMethod) ? { gradingMethod: result.gradingMethod } : {}) };
     });
     const totalAvailable = results.reduce((sum, r) => sum + r.marksAvailable, 0);
     if (totalMarks !== null && totalAvailable !== Number(totalMarks)) throw new ExamValidationError('AI mark allocations do not match the paper total. No score was saved.', 502);
     const totalAwarded = results.reduce((sum, r) => sum + r.marksAwarded, 0);
-    return { results, totalAwarded, totalAvailable, percentage: Math.round(totalAwarded / totalAvailable * 1000) / 10, grade: null, overallFeedback: String(data.overallFeedback || 'Review each question with your teacher.'), reviewRequired: true };
+    let transcriptions;
+    if (data.transcriptions != null) {
+        if (!Array.isArray(data.transcriptions) || data.transcriptions.length > 150) throw new ExamValidationError('Document readback metadata is invalid.', 502);
+        let textLength = 0;
+        transcriptions = data.transcriptions.map(row => {
+            if (!row || typeof row.questionId !== 'string' || row.questionId.length > 80 || typeof row.partLabel !== 'string' || row.partLabel.length > 80 || typeof row.text !== 'string' || row.text.length > (row.questionId === 'paper' && !row.partLabel ? 40000 : 15000) || !['clear', 'uncertain', 'unreadable', 'blank'].includes(row.status) || !Array.isArray(row.sourceFiles) || row.sourceFiles.length > MAX_EXAM_FILES || row.sourceFiles.some(index => !Number.isInteger(index) || index < 1 || index > MAX_EXAM_FILES) || typeof row.note !== 'string' || row.note.length > 500) throw new ExamValidationError('Document readback metadata is invalid.', 502);
+            textLength += row.text.length;
+            const pages = row.sourcePages ?? [];
+            if (textLength > 80000 || !Array.isArray(pages) || pages.length > 20 || pages.some(ref => !ref || !row.sourceFiles.includes(ref.fileIndex) || ref.page !== null && (!Number.isInteger(ref.page) || ref.page < 1 || ref.page > 1000))) throw new ExamValidationError('Document readback metadata is invalid.', 502);
+            return { questionId: row.questionId, partLabel: row.partLabel, text: row.text, status: row.status, sourceFiles: [...row.sourceFiles], sourcePages: pages.map(ref => ({ fileIndex: ref.fileIndex, page: ref.page })), note: row.note };
+        });
+    }
+    const evidenceSource = ['provisional-transcription', 'teacher-confirmed-transcription'].includes(data.evidenceSource) ? data.evidenceSource : null;
+    return { results, totalAwarded, totalAvailable, percentage: Math.round(totalAwarded / totalAvailable * 1000) / 10, grade: null, overallFeedback: String(data.overallFeedback || 'Review each question with your teacher.'), reviewRequired: true, ...(transcriptions ? { transcriptions } : {}), ...(evidenceSource ? { evidenceSource } : {}) };
 }
 export function needsAIGradeReview(paper) {
     return paper?.is_ai_submission === true || paper?.isAIExamSubmission === true ||
