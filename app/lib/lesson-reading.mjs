@@ -200,8 +200,11 @@ export function lessonGuidedSections(document) {
     const flush = () => { if (current.length) sections.push(current); current = []; characters = 0; };
     for (const block of document?.blocks || []) {
         const length = block.raw?.length || 0;
-        const headingOnly = current.length === 1 && current[0].type === 'heading';
-        if (current.length && (block.type === 'heading' || (!headingOnly && (current.length >= 5 || characters + length > 2200)))) flush();
+        const headingOnly = current.length > 0 && current.every(item => item.type === 'heading');
+        // A title followed immediately by a subheading is introductory context,
+        // not a useful study step on its own. Keep that heading chain with its
+        // first body block; all substantive sections retain the existing bounds.
+        if (current.length && !headingOnly && (block.type === 'heading' || current.length >= 5 || characters + length > 2200)) flush();
         current.push(block); characters += length;
     }
     flush();

@@ -10,6 +10,7 @@ import * as lessonReading from '../app/lib/lesson-reading.mjs';
 import { renderStudyMath, splitStudyMath } from '../app/lib/study-math.mjs';
 import { buildDepthTables } from './lib/focused-practice-import.mjs';
 import { createLessonReaderHost } from './lib/lesson-reader-test-host.mjs';
+import { IELTS_TASK_ONE_VISUAL_WORKSHOPS } from '../content/ielts-task-one-visuals.mjs';
 const { lessonInlineSegments, lessonSelfChecks, lessonWorkedExamples, lessonRecallCards, lessonGuidedSections, parseLessonContent } = lessonReading;
 
 test('Authored numbered practice is available for recall, with its answers concealed in the reading view', () => {
@@ -46,6 +47,22 @@ test('Guided reading keeps every original block in order, including large and he
     assert.equal(sections.flat().find(block=>block.type==='activity').activity.question,'Which?');
     assert.deepEqual(lessonGuidedSections(parseLessonContent('Headingless explanation.')).map(section=>section.length),[1]);
     assert.deepEqual(lessonGuidedSections(parseLessonContent('')),[]);
+});
+
+test('Actual IELTS visual workshops open with substantive teaching rather than a title-only guided part', () => {
+    for (const workshop of IELTS_TASK_ONE_VISUAL_WORKSHOPS) {
+        const document = parseLessonContent(workshop.body), sections = lessonGuidedSections(document);
+        assert.ok(sections.length > 1, workshop.title);
+        assert.ok(sections[0].some(block => block.type !== 'heading'), workshop.title);
+        assert.ok(sections.every(section => section.some(block => block.type !== 'heading')), workshop.title);
+        assert.deepEqual(sections.flat(), document.blocks, 'All original blocks, source offsets and anchors retain their order');
+        assert.ok(sections.flat().some(block => block.type === 'diagram'), 'The chart remains in its original section');
+    }
+    const document = parseLessonContent('# Title\n\n## First explanation\n' + 'A'.repeat(1100) + '\n\n' + 'B'.repeat(1100) + '\n\n## Next explanation\nFinal body.');
+    const sections = lessonGuidedSections(document);
+    assert.equal(sections[0][0].text, 'Title'); assert.equal(sections[0][1].text, 'First explanation');
+    assert.ok(sections.every(section => section.reduce((sum, block) => sum + block.raw.length, 0) <= 2200));
+    assert.deepEqual(sections.flat(), document.blocks);
 });
 
 test('Guided mode navigates the authored parts and resets for content or account changes', async () => {
