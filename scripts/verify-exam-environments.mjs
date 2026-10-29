@@ -10,24 +10,25 @@ import { prepHref } from '../app/lib/prep-navigation.mjs';
 import { IELTS_LISTENING_SETS } from '../content/ielts-listening-practice.mjs';
 
 const [mode, origin] = process.argv.slice(2);
-if (mode !== '--run-app-ready' || !['http://127.0.0.1:3000', 'https://focused-edu.vercel.app'].includes(origin)) {
+const environment = origin === 'http://127.0.0.1:3000' ? 'local' : origin === 'https://focused-edu.vercel.app' ? 'production' : /^https:\/\/edumark-[a-z0-9]+-focus-ed\.vercel\.app$/.test(origin || '') ? 'staged' : null;
+if (mode !== '--run-app-ready' || !environment) {
     console.log('After app-ready: node scripts/verify-exam-environments.mjs --run-app-ready http://127.0.0.1:3000'); process.exit(0);
 }
-const production = origin.startsWith('https:'), expected = process.env.FOCUSED_EXPECTED_DEPLOYMENT;
-if (production) assert.match(expected || '', /^dpl_[A-Za-z0-9]+$/);
-dotenv.config({ path: '.env.local', quiet: true });
+const remote = environment !== 'local', expected = process.env.FOCUSED_EXPECTED_DEPLOYMENT;
+if (remote) assert.match(expected || '', /^dpl_[A-Za-z0-9]+$/);
+dotenv.config({ path: process.env.FOCUSED_ENV_FILE || '.env.local', quiet: true });
 assert.equal(new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname, 'ibizdudgcrimzqmhzpui.supabase.co');
 const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-const prefix = '.codex-temp/exam-environment-' + (production ? 'production' : 'local');
+const prefix = '.codex-temp/exam-environment-' + environment;
 mkdirSync('.codex-temp', { recursive: true });
-const report = { origin, checkedAt: new Date().toISOString(), checks: [], errors: [], serverErrors: [], blockedWrites: [], providerCalls: 0, cloudMutations: 0 };
+const report = { origin, environment, checkedAt: new Date().toISOString(), checks: [], errors: [], serverErrors: [], blockedWrites: [], providerCalls: 0, cloudMutations: 0 };
 let browser, context, page, publishedSat;
 const check = async (name, action) => { try { await action(); report.checks.push({ name, passed: true }); console.log('PASS ' + name); } catch (error) { report.checks.push({ name, passed: false, error: error.message.slice(0, 300) }); throw error; } };
 const screenshot = async label => { const file = prefix + '-' + label + '.png'; await page.screenshot({ path: file }); };
 try {
     const html = await fetch(origin + '/exam-prep/sat', { cache: 'no-store', signal: AbortSignal.timeout(30000) }); assert.equal(html.status, 200);
     report.deployment = (await html.text()).match(/data-dpl-id="([^"]+)"/)?.[1] || null;
-    if (production) assert.equal(report.deployment, expected);
+    if (remote) assert.equal(report.deployment, expected);
     let playwright; try { playwright = await import('playwright'); } catch { playwright = createRequire('C:/Users/Talaba/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/package.json')('playwright'); }
     browser = await playwright.chromium.launch({ channel: 'msedge', headless: true });
     context = await browser.newContext({ viewport: { width: 1366, height: 900 }, locale: 'en-US' });
