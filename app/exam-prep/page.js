@@ -13,14 +13,17 @@ import { libraryCopy, libraryCount } from './library-copy.mjs';
 function PaperCheckerLoading(){const {language}=useLanguage();return <p>{(libraryCopy[language]||libraryCopy.en).loadingChecker}</p>;}
 const ExamChecker = dynamic(() => import('../components/ExamChecker'), { loading: PaperCheckerLoading });
 const routes = { 'A-level': 'a-level', IELTS: 'ielts', AP: 'ap', SAT: 'sat', IGCSE: 'igcse', IB: 'ib', Duolingo: 'duolingo', DTM: 'dtm', Presidential: 'presidential' };
+const COUNT_UNAVAILABLE = { en:'Topic and resource counts are unavailable. Open to browse.', uz:'Mavzu va materiallar soni yuklanmadi. Ko‘rish uchun oching.', ru:'Число тем и материалов недоступно. Откройте раздел.', ko:'주제 및 자료 수를 불러올 수 없습니다. 열어서 확인하세요.', zh:'暂时无法获取主题和资料数量，请打开查看。' };
 
 export default function ExamPrepPage() {
     const { user } = useAuth();
-    const { prepSubjects, prepUnits, prepMaterials, loading } = useData();
+    const { prepSubjects, prepUnits, prepMaterials, loading, dataReady = !loading, dataErrors = [] } = useData();
     const { language } = useLanguage();
     const copy = libraryCopy[language] || libraryCopy.en, labels = copy.labels;
     const [search, setSearch] = useState('');
     const [showChecker, setShowChecker] = useState(false);
+    const countsLoading = loading || !dataReady;
+    const countsFailed = dataErrors.some(row => ['prep_subjects','prep_units','prep_materials'].includes(row.table));
     const types = Object.keys(routes);
     const filtered = types.filter(type => [type, labels[type], libraryCopy.en.labels[type], ...prepSubjects.filter(subject => subject.examType === type).map(subject => subject.name)].join(' ').toLowerCase().includes(search.toLowerCase()));
     const card = type => {
@@ -29,7 +32,7 @@ export default function ExamPrepPage() {
         const unitIds = new Set(prepUnits.filter(unit => subjectIds.has(unit.subjectId)).map(unit => unit.id));
         const resources = prepMaterials.filter(material => unitIds.has(material.unitId)).length;
         const papers = papersForScope(officialPaperCatalog,{examType:type}).length;
-        return <Link href={'/exam-prep/' + routes[type]} key={type} className={styles.card}><span className={styles.icon}><ProductIcon name={type==='IELTS'?'headphones':['AP','A-level'].includes(type)?'calculator':'book'} size={25}/></span><span className={styles.eyebrow}>{type}</span><h3>{labels[type]}</h3><p>{subjects.length ? subjects.slice(0,4).map(subject=>subject.name).join(' · ') : copy.noSubjects}</p><div className={styles.counts}><span>{libraryCount(copy.subjects,subjects.length)}</span><span>{libraryCount(copy.topics,unitIds.size)}</span><span>{libraryCount(copy.resources,resources)}</span>{papers>0&&<span>{libraryCount(copy.papers,papers)}</span>}</div><strong>{copy.explore}<ProductIcon name="arrowRight" size={17}/></strong></Link>;
+        return <Link href={'/exam-prep/' + routes[type]} key={type} className={styles.card}><span className={styles.icon}><ProductIcon name={type==='IELTS'?'headphones':['AP','A-level'].includes(type)?'calculator':'book'} size={25}/></span><span className={styles.eyebrow}>{type}</span><h3>{labels[type]}</h3><p>{subjects.length ? subjects.slice(0,4).map(subject=>subject.name).join(' · ') : countsLoading ? copy.loadingLibrary : copy.noSubjects}</p><div className={styles.counts}>{countsLoading ? <span role="status">{copy.loadingLibrary}</span> : countsFailed ? <span>{COUNT_UNAVAILABLE[language] || COUNT_UNAVAILABLE.en}</span> : <><span>{libraryCount(copy.subjects,subjects.length)}</span><span>{libraryCount(copy.topics,unitIds.size)}</span><span>{libraryCount(copy.resources,resources)}</span></>}{papers>0&&<span>{libraryCount(copy.papers,papers)}</span>}</div><strong>{copy.explore}<ProductIcon name="arrowRight" size={17}/></strong></Link>;
     };
     return <div className={styles.page}>
         <header className={styles.header}><div><p className={styles.eyebrow}>{copy.eyebrow}</p><h1>{copy.title}</h1><p>{copy.introduction}</p></div><Link href='/courses' className='btn btn-secondary'>{copy.browseCourses}</Link></header>
