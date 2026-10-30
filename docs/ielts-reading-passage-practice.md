@@ -2,6 +2,8 @@
 
 Prepared 28 October 2026. This source is a single original fictional passage with 12 subquestions. It is not an official IELTS paper, a complete 40-question mock, a band prediction or material copied from Engnovate or another preparation site.
 
+Published and read back on 30 October: one new native row each in `prep_questions`, `prep_materials` and `course_lectures`; subsequent preflight finds all three and no missing rows. Existing reviewed IDs were absent before insertion, so no existing content was replaced. Twelve focused content/import tests and the integrated 25-test lesson-reader suite pass. The existing live reader can display these cloud records; the heading-grouping UI follow-up is tracked separately.
+
 ## Scope and placement
 
 “Shade on the walk to school” contains four labelled paragraphs about a fictional tree-planting comparison. It develops only the existing IELTS Academic Reading unit, **Reading: evidence, claims, headings and completion** (`reading-evidence`). It adds no course, subject or syllabus topic.

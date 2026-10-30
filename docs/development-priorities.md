@@ -1,5 +1,15 @@
 # Current FocusED development priorities
 
+## 30 October — live assessment, communication and preparation
+
+Latest verified public runtime: `f643cba6a81c74734abba157ef90f032e3965469`, deployment `dpl_2W3UopbsXCyCZoLQ9FfkF4byCRyZ`. Exact-source CI `40886627418`, Vercel build and six public browser groups passed with zero runtime errors, provider calls or cloud writes. SAT practice is reachable within any topic; IELTS Listening is reachable across the qualification; guided reading retains interactive work. The Hodder-led 9231 order is applied in both native outlines, with unchanged unrelated content. See [study UI evidence](study-ui-live-20261029.md). A follow-up fixes consecutive headings becoming an empty first Guided part and hides incomplete library counts while loading.
+
+The original IELTS Reading passage workshop is now published in its existing unit/course: one bank set containing 12 subquestions, one material and one lesson with twelve interactive checks. Native import/readback passed and existing records were preserved; this is not a full mock. See [the content audit](ielts-reading-passage-practice.md).
+
+Current authorized work prioritizes an actual PDF exam download with editable qualification/subject-appropriate working space, mathematical symbols, responsive direct/community messaging, more topic practice and accurately scoped official paper collections. The larger realistic SAT/IELTS environments, substantial reviewed banks and full mocks remain incomplete. Latest user scope also permits additional subjects, but do not create empty subjects to inflate coverage. Preserve original accounts, classroom work, attachments and administrator edits; no paid service setup or domain change.
+
+Launch media must include separate English and Uzbek versions with translated on-screen content, not just narration. English should show the live product comprehensively. Uzbek should use genuine Uzbek narration and focus on classrooms, international qualifications, SAT/IELTS, exam creation and checking. Retain old exports. The 14-slide pitch candidate and bilingual video storyboards/narration are under ignored `.codex-temp`; final media are not yet delivered.
+
 ## 29 October — live checker reliability, then launch materials
 
 Current live deployment is `dpl_Af5smKAoWKjUSxkNGL3cre1gCsWc`, source `1a01a96bc6f7550c53d9e293b8ba667fec7a4bb3`. It includes the verified classroom membership repair, responsive/searchable course outline, retired community UI removal, reduced legacy-feed loading, bounded AI timeout and editable study timer, plus the typed/scanned checker release below. Timer settings persist per account/browser and do not reset an active session. Expired off-page sessions are not automatically credited. Source CI and Vercel builds passed; see [delivery evidence](classroom-sidebar-delivery-20261028.md).
