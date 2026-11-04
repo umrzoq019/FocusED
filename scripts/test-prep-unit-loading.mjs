@@ -4,6 +4,8 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import * as officialPapers from '../app/lib/official-papers.mjs';
 import * as prepNavigation from '../app/lib/prep-navigation.mjs';
+import * as discovery from '../app/exam-prep/discovery.mjs';
+import { discoveryCopy } from '../app/exam-prep/discovery-copy.mjs';
 import {officialPaperCatalog} from '../content/official-paper-catalog.mjs';
 import * as studyMaterials from '../app/lib/study-materials.mjs';
 
@@ -79,12 +81,12 @@ await test('All five guest interfaces explain protected flashcards and offer a s
     const nodes=node=>node==null||typeof node!=='object'?[]:Array.isArray(node)?node.flatMap(nodes):[node,...nodes(node.props?.children)];
     const text=node=>node==null?'':Array.isArray(node)?node.map(text).join(''):typeof node==='object'?text(node.props?.children):String(node);
     for(const language of ['en','uz','ru','ko','zh']){
-        const state=[null,null,'dashboard',0,false,'',null,''];let cursor=0,tree;
+        const state=[];let cursor=0,tree;
         const Link=()=>null,jsx=(type,props)=>({type,props});
         const module={exports:{}};
         vm.runInNewContext(compiled.code,{module,exports:module.exports,require:name=>name==='react'?{
             useState(initial){const at=cursor++;if(!(at in state))state[at]=initial;return[state[at],next=>{state[at]=typeof next==='function'?next(state[at]):next;render();}];},useEffect(){},useRef(){return{current:null};},
-        }:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name==='next/navigation'?{useParams:()=>({type:'sat'}),useSearchParams:()=>new URLSearchParams()}:name==='next/link'?{__esModule:true,default:Link}:name.endsWith('.module.css')?{__esModule:true,default:{}}:name.includes('DataContext')?{useData:()=>({loading:false,dataReady:true,dataErrors:[],prepSubjects:[{id:'subject-a',examType:'SAT',name:'Existing SAT subject'}],prepUnits:[{id:'unit-a',subjectId:'subject-a',name:'Existing algebra unit',ord:1}]})}:name.includes('AuthContext')?{useAuth:()=>({user:null})}:name.includes('LanguageContext')?{useLanguage:()=>({language})}:name.includes('use-prep-unit')?{usePrepUnit:()=>({materials:[],questions:[{id:'q-a',question:'Existing question',answer:'Existing answer'}],flashcards:[],flashcardsRequireSignIn:true,loading:false,error:''})}:name.includes('/components/')?{__esModule:true,default:'component',ProductIcon:'icon'}:name.includes('official-paper-catalog')?{officialPaperCatalog}:name.includes('official-papers.mjs')?officialPapers:name.includes('prep-navigation.mjs')?prepNavigation:require(name)});
+        }:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name==='next/navigation'?{useParams:()=>({type:'sat'}),useSearchParams:()=>new URLSearchParams()}:name==='next/link'?{__esModule:true,default:Link}:name.endsWith('.module.css')?{__esModule:true,default:{}}:name.includes('DataContext')?{useData:()=>({loading:false,dataReady:true,dataErrors:[],prepSubjects:[{id:'subject-a',examType:'SAT',name:'Existing SAT subject'}],prepUnits:[{id:'unit-a',subjectId:'subject-a',name:'Existing algebra unit',ord:1}]})}:name.includes('AuthContext')?{useAuth:()=>({user:null})}:name.includes('LanguageContext')?{useLanguage:()=>({language})}:name.includes('use-prep-unit')?{usePrepUnit:()=>({materials:[],questions:[{id:'q-a',question:'Existing question',answer:'Existing answer'}],flashcards:[],flashcardsRequireSignIn:true,loading:false,error:''})}:name.includes('/components/')?{__esModule:true,default:'component',ProductIcon:'icon'}:name.includes('official-paper-catalog')?{officialPaperCatalog}:name.includes('official-papers.mjs')?officialPapers:name.includes('prep-navigation.mjs')?prepNavigation:name.endsWith('/discovery.mjs')?discovery:name.endsWith('/discovery-copy.mjs')?{discoveryCopy}:require(name)});
         function render(){cursor=0;tree=module.exports.default();const study=nodes(tree).find(node=>typeof node.type==='function'&&node.type.name==='StudyMaterials');if(study)study.props.children=study.type(study.props);}
         render();nodes(tree).find(node=>node.type==='button'&&text(node).includes('Existing SAT subject')).props.onClick();
         nodes(tree).find(node=>node.type==='button'&&text(node).includes('Existing algebra unit')).props.onClick();

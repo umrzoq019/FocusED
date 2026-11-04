@@ -13,6 +13,8 @@ import { ProductIcon } from '../../components/AppIcons';
 import { officialPaperCatalog } from '../../../content/official-paper-catalog.mjs';
 import { papersForScope, practiceProvenance } from '../../lib/official-papers.mjs';
 import { prepHref, parsePrepLocation, resolvePrepLocation } from '../../lib/prep-navigation.mjs';
+import { matchesSearch, readDiscovery, discoverySearch, sortedTopics } from '../discovery.mjs';
+import { discoveryCopy } from '../discovery-copy.mjs';
 import styles from './prep.module.css';
 
 const EXAM_TYPE_MAP = { 'a-level': 'A-level', ap: 'AP', ib: 'IB', igcse: 'IGCSE', ielts: 'IELTS', sat: 'SAT', duolingo: 'Duolingo', dtm: 'DTM', presidential: 'Presidential' };
@@ -222,6 +224,7 @@ export default function ExamTypePage() {
     const { user } = useAuth();
     const { language } = useLanguage();
     const copy = COPY[language] || COPY.en;
+    const discoveryLabels = discoveryCopy[language] || discoveryCopy.en;
     const actor = user?.id || 'guest';
     const examTypeKey = EXAM_TYPE_MAP[params.type];
     const [selectedSubjectId, setSelectedSubjectId] = useState(null);
@@ -230,6 +233,7 @@ export default function ExamTypePage() {
     const [flashcardIndex, setFlashcardIndex] = useState(0);
     const [flashcardFlipped, setFlashcardFlipped] = useState(false);
     const [unitSearch,setUnitSearch] = useState('');
+    const [unitSort,setUnitSort] = useState('recommended');
     const [navigationReady,setNavigationReady] = useState(null);
     const [locationError,setLocationError] = useState('');
     const locationRequest=useRef(null), appliedRequest=useRef(null), ownLocation=useRef(null);
@@ -251,7 +255,8 @@ export default function ExamTypePage() {
         const key=actor+':'+params.type+'?'+queryString;
         if(ownLocation.current===key)return;
         locationRequest.current={actor,type:params.type,search:queryString};appliedRequest.current=null;
-        setNavigationReady(null);setSelectedSubjectId(null);setSelectedUnitId(null);setViewMode('dashboard');setUnitSearch('');setLocationError('');
+        const discovery = readDiscovery(queryString);
+        setNavigationReady(null);setSelectedSubjectId(null);setSelectedUnitId(null);setViewMode('dashboard');setUnitSearch(discovery.query);setUnitSort(discovery.sort === 'name' ? 'name' : 'recommended');setLocationError('');
     }, [params.type, actor, queryString]);
     useEffect(() => {
         const request=locationRequest.current;
@@ -263,18 +268,29 @@ export default function ExamTypePage() {
     useEffect(() => {
         if(!navigationReady||navigationReady!==appliedRequest.current||loading||!dataReady||locationRequest.current?.actor!==actor)return;
         const view=viewMode==='dashboard'?'study':viewMode==='questions'?'practice':viewMode;
-        const href=prepHref(params.type,selectedSubjectId,selectedUnitId,view);
+        const base=prepHref(params.type,selectedSubjectId,selectedUnitId,view);
+        const filterSearch=discoverySearch('',{query:unitSearch,sort:unitSort});
+        const href=base+(filterSearch?(base.includes('?')?'&':'?')+filterSearch:'');
         const search=href.includes('?')?href.slice(href.indexOf('?')+1):'';
         ownLocation.current=actor+':'+params.type+'?'+search;
         if(window.location.pathname+window.location.search!==href)window.history.replaceState(null,'',href);
-    },[params.type,actor,selectedSubjectId,selectedUnitId,viewMode,navigationReady,dataReady,loading]);
+    },[params.type,actor,selectedSubjectId,selectedUnitId,viewMode,navigationReady,dataReady,loading,unitSearch,unitSort]);
     useEffect(() => { setFlashcardIndex(0); setFlashcardFlipped(false); }, [selectedUnitId, actor, flashcards.length]);
     const subjects = prepSubjects.filter(subject => subject.examType === examTypeKey);
-    const availableSubjects = subjects.filter(subject => prepUnits.some(unit => unit.subjectId === subject.id));
+    const unitsBySubject = new Map();
+    for (const item of prepUnits) {
+        if (!unitsBySubject.has(item.subjectId)) unitsBySubject.set(item.subjectId, []);
+        unitsBySubject.get(item.subjectId).push(item);
+    }
+    const availableSubjects = subjects.filter(subject => unitsBySubject.has(subject.id));
+    const filteredSubjects = availableSubjects.filter(subject => matchesSearch([subject.name,...unitsBySubject.get(subject.id).map(item=>item.name)].join(' '),unitSearch));
+    if (unitSort === 'name') filteredSubjects.sort((a,b)=>a.name.localeCompare(b.name,language,{numeric:true}));
     const units = selectedSubjectId ? prepUnits.filter(unit => unit.subjectId === selectedSubjectId).sort((a, b) => (a.ord || 0) - (b.ord || 0) || a.name.localeCompare(b.name, undefined, { numeric: true })) : [];
     const subject = subjects.find(item => item.id === selectedSubjectId);
     const unit = units.find(item => item.id === selectedUnitId);
-    const filteredUnits = units.filter(item=>item.name.toLocaleLowerCase().includes(unitSearch.trim().toLocaleLowerCase()));
+    const filteredUnits = sortedTopics(units,unitSearch,unitSort,language);
+    const topicNumbers = new Map(units.map((item,index)=>[item.id,index+1]));
+    const resetDiscovery = () => {setUnitSearch('');setUnitSort('recommended');};
     const paperCount = papersForScope(officialPaperCatalog,{examType:examTypeKey,subjectId:selectedSubjectId,unitId:selectedUnitId}).length;
     const card = flashcards[Math.min(flashcardIndex, Math.max(0, flashcards.length - 1))];
     const backToUnits = () => { setSelectedUnitId(null); setViewMode('dashboard'); };
@@ -289,14 +305,19 @@ export default function ExamTypePage() {
         </nav>
         <header className={styles.header}><div><span className={styles.eyebrow}>{examTypeKey} · {copy.prep}</span><h1>{unit?.name || subject?.name || copy.chooseSubject}</h1><p>{selectedUnitId ? copy.practiceIntro : copy.subjectIntro}</p>{language !== 'en' && <small>{copy.englishContent}</small>}</div></header>
         {locationError && <p className={styles.error} role="status">{copy.locationUnavailable}</p>}
+        {!selectedUnitId && <div className={styles.discoveryToolbar}>
+            <label className={styles.topicSearch}>{selectedSubjectId?copy.topicSearch:discoveryLabels.subjectSearch}<input type="search" value={unitSearch} maxLength={160} onChange={event=>setUnitSearch(event.target.value)} placeholder={selectedSubjectId?copy.topicSearch:discoveryLabels.subjectPlaceholder}/></label>
+            <label className={styles.sortControl}>{discoveryLabels.sort}<select value={unitSort} onChange={event=>setUnitSort(event.target.value)}><option value="recommended">{discoveryLabels.recommended}</option><option value="name">{discoveryLabels.name}</option></select></label>
+            <div className={styles.discoverySummary}><p role="status" aria-live="polite">{(selectedSubjectId?discoveryLabels.unitResults:discoveryLabels.subjectResults).replace('{count}',String(selectedSubjectId?filteredUnits.length:filteredSubjects.length))}</p>{(unitSearch||unitSort!=='recommended')&&<button type="button" className={styles.textButton} onClick={resetDiscovery}>{discoveryLabels.clear}</button>}</div>
+        </div>}
         {!selectedSubjectId && <div className={styles.subjectGrid}>
             {!availableSubjects.length && <p className={styles.empty}>{copy.noSubjects}</p>}
-            {availableSubjects.map(item => <button type="button" key={item.id} className={styles.subjectCard} onClick={() => {setSelectedSubjectId(item.id);setUnitSearch('');}}><ProductIcon name={examTypeKey==='IELTS'?'headphones':'book'} size={25}/><span className={styles.eyebrow}>{copy.subject}</span><h2>{item.name}</h2><span>{prepUnits.filter(value => value.subjectId === item.id).length} {copy.units.toLowerCase()} <b aria-hidden="true">→</b></span></button>)}
+            {!!availableSubjects.length && !filteredSubjects.length && <div className={styles.empty}><p>{discoveryLabels.noResults}</p><button type="button" className={styles.textButton} onClick={resetDiscovery}>{discoveryLabels.clear}</button></div>}
+            {filteredSubjects.map(item => <button type="button" key={item.id} className={styles.subjectCard} onClick={() => {setSelectedSubjectId(item.id);setUnitSearch('');}}><ProductIcon name={examTypeKey==='IELTS'?'headphones':'book'} size={25}/><span className={styles.eyebrow}>{copy.subject}</span><h2>{item.name}</h2><span>{unitsBySubject.get(item.id).length} {copy.units.toLowerCase()} <b aria-hidden="true">→</b></span></button>)}
         </div>}
         {selectedSubjectId && !selectedUnitId && <section aria-label={copy.chooseUnit}>
             <div className={styles.sectionHeading}><h2>{copy.chooseUnit}</h2><button type="button" className={styles.textButton} onClick={() => setSelectedSubjectId(null)}>← {copy.backSubjects}</button></div>
-            {units.length>3 && <label className={styles.topicSearch}>{copy.topicSearch}<input type="search" value={unitSearch} onChange={event=>setUnitSearch(event.target.value)} placeholder={copy.topicSearch}/></label>}
-            <div className={styles.unitList}>{!units.length && <p className={styles.empty}>{copy.noUnits}</p>}{units.length>0&&!filteredUnits.length&&<p className={styles.empty}>{copy.noTopics}</p>}{filteredUnits.map(item => <button type="button" key={item.id} className={styles.unitRow} onClick={() => { setSelectedUnitId(item.id); setViewMode('dashboard'); }}><span className={styles.unitNumber}>{units.indexOf(item) + 1}</span><span><small>{copy.unit} {units.indexOf(item) + 1}</small><strong>{item.name}</strong></span><span aria-hidden="true">→</span></button>)}</div>
+            <div className={styles.unitList}>{!units.length && <p className={styles.empty}>{copy.noUnits}</p>}{units.length>0&&!filteredUnits.length&&<div className={styles.empty}><p>{copy.noTopics}</p><button type="button" className={styles.textButton} onClick={resetDiscovery}>{discoveryLabels.clear}</button></div>}{filteredUnits.map(item => <button type="button" key={item.id} className={styles.unitRow} onClick={() => { setSelectedUnitId(item.id); setViewMode('dashboard'); }}><span className={styles.unitNumber}>{topicNumbers.get(item.id)}</span><span><small>{copy.unit} {topicNumbers.get(item.id)}</small><strong>{item.name}</strong></span><span aria-hidden="true">→</span></button>)}</div>
             {paperCount>0 && <details className={styles.papersPreview}><summary><ProductIcon name="document" size={18}/> {copy.papers} · {paperCount}</summary><OfficialPapersPanel examType={examTypeKey} subjectId={selectedSubjectId} language={language}/></details>}
         </section>}
         {selectedUnitId && <>

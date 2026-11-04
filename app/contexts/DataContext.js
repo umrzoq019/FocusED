@@ -118,7 +118,9 @@ export function DataProvider({ children }) {
             cache.current.clear(); actor.current = actorKey;
             [setClasses, setClassSessions, setUniversityFacts, setMessages, setUniPosts, setCommunityGroups, setStudySessions,
                 setMistakeLogs, setExams, setBin, setUserCourses, setUserCredits,
-                setRolePermissions, setSystemSettings, setUniJourneys, setPrepFlashcards, setCoursePrepSubjects, setFlashcardProgress, setParentLinks].forEach(set => set([]));
+                setRolePermissions, setSystemSettings, setUniJourneys, setPrepFlashcards, setCoursePrepSubjects, setFlashcardProgress, setParentLinks,
+                setCourses, setCourseSubtopics, setCourseLectures, setPrepSubjects, setPrepUnits, setPrepMaterials, setPrepQuestions, setUniversities].forEach(set => set([]));
+            setDataErrors([]); setLastSyncedAt(null); setLoadedScope(null);
         }
         if (force) cache.current.invalidate(changedTables);
         const appPage = !['/', '/login', '/register', '/reset', '/forgot-password', '/reset-password', '/auth/callback'].includes(pathname) && !isSharedWorkspaceRoute(pathname) && !pathname.startsWith('/members/');
@@ -137,8 +139,8 @@ export function DataProvider({ children }) {
                     const columns = table === 'course_lectures' ? 'id,subtopic_id,title,video_url,ord,created_at' : table === 'prep_materials' ? 'id,unit_id,title,type,sort_order,created_at' : '*';
                     let query = build(supabase.from(table).select(columns));
                     if (!bounded) query = query.order(table === 'flashcard_progress' ? 'flashcard_id' : table === 'course_prep_subjects' ? 'course_id' : table === 'system_settings' ? 'key' : table === 'uni_journeys' || table === 'user_courses' || table === 'user_credits' ? 'user_id' : 'id').range(offset, offset + 499);
-                    const { data, error } = await query;
-                    if (error) throw error;
+                    const { data, error, status } = await query;
+                    if (error) throw Object.assign(new Error(error.message || 'Could not load data.'), { code: error.code, status });
                     rows.push(...(data || []));
                     if (bounded || (data || []).length < 500) break;
                     offset += 500;
@@ -147,6 +149,7 @@ export function DataProvider({ children }) {
                 });
             } catch (error) {
                 failures.push({ table, message: error.message || 'Could not load data.' });
+                if ([401, 403].includes(error.status) || error.code === '42501') cache.current.delete(cacheKey);
                 return cache.current.peek(cacheKey) || [];
             }
         };
@@ -163,7 +166,9 @@ export function DataProvider({ children }) {
         }
         const wantPrep = manage || pathname.startsWith('/exam-prep');
         const wantCourses = manage || pathname.startsWith('/courses');
-        const wantCommunity = manage || ['/university', '/messages', '/classes', '/classroom'].some(route => pathname.startsWith(route));
+        const wantPosts = manage || pathname.startsWith('/university/community');
+        const wantMessages = manage || pathname.startsWith('/messages');
+        const wantGroups = wantPosts || wantMessages;
         const wantHistory = manage || ['/dashboard', '/metrics', '/study-room', '/study-archive', '/mistake-log', '/exam-creator', '/study-plans', '/profile'].some(route => pathname.startsWith(route));
         const tasks = [
             read('courses').then(rows => assign(setCourses, rows, row => ({ ...camel(row), title: row.name || row.title || 'Untitled course' }))),
@@ -242,17 +247,37 @@ export function DataProvider({ children }) {
                 row => ({ ...row.data, binId: row.id, id: row.id, originalId: row.data?.id, owner_id: row.owner_id, type: row.type, deletedAt: row.deleted_at }))));
             if (manage || pathname.startsWith('/university') || pathname === '/metrics') tasks.push(read('uni_journeys', q => q.eq('user_id', user.id)).then(rows => assign(setUniJourneys, rows)));
             if (manage) tasks.push(read('parent_student_links').then(rows => assign(setParentLinks, rows)));
-            if (wantCommunity) tasks.push((async () => {
-                const [groups, members, posts, comments] = await Promise.all([
-                    read('community_groups', q => q.select('id,owner_id,owner_name,name,description,is_private,created_at')), read('community_group_members'),
-                    read('uni_posts', q => q.order('created_at', { ascending: false }).limit(100)), read('post_comments'),
+            if (wantGroups) tasks.push((async () => {
+                const [groups, members] = await Promise.all([
+                    read('community_groups', q => q.select('id,owner_id,owner_name,name,description,is_private,created_at')),
+                    read('community_group_members'),
                 ]);
-                assign(setCommunityGroups, groups, row => ({ ...camel(row), members: members.filter(m => m.group_id === row.id).map(m => m.user_id) }));
-                assign(setUniPosts, posts, row => ({ ...camel(row), likes: row.likes || [], tags: row.tags || [],
-                    comments: comments.filter(c => c.post_id === row.id).map(camel) }));
-                const messages = await read('messages', q => q.order('timestamp', { ascending: false }).limit(200));
-                assign(setMessages, [...messages].reverse());
+                const membersByGroup = new Map();
+                for (const member of members) {
+                    if (!membersByGroup.has(member.group_id)) membersByGroup.set(member.group_id, []);
+                    membersByGroup.get(member.group_id).push(member.user_id);
+                }
+                assign(setCommunityGroups, groups, row => ({ ...camel(row), members: membersByGroup.get(row.id) || [] }));
             })());
+            if (wantPosts) tasks.push((async () => {
+                const posts = await read('uni_posts', q => q.order('created_at', { ascending: false }).order('id').limit(100));
+                if (!live()) return;
+                const postIds = posts.map(row => row.id).sort();
+                // The feed shows 100 posts. Read all comments for those posts,
+                // preserving pagination without transferring older discussions.
+                const comments = postIds.length ? await read('post_comments', q => q.in('post_id', postIds), 'post_comments:' + JSON.stringify(postIds)) : [];
+                const commentsByPost = new Map();
+                for (const comment of comments) {
+                    if (!commentsByPost.has(comment.post_id)) commentsByPost.set(comment.post_id, []);
+                    commentsByPost.get(comment.post_id).push(camel(comment));
+                }
+                assign(setUniPosts, posts, row => ({ ...camel(row), likes: row.likes || [], tags: row.tags || [],
+                    comments: commentsByPost.get(row.id) || [] }));
+            })());
+            // Messages do not depend on group membership lists or post/comment
+            // responses; render them as soon as their own read completes.
+            if (wantMessages) tasks.push(read('messages', q => q.order('timestamp', { ascending: false }).order('id').limit(200))
+                .then(rows => assign(setMessages, [...rows].reverse())));
         }
         await Promise.all(tasks);
         if (!live()) return;

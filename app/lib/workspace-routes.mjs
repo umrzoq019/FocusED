@@ -1,7 +1,7 @@
 const AUTH_PATHS = new Set(['/login','/register','/reset','/forgot-password','/reset-password','/auth/callback']);
 const SHARED_PATHS = new Set(['/contact','/community','/notices']);
 export function isAuthRoute(path) { return AUTH_PATHS.has(path); }
-export function isPublicInformationRoute(path) { return path === '/install' || path === '/terms' || path === '/privacy' || path === '/responsible-ai' || path === '/updates' || path.startsWith('/updates/'); }
+export function isPublicInformationRoute(path) { return path === '/learn' || path.startsWith('/learn/') || path === '/install' || path === '/terms' || path === '/privacy' || path === '/responsible-ai' || path === '/updates' || path.startsWith('/updates/'); }
 export function isSharedWorkspaceRoute(path) { return SHARED_PATHS.has(path) || isPublicInformationRoute(path); }
 export function requiresWorkspaceAuth(path) { return path !== '/' && !isAuthRoute(path) && !isSharedWorkspaceRoute(path); }
 export function usesWorkspaceShell(path, user) {

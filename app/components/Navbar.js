@@ -7,10 +7,11 @@ import { useLanguage } from '../contexts/LanguageContext';
 import AppearanceControls from './AppearanceControls';
 import Logo from './Logo';
 import styles from './public-shell.module.css';
+import { homeDiscoveryCopy } from '../lib/home-discovery-copy.mjs';
 
 export default function Navbar() {
     const { user, isAuthenticated, logout } = useAuth();
-    const { ui, t } = useLanguage();
+    const { ui, t, language } = useLanguage();
     const copy = ui.nav;
     const pathname = usePathname();
     const [menuOpen, setMenuOpen] = useState(false);
@@ -18,6 +19,7 @@ export default function Navbar() {
     const headerRef = useRef(null);
     const toggleRef = useRef(null);
     const links = [
+        { href: '/learn', label: (homeDiscoveryCopy[language] || homeDiscoveryCopy.en).learn },
         { href: '/exam-prep', label: copy.prepare },
         { href: '/university', label: copy.university },
         { href: '/community', label: copy.community },

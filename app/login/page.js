@@ -20,7 +20,13 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [registerHref, setRegisterHref] = useState('/register');
   const redirecting = useRef(false);
+
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get('next');
+    setRegisterHref(requested ? '/register?next=' + encodeURIComponent(safeAuthDestination(requested)) : '/register');
+  }, []);
 
   useEffect(() => {
     if (isAuthenticated && !loading && !redirecting.current) {
@@ -100,7 +106,7 @@ export default function LoginPage() {
           <Link href="/forgot-password" style={{ textAlign: 'right', fontSize: '0.9rem' }}>{ui.auth.forgot}</Link>
 
           <p className="auth-switch">
-            {ui.auth.newAccount} <Link href="/register">{ui.auth.signUp}</Link>
+            {ui.auth.newAccount} <Link href={registerHref}>{ui.auth.signUp}</Link>
           </p>
         </form>
         <ProviderSignIn />

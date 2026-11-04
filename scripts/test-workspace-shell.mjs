@@ -26,15 +26,15 @@ function render(path,user,{loading=false,allowed=true}={}) {
  return{nodes:all(node),redirects};
 }
 test('Public utilities preserve workspace navigation for every signed-in role',()=>{
- for(const role of ['student','teacher','admin','parent'])for(const path of ['/contact','/notices','/community','/install','/updates','/updates/focused-learning-workspace']){
+ for(const role of ['student','teacher','admin','parent'])for(const path of ['/contact','/notices','/community','/install','/updates','/updates/focused-learning-workspace','/learn','/learn/linear-equations']){
   const result=render(path,{id:'member',role});assert.ok(result.nodes.some(row=>row.type==='sidebar'));assert.ok(result.nodes.some(row=>row.type==='content'));assert.equal(result.nodes.some(row=>row.type==='navbar'),false);assert.deepEqual(result.redirects,[]);
  }
 });
 test('Guest contact, notices, groups and preparation keep public navigation without sign-in redirects',()=>{
- for(const path of ['/contact','/notices','/community','/exam-prep','/exam-prep/sat','/install','/updates','/updates/focused-learning-workspace']){const result=render(path,null);assert.ok(result.nodes.some(row=>row.type==='navbar'));assert.ok(result.nodes.some(row=>row.type==='content'));assert.equal(result.nodes.some(row=>row.type==='sidebar'),false);assert.deepEqual(result.redirects,[]);}
+ for(const path of ['/contact','/notices','/community','/exam-prep','/exam-prep/sat','/install','/updates','/updates/focused-learning-workspace','/learn','/learn/linear-equations']){const result=render(path,null);assert.ok(result.nodes.some(row=>row.type==='navbar'));assert.ok(result.nodes.some(row=>row.type==='content'));assert.equal(result.nodes.some(row=>row.type==='sidebar'),false);assert.deepEqual(result.redirects,[]);}
 });
 test('Public information matching does not expose similarly named protected routes',()=>{
- for(const path of ['/updates-admin','/install-admin','/updates-private/drafts','/installation']){assert.equal(routes.isPublicInformationRoute(path),false);assert.equal(routes.requiresWorkspaceAuth(path),true);assert.ok(render(path,null).redirects.length);}
+ for(const path of ['/updates-admin','/install-admin','/updates-private/drafts','/installation','/learn-admin','/learning','/learners/private']){assert.equal(routes.isPublicInformationRoute(path),false);assert.equal(routes.requiresWorkspaceAuth(path),true);assert.ok(render(path,null).redirects.length);}
 });
 test('Protected routes keep the complete return link, query and fragment when authentication is required',()=>{
  const result=render('/courses',null);assert.equal(result.redirects[0],'/login?next='+encodeURIComponent('/courses?course=saved&lesson=next#reading'));assert.equal(result.nodes.some(row=>row.type==='content'),false);
@@ -43,7 +43,7 @@ test('Home and auth flows keep their public page layout for signed-in users',()=
  for(const path of ['/','/login','/register','/auth/callback']){const result=render(path,{id:'member',role:'student'});assert.equal(result.nodes.some(row=>row.type==='sidebar'),false);assert.ok(result.nodes.some(row=>row.type==='content'));}
 });
 test('Reading, practice, classes and shared utility pages do not have an obstructing floating assistant',()=>{
- for(const path of ['/courses','/exam-prep/sat','/classes','/contact','/notices','/community'])assert.equal(render(path,{id:'member',role:'student'}).nodes.some(row=>row.type==='chatbot'),false);
+ for(const path of ['/courses','/exam-prep/sat','/classes','/contact','/notices','/community','/learn','/learn/linear-equations'])assert.equal(render(path,{id:'member',role:'student'}).nodes.some(row=>row.type==='chatbot'),false);
 });
 test('Disabled protected features retain sidebar and a route back to the dashboard',()=>{
  const result=render('/courses',{id:'member',role:'student'},{allowed:false});assert.ok(result.nodes.some(row=>row.type==='sidebar'));assert.equal(result.nodes.some(row=>row.type==='content'),false);assert.ok(result.nodes.some(row=>row.type==='link'&&row.props.href==='/dashboard'));
