@@ -40,7 +40,11 @@ export async function publicProfiles(admin, ids, ownId = null) {
   });
 }
 export async function approvedGroup(auth, groupId) {
-  const group = checked(await auth.admin.from('community_spaces').select('id,name,description,creator_id,status,created_at').eq('id', groupId).eq('status', 'approved').maybeSingle(), 'Group');
+  const group = checked(await auth.admin.from('community_spaces').select('id,name,description,creator_id,status,is_public,created_at').eq('id', groupId).eq('status', 'approved').maybeSingle(), 'Group');
   if (!group) throw new CommunityError('This group is unavailable.', 404);
+  if (!group.is_public && !canModerate(auth.profile)) {
+    const member = auth.profile && checked(await auth.admin.from('community_memberships').select('role').eq('group_id', groupId).eq('user_id', auth.profile.id).maybeSingle(), 'Group membership');
+    if (!member) throw new CommunityError('This group is unavailable. Join with an invitation code.', 404);
+  }
   return group;
 }

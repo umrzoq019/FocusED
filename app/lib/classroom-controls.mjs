@@ -7,7 +7,7 @@ export function classroomMemberRole(classroom, profile) {
     const owner = classroom.teacher_id ?? classroom.teacherId;
     if (owner === profile.id && ['teacher', 'admin'].includes(profile.role)) return 'owner';
     const permissions = profile.admin_permissions ?? profile.adminPermissions;
-    if (profile.role === 'admin' && (permissions == null || permissions.can_manage_classes === true)) return 'administrator';
+    if (profile.role === 'admin' && (profile.is_primary_admin === true || profile.isPrimaryAdmin === true || permissions == null || permissions.can_manage_classes === true)) return 'administrator';
     if (['student', 'teacher', 'admin'].includes(profile.role) && (classroom.teachers || []).some(member => (member.user_id ?? member.userId) === profile.id)) return 'teacher';
     if ((classroom.students || []).some(member => (member.user_id ?? member.userId) === profile.id)) return 'student';
     return null;

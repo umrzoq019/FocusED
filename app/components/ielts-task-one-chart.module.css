@@ -1,0 +1,29 @@
+.chart { color: var(--text-primary, #172033); }
+.legend { display:flex; flex-wrap:wrap; gap:10px 24px; margin:0 0 12px; padding:0; list-style:none; font-size:14px; }
+.legend li { display:flex; align-items:center; gap:8px; }
+.swatch { width:18px; height:12px; border-radius:2px; background:#355ec8; border:1px solid currentColor; }
+.swatch[data-series="1"] { background:#d88a2e; border-style:dashed; }
+.swatch[data-series="2"] { background:#198a7f; }
+.scroll, .tableScroll { overflow-x:auto; border-radius:8px; }
+.scroll:focus-visible, .tableScroll:focus-visible { outline:2px solid var(--accent-primary, #6685e6); outline-offset:3px; }
+.plot { display:block; width:100%; min-width:600px; height:auto; overflow:visible; font-family:inherit; }
+.grid { stroke:currentColor; opacity:.16; stroke-width:1; }
+.axis { stroke:currentColor; opacity:.7; stroke-width:1; }
+.tick, .category, .unit, .value { fill:currentColor; font-size:14px; }
+.unit { font-size:13px; font-weight:600; }
+.value { font-weight:650; }
+.series { color:#355ec8; }
+.series[data-series="1"] { color:#d88a2e; }
+.series[data-series="2"] { color:#198a7f; }
+.bar, .point { fill:currentColor; stroke:var(--bg-secondary, #fff); stroke-width:1; }
+.series[data-series="1"] .bar { stroke:currentColor; stroke-dasharray:3 2; }
+.line { fill:none; stroke:currentColor; stroke-width:3; stroke-linejoin:round; }
+.series[data-series="1"] .line { stroke-dasharray:8 4; }
+.tableScroll { margin-top:12px; border:1px solid var(--border-color, #bbc3d1); }
+.tableScroll table { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums; }
+.tableScroll caption { text-align:left; padding:10px 14px; font-size:12px; font-weight:600; color:var(--text-secondary, inherit); }
+.tableScroll th, .tableScroll td { padding:9px 14px; text-align:right; border-top:1px solid var(--border-color, #bbc3d1); }
+.tableScroll th:first-child { text-align:left; }
+.tableScroll thead { background:var(--bg-tertiary, transparent); }
+.tableScroll tbody th { font-weight:500; }
+@media print { .plot { min-width:0; } .scroll, .tableScroll { overflow:visible; } }

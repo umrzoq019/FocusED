@@ -5,6 +5,8 @@ import 'katex/dist/katex.min.css';
 import { THEME_BOOTSTRAP } from './lib/appearance.mjs';
 import InstallSupport from './components/InstallSupport';
 import { SITE_ORIGIN, SITE_DESCRIPTION } from './lib/public-site.mjs';
+import TelegramExperience from './components/TelegramExperience';
+import { brandAsset } from './lib/brand.mjs';
 
 export const metadata = {
   metadataBase: new URL(SITE_ORIGIN),
@@ -13,7 +15,7 @@ export const metadata = {
   manifest: '/manifest.webmanifest',
   applicationName: 'FocusED',
   appleWebApp: { capable: true, title: 'FocusED', statusBarStyle: 'default' },
-  icons: { apple: '/icons/apple-touch-icon.png' },
+  icons: { apple: brandAsset('/icons/apple-touch-icon.png') },
 };
 
 export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#385bcb' };
@@ -23,11 +25,13 @@ export default function RootLayout({ children }) {
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
+        <link rel="preload" href="/fonts/inter-3100e775e8616cd2.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="icon" href={brandAsset('/favicon.svg')} type="image/svg+xml" />
       </head>
       <body>
         <InstallSupport />
+        <TelegramExperience />
         <ClientProviders>
           {children}
         </ClientProviders>

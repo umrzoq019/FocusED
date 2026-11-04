@@ -27,7 +27,8 @@ export function validateExamBlueprint(exam, raw, blueprint, scope) {
     const chapterIds = new Set(scope.chapters.map(row => row.id));
     exam.questions = exam.questions.map((question, index) => {
         const source = raw.questions[index], lesson = scope.lessons.find(row => row.id === source.sourceLessonId), quote = spaces(source.sourceQuote);
-        if (!chapterIds.has(source.sourceChapterId) || !lesson || lesson.chapterId !== source.sourceChapterId || quote.length < 24 || quote.length > 350 || !spaces(lesson.content).includes(quote)) throw new ExamValidationError(`Question ${index + 1} did not cite a valid lesson in your selected chapters. No draft was accepted or credits charged.`, 502);
+        if (!chapterIds.has(source.sourceChapterId) || !lesson || lesson.chapterId !== source.sourceChapterId) throw new ExamValidationError(`Question ${index + 1} must reference a lesson belonging to one of your selected chapters.`, 502);
+        if (quote.length < 24 || quote.length > 350 || !spaces(lesson.content).includes(quote)) throw new ExamValidationError(`Question ${index + 1} needs an exact 24–350 character supporting excerpt from its selected lesson; a paraphrase or invented quote is not valid evidence.`, 502);
         return { ...question, sourceChapterId: source.sourceChapterId, sourceLessonId: lesson.id, sourceQuote: source.sourceQuote };
     });
     return exam;
@@ -37,7 +38,9 @@ export function validateExamReview(review, exam) {
     if (!Array.isArray(review?.questions) || review.questions.length !== exam.questions.length || new Set(review.questions.map(row => row.questionId)).size !== exam.questions.length) throw new ExamValidationError('The draft quality check was incomplete. No credits were charged.', 502);
     for (const question of exam.questions) {
         const result = review.questions.find(row => row.questionId === question.id);
-        if (!result || result.inScope !== true || result.answerCorrect !== true || result.rubricComplete !== true || result.selfContained !== true) throw new ExamValidationError(`Question ${question.id} did not pass the chapter, answer or marking review. Narrow the scope and retry; no credits were charged.`, 502);
+        if (!result) throw new ExamValidationError(`Question ${question.id} was missing from the independent review.`, 502);
+        const failed = [['inScope', 'concepts within the selected chapters'], ['answerCorrect', 'a correct, unambiguous answer'], ['rubricComplete', 'a complete marking rubric'], ['selfContained', 'all information needed to answer it']].filter(([key]) => result[key] !== true).map(([, description]) => description);
+        if (failed.length) throw new ExamValidationError(`Question ${question.id} did not pass the independent review. It needs ${failed.join('; ')}.`, 502);
     }
     return { automatedReview: 'passed', teacherReviewRequired: true };
 }

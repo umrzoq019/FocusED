@@ -1,20 +1,24 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
 import { useTutor } from '../lib/useTutor';
-import { useData } from '../contexts/DataContext';
+import { useAuth } from '../contexts/AuthContext';
 import { ProductIcon } from './AppIcons';
 
 export default function Chatbot() {
+    const { user } = useAuth();
     const [isOpen, setIsOpen] = useState(false);
     const [input, setInput] = useState('');
+    const actor = user?.id || '', owner = useRef(actor), inputOwner = useRef(actor), attempt = useRef(0), sending = useRef(false);
+    if (owner.current !== actor) { owner.current = actor; attempt.current++; sending.current = false; }
+    useEffect(() => { inputOwner.current = actor; setInput(''); setIsOpen(false); }, [actor]);
+    useEffect(() => () => { attempt.current++; }, []);
+    const visibleInput = inputOwner.current === actor ? input : '';
     const { messages, sendMessage, status, error: tutorError } = useTutor();
     const isLoading = status === 'submitted' || status === 'streaming';
 
-    const { useCredit } = useData();
     const scrollRef = useRef(null);
-    const pathname = usePathname();
     const router = useRouter();
 
     useEffect(() => {
@@ -25,23 +29,18 @@ export default function Chatbot() {
 
     const handleSend = async (e) => {
         if (e) e.preventDefault();
-        if (!input.trim() || isLoading) return;
-
-        const credRes = await useCredit(1);
-        if (!credRes.success) {
-            alert(`AI Error: ${credRes.error} Upgrade to premium for unlimited ChatBot.`);
-            return;
-        }
-
-        const currentInput = input;
+        if (owner.current !== actor || inputOwner.current !== actor || !input.trim() || isLoading || sending.current) return;
+        const currentInput = input, version = ++attempt.current;
+        const current = () => owner.current === actor && attempt.current === version;
+        sending.current = true;
         setInput(''); // clear input immediately for quick responsiveness
 
         try {
             await sendMessage({ role: 'user', content: currentInput });
         } catch (error) {
             console.error('Failed to send:', error);
-            setInput(currentInput); // rollback
-        }
+            if (current()) setInput(currentInput);
+        } finally { if (current()) sending.current = false; }
     };
 
     const parseMarkdown = (text) => {
@@ -110,8 +109,9 @@ export default function Chatbot() {
                         <form onSubmit={handleSend} style={{ display: 'flex', gap: '8px', width: '100%' }}>
                             <input
                                 className="form-input"
+                                aria-label="Your message to the floating tutor"
                                 placeholder="Type a message..."
-                                value={input}
+                                value={visibleInput}
                                 onChange={handleInputChange}
                                 style={{ flex: 1 }}
                             />

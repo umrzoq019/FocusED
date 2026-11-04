@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { canManageClassroom } from '../app/lib/classroom-controls.mjs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
-import { courseHref, courseLocation, orderedCourseLessons, nextIncompleteLesson, resolveCourseLocation, dashboardCourses, dashboardAssignments } from '../app/lib/learning-navigation.mjs';
+import { courseHref, courseLocation, indexCourseLessons, orderedCourseLessons, nextIncompleteLesson, resolveCourseLocation, dashboardCourses, dashboardAssignments } from '../app/lib/learning-navigation.mjs';
 import { isPaperSubmitted, canViewExamResults, reviewedPaperProjection } from '../app/lib/exam-validation.mjs';
 import { DASHBOARD_COPY } from '../app/lib/dashboard-copy.mjs';
 
@@ -17,6 +17,15 @@ test('Course continuation follows unit order then lesson order without mutating 
     const before=structuredClone({topics,lectures});
     assert.deepEqual(orderedCourseLessons('course-a',topics,lectures).lessons.map(row=>row.id),['a','b','c']);
     assert.deepEqual({topics,lectures},before);
+});
+test('Indexed outlines match the existing course ordering, omit orphan lessons, and preserve source arrays', () => {
+    const units=[...topics,{id:'tie-z',courseId:'course-a',ord:2},{id:'tie-a',courseId:'course-a',ord:2}];
+    const items=[...lectures,{id:'x',subtopicId:'tie-a',ord:0},{id:'orphan',subtopicId:'missing',ord:1}];
+    const before=structuredClone({units,items});
+    const indexed=indexCourseLessons(units,items);
+    for (const courseId of ['course-a','course-b']) assert.deepEqual(indexed.get(courseId),orderedCourseLessons(courseId,units,items));
+    assert.equal(indexed.has('missing-course'),false);
+    assert.deepEqual({units,items},before);
 });
 test('Next lesson skips completed IDs, ignores obsolete IDs and supports completed-course review', () => {
     const lessons=orderedCourseLessons('course-a',topics,lectures).lessons;

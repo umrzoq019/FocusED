@@ -1,0 +1,18 @@
+const fs=require('node:fs'),cp=require('node:child_process'),crypto=require('node:crypto'),path=require('node:path');
+if(process.cwd()!==path.resolve(__dirname,'../..'))throw Error('Run this tool from the repository root');
+const git=(args,o={})=>cp.execFileSync('git',args,{windowsHide:true,maxBuffer:64*1024*1024,...o});
+const scope=['app','content','public','package.json','package-lock.json','next.config.mjs','jsconfig.json'];
+fs.mkdirSync('.codex-temp',{recursive:true});
+if(git(['status','--porcelain','--untracked-files=all','--',...scope],{encoding:'utf8'}).trim())throw Error('Runtime must be committed');
+const commit=git(['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+git(['archive','--format=tar.gz','--output=.codex-temp/focused-final-web.tar.gz','HEAD',...scope]);
+const archive=fs.readFileSync('.codex-temp/focused-final-web.tar.gz'),archiveSHA1=crypto.createHash('sha1').update(archive).digest('hex');
+const names=git(['ls-tree','-r','--name-only','HEAD','--',...scope],{encoding:'utf8'}).trim().split('\n');
+const stream=git(['cat-file','--batch'],{input:names.map(file=>'HEAD:'+file).join('\n')+'\n'});let cursor=0;
+const files=names.map(file=>{const end=stream.indexOf(10,cursor),parts=stream.subarray(cursor,end).toString('utf8').split(' '),size=Number(parts[2]);if(parts[1]!=='blob'||!Number.isSafeInteger(size)||size<0)throw Error('Invalid source stream');const bytes=stream.subarray(end+1,end+1+size);cursor=end+size+2;return{file,sha256:crypto.createHash('sha256').update(bytes).digest('hex')};});
+if(cursor!==stream.length)throw Error('Incomplete source stream');
+const manifest={commit,archiveSHA1,files,overlays:[],deleted:[]};
+fs.writeFileSync('.codex-temp/final-web-archive.base64',archive.toString('base64'));
+fs.writeFileSync('.codex-temp/final-web-payload.json',JSON.stringify([{file:'package.json',data:git(['show','HEAD:package.json'],{encoding:'utf8'})},{file:'focused-bootstrap.cjs',data:fs.readFileSync('scripts/releases/vercel-source-bootstrap.cjs','utf8')},{file:'focused-source-release.json',data:JSON.stringify(manifest)},{file:'focused-web-source.tar.gz',sha:archiveSHA1,size:archive.length}]));
+fs.writeFileSync('.codex-temp/final-web-upload.json',JSON.stringify({commit,sha:archiveSHA1,size:archive.length,base64Length:archive.toString('base64').length,payloadBytes:fs.statSync('.codex-temp/final-web-payload.json').size}));
+console.log(JSON.stringify({commit,sha:archiveSHA1,size:archive.length,sourceFiles:files.length}));

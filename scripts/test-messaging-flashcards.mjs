@@ -7,6 +7,7 @@ import { flashcardDecks, availableFlashcards, filterFlashcards } from '../app/li
 import { COURSE_PREP_LINKS } from '../app/lib/prep-course-links.mjs';
 import { exactMessageUsername, visibleConversations, messageAttachmentName } from '../app/lib/message-conversations.mjs';
 import { loginIdentifier } from '../app/lib/login-identifier.mjs';
+import { furtherMathMapping, furtherMathMappingSql, planFurtherMathMapping } from './release-further-math-flashcard-mapping.mjs';
 
 test('A student without enrollment sees only personal cards; course and topic filters keep unrelated decks out', () => {
     const [courseA, courseB] = Object.entries(COURSE_PREP_LINKS).slice(0, 2);
@@ -33,13 +34,31 @@ test('Explicit administrator course-to-subject links work without guessed names'
     for (const courseId of ['one', 'two']) assert.equal(filterFlashcards([{ id: 'shared', subjectId: 'shared-subject' }], shared, courseId, '').length, 1);
 });
 
-test('The enrollment SQL maps every released course exactly and requires a real native enrollment', () => {
+test('The historical enrollment SQL plus guarded Further Mathematics release cover the current course mappings', () => {
     const sql = readFileSync('supabase/enrolled_flashcards_and_conversations.sql', 'utf8');
     const mappings = [...sql.matchAll(/\('([a-f0-9-]{36})','(focused-international-v1-subject-[^']+)'\)/g)].map(match => [match[1], match[2]]);
-    assert.deepEqual(mappings, Object.entries(COURSE_PREP_LINKS).map(([id, link]) => [id, link.subjectId]));
+    const further = furtherMathMapping();
+    assert.ok(mappings.every(([id, subjectId]) => COURSE_PREP_LINKS[id]?.subjectId === subjectId));
+    assert.equal(new Set(mappings.map(([id]) => id)).size, mappings.length);
+    assert.equal(mappings.some(([id]) => id === further.courseId), false);
+    assert.deepEqual([...mappings, [further.courseId, further.subjectId]].sort(), Object.entries(COURSE_PREP_LINKS).map(([id, link]) => [id, link.subjectId]).sort());
     assert.match(sql, /enrollment\.user_id=\(select private\.current_user_id\(\)\)/);
     assert.match(sql, /link\.course_id=enrollment\.course_id/);
     assert.match(sql, /split_part\(coalesce\(item->>'path',''\),'\/',1\) is distinct from owner_profile/);
+});
+
+test('The Further Mathematics mapping release refuses altered parents or competing administrator links', () => {
+    const map = furtherMathMapping(), course = { id: map.courseId, code: map.courseCode }, subject = { id: map.subjectId, exam_type: map.examType };
+    assert.equal(planFurtherMathMapping(map, course, subject, []), 'missing');
+    assert.equal(planFurtherMathMapping(map, course, subject, [{ course_id: map.courseId, subject_id: map.subjectId }]), 'already-present');
+    assert.throws(() => planFurtherMathMapping(map, course, subject, [{ course_id: map.courseId, subject_id: 'administrator-subject' }]), /administrator/);
+    assert.throws(() => planFurtherMathMapping(map, null, subject, []), /missing or has changed/);
+    assert.throws(() => planFurtherMathMapping(map, course, { ...subject, exam_type: 'other' }, []), /missing or has changed/);
+    const release = furtherMathMappingSql(map);
+    assert.match(release, /lock table public\.course_prep_subjects in share row exclusive mode/i);
+    assert.match(release, /subject_id <>/);
+    assert.match(release, /on conflict do nothing/i);
+    assert.doesNotMatch(release, /\b(delete|update|truncate)\b/i);
 });
 
 test('Removing a conversation affects its private list and a newer incoming message makes it visible', () => {

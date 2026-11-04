@@ -2,6 +2,8 @@
 
 Research checked 15 October 2026 against the linked primary sources. This is a practical launch plan, not proof that the necessary accounts are connected or a post has been published. The current user instruction is **free channels only, no spending**, with the exact name **FocusED** and URL **https://focused-edu.vercel.app/** in promotional materials.
 
+Delivery update, 19 October: the owned introduction and finished 42-second video are available [on FocusED](https://focused-edu.vercel.app/updates/focused-learning-workspace). Three free directory forms have [submission receipts](submission-receipt.md), with publication still unverified. The existing [Telegram study companion](study-bot.md) is being verified separately. External social-account access below remains the last recorded check, not proof of a current signed-in publisher.
+
 ## Recommended order
 
 Start with a useful public introduction on a FocusED-owned page, if that page is implemented and deployed. Pair it with **one organic LinkedIn post from the chosen existing identity** and the finished product video on an authorized **YouTube channel**. These can show an actual study task rather than ask people to support a launch. Prepare **Product Hunt** as a separate launch once personal-account access and the listing are ready. This order is an audience/effort judgement, not a promise of traffic.
@@ -28,7 +30,7 @@ Do not create a new personal identity, invent a maker biography, claim a teachin
 
 **Link placement:** Shorts description/comment URLs are non-clickable. Put the FocusED website in the channel's profile links and retain the exact URL on the video's end card. Do not say “click below” for a non-clickable description URL. [YouTube link placement](https://support.google.com/youtube/answer/13748639?hl=en).
 
-**Ready assets:** `video-storyboard.md`, `video-42s.srt`, video title/description and the short caption. The MP4 still has to be produced and visually checked. No view count, search ranking or subscriber result is forecast.
+**Ready assets:** `video-storyboard.md`, `video-42s.srt`, video title/description, the short caption and the finished MP4 masters documented in [video verification](../../marketing/video/VERIFICATION.md). External upload still requires the intended authorized channel. No view count, search ranking or subscriber result is forecast.
 
 ## 3. Product Hunt
 

@@ -14,7 +14,7 @@ function panel(props){let values=[],at=0,tree;const jsx=(type,props)=>({type,pro
  const react={useState:initial=>{const index=at++;if(!(index in values))values[index]=initial;return[values[index],value=>{values[index]=typeof value==='function'?value(values[index]):value;render();}];}};
  vm.runInNewContext(code,{module,exports:module.exports,require:name=>name==='react'?react:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name.includes('official-paper-catalog')?{officialPaperCatalog}:name.includes('official-papers.mjs')?papers:name.includes('AppIcons')?{ProductIcon:'icon'}:name.endsWith('.css')?{default:{}}:(()=>{throw Error(name)})()});
  function render(){at=0;tree=module.exports.default(props);}render();
- return{get nodes(){return nodes(tree);},get text(){return text(tree);},click(label){const button=nodes(tree).find(row=>row.type==='button'&&text(row)===label);assert.ok(button,label);button.props.onClick();},year(value){nodes(tree).find(row=>row.type==='select').props.onChange({target:{value}});},update(next){props={...props,...next};render();}};
+ return{get nodes(){return nodes(tree);},get text(){return text(tree);},click(label){const button=nodes(tree).find(row=>row.type==='button'&&text(row)===label);assert.ok(button,label);button.props.onClick();},year(value){nodes(tree).find(row=>row.type==='select').props.onChange({target:{value}});},filter(label,value){const field=nodes(tree).find(row=>row.type==='label'&&text(row).startsWith(label));const select=nodes(field).find(row=>row.type==='select');assert.ok(select,label);select.props.onChange({target:{value}});},search(value){const input=nodes(tree).find(row=>row.type==='input'&&row.props.type==='search');assert.ok(input);input.props.onChange({target:{value}});},update(next){props={...props,...next};render();}};
 }
 test('Official links accept publisher HTTPS only and reject lookalikes, credentials and active schemes',()=>{
  for(const value of ['javascript:alert(1)','https://cambridgeinternational.org.evil.test/x','http://ielts.org/x','https://user:pass@ielts.org/x','https://evil.test/?url=https://ielts.org'])assert.equal(papers.officialResourceURL(value),null);
@@ -35,13 +35,42 @@ test('A paper-wide link never pretends to be a mapped topic question',()=>{
  assert.deepEqual(rows.map(row=>row.id),['whole']);
 });
 test('Native original practice is labelled separately from publisher material and arbitrary administrator questions',()=>{
- assert.equal(papers.practiceProvenance('focused-depth-v1-any'),'original');assert.equal(papers.practiceProvenance('focused-international-v1-question-1'),'original');assert.equal(papers.practiceProvenance('official-copy'),'practice');
+ assert.equal(papers.practiceProvenance('focused-depth-v1-any'),'original');assert.equal(papers.practiceProvenance('focused-international-v1-question-1'),'original');assert.equal(papers.practiceProvenance('focused-mastery-v1-question-1'),'original');assert.equal(papers.practiceProvenance('official-copy'),'practice');
 });
 test('Actual official panel filters past papers, samples and years with paired safe answer links',()=>{
  const h=panel({examType:'AP',language:'en'});assert.equal(h.nodes.filter(row=>row.type==='article').length,6);
  h.year('2026');assert.equal(h.nodes.filter(row=>row.type==='article').length,2);h.click('Official samples');assert.match(h.text,/No official resources/);h.click('Clear filters');assert.equal(h.nodes.filter(row=>row.type==='article').length,6);
  const links=h.nodes.filter(row=>row.type==='a');assert.equal(links.length,12);assert.ok(links.every(row=>papers.officialResourceURL(row.props.href)&&row.props.rel==='noopener noreferrer'));
  h.update({examType:'IELTS'});h.click('Past papers');assert.equal(h.nodes.filter(row=>row.type==='article').length,0);h.click('Official samples');assert.equal(h.nodes.filter(row=>row.type==='article').length,4);
+});
+
+test('Paper search, session and exact code filters combine without guessing a component or variant',()=>{
+ const h=panel({examType:'A-level',language:'en'});assert.equal(h.nodes.filter(row=>row.type==='article').length,8);
+ h.filter('Session','May/June');assert.equal(h.nodes.filter(row=>row.type==='article').length,4);
+ h.filter('Paper code','9709/11');assert.equal(h.nodes.filter(row=>row.type==='article').length,1);
+ const paper=h.nodes.find(row=>row.type==='article');const links=nodes(paper).filter(row=>row.type==='a');
+ assert.match(text(paper),/9709\/11/);assert.equal(links.length,2);assert.match(links[0].props.href,/question-paper-11\.pdf$/);assert.match(links[1].props.href,/mark-scheme-paper-11\.pdf$/);
+ h.search('statistics');assert.equal(h.nodes.filter(row=>row.type==='article').length,0);assert.match(text(h.nodes.find(row=>row.props?.role==='status')),/0\s*\/\s*8/);
+ h.click('Clear filters');assert.equal(h.nodes.filter(row=>row.type==='article').length,8);
+});
+
+test('An earlier subject search or paper selection never filters a different qualification',()=>{
+ const h=panel({examType:'A-level',language:'en'});h.search('Pure Mathematics');h.filter('Paper code','9709/11');
+ assert.equal(h.nodes.filter(row=>row.type==='article').length,1);
+ h.update({examType:'IELTS'});assert.equal(h.nodes.filter(row=>row.type==='article').length,4);
+ assert.equal(h.nodes.find(row=>row.type==='input').props.value,'');assert.equal(h.nodes.filter(row=>row.type==='select').length,0);
+ assert.match(h.text,/Sample answers \/ commentary/);assert.match(h.text,/No separate answer key is linked/);
+ const speaking=h.nodes.find(row=>row.type==='article'&&text(row).includes('Speaking'));assert.equal(nodes(speaking).filter(row=>row.type==='a').length,1);
+});
+
+test('Discovery groups actual dated records newest first and searches terms in any order without changing source rows',()=>{
+ const rows=papers.papersForScope(officialPaperCatalog,{examType:'AP'}),before=JSON.stringify(rows);
+ const found=papers.discoverOfficialPapers(rows,{query:'CALCULUS 2026'});
+ assert.equal(found.rows.length,2);assert.deepEqual(found.groups.map(group=>group.year),[2026]);
+ assert.deepEqual(papers.discoverOfficialPapers(rows).groups.map(group=>group.year),[2026,2025,2024]);
+ assert.deepEqual(found.facets.sessions,[]);assert.deepEqual(found.facets.paperCodes,[]);assert.equal(JSON.stringify(rows),before);
+ const samples=papers.discoverOfficialPapers(papers.papersForScope(officialPaperCatalog,{examType:'IELTS'}),{year:'2026',session:'May/June',paperCode:'9709/11'});
+ assert.deepEqual(samples.facets,{years:[],sessions:[],paperCodes:[]});assert.equal(samples.rows.length,4);
 });
 test('Official filters expose complete labels in all five interface languages',()=>{
  for(const language of ['en','uz','ru','ko','zh']){const h=panel({examType:'IELTS',language});assert.ok(h.text.length>400);assert.equal(h.nodes.filter(row=>row.type==='article').length,4);assert.ok(h.nodes.filter(row=>row.type==='button').every(row=>text(row).trim()));}

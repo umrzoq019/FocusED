@@ -4,8 +4,10 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import * as officialPapers from '../app/lib/official-papers.mjs';
 import * as prepNavigation from '../app/lib/prep-navigation.mjs';
-import * as discovery from '../app/exam-prep/discovery.mjs';
-import { discoveryCopy } from '../app/exam-prep/discovery-copy.mjs';
+import * as prepCatalog from '../app/lib/prep-catalog.mjs';
+import * as practiceBank from '../app/lib/practice-bank.mjs';
+import * as studySession from '../app/lib/study-session.mjs';
+import * as studyAssessment from '../app/lib/study-assessment-link.mjs';
 import {officialPaperCatalog} from '../content/official-paper-catalog.mjs';
 import * as studyMaterials from '../app/lib/study-materials.mjs';
 
@@ -14,9 +16,9 @@ await swc.loadBindings();
 const {code}=await swc.transform(readFileSync('app/lib/use-prep-unit.js','utf8'),{filename:'use-prep-unit.js',jsc:{parser:{syntax:'ecmascript'}},module:{type:'commonjs'}});
 const same=(a,b)=>a&&b&&a.length===b.length&&a.every((value,index)=>Object.is(value,b[index]));
 const flush=async()=>{for(let index=0;index<6;index++)await new Promise(done=>setTimeout(done,0));};
-function harness({actor='guest',unitId='unit-a'}={}){
+function harness({actor='guest',unitId='unit-a',includeFlashcards=true}={}){
     const hooks=[],effects=[],requests=[];
-    let currentActor=actor,currentUnit=unitId,cursor=0,scheduled=false,dead=false,value;
+    let currentActor=actor,currentUnit=unitId,currentInclude=includeFlashcards,cursor=0,scheduled=false,dead=false,value;
     const schedule=()=>{if(!dead&&!scheduled){scheduled=true;queueMicrotask(()=>{scheduled=false;render();});}};
     const react={
         useState(initial){const at=cursor++;if(!hooks[at])hooks[at]={value:initial};return[hooks[at].value,next=>{if(dead)return;const result=typeof next==='function'?next(hooks[at].value):next;if(!Object.is(result,hooks[at].value)){hooks[at].value=result;schedule();}}];},
@@ -33,11 +35,11 @@ function harness({actor='guest',unitId='unit-a'}={}){
     }};
     const module={exports:{}};
     vm.runInNewContext(code,{module,exports:module.exports,AbortController,require:name=>name==='react'?react:name==='./supabase'?{supabase}:name==='./study-materials.mjs'?studyMaterials:name==='../contexts/AuthContext'?{useAuth:()=>({user:currentActor==='guest'?null:{id:currentActor}})}:require(name)});
-    function render(){if(dead)return;cursor=0;value=module.exports.usePrepUnit(currentUnit);for(const effect of effects.splice(0))effect();}
+    function render(){if(dead)return;cursor=0;value=module.exports.usePrepUnit(currentUnit,{includeFlashcards:currentInclude});for(const effect of effects.splice(0))effect();}
     render();
     return{
         requests,get value(){return value;},
-        update(next){if('actor'in next)currentActor=next.actor;if('unitId'in next)currentUnit=next.unitId;render();},
+        update(next){if('actor'in next)currentActor=next.actor;if('unitId'in next)currentUnit=next.unitId;if('includeFlashcards'in next)currentInclude=next.includeFlashcards;render();},
         finish(batch=requests.filter(request=>!request.settled),{failure='',marker='current'}={}){for(const request of batch)request.resolve(request.table===failure?{data:null,error:{code:'42501',message:'Native read denied'}}:{data:[{id:marker+'-'+request.table,unit_id:request.unitId,body_text:marker}],error:null});},
         destroy(){dead=true;for(const hook of hooks)hook?.cleanup?.();},
     };
@@ -53,6 +55,7 @@ await test('No selected unit performs no database reads',async()=>{
 await test('Guests load public materials and questions without requesting private flashcards',async()=>{
     const h=harness();try{await flush();assert.deepEqual(tables(h.requests),['prep_materials','prep_questions']);assert.equal(h.value.loading,true);h.finish();await flush();assert.equal(h.value.loading,false);assert.equal(h.value.error,'');assert.equal(h.value.materials[0].unitId,'unit-a');assert.equal(h.value.questions[0].bodyText,'current');assert.equal(h.value.flashcards.length,0);assert.equal(h.value.flashcardsRequireSignIn,true);}finally{h.destroy();}
 });
+await test('Unenrolled signed-in readers never request private cards and permission loss clears in-flight cards',async()=>{const h=harness({actor:'student-a',includeFlashcards:false});try{await flush();assert.deepEqual(tables(h.requests),['prep_materials','prep_questions']);h.finish();await flush();assert.equal(h.value.flashcards.length,0);h.update({includeFlashcards:true});await flush();const previous=h.requests.slice(2);assert.deepEqual(tables(previous),['prep_materials','prep_questions','prep_flashcards']);h.update({includeFlashcards:false});assertEmpty(h.value);await flush();assert.ok(previous.every(r=>r.signal.aborted));h.finish(previous);h.finish(h.requests.slice(5));await flush();assert.equal(h.value.flashcards.length,0);}finally{h.destroy();}});
 await test('Signed-in accounts query all resources using the selected unit and native abort signal',async()=>{
     const h=harness({actor:'student-a'});try{await flush();assert.deepEqual(tables(h.requests),['prep_materials','prep_questions','prep_flashcards']);for(const request of h.requests){assert.equal(request.columns,'*');assert.equal(request.column,'unit_id');assert.equal(request.unitId,'unit-a');assert.equal(request.order,'id');assert.equal(request.signal.aborted,false);}h.finish();await flush();assert.equal(h.value.flashcards.length,1);assert.equal(h.value.flashcardsRequireSignIn,false);assert.equal(h.value.error,'');}finally{h.destroy();}
 });
@@ -76,17 +79,17 @@ await test('Unmounting aborts active native reads and accepts no late content',a
 });
 
 await test('All five guest interfaces explain protected flashcards and offer a safe sign-in return',async()=>{
-    const pageSource=readFileSync('app/exam-prep/[type]/page.js','utf8')+'\nexport { COPY };';
+    const pageSource=readFileSync('app/exam-prep/[type]/PreparationWorkspace.js','utf8')+'\nexport { COPY };';
     const compiled=await swc.transform(pageSource,{filename:'page.js',jsc:{parser:{syntax:'ecmascript',jsx:true},transform:{react:{runtime:'automatic'}}},module:{type:'commonjs'}});
     const nodes=node=>node==null||typeof node!=='object'?[]:Array.isArray(node)?node.flatMap(nodes):[node,...nodes(node.props?.children)];
     const text=node=>node==null?'':Array.isArray(node)?node.map(text).join(''):typeof node==='object'?text(node.props?.children):String(node);
     for(const language of ['en','uz','ru','ko','zh']){
-        const state=[];let cursor=0,tree;
+        const state=[null,null,'dashboard',0,false,'',null,''];let cursor=0,tree;
         const Link=()=>null,jsx=(type,props)=>({type,props});
         const module={exports:{}};
         vm.runInNewContext(compiled.code,{module,exports:module.exports,require:name=>name==='react'?{
             useState(initial){const at=cursor++;if(!(at in state))state[at]=initial;return[state[at],next=>{state[at]=typeof next==='function'?next(state[at]):next;render();}];},useEffect(){},useRef(){return{current:null};},
-        }:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name==='next/navigation'?{useParams:()=>({type:'sat'}),useSearchParams:()=>new URLSearchParams()}:name==='next/link'?{__esModule:true,default:Link}:name.endsWith('.module.css')?{__esModule:true,default:{}}:name.includes('DataContext')?{useData:()=>({loading:false,dataReady:true,dataErrors:[],prepSubjects:[{id:'subject-a',examType:'SAT',name:'Existing SAT subject'}],prepUnits:[{id:'unit-a',subjectId:'subject-a',name:'Existing algebra unit',ord:1}]})}:name.includes('AuthContext')?{useAuth:()=>({user:null})}:name.includes('LanguageContext')?{useLanguage:()=>({language})}:name.includes('use-prep-unit')?{usePrepUnit:()=>({materials:[],questions:[{id:'q-a',question:'Existing question',answer:'Existing answer'}],flashcards:[],flashcardsRequireSignIn:true,loading:false,error:''})}:name.includes('/components/')?{__esModule:true,default:'component',ProductIcon:'icon'}:name.includes('official-paper-catalog')?{officialPaperCatalog}:name.includes('official-papers.mjs')?officialPapers:name.includes('prep-navigation.mjs')?prepNavigation:name.endsWith('/discovery.mjs')?discovery:name.endsWith('/discovery-copy.mjs')?{discoveryCopy}:require(name)});
+        }:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name==='next/navigation'?{useParams:()=>({type:'sat'}),useSearchParams:()=>new URLSearchParams()}:name==='next/link'?{__esModule:true,default:Link}:name.endsWith('.module.css')?{__esModule:true,default:{}}:name.includes('DataContext')?{useData:()=>({loading:false,dataReady:true,dataErrors:[],prepSubjects:[{id:'subject-a',examType:'SAT',name:'Existing SAT subject'}],prepUnits:[{id:'unit-a',subjectId:'subject-a',name:'Existing algebra unit',ord:1}]})}:name.includes('AuthContext')?{useAuth:()=>({user:null})}:name.includes('LanguageContext')?{useLanguage:()=>({language})}:name.includes('use-prep-unit')?{usePrepUnit:()=>({materials:[],questions:[{id:'q-a',question:'Existing question',answer:'Existing answer'}],flashcards:[],flashcardsRequireSignIn:true,loading:false,error:''})}:name.endsWith('/PrepLocationSync')?{__esModule:true,default:'prep-location-sync'}:name.includes('/components/')?{__esModule:true,default:'component',ProductIcon:'icon'}:name.includes('official-paper-catalog')?{officialPaperCatalog}:name.includes('official-papers.mjs')?officialPapers:name.includes('study-session.mjs')?studySession:name.includes('study-assessment-link.mjs')?studyAssessment:name.includes('prep-navigation.mjs')?prepNavigation:name.endsWith('practice-bank.mjs')?practiceBank:name.endsWith('prep-catalog.mjs')?prepCatalog:require(name)});
         function render(){cursor=0;tree=module.exports.default();const study=nodes(tree).find(node=>typeof node.type==='function'&&node.type.name==='StudyMaterials');if(study)study.props.children=study.type(study.props);}
         render();nodes(tree).find(node=>node.type==='button'&&text(node).includes('Existing SAT subject')).props.onClick();
         nodes(tree).find(node=>node.type==='button'&&text(node).includes('Existing algebra unit')).props.onClick();

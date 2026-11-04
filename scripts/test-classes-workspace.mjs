@@ -207,5 +207,46 @@ await test('Dialog focuses inputs, traps Tab, honors Escape/busy state and resto
     hooks.forEach(hook => hook?.cleanup?.()); assert.equal(document.activeElement, prior); assert.equal(document.body.style.overflow, 'auto'); assert.equal(listeners.size, 0);
 });
 
+// Exercise the actual DataProvider mutation against its RPC/cache boundary.
+// The previous implementation awaited a complete workspace fetch after the
+// membership transaction, so a successful join could stall on unrelated data.
+const providerSource = readFileSync('app/contexts/DataContext.js', 'utf8');
+const joinSource = providerSource.slice(providerSource.indexOf('    const joinClass = async'), providerSource.indexOf('    const addClass_student = async'));
+function joinHarness(reply, user = student) {
+    const calls = [], invalidated = [], generation = { current: 1 };
+    const join = vm.runInNewContext(joinSource + '\njoinClass;', {
+        user, actorGeneration: generation,
+        supabase: { rpc: async (...args) => { calls.push(args); return typeof reply === 'function' ? reply() : reply; } },
+        cache: { current: { invalidate: tables => invalidated.push([...tables]) } },
+        loadAll: () => { throw new Error('Joining must not wait for a full workspace reload.'); },
+    });
+    return { join, calls, invalidated, generation };
+}
+await test('Committed joins normalize native object, legacy string and single-row RPC responses without reloading the workspace', async () => {
+    for (const row of [{ id: 'joined-class' }, { class_id: 'joined-class' }, [{ id: 'joined-class' }], 'joined-class']) {
+        const h = joinHarness({ data: row, error: null });
+        const result = await h.join(' abc123 ');
+        assert.equal(result.success, true); assert.equal(result.classId, 'joined-class');
+        assert.deepEqual(JSON.parse(JSON.stringify(h.calls)), [['join_class_by_code', { class_code: 'ABC123' }]]);
+        assert.deepEqual(h.invalidated, [['classes', 'class_students', 'class_teachers', 'community_groups', 'community_group_members']]);
+    }
+});
+await test('Malformed or failed native joins never produce a false destination or invalidate unrelated data', async () => {
+    for (const data of [null, [], [{ id: 'a' }, { id: 'b' }], {}, { id: '../private' }]) {
+        const h = joinHarness({ data, error: null });
+        assert.equal((await h.join('ABC123')).success, false); assert.equal(h.invalidated.length, 0);
+    }
+    const h = joinHarness({ data: null, error: { message: 'Class code was not found.' } });
+    assert.equal((await h.join('ABC123')).error, 'Class code was not found.'); assert.equal(h.invalidated.length, 0);
+});
+await test('A late join cannot invalidate or navigate using a different authenticated account', async () => {
+    const pending = deferred(), h = joinHarness(() => pending.promise);
+    const request = h.join('ABC123'); h.generation.current++;
+    pending.resolve({ data: { id: 'private-former-class' }, error: null });
+    assert.equal((await request).success, false); assert.equal(h.invalidated.length, 0);
+    const guest = joinHarness({ data: { id: 'class' }, error: null }, null);
+    assert.equal((await guest.join('ABC123')).success, false); assert.equal(guest.calls.length, 0);
+});
+
 console.log(`${passed} Classes workspace checks passed.`);
 

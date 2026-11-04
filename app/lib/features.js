@@ -1,7 +1,7 @@
 export const ROUTE_FEATURES = {
     '/courses': 'access_courses', '/exam-creator': 'access_exam_creator',
     '/assistant': 'access_ai_assistant', '/study-plans': 'access_ai_assistant', '/flashcards': 'access_flashcards',
-    '/study-room': 'access_study_room', '/university': 'access_university_hub',
+    '/study-room': 'access_study_room', '/university/community': 'access_community', '/university': 'access_university_hub',
     '/messages': 'access_community', '/community': 'access_community',
     '/classes': 'access_classrooms', '/classroom': 'access_classrooms',
 };

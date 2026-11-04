@@ -235,15 +235,14 @@ export default function ClassroomPage() {
                         <div className="glass-card-static" style={{ padding: 'var(--space-lg)' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-lg)' }}>
                                 <h3><ProductIcon name="message" size={20} /> Community</h3>
-                                <Link href="/university/community" className="btn btn-primary btn-sm">Open class community</Link>
+                                <Link href="/messages" className="btn btn-primary btn-sm">Open classroom messages</Link>
                             </div>
                             <p style={{ color: 'var(--text-secondary)' }}>
-                                To discuss with your class, please visit the Community Hub and select your class group on the left.
-                                Share posts, resources and announcements with your classroom members.
+                                Open Messages and select this classroom’s private group to discuss lessons and share files with your class.
                             </p>
                             <div style={{ marginTop: 'var(--space-lg)', padding: 'var(--space-md)', background: 'var(--bg-glass)', borderRadius: 'var(--radius-md)', display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
                                 <strong><ProductIcon name="info" size={16} /> Note:</strong>
-                                <span style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>Your classroom community is private. Classroom members can open it from the Community page.</span>
+                                <span style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>Classroom conversations stay private to their members. The public Community page is a separate discussion for everyone.</span>
                             </div>
                         </div>
                     </div>

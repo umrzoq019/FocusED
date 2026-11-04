@@ -10,12 +10,13 @@ export const RELEASED_UNIT_COUNTS = {
     'ielts-academic-speaking':2,
     'cambridge-9709-as-mathematics':13,
     'cambridge-9709-a2-mathematics':14,
+    'cambridge-9231-further-mathematics':24,
     'cambridge-0580-mathematics':9,
     'calculus-ab':8,
     'calculus-bc':10,
     'statistics':5,
     'computer-science-a':4,
     'physics-1':8,
-    // The declared release is Chapter 1 only, not the full 9618 qualification.
-    'cambridge-9618-information-representation':3,
+    // 20 numbered chapters; the original three Chapter 1 unit IDs remain stable.
+    'cambridge-9618-information-representation':22,
 };

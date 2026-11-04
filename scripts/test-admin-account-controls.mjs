@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
+import * as primaryAdmin from '../app/lib/primary-admin.mjs';
 
 // Run the actual provider and access component with controlled service boundaries.
 // These checks never connect to Auth, send email or change a member account.
@@ -72,7 +73,7 @@ function accessHarness(overrides = {}) {
     const r = renderer(), updates = [], saved = [];
     const props = { target: { id: member.id, firstName: 'Member', role: 'student', disabledAt: member.disabled_at }, currentUser: { id: actor.id, role: 'admin', adminPermissions: null }, onUpdate: async (id, changes) => { updates.push({ id, changes }); return { success: true, message: 'Access saved.' }; }, onSaved: result => saved.push(result), ...overrides };
     const module = { exports: {} };
-    vm.runInNewContext(accessCode, { module, exports: module.exports, require: name => name === 'react' ? r.react : name === 'react/jsx-runtime' ? r.jsx : name.endsWith('.css') ? {} : require(name), Date });
+    vm.runInNewContext(accessCode, { module, exports: module.exports, require: name => name === 'react' ? r.react : name === 'react/jsx-runtime' ? r.jsx : name.includes('primary-admin') ? primaryAdmin : name.endsWith('.css') ? {} : require(name), Date });
     r.mount(module.exports.default, props);
     const nodes = node => !node || typeof node !== 'object' ? [] : [node, ...[].concat(node.props?.children ?? []).flat(Infinity).flatMap(nodes)];
     const text = node => typeof node === 'string' || typeof node === 'number' ? String(node) : !node || typeof node !== 'object' ? '' : [].concat(node.props?.children ?? []).flat(Infinity).map(text).join(' ');
@@ -97,8 +98,8 @@ await test('A disabled signed-in profile cannot populate the authenticated works
 await test('A saved access update retains success when the directory refresh fails', async () => {
     const h = providerHarness(); try { await flush(); h.failDirectory(); const result = await h.value.adminUpdateUser(member.id, { accountStatus: 'disabled' }); assert.equal(result.success, true); assert.match(result.warning, /saved.*directory.*refreshed/i); } finally { h.destroy(); }
 });
-await test('A saved disable retains success when the directory refresh fails', async () => {
-    const h = providerHarness(); try { await flush(); h.failDirectory(); const result = await h.value.adminDeleteUser(member.id); assert.equal(result.success, true); assert.match(result.warning, /disabled.*directory.*refreshed/i); assert.equal(h.calls.at(-2).method, 'DELETE'); } finally { h.destroy(); }
+await test('A saved permanent deletion retains success when the directory refresh fails', async () => {
+    const h = providerHarness(); try { await flush(); h.failDirectory(); const result = await h.value.adminDeleteUser(member.id,'DELETE','member'); assert.equal(result.success, true); assert.match(result.warning, /deleted.*directory.*refreshed/i); assert.equal(h.calls.at(-2).method, 'DELETE'); assert.deepEqual(h.calls.at(-2).body,{targetId:member.id,confirmation:'DELETE',confirmedUsername:'member'}); } finally { h.destroy(); }
 });
 await test('A saved self profile update reports a checked profile refresh failure', async () => {
     const h = providerHarness(); try { await flush(); h.failNextProfile(); const result = await h.value.adminUpdateUser(actor.id, { firstName: 'Changed' }); assert.equal(result.success, true); assert.match(result.warning, /saved.*profile.*refreshed/i); } finally { h.destroy(); }

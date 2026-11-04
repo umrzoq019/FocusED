@@ -16,6 +16,28 @@ export function orderedCourseLessons(courseId, subtopics = [], lectures = []) {
     return { units, lessons };
 }
 
+// Build once per metadata change instead of scanning the entire catalog for
+// every course card and every keystroke in the search field.
+export function indexCourseLessons(subtopics = [], lectures = []) {
+    const result = new Map();
+    const courseByUnit = new Map();
+    for (const unit of subtopics) {
+        if (!result.has(unit.courseId)) result.set(unit.courseId, { units: [], lessons: [] });
+        result.get(unit.courseId).units.push(unit);
+        courseByUnit.set(unit.id, unit.courseId);
+    }
+    for (const lesson of lectures) {
+        const courseId = courseByUnit.get(lesson.subtopicId);
+        if (courseByUnit.has(lesson.subtopicId)) result.get(courseId).lessons.push(lesson);
+    }
+    for (const outline of result.values()) {
+        outline.units.sort((a, b) => Number(a.ord || 0) - Number(b.ord || 0) || a.id.localeCompare(b.id));
+        const order = new Map(outline.units.map((unit, index) => [unit.id, index]));
+        outline.lessons.sort((a, b) => order.get(a.subtopicId) - order.get(b.subtopicId) || Number(a.ord || 0) - Number(b.ord || 0) || a.id.localeCompare(b.id));
+    }
+    return result;
+}
+
 export function nextIncompleteLesson(lessons = [], completed = []) {
     const saved = new Set(Array.isArray(completed) ? completed : []);
     return lessons.find(lesson => !saved.has(lesson.id)) || lessons[0] || null;

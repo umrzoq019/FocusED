@@ -1,31 +1,48 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { authFetch } from '../lib/api-client';
+import { resolveStudyAssessment } from '../lib/study-assessment-link.mjs';
 import styles from './exam-scope.module.css';
 
-export default function ExamScopePicker({ actor, value, onChange, disabled = false }) {
+export default function ExamScopePicker({ actor, value, onChange, disabled = false, studyRequest = null, onStudyStatus }) {
     const [courses, setCourses] = useState([]), [loading, setLoading] = useState(false), [error, setError] = useState(''), [retry, setRetry] = useState(0);
+    const [catalogOwner, setCatalogOwner] = useState(null);
+    const statusCallback = useRef(onStudyStatus);
+    statusCallback.current = onStudyStatus;
     useEffect(() => {
         let current = true;
-        setCourses([]); setError(''); setLoading(false);
+        setCourses([]); setError(''); setLoading(false); setCatalogOwner(null);
         if (!actor) return () => { current = false; };
         setLoading(true);
         authFetch('/api/exam-scope', { method: 'GET' }).then(async response => {
             const data = await response.json();
             if (!response.ok) throw new Error(data.error || 'The course outline could not be loaded.');
-            if (current) setCourses(data.courses || []);
-        }).catch(error => { if (current) setError(error.message); }).finally(() => { if (current) setLoading(false); });
+            if (current) { setCourses(data.courses || []); setCatalogOwner(actor); }
+        }).catch(error => { if (current) { setError(error.message); setCatalogOwner(actor); } }).finally(() => { if (current) setLoading(false); });
         return () => { current = false; };
     }, [actor, retry]);
-    const course = courses.find(row => row.id === value.courseId);
+    useEffect(() => {
+        if (!studyRequest) return;
+        const base = { owner: actor, key: studyRequest.key };
+        if (studyRequest.error) statusCallback.current?.({ ...base, status: 'error', error: studyRequest.error });
+        else if (!actor) statusCallback.current?.({ ...base, status: 'signed-out' });
+        else if (loading || catalogOwner !== actor) statusCallback.current?.({ ...base, status: 'loading' });
+        else if (error) statusCallback.current?.({ ...base, status: 'error', error });
+        else {
+            const scope = resolveStudyAssessment(studyRequest, courses);
+            statusCallback.current?.({ ...base, status: scope.error ? 'error' : 'ready', ...(scope.error ? { error: scope.error } : { scope }) });
+        }
+    }, [actor, studyRequest?.key, courses, loading, catalogOwner, error]);
+    const visibleCourses = catalogOwner === actor ? courses : [];
+    const course = visibleCourses.find(row => row.id === value.courseId);
     const choose = ids => onChange({ courseId: course.id, courseName: course.name, curriculum: course.curriculum, chapterIds: ids });
     return <fieldset className={styles.scope} disabled={disabled}>
         <legend>Course and chapter boundaries</legend>
         <p>Choose the actual course, then tick the chapters you want assessed. Only lessons from those chapters are supplied to the generator.</p>
         <label>Course for question scope<select className="form-input" value={value.courseId || ''} disabled={loading || !actor} onChange={event => {
-            const selected = courses.find(row => row.id === event.target.value);
+            const selected = visibleCourses.find(row => row.id === event.target.value);
             onChange({ courseId: selected?.id || '', courseName: selected?.name || '', curriculum: selected?.curriculum, chapterIds: [] });
-        }}><option value="">General topic — no course selected</option>{courses.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
+        }}><option value="">General topic — no course selected</option>{visibleCourses.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}</select></label>
         {loading && <p role="status">Loading course outlines…</p>}
         {error && <div role="alert"><p>{error}</p><button type="button" className="btn btn-outline btn-sm" onClick={() => setRetry(count => count + 1)}>Retry course outlines</button></div>}
         {!actor && <p>Sign in to load your available course chapters.</p>}

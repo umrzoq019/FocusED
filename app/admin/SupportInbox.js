@@ -17,7 +17,7 @@ export default function SupportInbox() {
     const labels = languageLabels[language] || languageLabels.en;
     const [data, setData] = useState(null), [page, setPage] = useState(1), [refresh, setRefresh] = useState(0), [loading, setLoading] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
     const [from, setFrom] = useState(''), [key, setKey] = useState(''), [clearKey, setClearKey] = useState(false);
-    const generation = useRef(0), identity = `${user?.id}:${JSON.stringify(user?.adminPermissions)}`;
+    const generation = useRef(0), identity = `${user?.id}:${user?.isPrimaryAdmin === true}:${JSON.stringify(user?.adminPermissions)}`;
     useEffect(() => { generation.current++; setData(null); setKey(''); setFrom(''); setPage(1); setError(''); setNotice(''); setBusy(false); return () => { generation.current++; }; }, [identity]);
     useEffect(() => {
         const controller = new AbortController(), expected = generation.current;

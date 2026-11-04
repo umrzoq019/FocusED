@@ -2,7 +2,11 @@
 .heading h2 { font-size: 1.55rem; font-weight: 650; letter-spacing: -.035em; }
 .eyebrow { display: flex; align-items: center; gap: 8px; color: var(--brand-primary); font-size: .75rem; font-weight: 600; margin-bottom: 12px; }
 .heading p { color: var(--text-secondary); font-size: .9rem; line-height: 1.8; max-width: 760px; margin-top: 10px; }
+.reviewStages { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 22px 0; padding: 0; }.reviewStages li { display: flex; align-items: center; gap: 9px; font-size: .78rem; line-height: 1.6; color: var(--text-secondary); border-top: 2px solid var(--border-default); padding-top: 12px; }.reviewStages li[aria-current] { color: var(--text-primary); border-color: var(--brand-primary); }.reviewStages span { display: inline-grid; place-items: center; border: 1px solid var(--border-default); border-radius: 50%; width: 26px; height: 26px; flex-shrink: 0; }
 .signIn { margin: 22px 0; }
+.coverage { margin-top: 22px; padding: 18px; border: 1px solid var(--border-default); border-radius: 12px; background: var(--bg-primary); }.coverage > h3 { font-size: .9rem; margin-bottom: 14px; }.coverage > div { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }.coverage span { display: grid; gap: 5px; font-size: .75rem; color: var(--text-secondary); }.coverage strong { font-size: 1.25rem; color: var(--text-primary); }.coverage p { font-size: .75rem; line-height: 1.75; color: var(--text-secondary); margin-top: 14px; }
+.criterionFeedback { margin-top: 14px; border: 1px solid var(--border-default); border-radius: 9px; padding: 12px 14px; }.criterionFeedback summary { cursor: pointer; font-size: .82rem; font-weight: 600; }.criterionFeedback ol { margin: 12px 0 0; padding-left: 20px; }.criterionFeedback li { padding: 12px 0; border-top: 1px solid var(--border-light); }.criterionFeedback li > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }.criterionFeedback li > div > span { flex-shrink: 0; font-size: .8rem; }.criterionFeedback blockquote { padding: 9px 12px; margin: 9px 0 0; border-left: 3px solid var(--brand-primary); color: var(--text-secondary); font-size: .82rem; white-space: pre-wrap; }
+@media(max-width: 700px) { .coverage > div { grid-template-columns: repeat(2,minmax(0,1fr)); }.criterionFeedback li > div { flex-wrap: wrap; } }
 .inputGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 24px; }
 .inputCard { border: 1px solid var(--border-light); background: var(--bg-primary); border-radius: 12px; padding: 24px; min-width: 0; }
 .inputCard h3 { font-size: 1.1rem; font-weight: 650; margin-bottom: 18px; }
@@ -13,6 +17,15 @@
 .fileRow span { min-width: 0; overflow-wrap: anywhere; }
 .fileRow > span { flex: 1; }
 .fileRow button { flex-shrink: 0; }
+.fileDocument { border-bottom: 1px solid var(--border-light); padding: 7px 0; }
+.fileActions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }.fileActions button { min-height: 40px; min-width: 40px; }
+.uploadHint { color: var(--text-secondary); font-size: .79rem; line-height: 1.75; margin: 0 0 12px; }
+.filePreview { font-size: .8rem; margin: 4px 0 10px; }.filePreview summary { cursor: pointer; padding: 6px 0; }.filePreview img { display: block; max-width: 100%; max-height: 65vh; object-fit: contain; margin-top: 10px; background: white; border: 1px solid var(--border-default); }
+.transcriptionReview { border: 2px solid var(--brand-primary); background: var(--bg-primary); border-radius: 12px; padding: 22px; margin-top: 22px; min-width: 0; }.transcriptionReview > p { font-size: .87rem; line-height: 1.8; color: var(--text-secondary); margin: 12px 0; }
+.reviewIssues { padding: 14px 16px 14px 32px; border: 1px solid var(--border-default); border-radius: 9px; margin: 14px 0; font-size: .82rem; line-height: 1.75; }.reviewIssues li + li { margin-top: 10px; }
+.transcriptionActions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }.transcriptionActions button { white-space: normal; }
+.transcriptionReady { font-size: .84rem; line-height: 1.8; padding: 14px 18px; margin-top: 20px; border: 1px solid var(--brand-primary); border-radius: 9px; background: var(--bg-primary); }
+.transcriptionEvidence { margin-top: 12px; border: 1px solid var(--border-default); border-radius: 9px; padding: 12px 14px; }.transcriptionEvidence summary { cursor: pointer; font-size: .82rem; font-weight: 600; }.transcriptionEvidence > div { margin-top: 14px; }.transcriptionEvidence small { display: block; font-size: .75rem; color: var(--text-secondary); margin-top: 5px; }.transcriptText { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8; font-family: var(--font-body, inherit); font-size: .85rem; padding: 10px 12px; background: var(--bg-secondary); border-radius: 7px; }
 .pasteLabel { margin-top: 20px; }
 .inputCard textarea { width: 100%; min-width: 0; }
 .error { color: var(--color-red); margin-top: 20px; }
@@ -24,6 +37,7 @@
 .feedback { color: var(--text-secondary); margin-top: 12px; }
 .question { padding: 16px 0; border-bottom: 1px solid var(--border-light); font-size: .9rem; }
 .question p { margin-top: 7px; white-space: pre-wrap; }
+.questionEvidence { padding: 10px 12px; border-left: 3px solid var(--brand-primary); margin: 12px 0; background: var(--bg-secondary); font-size: .84rem; white-space: pre-wrap; }
 .checker :is(a, button, input, textarea):focus-visible { outline: 3px solid var(--brand-primary); outline-offset: 3px; }
 @media (max-width: 700px) { .inputGrid { grid-template-columns: 1fr; } }
-@media (max-width: 560px) { .checker { padding: 22px 18px; } .inputCard, .result { padding: 20px 16px; } .heading h2 { font-size: 1.35rem; } .heading p { font-size: .85rem; } .gradingControls { flex-direction: column; align-items: stretch; } .gradingControls button { white-space: normal; } }
+@media (max-width: 560px) { .checker { padding: 22px 18px; } .inputCard, .result, .transcriptionReview { padding: 20px 16px; } .heading h2 { font-size: 1.35rem; } .heading p { font-size: .85rem; } .gradingControls { flex-direction: column; align-items: stretch; } .gradingControls button { white-space: normal; }.fileRow { flex-wrap: wrap; }.fileActions { margin-left: auto; }.transcriptionActions { flex-direction: column; } }

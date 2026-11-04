@@ -1,4 +1,4 @@
-import { CommunityError, COMMUNITY_PAGE_SIZE, normalizeRequest, normalizeSocialLinks, recordId, text, messageCursor } from '../../lib/community-validation.mjs';
+import { CommunityError, COMMUNITY_PAGE_SIZE, normalizeRequest, normalizeSocialLinks, recordId, text, messageCursor, communityInviteCode } from '../../lib/community-validation.mjs';
 import { requireAuth } from '../../lib/serverAuth';
 import { optionalCommunityAuth, communityAuth, canModerate, communityResponse as response, communityFailure, requestBody, checked, publicProfiles, approvedGroup } from '../../lib/community-server';
 
@@ -18,17 +18,27 @@ export async function GET(req) {
       return response({ success: true, profile: profiles[0], requests });
     }
     const auth = await optionalCommunityAuth(req);
+    if (view === 'legacy_invitation') {
+      const signed = await communityAuth(req), id = recordId(params.get('groupId'), 'Group');
+      const group = checked(await signed.admin.from('community_groups').select('id,owner_id,password,is_private').eq('id', id).maybeSingle(), 'Group');
+      if (!group || !group.is_private || group.owner_id !== signed.profile.id && !canModerate(signed.profile)) throw new CommunityError('The invitation is unavailable.', 404);
+      return response({ success: true, invitationCode: group.password });
+    }
     if (view === 'groups') {
       const raw = params.get('page') || '1'; if (!/^\d+$/.test(raw) || Number(raw) < 1 || Number(raw) > 1000) throw new CommunityError('Group page is invalid.');
       const page = Number(raw), search = (params.get('search') || '').trim().slice(0, 80);
-      let query = auth.admin.from('community_spaces').select('id,name,description,creator_id,created_at', { count: 'exact' }).eq('status', 'approved');
-      if (search) query = query.ilike('name', `%${search.replace(/[%_]/g, '')}%`);
-      const result = await query.order('created_at', { ascending: false }).order('id').range((page - 1) * COMMUNITY_PAGE_SIZE, page * COMMUNITY_PAGE_SIZE - 1);
-      const groups = checked(result, 'Groups'); let memberships = [], requests = [];
+      let memberships = [], requests = [];
       if (auth.profile) {
         memberships = checked(await auth.admin.from('community_memberships').select('group_id,role').eq('user_id', auth.profile.id));
         requests = checked(await auth.admin.from('community_requests').select('id,kind,group_id,payload,status,review_note,created_at').eq('requester_id', auth.profile.id).order('created_at', { ascending: false }).limit(40));
       }
+      let query = auth.admin.from('community_spaces').select('id,name,description,creator_id,is_public,created_at', { count: 'exact' }).eq('status', 'approved');
+      const ids = [...new Set(memberships.map(row => recordId(row.group_id)))];
+      if (ids.length) query = query.or(`is_public.eq.true,id.in.(${ids.join(',')})`);
+      else query = query.eq('is_public', true);
+      if (search) query = query.ilike('name', `%${search.replace(/[%_]/g, '')}%`);
+      const result = await query.order('is_public', { ascending: false }).order('created_at', { ascending: false }).order('id').range((page - 1) * COMMUNITY_PAGE_SIZE, page * COMMUNITY_PAGE_SIZE - 1);
+      const groups = checked(result, 'Groups');
       return response({ success: true, groups, memberships, requests, canModerate: canModerate(auth.profile), page, hasMore: page * COMMUNITY_PAGE_SIZE < (result.count || 0) });
     }
     if (view === 'messages') {
@@ -45,7 +55,9 @@ export async function GET(req) {
       const messages = fetched.slice(0, COMMUNITY_PAGE_SIZE).reverse();
       const oldest = messages[0], membership = checked(membershipResult, 'Group membership'), accessRequest = checked(accessResult, 'Access request');
       const canPost = Boolean(membership || canModerate(auth.profile));
-      return response({ success: true, group, messages, profiles: await publicProfiles(auth.admin, messages.map(message => message.author_id)), membership, accessRequest, canPost, canModerate: canModerate(auth.profile) || ['owner', 'moderator'].includes(membership?.role), hasMore: fetched.length > COMMUNITY_PAGE_SIZE, before: oldest ? `${oldest.created_at.replace(/\+00:00$/, 'Z')}|${oldest.id}` : null });
+      const manages = canModerate(auth.profile) || ['owner', 'moderator'].includes(membership?.role);
+      const invitation = !group.is_public && manages ? checked(await auth.admin.from('community_spaces').select('join_code').eq('id', groupId).maybeSingle(), 'Invitation')?.join_code : null;
+      return response({ success: true, group, invitationCode: invitation, messages, profiles: await publicProfiles(auth.admin, messages.map(message => message.author_id)), membership, accessRequest, canPost, canModerate: manages, hasMore: fetched.length > COMMUNITY_PAGE_SIZE, before: oldest ? `${oldest.created_at.replace(/\+00:00$/, 'Z')}|${oldest.id}` : null });
     }
     if (view === 'notices') {
       const raw = params.get('page') || '1'; if (!/^\d+$/.test(raw) || Number(raw) < 1 || Number(raw) > 1000) throw new CommunityError('Notice page is invalid.');
@@ -63,6 +75,20 @@ export async function GET(req) {
 export async function POST(req) {
   try {
     const auth = await communityAuth(req), body = await requestBody(req);
+    if (body.action === 'rotate_invite') {
+      const group = await approvedGroup(auth, recordId(body.groupId, 'Group'));
+      const member = checked(await auth.admin.from('community_memberships').select('role').eq('group_id', group.id).eq('user_id', auth.profile.id).maybeSingle(), 'Membership');
+      if (group.is_public || !canModerate(auth.profile) && !['owner','moderator'].includes(member?.role)) throw new CommunityError('Only group managers can change this invitation.', 403);
+      const code = crypto.randomUUID().replace(/-/g, '').toUpperCase();
+      checked(await auth.admin.from('community_spaces').update({ join_code: code }).eq('id', group.id));
+      return response({ success: true, invitationCode: code });
+    }
+    if (body.action === 'join_code' || body.action === 'join_public') {
+      const code = body.action === 'join_public' ? '' : communityInviteCode(body.code);
+      const result = await auth.admin.rpc('join_approved_community', { actor_id: auth.profile.id, invitation_code: code });
+      if (result.error) return response({ success: false, error: 'The invitation is unavailable or has changed. Ask the owner for a current code.' }, 404);
+      return response({ success: true, groupId: result.data });
+    }
     if (body.action === 'send') {
       const groupId = recordId(body.groupId, 'Group'), message = text(body.body, 'Message', 4000);
       const result = await auth.admin.rpc('send_community_message', { actor_id: auth.profile.id, space_id: groupId, message_body: message, reply_id: body.replyTo ? recordId(body.replyTo, 'Reply') : null });

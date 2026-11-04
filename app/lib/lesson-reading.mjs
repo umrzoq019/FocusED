@@ -1,4 +1,6 @@
-// Deliberately small, text-only lesson parser. Every block retains its exact
+import { parseLessonDiagram } from './lesson-diagrams.mjs';
+import { parseLessonActivity } from './lesson-activity.mjs';
+// Deliberately small lesson parser. Every block retains its exact
 // source slice; HTML, embedded scripts and arbitrary Markdown extensions are
 // never interpreted. Existing teaching is presented, not rewritten.
 const numberedLine = /^\s*(\d{1,3})[.)]\s+(.+)$/;
@@ -15,7 +17,7 @@ const proseWarning = /^(Common errors|Common mistakes)(?=\s+(?:include|are)\b)/i
 function kindOf(text) {
     if (/^Worked solution$/.test(text)) return 'answer';
     if (/^worked example/i.test(text)) return 'example';
-    if (/self-check|checkpoint|check your understanding/i.test(text)) return 'check';
+    if (/self-check|checkpoint|check your understanding/i.test(text) || /^Independent practice with worked answers$/i.test(text)) return 'check';
     if (/common (?:errors|mistakes)/i.test(text)) return 'warning';
     if (/^(?:answers?|solution)/i.test(text)) return 'answer';
     if (/^learning outcomes/i.test(text)) return 'outcomes';
@@ -104,8 +106,11 @@ export function parseLessonContent(content) {
             const close = new RegExp('^\\s*' + fenced[1][0] + '{' + fenced[1].length + ',}\\s*$');
             while (index < lines.length && !close.test(lines[index])) index += 1;
             const text = lines.slice(first, index).join('\n');
-            if (index < lines.length) index += 1;
-            push('code', start, index, { text, language: fenced[2] }); continue;
+            const closed = index < lines.length;
+            if (closed) index += 1;
+            const diagram = fenced[2] === 'diagram' ? parseLessonDiagram(text) : null;
+            const activity = closed && fenced[2] === 'activity' ? parseLessonActivity(text) : null;
+            push(diagram ? 'diagram' : activity ? 'activity' : 'code', start, index, diagram ? { diagram } : activity ? { activity } : { text, language: fenced[2] }); continue;
         }
         if (heading) {
             index += 1; push('heading', start, index, { text: heading[2], level: Math.min(4, Math.max(2, heading[1].length)), kind: kindOf(heading[2]) }); continue;
@@ -150,8 +155,12 @@ export function parseLessonContent(content) {
         else if (prefix) push('callout', start, index, { label: prefix[1], text: text.slice(prefix[0].length).trimStart(), kind: kindOf(prefix[1]) });
         else push('paragraph', start, index, { text });
     }
-    const outline = [];
+    const outline = []; let checking = false;
     blocks.forEach((block, blockIndex) => {
+        if (block.type === 'heading') checking = block.kind === 'check';
+        const previous = blocks[blockIndex - 1];
+        if (checking && block.type === 'callout' && block.kind === 'answer'
+            && previous?.type === 'list' && previous.ordered && previous.items.length === 1) block.practiceAnswer = true;
         if (block.type === 'heading' || block.type === 'callout' && block.kind !== 'answer') {
             const label = block.type === 'heading' ? block.text : block.label;
             const anchor = 'section-' + (outline.length + 1);
@@ -181,6 +190,25 @@ export function lessonInlineSegments(value) {
     }
     if (cursor < source.length) segments.push({ type: 'text', text: source.slice(cursor) });
     return segments;
+}
+
+/** Group original blocks in order for progressive reading. A heading starts a
+ * new step; long sections split only between blocks, never inside authored
+ * text, tables, code, diagrams or activities. */
+export function lessonGuidedSections(document) {
+    const sections = []; let current = [], characters = 0;
+    const flush = () => { if (current.length) sections.push(current); current = []; characters = 0; };
+    for (const block of document?.blocks || []) {
+        const length = block.raw?.length || 0;
+        const headingOnly = current.length > 0 && current.every(item => item.type === 'heading');
+        // A title followed immediately by a subheading is introductory context,
+        // not a useful study step on its own. Keep that heading chain with its
+        // first body block; all substantive sections retain the existing bounds.
+        if (current.length && !headingOnly && (block.type === 'heading' || current.length >= 5 || characters + length > 2200)) flush();
+        current.push(block); characters += length;
+    }
+    flush();
+    return sections;
 }
 
 /** Split only an explicit, consecutive answered self-check sequence. */

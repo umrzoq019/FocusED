@@ -1,5 +1,6 @@
 // Original FocusED teaching and exercises. Cambridge sources establish scope;
 // no examination questions or mark schemes are reproduced or adapted here.
+import { CAMBRIDGE_COMPUTER_SCIENCE_LATER_UNITS } from './cambridge-computer-science-full.mjs';
 const q = (question, answer) => ({ question, answer });
 const card = (front, back) => ({ front, back });
 const lesson = (key, title, body) => ({ key, title, body });
@@ -256,12 +257,12 @@ State the run format, include count storage, split runs that exceed the count li
 
 export const CAMBRIDGE_COMPUTER_SCIENCE_SUBJECTS = [{
   key: 'cambridge-9618-information-representation', examType: 'A-level',
-  name: 'Computer Science 9618 · Chapter 1: Information representation',
+  name: 'Computer Science 9618 · Cambridge AS & A Level',
   board: 'Cambridge International', code: '9618', years: '2027–2029 (syllabus version 2)',
-  scope: 'First published chapter of the Cambridge 9618 AS/A Level pathway: sections 1.1, 1.2 and 1.3, with five original detailed lessons, 24 answered question sets and 15 flashcards. This is Chapter 1 only, not a complete AS or A Level preparation course. Later AS chapters 2–12 and A Level chapters 13–20, programming practice and full-paper preparation remain to be authored. Continue in syllabus order as chapters are completed. Questions and worked examples are original FocusED material, not official past-paper questions or examiner-endorsed mark schemes. The 2027–2029 syllabus applies to those examination years; candidates sitting in 2026 must consult their separate official specification.',
+  scope: 'Cambridge 9618 AS & A Level pathway for the 2027–2029 syllabus, version 2: all 20 numbered chapters and 44 numbered sections, arranged as 22 ordered study units because the original Chapter 1 sections retain their separate stable units. AS study covers chapters 1–12; A Level continues through chapters 13–20. Original explanations, worked examples, answered practice, recall cards and teaching figures accompany the sequence. Paper 2 uses pseudocode; the Paper 4 preparation includes complete executable Python console programs, file handling, ADTs, recursion and a tested integration workshop. Candidates using Java or Visual Basic .NET should implement the same practical tasks in their permitted console language. This is an original teaching course and practice bank, not an official past-paper bank, examiner-endorsed mark scheme or guarantee of examination readiness. Practise implementation and timed official papers as well as reading. The specification and assessment instructions apply to examinations in 2027–2029; candidates sitting in 2026 must consult their separate official syllabus. Official source links remain external.',
   sources: [
     { title: 'Cambridge 9618: official 2027–2029 syllabus, version 2', url: 'https://www.cambridgeinternational.org/Images/721397-2027-2029-syllabus.pdf' },
     { title: 'Cambridge 9618: official past papers and specimens (external)', url: 'https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-international-as-and-a-level-computer-science-9618/past-papers/' },
   ],
-  units: [representation, multimedia, compression],
+  units: [representation, multimedia, compression, ...CAMBRIDGE_COMPUTER_SCIENCE_LATER_UNITS],
 }];

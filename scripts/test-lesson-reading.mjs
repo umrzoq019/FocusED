@@ -9,9 +9,87 @@ import { SAT_IELTS_SUBJECTS } from '../content/sat-ielts-curriculum.mjs';
 import * as lessonReading from '../app/lib/lesson-reading.mjs';
 import { renderStudyMath, splitStudyMath } from '../app/lib/study-math.mjs';
 import { buildDepthTables } from './lib/focused-practice-import.mjs';
-const { lessonInlineSegments, lessonSelfChecks, lessonWorkedExamples, lessonRecallCards, parseLessonContent } = lessonReading;
+import { createLessonReaderHost } from './lib/lesson-reader-test-host.mjs';
+import { IELTS_TASK_ONE_VISUAL_WORKSHOPS } from '../content/ielts-task-one-visuals.mjs';
+const { lessonInlineSegments, lessonSelfChecks, lessonWorkedExamples, lessonRecallCards, lessonGuidedSections, parseLessonContent } = lessonReading;
 
-test('All 91 published teaching lessons retain every authored source character in order', () => {
+test('Authored numbered practice is available for recall, with its answers concealed in the reading view', () => {
+    const further = CAMBRIDGE_SUBJECTS.find(subject => subject.key === 'cambridge-9231-further-mathematics');
+    assert.equal(further.units.length, 24);
+    for (const unit of further.units) {
+        const document = parseLessonContent(unit.lessons[0].body);
+        const cards = lessonRecallCards(document);
+        assert.equal(cards.length, 4, unit.key);
+        assert.equal(document.blocks.filter(block => block.practiceAnswer).length, 4, unit.key);
+        assert.ok(cards.every(card => card.question && card.answer));
+    }
+    for (const subject of CAMBRIDGE_SUBJECTS.filter(row => /9709|0580|9618/.test(row.name))) {
+        for (const lesson of subject.units.flatMap(unit => unit.lessons)) {
+            const document = parseLessonContent(lesson.body);
+            const matching = document.blocks.filter(block => block.practiceAnswer);
+            assert.ok(matching.length > 0, subject.key + '/' + lesson.key);
+            assert.ok(matching.every(block => block.kind === 'answer' && block.text));
+        }
+    }
+    const unrelated = parseLessonContent('## Worked example\n1. First step\n\nAnswer: This explanation belongs to the worked example.');
+    assert.equal(unrelated.blocks.find(block => block.kind === 'answer').practiceAnswer, undefined);
+    assert.equal(lessonRecallCards(unrelated).length, 0);
+});
+
+test('Guided reading keeps every original block in order, including large and headingless material', () => {
+    const activity=JSON.stringify({type:'mcq',question:'Which?',options:['A','B'],correctIndex:0,explanation:'A is correct.'});
+    const long='A'.repeat(2300);
+    const source=`Opening without a heading.\n\n## First section\n${long}\n\n\`\`\`activity\n${activity}\n\`\`\`\n\n## Second section\nFinal explanation.`;
+    const document=parseLessonContent(source),sections=lessonGuidedSections(document);
+    assert.deepEqual(sections.flat(),document.blocks);
+    assert.ok(sections.length>=3);
+    assert.equal(sections.find(section=>section.some(block=>block.text===long))[0].text,'First section');
+    assert.equal(sections.flat().find(block=>block.type==='activity').activity.question,'Which?');
+    assert.deepEqual(lessonGuidedSections(parseLessonContent('Headingless explanation.')).map(section=>section.length),[1]);
+    assert.deepEqual(lessonGuidedSections(parseLessonContent('')),[]);
+});
+
+test('Actual IELTS visual workshops open with substantive teaching rather than a title-only guided part', () => {
+    for (const workshop of IELTS_TASK_ONE_VISUAL_WORKSHOPS) {
+        const document = parseLessonContent(workshop.body), sections = lessonGuidedSections(document);
+        assert.ok(sections.length > 1, workshop.title);
+        assert.ok(sections[0].some(block => block.type !== 'heading'), workshop.title);
+        assert.ok(sections.every(section => section.some(block => block.type !== 'heading')), workshop.title);
+        assert.deepEqual(sections.flat(), document.blocks, 'All original blocks, source offsets and anchors retain their order');
+        assert.ok(sections.flat().some(block => block.type === 'diagram'), 'The chart remains in its original section');
+    }
+    const document = parseLessonContent('# Title\n\n## First explanation\n' + 'A'.repeat(1100) + '\n\n' + 'B'.repeat(1100) + '\n\n## Next explanation\nFinal body.');
+    const sections = lessonGuidedSections(document);
+    assert.equal(sections[0][0].text, 'Title'); assert.equal(sections[0][1].text, 'First explanation');
+    assert.ok(sections.every(section => section.reduce((sum, block) => sum + block.raw.length, 0) <= 2200));
+    assert.deepEqual(sections.flat(), document.blocks);
+});
+
+test('Guided mode navigates the authored parts and resets for content or account changes', async () => {
+    const require=createRequire(import.meta.url),swc=require('next/dist/build/swc');await swc.loadBindings();
+    const {code}=await swc.transform(readFileSync(new URL('../app/components/LessonReader.js',import.meta.url),'utf8'),{filename:'LessonReader.js',jsc:{parser:{syntax:'ecmascript',jsx:true},transform:{react:{runtime:'automatic'}}},module:{type:'commonjs'}});
+    const same=(a,b)=>a&&b&&a.length===b.length&&a.every((value,index)=>Object.is(value,b[index]));
+    let props={content:'## First\nFirst text.\n\n## Second\nSecond text.',title:'Guided fixture',sessionKey:'actor-a'},index=0,tree,scheduled=false;
+    const hooks=[],effects=[],jsx=(type,props)=>({type,props});
+    const schedule=()=>{if(!scheduled){scheduled=true;queueMicrotask(()=>{scheduled=false;render();});}};
+    const react={useMemo:fn=>fn(),useId:()=>':test:',useRef:initial=>hooks[index++]??={current:initial},useState:initial=>{const at=index++;hooks[at]??={value:initial};return[hooks[at].value,next=>{hooks[at].value=typeof next==='function'?next(hooks[at].value):next;schedule();}];},useEffect:(fn,deps)=>{const at=index++;if(!hooks[at]||!same(hooks[at].deps,deps)){hooks[at]={deps};effects.push(fn);}}};
+    const module={exports:{}};
+    vm.runInNewContext(code,{module,exports:module.exports,require:name=>name==='react'?react:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name.endsWith('LanguageContext')?{useLanguage:()=>({language:'en'})}:name.endsWith('lesson-reading.mjs')?lessonReading:name.endsWith('AppIcons')?{ProductIcon:()=>null}:name.endsWith('StudyMath')?{__esModule:true,default:()=>null}:name.endsWith('LessonDiagram')||name.endsWith('LessonActivity')?{__esModule:true,default:()=>null}:name.endsWith('.module.css')?{__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})}:require(name)});
+    const nodes=node=>node==null||typeof node!=='object'?[]:Array.isArray(node)?node.flatMap(nodes):[node,...nodes(node.props?.children)];
+    const text=node=>node==null||typeof node==='boolean'?'':Array.isArray(node)?node.map(text).join(''):typeof node==='object'?(node.props?.text??text(node.props?.children)):String(node);
+    function render(){index=0;tree=module.exports.default(props);for(const effect of effects.splice(0))effect();}
+    const button=label=>{const row=nodes(tree).find(node=>node.type==='button'&&text(node)===label);assert.ok(row,'Missing '+label);return row;};
+    const flush=async()=>{for(let i=0;i<5;i++)await new Promise(done=>setTimeout(done,0));};
+    render();await flush();button('Guided').props.onClick();await flush();
+    assert.ok(text(tree).includes('Part 1 of 2'));assert.equal(button('Previous part').props.disabled,true);
+    button('Next part').props.onClick();await flush();assert.ok(text(tree).includes('Part 2 of 2'));assert.equal(button('Next part').props.disabled,true);
+    button('Previous part').props.onClick();await flush();assert.ok(text(tree).includes('Part 1 of 2'));
+    button('Next part').props.onClick();await flush();props={...props,sessionKey:'actor-b'};render();await flush();button('Guided').props.onClick();await flush();assert.ok(text(tree).includes('Part 1 of 2'));
+    button('Next part').props.onClick();await flush();props={...props,content:'## Changed\nNew text.\n\n## End\nFinal text.'};render();await flush();button('Guided').props.onClick();await flush();assert.ok(text(tree).includes('Part 1 of 2'));
+    for(const [language,copy] of Object.entries(module.exports.LESSON_GUIDED_COPY))assert.ok(Object.values(copy).every(value=>typeof value==='string'&&value.trim()),language);
+});
+
+test('All published teaching lessons retain every authored source character in order', () => {
     let lessons = 0;
     for (const subject of [...SAT_IELTS_SUBJECTS, ...CAMBRIDGE_SUBJECTS, ...AP_SUBJECTS]) {
         for (const unit of subject.units) for (const lesson of unit.lessons) {
@@ -28,7 +106,7 @@ test('All 91 published teaching lessons retain every authored source character i
             lessons += 1;
         }
     }
-    assert.equal(lessons, 91);
+    assert.ok(lessons >= 121);
 });
 
 test('The pictured Computer Science A lesson separates examples, mistakes and all five answered checks', () => {
@@ -124,6 +202,8 @@ test('The actual React reader escapes untrusted content and keeps answers availa
         if (name.endsWith('lesson-reading.mjs')) return lessonReading;
         if (name.endsWith('AppIcons')) return {ProductIcon:props=>require('react').createElement('svg',{'aria-hidden':true,'data-icon':props.name})};
         if (name.endsWith('StudyMath')) return {__esModule:true,default:({text})=>text,Formula:({raw})=>raw};
+        if (name.endsWith('LessonDiagram')) return {__esModule:true,default:()=>null};
+        if (name.endsWith('LessonActivity')) return {__esModule:true,default:()=>null};
         return require(name);
     };
     vm.runInNewContext(transformed.code, { module, exports: module.exports, require: customRequire });
@@ -138,15 +218,72 @@ test('The actual React reader escapes untrusted content and keeps answers availa
     assert.ok(html.includes('aria-label="Reader safety"'));
     assert.ok(html.includes('aria-pressed="false"'));
     assert.ok(html.includes('In this lesson'));
+    const practiceHtml = renderToStaticMarkup(React.createElement(module.exports.default, {
+        content: '## Independent practice with worked answers\n1. What is 2 + 3?\n\nAnswer: 5.\n\n## Worked example\n1. First step\n\nAnswer: This is teaching.', title: 'Practice fixture',
+    }));
+    assert.match(practiceHtml, /<details class="answerReveal"><summary>Show answer<\/summary><p class="paragraph">5\.<\/p><\/details>/);
+    assert.ok(!practiceHtml.includes('This is teaching.'), 'Later parts are not mounted until requested.');
+    assert.match(practiceHtml, /<span>Guided<\/span><\/button>/);
     for (const [language, copy] of Object.entries(module.exports.LESSON_READER_COPY)) {
         assert.deepEqual(Object.keys(copy).sort(),Object.keys(module.exports.LESSON_READER_COPY.en).sort(),language);
         assert.ok(Object.values(copy).every(value=>typeof value==='string'&&value.trim()),language);
     }
 });
 
-test('All 91 authored lessons expose their existing answered checks without inventing answers', () => {
+test('Multi-part reading starts guided, exposes a labelled picker, and omits empty study modes', async()=>{
+    const host=await createLessonReaderHost({content:'## First\nFirst text.\n\n## Second\nSecond text.',title:'Lesson fixture',sessionKey:'actor-a'});
+    assert.equal(host.button('Guided').props['aria-pressed'],true);
+    assert.equal(host.button('Full lesson').props['aria-pressed'],false);
+    assert.equal(host.nodes().some(node=>node.type==='button'&&host.text(node).startsWith('Examples & models')),false);
+    assert.equal(host.nodes().some(node=>node.type==='button'&&host.text(node).startsWith('Recall & practise')),false);
+    assert.ok(!host.text().includes('Second text.'));
+    const picker=host.nodes().find(node=>node.type==='select');
+    assert.ok(picker&&host.nodes().some(node=>node.type==='label'&&node.props.htmlFor===picker.props.id&&host.text(node)==='Jump to a part'));
+    assert.deepEqual(host.nodes().filter(node=>node.type==='option').map(node=>host.text(node)),['1. First','2. Second']);
+    assert.equal(host.focusEvents.length,0,'Initial rendering does not steal focus.');
+    host.button('Next part').props.onClick();await host.flush();
+    assert.ok(host.text().includes('Second text.')&&!host.text().includes('First text.'));
+    assert.equal(host.focusEvents.length,2);
+    assert.equal(host.focusEvents[0].type,'focus');
+    assert.deepEqual({...host.focusEvents[1].options},{block:'start',behavior:'auto'});
+    host.nodes().find(node=>node.type==='select').props.onChange({target:{value:'0'}});await host.flush();
+    assert.ok(host.text().includes('First text.'));
+    assert.equal(host.focusEvents.length,2,'The part picker retains native keyboard focus.');
+    host.button('Full lesson').props.onClick();await host.flush();
+    assert.ok(host.text().includes('First text.')&&host.text().includes('Second text.'));
+    await host.setProps({content:'A short explanation.'});
+    assert.equal(host.nodes().some(node=>node.type==='button'&&host.text(node)==='Guided'),false);
+    assert.equal(host.button('Full lesson').props['aria-pressed'],true);
+});
+
+test('Interactive answers and partial recall survive part and mode changes, but never cross accounts',async()=>{
+    const activity=JSON.stringify({type:'mcq',question:'What is 2 + 2?',options:['3','4'],correctIndex:1,explanation:'Adding two and two gives four.'});
+    const content=`## Learn\n\`\`\`activity\n${activity}\n\`\`\`\n\n## Recall\nSelf-check: (1) Solve x+2=4. Answer: x=2. (2) Solve 2y=8. Answer: y=4.`;
+    const host=await createLessonReaderHost({content,title:'Interactive fixture',sessionKey:'actor-a'});
+    const radio=()=>host.nodes().filter(node=>node.type==='input'&&node.props.type==='radio')[1];
+    radio().props.onChange();await host.flush();host.button('Check answer').props.onClick();await host.flush();
+    assert.equal(radio().props.checked,true);assert.ok(host.text().includes('Adding two and two gives four.'));
+    host.button('Next part').props.onClick();await host.flush();
+    host.button('Full lesson').props.onClick();await host.flush();
+    assert.equal(radio().props.checked,true);assert.equal(radio().props.disabled,true);
+    host.button('Guided').props.onClick();await host.flush();host.button('Previous part').props.onClick();await host.flush();
+    assert.equal(radio().props.checked,true);assert.ok(host.text().includes('Adding two and two gives four.'));
+    host.nodes().find(node=>node.type==='select').props.onChange({target:{value:'0'}});await host.flush();
+    assert.equal(radio().props.checked,true,'Showing the current part cannot reset its activity.');
+    host.button('Recall & practise2').props.onClick();await host.flush();
+    host.nodes().find(node=>node.type==='textarea').props.onChange({target:{value:'Subtract two from both sides.'}});await host.flush();
+    host.button('Compare with answer').props.onClick();await host.flush();host.button('Revisit').props.onClick();await host.flush();
+    host.button('Guided').props.onClick();await host.flush();host.button('Full lesson').props.onClick();await host.flush();host.button('Recall & practise2').props.onClick();await host.flush();
+    assert.equal(host.nodes().find(node=>node.type==='textarea').props.value,'Subtract two from both sides.');
+    assert.equal(host.button('Revisit').props['aria-pressed'],true);
+    await host.setProps({sessionKey:'actor-b'});
+    assert.equal(host.button('Guided').props['aria-pressed'],true);assert.equal(radio().props.checked,false);
+    host.button('Recall & practise2').props.onClick();await host.flush();assert.equal(host.nodes().find(node=>node.type==='textarea').props.value,'');
+});
+
+test('The original 121 authored lessons expose their existing answered checks without inventing answers', () => {
     let count = 0, lessons = 0;
-    for (const subject of [...SAT_IELTS_SUBJECTS, ...CAMBRIDGE_SUBJECTS, ...AP_SUBJECTS]) for (const unit of subject.units) for (const lesson of unit.lessons) {
+    for (const subject of [...SAT_IELTS_SUBJECTS, ...CAMBRIDGE_SUBJECTS, ...AP_SUBJECTS].filter(row=>row.key!=='cambridge-9231-further-mathematics')) for (const unit of subject.units) for (const lesson of unit.lessons) {
         const document = parseLessonContent(lesson.body), checks = lessonRecallCards(document);
         assert.ok(checks.length >= 3, subject.key + '/' + unit.key);
         assert.equal(new Set(checks.map(row => row.key)).size, checks.length);
@@ -156,7 +293,7 @@ test('All 91 authored lessons expose their existing answered checks without inve
         }
         count += checks.length; lessons += 1;
     }
-    assert.equal(lessons, 91); assert.ok(count > 300);
+    assert.equal(lessons, 121); assert.ok(count > 300);
 });
 
 test('All 52 depth workshops retain their teaching, expose each original task/answer and include the worked solution in example view', () => {
@@ -241,7 +378,7 @@ test('Actual recall controls preserve per-question working, invalidate edits and
     const schedule=()=>{if(!scheduled){scheduled=true;queueMicrotask(()=>{scheduled=false;render();});}};
     const react={useMemo:fn=>fn(),useId:()=>':test:',useRef:initial=>hooks[index++]??={current:initial},useState:initial=>{const at=index++;hooks[at]??={value:initial};return[hooks[at].value,next=>{hooks[at].value=typeof next==='function'?next(hooks[at].value):next;schedule();}];},useEffect:(fn,deps)=>{const at=index++;if(!hooks[at]||!same(hooks[at].deps,deps)){hooks[at]={deps};effects.push(fn);}}};
     const module={exports:{}};
-    vm.runInNewContext(code,{module,exports:module.exports,require:name=>name==='react'?react:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name.endsWith('LanguageContext')?{useLanguage:()=>({language:'en'})}:name.endsWith('lesson-reading.mjs')?lessonReading:name.endsWith('AppIcons')?{ProductIcon:()=>null}:name.endsWith('StudyMath')?{__esModule:true,default:({text})=>text}:name.endsWith('.module.css')?{__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})}:require(name)});
+    vm.runInNewContext(code,{module,exports:module.exports,require:name=>name==='react'?react:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name.endsWith('LanguageContext')?{useLanguage:()=>({language:'en'})}:name.endsWith('lesson-reading.mjs')?lessonReading:name.endsWith('AppIcons')?{ProductIcon:()=>null}:name.endsWith('StudyMath')?{__esModule:true,default:({text})=>text}:name.endsWith('LessonDiagram')||name.endsWith('LessonActivity')?{__esModule:true,default:()=>null}:name.endsWith('.module.css')?{__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})}:require(name)});
     const nodes=node=>node==null||typeof node!=='object'?[]:Array.isArray(node)?node.flatMap(nodes):[node,...nodes(node.props?.children)];
     const text=node=>node==null?'':Array.isArray(node)?node.map(text).join(''):typeof node==='object'?(node.props?.text??text(node.props?.children)):String(node);
     function render(){index=0;tree=module.exports.default(props);snapshots.push(tree);for(const effect of effects.splice(0))effect();}

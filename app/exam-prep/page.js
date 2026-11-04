@@ -22,7 +22,7 @@ const paperCounts = Object.fromEntries(Object.values(PREP_EXAM_TYPES).map(type =
 
 export function PrepLibrary() {
     const { user } = useAuth();
-    const { prepSubjects, prepUnits, prepMaterials, loading, dataErrors = [] } = useData();
+    const { prepSubjects, prepUnits, prepMaterials, loading, dataReady = !loading, dataErrors = [] } = useData();
     const { language } = useLanguage();
     const searchParams = useSearchParams();
     const state = readDiscovery(searchParams.toString());
@@ -35,6 +35,7 @@ export function PrepLibrary() {
     const active = Boolean(state.query.trim() || state.availability !== 'all' || state.sort !== 'recommended');
     const searchKey = JSON.stringify([state.query, state.availability, state.sort]);
     const expanded = expandedSearch === searchKey;
+    const countsLoading = loading || !dataReady;
     const incomplete = dataErrors.some(row => ['prep_subjects', 'prep_units', 'prep_materials'].includes(row.table));
     function update(patch) {
         const search = discoverySearch(window.location.search, { ...state, ...patch });
@@ -43,9 +44,9 @@ export function PrepLibrary() {
     const card = route => <Link href={'/exam-prep/' + route.slug} key={route.type} className={styles.card}>
         <span className={styles.icon}><ProductIcon name={route.type==='IELTS'?'headphones':['AP','A-level'].includes(route.type)?'calculator':'book'} size={25}/></span>
         <span className={styles.eyebrow}>{route.type}</span><h3>{route.name}</h3>
-        <p>{route.subjects.length ? route.subjects.slice(0,4).map(subject=>subject.name).join(' · ') : copy.noSubjects}</p>
-        <div className={styles.counts}><span>{libraryCount(copy.subjects,route.subjects.length)}</span><span>{libraryCount(copy.topics,route.units.length)}</span><span>{libraryCount(copy.resources,route.resourceCount)}</span>{route.paperCount>0&&<span>{libraryCount(copy.papers,route.paperCount)}</span>}</div>
-        <strong>{route.units.length ? copy.explore : labels.planned}<ProductIcon name="arrowRight" size={17}/></strong>
+        <p>{route.subjects.length ? route.subjects.slice(0,4).map(subject=>subject.name).join(' · ') : countsLoading ? copy.loadingLibrary : copy.noSubjects}</p>
+        <div className={styles.counts}>{countsLoading ? <span role="status">{copy.loadingLibrary}</span> : incomplete ? <span>{labels.error}</span> : <><span>{libraryCount(copy.subjects,route.subjects.length)}</span><span>{libraryCount(copy.topics,route.units.length)}</span><span>{libraryCount(copy.resources,route.resourceCount)}</span></>}{route.paperCount>0&&<span>{libraryCount(copy.papers,route.paperCount)}</span>}</div>
+        <strong>{countsLoading || incomplete || route.units.length ? copy.explore : labels.planned}<ProductIcon name="arrowRight" size={17}/></strong>
     </Link>;
     return <div className={styles.page}>
         <header className={styles.header}><div><p className={styles.eyebrow}>{copy.eyebrow}</p><h1>{copy.title}</h1><p>{copy.introduction}</p></div><Link href='/courses' className='btn btn-secondary'>{copy.browseCourses}</Link></header>
@@ -59,7 +60,7 @@ export function PrepLibrary() {
             <div className={styles.resultSummary}><p role="status" aria-live="polite">{libraryCount(labels.results,routes.length)}{state.query.trim() && <> · {libraryCount(labels.topicCount,topics.length)}</>}</p>{active && <button type="button" onClick={()=>update(DISCOVERY_DEFAULTS)}>{labels.clear}</button>}</div>
         </div>
         {incomplete && <div className={styles.notice} role="status"><p>{labels.error}</p><button type="button" className="btn btn-outline" onClick={()=>window.location.reload()}>{labels.retry}</button></div>}
-        {loading && !prepSubjects.length ? <p role='status'>{copy.loadingLibrary}</p> : <>
+        {countsLoading && !prepSubjects.length ? <p role='status'>{copy.loadingLibrary}</p> : <>
             {topics.length > 0 && <section className={styles.section} aria-labelledby="matching-topics"><h2 id="matching-topics">{labels.topicResults}</h2><div className={styles.topicGrid}>{(expanded ? topics : topics.slice(0,8)).map(topic=><Link key={topic.id} href={topic.href} className={styles.topicCard}><span>{topic.type} · {topic.subjectName}</span><h3>{topic.name}</h3><span>{libraryCount(labels.materialCount,topic.resourceCount)}<ProductIcon name="arrowRight" size={17}/></span></Link>)}</div>{topics.length>8 && <button type="button" className={styles.showMore} aria-expanded={expanded} onClick={()=>setExpandedSearch(expanded?'':searchKey)}>{expanded?labels.fewer:labels.more} ({topics.length})</button>}</section>}
             {routes.length > 0 && <section className={styles.section}><h2>{copy.choose}</h2><div className={styles.grid}>{routes.map(card)}</div></section>}
             {!routes.length && <div className={styles.empty}><ProductIcon name="book" size={30}/><p>{labels.noResults}</p><button type="button" className="btn btn-secondary" onClick={()=>update(DISCOVERY_DEFAULTS)}>{labels.clear}</button></div>}

@@ -25,6 +25,7 @@ export default function UpdatesPage() {
                 <h1>A better place to make progress.</h1>
                 <p>Practical improvements to studying, teaching and planning your next step. Here is what has changed, and how to use it.</p>
             </header>
+            <article className={styles.changeCard} style={{marginBottom:28,padding:24,border:'1px solid var(--border-light)',borderRadius:14}}><div className={styles.meta}><time dateTime="2026-10-20">20 October 2026</time><span>Study &amp; Telegram</span></div><h2><Link href="/updates/computer-science-and-telegram">Computer Science, clearer study tools, and FocusED in Telegram</Link></h2><p>Follow the expanded Computer Science route, use course-by-course flashcards, open the paper checker directly and take your learning workspace into Telegram.</p><Link href="/updates/computer-science-and-telegram">Read the update →</Link></article>
             <article className={styles.featured} aria-labelledby="release-title">
                 <div className={styles.featuredCopy}>
                     <div className={styles.meta}><span>Learning &amp; platform</span><time dateTime="2026-10-15">15 October 2026</time></div>

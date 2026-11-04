@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import vm from 'node:vm';
+import * as guide from '../app/resources/ielts-writing-task-2/guide.mjs';
+import {SAT_IELTS_SUBJECTS} from '../content/sat-ielts-curriculum.mjs';
+import {parsePrepLocation,resolvePrepLocation} from '../app/lib/prep-navigation.mjs';
+const require=createRequire(import.meta.url),swc=require('next/dist/build/swc');
+const {renderToStaticMarkup}=require('react-dom/server');
+await swc.loadBindings();
+const file='app/resources/ielts-writing-task-2/page.js';
+const printFile='app/resources/PrintResourceButton.js';
+const printCompiled=await swc.transform(readFileSync(printFile,'utf8'),{filename:printFile,jsc:{parser:{syntax:'ecmascript',jsx:true},transform:{react:{runtime:'automatic'}}},module:{type:'commonjs'}});
+const printModule={exports:{}};
+vm.runInNewContext(printCompiled.code,{module:printModule,exports:printModule.exports,require:name=>{if(name==='react/jsx-runtime')return require(name);throw new Error('Unexpected print dependency: '+name);}});
+const compiled=await swc.transform(readFileSync(file,'utf8'),{filename:file,jsc:{parser:{syntax:'ecmascript',jsx:true},transform:{react:{runtime:'automatic'}}},module:{type:'commonjs'}});
+const module={exports:{}};
+vm.runInNewContext(compiled.code,{module,exports:module.exports,JSON,require:name=>{
+    if(name==='./guide.mjs')return guide;
+    if(name==='../PrintResourceButton')return printModule.exports;
+    if(name==='./guide.module.css')return {__esModule:true,default:new Proxy({},{get:(_,key)=>'ielts-'+key})};
+    if(name==='react/jsx-runtime')return require(name);
+    throw new Error('Public guide attempted an unexpected dependency: '+name);
+}});
+const html=renderToStaticMarkup(module.exports.default());
+const visible=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,'').replace(/<[^>]+>/g,' ').replace(/&(?:amp|lt|gt|quot|#x27);/g,' ').replace(/\s+/g,' ').trim();
+test('Public guide server-renders a complete readable 1200–1800-word lesson and an original 250-word-plus model',()=>{
+    const count=guide.wordCount(visible),modelCount=guide.wordCount(guide.MODEL_PARAGRAPHS.join(' '));
+    assert.ok(count>=1200&&count<=1800,`Actual rendered lesson has ${count} words.`);
+    assert.ok(modelCount>=250,`Complete model has ${modelCount} words.`);
+    assert.ok(html.includes(modelCount+' words'));assert.ok(visible.includes('Original teaching example'));assert.ok(visible.includes('Unscored'));
+    assert.ok(visible.includes(guide.ORIGINAL_PROMPT));assert.equal((html.match(/<h1\b/g)||[]).length,1);
+    for(const paragraph of guide.MODEL_PARAGRAPHS)assert.ok(visible.includes(paragraph));
+    for(const [,body] of guide.ANNOTATIONS)assert.ok(visible.includes(body));
+    assert.equal(/Band\s*[0-9]/i.test(visible),false);
+    console.log(`Verified rendered guide: ${count} words; original essay: ${modelCount} words.`);
+});
+test('The timing plan, section anchors, real official citations and free LearningResource metadata are complete',()=>{
+    assert.equal(guide.WORKFLOW[0].start,0);assert.equal(guide.WORKFLOW.at(-1).end,40);
+    guide.WORKFLOW.forEach((step,index)=>{assert.ok(step.end>step.start);if(index)assert.equal(step.start,guide.WORKFLOW[index-1].end);});
+    for(const match of html.matchAll(/href="#([^"]+)"/g))assert.ok(html.includes(`id="${match[1]}"`));
+    for(const source of guide.SOURCES){assert.equal(new URL(source.href).hostname,'ielts.org');assert.ok(html.includes(`href="${source.href}"`));assert.ok(visible.includes(source.title));}
+    const schema=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.equal(schema['@type'],'LearningResource');assert.equal(schema.isAccessibleForFree,true);assert.equal(schema.author.name,'FocusED');assert.equal(schema.url,guide.GUIDE_URL);
+    assert.equal(module.exports.metadata.alternates.canonical,guide.GUIDE_URL);assert.equal(module.exports.dynamic,'force-static');
+    assert.ok(html.includes('data-study-resource="ielts-writing-task-2"'));assert.ok(html.includes('Print this resource'));
+    assert.ok(schema.citation.every(url=>guide.SOURCES.some(source=>source.href===url)));
+    assert.ok(html.includes('mailto:umrzoqprimqulov48@gmail.com'));assert.ok(visible.includes('free to read and print without an account'));
+});
+test('The practice CTA opens the existing IELTS Writing Task 2 unit without adding a topic',()=>{
+    const writing=SAT_IELTS_SUBJECTS.find(subject=>subject.key==='ielts-academic-writing');
+    const subjects=[{id:'focused-international-v1-subject-'+writing.key,examType:'IELTS'}];
+    const units=writing.units.map(unit=>({id:'focused-international-v1-unit-'+writing.key+'-'+unit.key,subjectId:subjects[0].id,ord:unit.order}));
+    const url=new URL(guide.IELTS_PREP_HREF,'https://focused-edu.vercel.app');
+    assert.equal(url.pathname,'/exam-prep/ielts');
+    const resolved=resolvePrepLocation('ielts',parsePrepLocation(url.search),{subjects,units});
+    assert.equal(resolved.unitId,'focused-international-v1-unit-ielts-academic-writing-task-two-argument');assert.equal(resolved.view,'study');assert.equal(resolved.error,undefined);
+    assert.ok(html.includes(guide.IELTS_PREP_HREF.replace(/&/g,'&amp;')));
+});

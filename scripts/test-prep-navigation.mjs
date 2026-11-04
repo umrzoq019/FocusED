@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { prepHref, parsePrepLocation, resolvePrepLocation, coursePrepHref, courseStudyProgress } from '../app/lib/prep-navigation.mjs';
 import { COURSE_PREP_LINKS } from '../app/lib/prep-course-links.mjs';
+import { PREP_LESSON_ORDER } from '../app/lib/prep-lesson-order.mjs';
+import { orderedStudyMaterials } from '../app/lib/study-materials.mjs';
 import { curriculumUUID } from './lib/international-prep-import.mjs';
 import { AP_SUBJECTS } from '../content/ap-curriculum.mjs';
 import { CAMBRIDGE_SUBJECTS } from '../content/cambridge-curriculum.mjs';
@@ -47,7 +49,7 @@ test('Unknown tabs and unavailable topics offer scoped selection instead of acti
     assert.deepEqual(resolvePrepLocation('ielts',{subjectId:'ielts-reading',view:'papers'},{subjects,units:[]}),{subjectId:'ielts-reading',unitId:null,view:'study'});
 });
 
-test('All 15 native courses and 89 unit links match real stable preparation identifiers without browser crypto',()=>{
+test('All 16 native courses and 132 unit links match real stable preparation identifiers without browser crypto',()=>{
     const types={'SAT':'sat','IELTS':'ielts','A-level':'a-level','AP':'ap','IGCSE':'igcse'};let total=0;
     for(const subject of [...SAT_IELTS_SUBJECTS,...CAMBRIDGE_SUBJECTS,...AP_SUBJECTS]) {
         const courseId=curriculumUUID('course',subject.key),subjectId='focused-international-v1-subject-'+subject.key;
@@ -59,7 +61,35 @@ test('All 15 native courses and 89 unit links match real stable preparation iden
             assert.deepEqual(parsePrepLocation(url.search),{subjectId,unitId,view:'practice'});total++;
         }
     }
-    assert.equal(Object.keys(COURSE_PREP_LINKS).length,15);assert.equal(total,89);
+    assert.equal(Object.keys(COURSE_PREP_LINKS).length,16);assert.equal(total,132);
+});
+
+test('The final 9618 chapter opens its exact practice route and preserves lesson sequence after reload',()=>{
+    const subject=CAMBRIDGE_SUBJECTS.find(row=>row.key==='cambridge-9618-information-representation');
+    const unit=subject.units.at(-1),courseId=curriculumUUID('course',subject.key);
+    const chapterId=curriculumUUID('unit',subject.key+'-'+unit.key);
+    const subjectId='focused-international-v1-subject-'+subject.key;
+    const unitId='focused-international-v1-unit-'+subject.key+'-'+unit.key;
+    assert.equal(unit.key,'further-programming');assert.equal(unit.lessons.length,3);
+    const href=coursePrepHref(courseId,chapterId);
+    assert.ok(href);const url=new URL(href,'https://focused.example');
+    assert.equal(url.pathname,'/exam-prep/a-level');
+    const request=parsePrepLocation(url.search);
+    assert.deepEqual(resolvePrepLocation('a-level',request,{subjects:[{id:subjectId,examType:'A-level'}],units:[{id:unitId,subjectId,ord:unit.order}]}),{subjectId,unitId,view:'practice'});
+    const materials=unit.lessons.map(lesson=>({id:'focused-international-v1-lesson-'+subject.key+'-'+unit.key+'-'+lesson.key,type:'Text',title:lesson.title}));
+    assert.deepEqual(materials.map(row=>PREP_LESSON_ORDER[row.id]),[10,20,30]);
+    assert.deepEqual(orderedStudyMaterials([...materials].reverse()).map(row=>row.id),materials.map(row=>row.id));
+    const overridden=materials.map(row=>({...row,...(row.id===materials[2].id?{sortOrder:0}:{})}));
+    assert.deepEqual(orderedStudyMaterials(overridden).map(row=>row.id),[materials[2].id,materials[0].id,materials[1].id]);
+});
+
+test('Every published core lesson has a generated default order including later lessons in new 9618 chapters',()=>{
+    let total=0;
+    for(const subject of [...SAT_IELTS_SUBJECTS,...CAMBRIDGE_SUBJECTS,...AP_SUBJECTS])for(const unit of subject.units)unit.lessons.forEach((lesson,index)=>{
+        const id='focused-international-v1-lesson-'+subject.key+'-'+unit.key+'-'+lesson.key;
+        assert.equal(PREP_LESSON_ORDER[id],(index+1)*10,id);total++;
+    });
+    assert.equal(total,145);
 });
 
 test('Custom courses, unknown course units and object-prototype names never receive guessed links',()=>{
@@ -77,4 +107,26 @@ test('New workshop lessons lower displayed completion without overwriting saved 
     assert.equal(courseStudyProgress({progress:73},lessons),73);
     assert.equal(courseStudyProgress({progress:120}),100);
     assert.equal(courseStudyProgress(null,lessons),0);
+});
+
+
+test('Subject browsing separates outlines without removing them or changing deep links', async () => {
+    const {groupPreparationSubjects} = await import('../app/lib/prep-catalog.mjs');
+    const list = [{id:'ready'}, {id:'outline'}, {id:'empty'}];
+    const topics = [{id:'a',subjectId:'ready'}, {id:'b',subjectId:'outline'}];
+    const before = structuredClone({list,topics});
+    assert.deepEqual(groupPreparationSubjects(list, topics, [{unitId:'a'}]), {withMaterials:[list[0]],withoutMaterials:[list[1]]});
+    assert.deepEqual(groupPreparationSubjects(list, topics, [{unit_id:'b'}]), {withMaterials:[list[1]],withoutMaterials:[list[0]]});
+    assert.deepEqual(groupPreparationSubjects(list, topics, [], false), {withMaterials:[list[0],list[1]],withoutMaterials:[]});
+    assert.deepEqual({list,topics}, before);
+    const location = resolvePrepLocation('ielts',{subjectId:'outline',unitId:'b',view:'practice'}, {subjects:[{id:'outline',examType:'IELTS'}],units:topics});
+    assert.deepEqual(location,{subjectId:'outline',unitId:'b',view:'practice'});
+});
+
+
+test('Catalog grouping reports listed preparation metadata rather than claiming content quality', async () => {
+    const { groupPreparationSubjects } = await import('../app/lib/prep-catalog.mjs');
+    const subject = { id: 's' }, unit = { id:'u', subjectId:'s' };
+    assert.deepEqual(groupPreparationSubjects([subject], [unit], [{ unitId:'u', content:'', url:'' }]), {withMaterials:[subject],withoutMaterials:[]});
+    assert.deepEqual(groupPreparationSubjects([subject], [unit], [{ unitId:null }]), {withMaterials:[],withoutMaterials:[subject]});
 });

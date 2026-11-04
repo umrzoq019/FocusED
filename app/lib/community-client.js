@@ -14,7 +14,7 @@ export async function communityRequest(url, { method = 'GET', body, authenticate
 export function useCommunityResource(url, { poll = 0, realtime = false } = {}) {
   const { user, loading: authLoading } = useAuth();
   const [data, setData] = useState(null), [loading, setLoading] = useState(false), [error, setError] = useState(''), [refreshKey, setRefreshKey] = useState(0);
-  const identity = `${user?.id || ''}:${user?.role || ''}:${JSON.stringify(user?.adminPermissions ?? null)}`;
+  const identity = `${user?.id || ''}:${user?.role || ''}:${user?.isPrimaryAdmin === true}:${JSON.stringify(user?.adminPermissions ?? null)}`;
   const key = `${identity}:${url || ''}`;
   const current = useRef(key); current.current = key;
   const prior = useRef(key);
@@ -66,7 +66,7 @@ export function useCommunityResource(url, { poll = 0, realtime = false } = {}) {
 }
 export function useCommunityAction() {
   const { user } = useAuth();
-  const identity = `${user?.id || ''}:${user?.role || ''}:${JSON.stringify(user?.adminPermissions ?? null)}`;
+  const identity = `${user?.id || ''}:${user?.role || ''}:${user?.isPrimaryAdmin === true}:${JSON.stringify(user?.adminPermissions ?? null)}`;
   const current = useRef(identity); current.current = identity;
   const controller = useRef(null), running = useRef(false);
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');

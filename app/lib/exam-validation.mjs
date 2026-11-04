@@ -20,12 +20,30 @@ export function validateAttachments(rawFiles = []) {
         return { name: String(file.name || 'attachment').slice(0, 150), type: file.type, base64: file.base64 };
     });
 }
+export function validateStoredExamAttachments(rawFiles = []) {
+    if (!Array.isArray(rawFiles) || rawFiles.some(file => !file || typeof file.base64 !== 'string' || !file.base64.length)) throw new ExamValidationError('A saved attachment could not be read. Ask your teacher to inspect the original work or attach a readable copy before grading.', 422);
+    return validateAttachments(rawFiles);
+}
 export function parseAIJSON(text) {
     try { return JSON.parse(String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')); }
     catch { throw new ExamValidationError('AI returned incomplete or invalid data. Please try again.', 502); }
 }
 const TYPES = new Set(['mcq', 'short', 'structured', 'essay']);
-export function normalizeExam(data, { expectedCount, questionType = 'mixed' } = {}) {
+export function normalizeMarkingCriteria(criteria, question, required = false) {
+    if (criteria == null && !required) return null;
+    const fail = () => { throw new ExamValidationError(`Question ${question.id}: marking criteria must cover every mark and structured part exactly. Please try again.`, 502); };
+    if (!Array.isArray(criteria) || !criteria.length || criteria.length > 100) fail();
+    const rows = criteria.map(row => {
+        if (!row || typeof row.id !== 'string' || !row.id.trim() || row.id.length > 80 || typeof row.description !== 'string' || !row.description.trim() || row.description.length > 2000 || !Number.isInteger(row.marks) || row.marks < 1 || row.marks > question.marks || typeof row.partLabel !== 'string' || row.partLabel.length > 80) fail();
+        return { id: row.id.trim(), description: row.description.trim(), marks: row.marks, partLabel: row.partLabel.trim() };
+    });
+    if (new Set(rows.map(row => row.id)).size !== rows.length || rows.reduce((sum, row) => sum + row.marks, 0) !== question.marks) fail();
+    if (question.parts?.length) {
+        if (rows.some(row => !question.parts.some(part => part.label === row.partLabel)) || question.parts.some(part => rows.filter(row => row.partLabel === part.label).reduce((sum, row) => sum + row.marks, 0) !== part.marks)) fail();
+    } else if (rows.some(row => row.partLabel)) fail();
+    return rows;
+}
+export function normalizeExam(data, { expectedCount, questionType = 'mixed', requireCriteria = false } = {}) {
     if (!Array.isArray(data?.questions) || !data.questions.length || data.questions.length > 30 || (expectedCount !== undefined && data.questions.length !== expectedCount)) {
         throw new ExamValidationError('AI did not return the requested number of questions. Please try again.', 502);
     }
@@ -34,14 +52,14 @@ export function normalizeExam(data, { expectedCount, questionType = 'mixed' } = 
     const questions = data.questions.map((q, index) => {
         const marks = Number(q.marks), type = String(q.type || 'short').toLowerCase();
         if (!String(q.text || '').trim() || String(q.text).length > 15000 || !TYPES.has(type) || !Number.isInteger(marks) || marks < 1 || marks > 100 || (questionType !== 'mixed' && type !== questionType)) {
-            throw new ExamValidationError('AI returned an invalid question or mark allocation. Please try again.', 502);
+            throw new ExamValidationError(`Question ${index + 1} needs complete question text, the requested type and valid whole-number marks.`, 502);
         }
         if (q.parts?.length && (type !== 'structured' || q.parts.length > 20)) throw new ExamValidationError('Only structured questions may have up to 20 parts.', 502);
         const parts = Array.isArray(q.parts) && q.parts.length ? q.parts.map(p => {
             if (!p.label || !p.text || !Number.isInteger(Number(p.marks)) || Number(p.marks) < 1) throw new ExamValidationError('AI returned incomplete question parts. Please try again.', 502);
             return { label: String(p.label), text: String(p.text), marks: Number(p.marks) };
         }) : null;
-        if (parts && (new Set(parts.map(p => p.label)).size !== parts.length || parts.reduce((sum, p) => sum + p.marks, 0) !== marks)) throw new ExamValidationError('Question parts do not match their total marks or contain repeated labels. Please try again.', 502);
+        if (parts && (new Set(parts.map(p => p.label)).size !== parts.length || parts.reduce((sum, p) => sum + p.marks, 0) !== marks)) throw new ExamValidationError(`Question ${index + 1}: part marks must total ${marks}, with a unique label for every part.`, 502);
         const options = type === 'mcq' && Array.isArray(q.options) ? q.options.map(option => String(option).trim()) : null;
         if (type === 'mcq' && (!options || options.length < 2 || options.length > 5 || options.some(option => !option || option.length > 5000) || new Set(options.map(option => option.toLowerCase())).size !== options.length)) throw new ExamValidationError('AI returned incomplete multiple-choice options. Please try again.', 502);
         return { id: index + 1, type, text: String(q.text), parts, options, marks, topic: String(q.topic || 'General'), ...(typeof q.sourceChapterId === 'string' && typeof q.sourceLessonId === 'string' && typeof q.sourceQuote === 'string' ? { sourceChapterId: q.sourceChapterId, sourceLessonId: q.sourceLessonId, sourceQuote: q.sourceQuote } : {}) };
@@ -51,8 +69,11 @@ export function normalizeExam(data, { expectedCount, questionType = 'mixed' } = 
     const markScheme = questions.map((q, index) => {
         const sourceId = data.questions[index].id ?? index + 1;
         const scheme = data.markScheme.find(m => String(m.questionId) === String(sourceId));
-        if (!scheme || !String(scheme.answers || '').trim() || String(scheme.answers).length > 20000 || String(scheme.markAllocation || '').length > 20000 || Number(scheme.totalMarks) !== q.marks) throw new ExamValidationError('AI mark scheme does not match every question. Please try again.', 502);
-        return { questionId: q.id, answers: String(scheme.answers), markAllocation: String(scheme.markAllocation || ''), totalMarks: q.marks };
+        if (!scheme) throw new ExamValidationError(`Question ${q.id} is missing its matching mark scheme.`, 502);
+        if (!String(scheme.answers || '').trim() || String(scheme.answers).length > 20000) throw new ExamValidationError(`Question ${q.id} is missing a complete worked answer.`, 502);
+        if (String(scheme.markAllocation || '').length > 20000 || Number(scheme.totalMarks) !== q.marks) throw new ExamValidationError(`Question ${q.id}: its mark scheme must match the question's ${q.marks} marks and include readable marking instructions.`, 502);
+        const criteria = normalizeMarkingCriteria(scheme.criteria, q, requireCriteria);
+        return { questionId: q.id, answers: String(scheme.answers), markAllocation: String(scheme.markAllocation || ''), totalMarks: q.marks, ...(criteria ? { criteria } : {}) };
     });
     return { title: String(data.title || 'Practice Assessment').slice(0, 200), questions, markScheme, totalMarks: questions.reduce((sum, q) => sum + q.marks, 0) };
 }
@@ -62,11 +83,18 @@ export function normalizeAnswers(rawAnswers, questions) {
     const entries = Array.isArray(rawAnswers) ? rawAnswers.map(a => [String(a.questionId), a.answer]) : Object.entries(rawAnswers);
     if (new Set(entries.map(([id]) => id)).size !== entries.length) throw new ExamValidationError('Provide one answer per question identifier.');
     if (entries.length > 150 || entries.some(([, answer]) => typeof answer !== 'string' || answer.length > 15_000)) throw new ExamValidationError('Student answers must be text, up to 15,000 characters per answer.');
-    const answers = Object.fromEntries(entries);
+    const answers = Object.create(null);
+    for (const [id, answer] of entries) answers[id] = answer;
+    const answerIds = questions.flatMap((q, index) => { const id = String(q.id ?? index + 1); return [id, ...(q.parts || []).map(part => `${id}_${part.label}`)]; });
+    const allowed = new Set(answerIds);
+    if (allowed.size !== answerIds.length) throw new ExamValidationError('Question and part answer identifiers overlap. Use distinct question IDs and part labels.');
+    if (entries.some(([id]) => !allowed.has(id))) throw new ExamValidationError('An answer refers to a question or part that is not in this assessment.');
     return questions.map((q, index) => {
         const id = String(q.id ?? index + 1);
-        const parts = (q.parts || []).map(p => `${p.label}: ${answers[`${id}_${p.label}`] || '[No answer]'}`).join('\n');
-        return { questionId: q.id ?? index + 1, answer: parts || answers[id] || '[No answer]' };
+        const whole = String(answers[id] || '').trim();
+        const parts = (q.parts || []).map(p => `${p.label}: ${String(answers[`${id}_${p.label}`] || '').trim() || '[No answer]'}`).join('\n');
+        const hasAnswer = !!whole || (q.parts || []).some(p => String(answers[`${id}_${p.label}`] || '').trim());
+        return { questionId: q.id ?? index + 1, answer: [whole, parts].filter(Boolean).join('\n') || '[No answer]', hasAnswer: !!hasAnswer };
     });
 }
 export function normalizeGrade(data, questions = null, totalMarks = null) {
@@ -77,15 +105,38 @@ export function normalizeGrade(data, questions = null, totalMarks = null) {
         if (!result || !['string', 'number'].includes(typeof result.questionId)) throw new ExamValidationError('Each graded answer needs a question identifier. No score was saved.', 502);
         const id = String(result.questionId), question = questions?.find((q, i) => String(q.id ?? i + 1) === id);
         const available = Number(question ? question.marks : result.marksAvailable), awarded = Number(result.marksAwarded);
-        if (result.questionId == null || !id.trim() || id.length > 80 || ids.has(id) || (questions && !question) || !Number.isInteger(available) || available <= 0 || available > 1000 || !Number.isInteger(awarded) || awarded < 0 || awarded > available || !String(result.feedback || '').trim()) throw new ExamValidationError('AI returned inconsistent marks. No score was saved.', 502);
+        if (result.questionId == null || !id.trim() || id.length > 80 || ids.has(id) || (questions && !question) || !Number.isInteger(available) || available <= 0 || available > 1000 || (question && result.marksAvailable != null && Number(result.marksAvailable) !== available) || !Number.isInteger(awarded) || awarded < 0 || awarded > available || typeof result.feedback !== 'string' || !result.feedback.trim() || result.feedback.length > 12000) throw new ExamValidationError('AI returned inconsistent marks. No score was saved.', 502);
         if (question?.type === 'mcq' && awarded !== 0 && awarded !== available) throw new ExamValidationError('AI returned invalid multiple-choice marks. No score was saved.', 502);
         ids.add(id);
-        return { questionId: question?.id ?? result.questionId ?? index + 1, marksAwarded: awarded, marksAvailable: available, feedback: String(result.feedback), status: awarded === available ? 'correct' : awarded === 0 ? 'incorrect' : 'partial' };
+        let criteriaResults;
+        if (result.criteriaResults != null) {
+            if (!Array.isArray(result.criteriaResults) || !result.criteriaResults.length || result.criteriaResults.length > 100) throw new ExamValidationError('AI returned incomplete criterion feedback. No score was saved.', 502);
+            criteriaResults = result.criteriaResults.map(row => {
+                if (!row || typeof row.criterionId !== 'string' || !row.criterionId.trim() || row.criterionId.length > 80 || !Number.isInteger(row.marksAwarded) || row.marksAwarded < 0 || !Number.isInteger(row.marksAvailable) || row.marksAvailable < 1 || row.marksAwarded > row.marksAvailable || typeof row.evidence !== 'string' || row.evidence.length > 1000 || typeof row.feedback !== 'string' || !row.feedback.trim() || row.feedback.length > 4000) throw new ExamValidationError('AI returned inconsistent criterion marks. No score was saved.', 502);
+                return { criterionId: row.criterionId, marksAwarded: row.marksAwarded, marksAvailable: row.marksAvailable, evidence: row.evidence, feedback: row.feedback, ...(typeof row.description === 'string' ? { description: row.description.slice(0, 2000) } : {}), ...(typeof row.partLabel === 'string' ? { partLabel: row.partLabel.slice(0, 80) } : {}) };
+            });
+            if (new Set(criteriaResults.map(row => row.criterionId)).size !== criteriaResults.length || criteriaResults.reduce((sum, row) => sum + row.marksAwarded, 0) !== awarded || criteriaResults.reduce((sum, row) => sum + row.marksAvailable, 0) !== available) throw new ExamValidationError('AI criterion totals do not match the question. No score was saved.', 502);
+        }
+        if (result.evidence != null && (typeof result.evidence !== 'string' || result.evidence.length > 1000)) throw new ExamValidationError('AI returned invalid student-work evidence. No score was saved.', 502);
+        return { questionId: question?.id ?? result.questionId ?? index + 1, marksAwarded: awarded, marksAvailable: available, feedback: String(result.feedback), status: awarded === available ? 'correct' : awarded === 0 ? 'incorrect' : 'partial', ...(criteriaResults ? { criteriaResults } : {}), ...(result.evidence != null ? { evidence: result.evidence } : {}), ...(['objective', 'unanswered', 'ai'].includes(result.gradingMethod) ? { gradingMethod: result.gradingMethod } : {}) };
     });
     const totalAvailable = results.reduce((sum, r) => sum + r.marksAvailable, 0);
     if (totalMarks !== null && totalAvailable !== Number(totalMarks)) throw new ExamValidationError('AI mark allocations do not match the paper total. No score was saved.', 502);
     const totalAwarded = results.reduce((sum, r) => sum + r.marksAwarded, 0);
-    return { results, totalAwarded, totalAvailable, percentage: Math.round(totalAwarded / totalAvailable * 1000) / 10, grade: null, overallFeedback: String(data.overallFeedback || 'Review each question with your teacher.'), reviewRequired: true };
+    let transcriptions;
+    if (data.transcriptions != null) {
+        if (!Array.isArray(data.transcriptions) || data.transcriptions.length > 150) throw new ExamValidationError('Document readback metadata is invalid.', 502);
+        let textLength = 0;
+        transcriptions = data.transcriptions.map(row => {
+            if (!row || typeof row.questionId !== 'string' || row.questionId.length > 80 || typeof row.partLabel !== 'string' || row.partLabel.length > 80 || typeof row.text !== 'string' || row.text.length > (row.questionId === 'paper' && !row.partLabel ? 40000 : 15000) || !['clear', 'uncertain', 'unreadable', 'blank'].includes(row.status) || !Array.isArray(row.sourceFiles) || row.sourceFiles.length > MAX_EXAM_FILES || row.sourceFiles.some(index => !Number.isInteger(index) || index < 1 || index > MAX_EXAM_FILES) || typeof row.note !== 'string' || row.note.length > 500) throw new ExamValidationError('Document readback metadata is invalid.', 502);
+            textLength += row.text.length;
+            const pages = row.sourcePages ?? [];
+            if (textLength > 80000 || !Array.isArray(pages) || pages.length > 20 || pages.some(ref => !ref || !row.sourceFiles.includes(ref.fileIndex) || ref.page !== null && (!Number.isInteger(ref.page) || ref.page < 1 || ref.page > 1000))) throw new ExamValidationError('Document readback metadata is invalid.', 502);
+            return { questionId: row.questionId, partLabel: row.partLabel, text: row.text, status: row.status, sourceFiles: [...row.sourceFiles], sourcePages: pages.map(ref => ({ fileIndex: ref.fileIndex, page: ref.page })), note: row.note };
+        });
+    }
+    const evidenceSource = ['provisional-transcription', 'teacher-confirmed-transcription'].includes(data.evidenceSource) ? data.evidenceSource : null;
+    return { results, totalAwarded, totalAvailable, percentage: Math.round(totalAwarded / totalAvailable * 1000) / 10, grade: null, overallFeedback: String(data.overallFeedback || 'Review each question with your teacher.'), reviewRequired: true, ...(transcriptions ? { transcriptions } : {}), ...(evidenceSource ? { evidenceSource } : {}) };
 }
 export function needsAIGradeReview(paper) {
     return paper?.is_ai_submission === true || paper?.isAIExamSubmission === true ||

@@ -1,15 +1,39 @@
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
-import { generateText, Output, jsonSchema } from 'ai';
+import { generateText, Output, jsonSchema, NoObjectGeneratedError } from 'ai';
 import { getAISettings, AuthError } from './serverAuth';
 import { describeAIError } from './ai-errors.mjs';
 import OpenAI from 'openai';
 
-export async function generateTutorText({system, messages, prompt, json = false, schema, files = [], maxOutputTokens = 6000, temperature = 0.3, settings: suppliedSettings}) {
-    const settings = suppliedSettings || await getAISettings();
+// OpenAI strict output requires closed objects and every property required.
+// Preserve optional fields as nullable rather than changing their meaning.
+function openAISchema(schema) {
+    if (!schema || typeof schema !== 'object') return schema;
+    const result = { ...schema };
+    if (schema.properties) {
+        const required = new Set(schema.required || []);
+        result.properties = Object.fromEntries(Object.entries(schema.properties).map(([name, value]) => {
+            const converted = openAISchema(value);
+            return [name, required.has(name) ? converted : { anyOf: [converted, { type: 'null' }] }];
+        }));
+        result.required = Object.keys(result.properties);
+        result.additionalProperties = false;
+    }
+    if (schema.items) result.items = openAISchema(schema.items);
+    if (schema.anyOf) result.anyOf = schema.anyOf.map(openAISchema);
+    return result;
+}
+
+export async function generateTutorText({system, messages, prompt, json = false, schema, files = [], maxOutputTokens = 6000, temperature = 0.3, timeoutMs = 50_000, settings: suppliedSettings}) {
+    // Settings lookup and provider retries share one wall-clock budget. In
+    // particular, the tutor must not spend its whole function lifetime waiting
+    // for settings before its provider timeout has even started.
+    const abortSignal = AbortSignal.timeout(timeoutMs);
     const conversation = messages || [{ role: 'user', content: prompt || '' }];
     try {
+    const settings = suppliedSettings || await getAISettings({ signal: abortSignal });
+    abortSignal.throwIfAborted();
     if (settings.provider === 'openai') {
-        const client = new OpenAI({ apiKey: settings.apiKey, baseURL: settings.baseURL, timeout: 50000, maxRetries: 1 });
+        const client = new OpenAI({ apiKey: settings.apiKey, baseURL: settings.baseURL, timeout: timeoutMs, maxRetries: 1 });
         const content = [{ type: 'text', text: prompt || 'Use the attached documents for the requested educational task.' }];
         for (const file of files) {
             if (file.type === 'text/plain') content.push({ type: 'text', text: `Document ${file.name}:\n${Buffer.from(file.base64, 'base64').toString('utf8')}` });
@@ -18,8 +42,8 @@ export async function generateTutorText({system, messages, prompt, json = false,
         }
         const result = await client.chat.completions.create({ model: settings.model,
             messages: [{ role: 'system', content: system || 'You are an educational assistant.' }, ...conversation, ...(files.length ? [{ role: 'user', content }] : [])],
-            max_completion_tokens: maxOutputTokens, ...(json ? { response_format: { type: 'json_object' } } : {}),
-        }, { signal: AbortSignal.timeout(50_000) });
+            max_completion_tokens: maxOutputTokens, ...(json ? { response_format: schema ? { type: 'json_schema', json_schema: { name: 'focused_output', strict: true, schema: openAISchema(schema) } } : { type: 'json_object' } } : {}),
+        }, { signal: abortSignal });
         const text = result.choices[0]?.message?.content;
         if (!text) throw new AuthError('The configured AI model returned no text. Try another model in Settings.', 502);
         return text;
@@ -33,12 +57,21 @@ export async function generateTutorText({system, messages, prompt, json = false,
         else content.push({ type: 'file', data: file.base64, mediaType: file.type, filename: file.name });
     }
     const result = await generateText({model:google(settings.model), system, messages: files.length ? [...conversation, { role: 'user', content }] : conversation,
-        maxOutputTokens, maxRetries:1, abortSignal:AbortSignal.timeout(50000), temperature,
+        maxOutputTokens, maxRetries:1, abortSignal, temperature,
         ...(json ? { output: schema ? Output.object({ schema: jsonSchema(schema) }) : Output.json() } : {})});
     if (!result.text) throw new AuthError('The configured AI model returned no text. Try another model in Settings.', 502);
     return result.text;
     } catch (error) {
+        if (abortSignal.aborted) {
+            const failure = describeAIError(abortSignal.reason);
+            throw new AuthError(failure.message, failure.status);
+        }
         if (error instanceof AuthError) throw error;
+        if (NoObjectGeneratedError?.isInstance(error)) {
+            const failure = new AuthError('The AI model returned incomplete or invalid structured output. Please retry.', 502);
+            failure.outputInvalid = true;
+            throw failure;
+        }
         const failure = describeAIError(error);
         throw new AuthError(failure.message, failure.status);
     }

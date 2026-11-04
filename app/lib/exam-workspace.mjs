@@ -38,6 +38,7 @@ export function paperText(exam, includeAnswers = false) {
         if (includeAnswers) {
             const scheme = exam.markScheme.find(item => String(item.questionId) === String(question.id));
             lines.push(`Answer: ${scheme?.answers || ''}`, `Mark allocation: ${scheme?.markAllocation || ''}`);
+            for (const criterion of scheme?.criteria || []) lines.push(`  ${criterion.partLabel ? `${criterion.partLabel} ` : ''}${criterion.description} [${criterion.marks} marks]`);
         }
         lines.push('');
     }

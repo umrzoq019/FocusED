@@ -1,0 +1,23 @@
+.outline { position: sticky; top: 20px; display: flex; flex-direction: column; min-width: 0; min-height: 0; max-height: calc(100dvh - 40px); border: 1px solid var(--border-light); border-radius: 14px; background: var(--bg-card); overflow: hidden; }
+.outline[hidden] { display: none; }
+.header { padding: 18px 16px 14px; border-bottom: 1px solid var(--border-light); flex-shrink: 0; }
+.header h2 { font-size: 1rem; margin: 0 0 5px; }
+.header p { font-size: .75rem; line-height: 1.6; margin: 0; color: var(--text-secondary); }
+.search { width: 100%; margin-top: 12px; min-height: 38px; padding: 8px 9px; border: 1px solid var(--border-light); border-radius: 6px; color: var(--text-primary); background: var(--bg-secondary); font: inherit; font-size: .75rem; }
+.list { overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 8px; min-height: 0; }
+.unit { border-bottom: 1px solid var(--border-light); }
+.unit:last-child { border-bottom: 0; }
+.unit summary { display: flex; align-items: flex-start; gap: 9px; min-height: 44px; padding: 12px 6px; color: var(--text-primary); font-size: .79rem; font-weight: 600; line-height: 1.6; cursor: pointer; list-style: none; }
+.unit summary::-webkit-details-marker { display: none; }
+.unit summary::before { content: '›'; display: inline-block; flex-shrink: 0; width: 10px; transform-origin: center; color: var(--text-secondary); }
+.unit[open] summary::before { transform: rotate(90deg); }
+.unitTitle { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.unit small { flex-shrink: 0; padding-top: 2px; color: var(--text-secondary); font-size: .66rem; font-weight: 400; }
+.lesson { width: 100%; display: flex; align-items: flex-start; gap: 8px; padding: 11px 9px; min-height: 44px; border: 0; border-radius: 6px; background: transparent; text-align: left; color: var(--text-secondary); font: inherit; font-size: .77rem; line-height: 1.6; cursor: pointer; }
+.lesson svg { flex-shrink: 0; margin-top: 3px; }
+.lesson span { min-width: 0; overflow-wrap: anywhere; }
+.lesson:hover, .lesson[aria-current] { color: var(--brand-primary-light); background: var(--brand-primary-bg); }
+.lesson[aria-current] { font-weight: 600; }
+.empty { padding: 10px 8px; color: var(--text-secondary); font-size: .77rem; line-height: 1.7; }
+.outline :is(input,button,summary):focus-visible, .list:focus-visible { outline: 2px solid var(--brand-primary-light); outline-offset: -2px; }
+@media(max-width:1050px) { .outline { position: static; max-height: min(440px, 55dvh); } }

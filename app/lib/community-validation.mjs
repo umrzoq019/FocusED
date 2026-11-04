@@ -1,6 +1,12 @@
 export class CommunityError extends Error { constructor(message, status = 400) { super(message); this.status = status; } }
 export const COMMUNITY_PAGE_SIZE = 40;
 export const TAG_FONTS = ['system', 'serif', 'mono'];
+export function communityInviteCode(value) {
+  if (typeof value !== 'string') throw new CommunityError('Enter an invitation code.');
+  const code = value.trim().replace(/[\s-]/g, '').toUpperCase();
+  if (!/^[A-Z0-9]{16,40}$/.test(code)) throw new CommunityError('Use the complete invitation code from the group owner.');
+  return code;
+}
 export const SOCIAL_FIELDS = [
   ['telegram', 'Telegram', 'https://t.me/'], ['whatsapp', 'WhatsApp', 'https://wa.me/'],
   ['threads', 'Threads', 'https://www.threads.net/@'], ['instagram', 'Instagram', 'https://www.instagram.com/'],

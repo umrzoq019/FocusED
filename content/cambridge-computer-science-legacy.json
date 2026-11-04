@@ -1,0 +1,60 @@
+{
+  "prep_subjects": [
+    {
+      "id": "focused-international-v1-subject-cambridge-9618-information-representation",
+      "exam_type": "A-level",
+      "name": "Computer Science 9618 · Chapter 1: Information representation"
+    }
+  ],
+  "courses": [
+    {
+      "id": "d6a4494d-5dfb-89fe-bd82-80c7a0770745",
+      "code": "FOCUSED-CAMBRIDGE-9618-INFORMATION-REPRESENTATION",
+      "name": "Computer Science 9618 · Chapter 1: Information representation",
+      "description": "Cambridge International · 9618 · 2027–2029 (syllabus version 2). 3 ordered units with original teaching and answered practice.",
+      "teacher_id": null,
+      "metadata": {
+        "qualification": "A-level",
+        "board": "Cambridge International",
+        "syllabusCode": "9618",
+        "examYears": "2027–2029 (syllabus version 2)",
+        "teachingLanguage": "English",
+        "scope": "First published chapter of the Cambridge 9618 AS/A Level pathway: sections 1.1, 1.2 and 1.3, with five original detailed lessons, 24 answered question sets and 15 flashcards. This is Chapter 1 only, not a complete AS or A Level preparation course. Later AS chapters 2–12 and A Level chapters 13–20, programming practice and full-paper preparation remain to be authored. Continue in syllabus order as chapters are completed. Questions and worked examples are original FocusED material, not official past-paper questions or examiner-endorsed mark schemes. The 2027–2029 syllabus applies to those examination years; candidates sitting in 2026 must consult their separate official specification.",
+        "sources": [
+          {
+            "title": "Cambridge 9618: official 2027–2029 syllabus, version 2",
+            "url": "https://www.cambridgeinternational.org/Images/721397-2027-2029-syllabus.pdf"
+          },
+          {
+            "title": "Cambridge 9618: official past papers and specimens (external)",
+            "url": "https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-international-as-and-a-level-computer-science-9618/past-papers/"
+          }
+        ],
+        "units": 3,
+        "teachingLessons": 5,
+        "questions": 24,
+        "flashcards": 15,
+        "contentVersion": "focused-international-v1"
+      }
+    }
+  ],
+  "prep_materials": [
+    {
+      "id": "focused-international-v1-overview-cambridge-9618-information-representation",
+      "unit_id": "focused-international-v1-unit-cambridge-9618-information-representation-data-representation",
+      "title": "Start here: syllabus, scope and study order",
+      "type": "Text",
+      "url": "Computer Science 9618 · Chapter 1: Information representation\nBoard: Cambridge International\nQualification/syllabus: 9618\nExam years/format: 2027–2029 (syllabus version 2)\nTeaching language: English\n\nCoverage and study expectations\nFirst published chapter of the Cambridge 9618 AS/A Level pathway: sections 1.1, 1.2 and 1.3, with five original detailed lessons, 24 answered question sets and 15 flashcards. This is Chapter 1 only, not a complete AS or A Level preparation course. Later AS chapters 2–12 and A Level chapters 13–20, programming practice and full-paper preparation remain to be authored. Continue in syllabus order as chapters are completed. Questions and worked examples are original FocusED material, not official past-paper questions or examiner-endorsed mark schemes. The 2027–2029 syllabus applies to those examination years; candidates sitting in 2026 must consult their separate official specification.\n\nStudy in this sequence\n1.1 Data representation\n• 9618 1.1: binary and decimal magnitudes\n• 9618 1.1: number bases, BCD, signed integers and overflow\n• 9618 1.1: character sets and internal representation\n\n1.2 Multimedia: graphics and sound\n• 9618 1.2: bitmap and vector representation\n• 9618 1.2: image quality and storage calculations\n• 9618 1.2: sampled sound and storage calculations\n\n1.3 Compression\n• 9618 1.3: lossless and lossy methods\n• 9618 1.3: text, image, vector and sound use cases\n• 9618 1.3: run-length encoding and storage comparisons\n\nHow to use this course\nRead each lesson, reproduce both worked examples without looking at the solution, complete its self-checks, then answer the practice questions before revealing the worked answers. Use flashcards to revisit definitions and decisions. Keep an error log and use official timed papers or sample tasks after the teaching sequence. Course completion records lesson activity; it does not certify exam readiness.\n\nOfficial scope and format references\nCambridge 9618: official 2027–2029 syllabus, version 2\nhttps://www.cambridgeinternational.org/Images/721397-2027-2029-syllabus.pdf\n\nCambridge 9618: official past papers and specimens (external)\nhttps://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-international-as-and-a-level-computer-science-9618/past-papers/"
+    }
+  ],
+  "course_lectures": [
+    {
+      "id": "e602b044-bd17-8da9-95dc-59ee20ef5418",
+      "subtopic_id": "14cd6f75-939e-8f4f-8b13-1c3dda73b36c",
+      "title": "Start here: syllabus, scope and study order",
+      "content": "Computer Science 9618 · Chapter 1: Information representation\nBoard: Cambridge International\nQualification/syllabus: 9618\nExam years/format: 2027–2029 (syllabus version 2)\nTeaching language: English\n\nCoverage and study expectations\nFirst published chapter of the Cambridge 9618 AS/A Level pathway: sections 1.1, 1.2 and 1.3, with five original detailed lessons, 24 answered question sets and 15 flashcards. This is Chapter 1 only, not a complete AS or A Level preparation course. Later AS chapters 2–12 and A Level chapters 13–20, programming practice and full-paper preparation remain to be authored. Continue in syllabus order as chapters are completed. Questions and worked examples are original FocusED material, not official past-paper questions or examiner-endorsed mark schemes. The 2027–2029 syllabus applies to those examination years; candidates sitting in 2026 must consult their separate official specification.\n\nStudy in this sequence\n1.1 Data representation\n• 9618 1.1: binary and decimal magnitudes\n• 9618 1.1: number bases, BCD, signed integers and overflow\n• 9618 1.1: character sets and internal representation\n\n1.2 Multimedia: graphics and sound\n• 9618 1.2: bitmap and vector representation\n• 9618 1.2: image quality and storage calculations\n• 9618 1.2: sampled sound and storage calculations\n\n1.3 Compression\n• 9618 1.3: lossless and lossy methods\n• 9618 1.3: text, image, vector and sound use cases\n• 9618 1.3: run-length encoding and storage comparisons\n\nHow to use this course\nRead each lesson, reproduce both worked examples without looking at the solution, complete its self-checks, then answer the practice questions before revealing the worked answers. Use flashcards to revisit definitions and decisions. Keep an error log and use official timed papers or sample tasks after the teaching sequence. Course completion records lesson activity; it does not certify exam readiness.\n\nOfficial scope and format references\nCambridge 9618: official 2027–2029 syllabus, version 2\nhttps://www.cambridgeinternational.org/Images/721397-2027-2029-syllabus.pdf\n\nCambridge 9618: official past papers and specimens (external)\nhttps://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-international-as-and-a-level-computer-science-9618/past-papers/",
+      "video_url": null,
+      "ord": 0
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Free directory submissions: verified options
 
-Checked 15 October 2026 using the directories' own pages and live public forms. No submission, account creation, email, purchase or public post was made during this review. These are modest discovery channels; no traffic or growth result is promised. Submit once per relevant directory after the intended FocusED release is live, then preserve any receipt and check publication before reporting a live listing.
+Access research checked 15 October 2026 using the directories' own pages and live public forms. Submission status updated 19 October: Startup Collections received the project on 15 October; Launching Next and Ignlab Launch received it on 18 October. See the [dated receipts](submission-receipt.md). All remain submitted for review, with no live listing verified. These are modest discovery channels; no traffic or growth result is promised. Do not duplicate the existing submissions.
 
 ## Best paths
 
@@ -54,4 +54,4 @@ The earlier [publishing-access check](publishing-access.md) remains relevant to 
 
 ## Submission record
 
-Status: **prepared, not submitted**. Record the directory, exact submitted copy, submission time, confirmation, any privately stored edit-link location, and eventual public URL after an actual submission. A review receipt is not a published listing. Never retry an uncertain submission until its state has been checked.
+Status: **three free submissions received; publication not verified**. The [receipt record](submission-receipt.md) contains submission dates/times and non-sensitive confirmations. Ignlab's private edit link remains only in the ignored local receipt artifact. The product fields above are reusable preparation, not an independent proof of every value submitted in a prior session. Record an eventual public listing URL only after it is verified. Never retry an uncertain submission until its state has been checked.

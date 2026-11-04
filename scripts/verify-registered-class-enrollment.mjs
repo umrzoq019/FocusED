@@ -46,10 +46,10 @@ try{
   check('Profile without native Auth account is rejected',!!(await enroll(teacher,ownClass,unlinked)).error);
   check('Parent account is rejected as a student',!!(await enroll(teacher,ownClass,accounts.parent.profileId)).error);
   check('Teacher account is rejected as a student',!!(await enroll(teacher,ownClass,accounts.teacher.profileId)).error);
-  check('Unrelated private group linkage is rejected',!!(await enroll(teacher,invalidClass,accounts.student.profileId)).error);
+  check('Class enrollment remains usable when its optional private group is unrelated',!(await enroll(teacher,invalidClass,accounts.student.profileId)).error);
   const invalidRoster=await requireResult(service.from('class_students').select('id').eq('class_id',invalidClass));
   const unrelatedMembership=await requireResult(service.from('community_group_members').select('id').eq('group_id',otherGroup).eq('user_id',accounts.student.profileId));
-  check('Rejected enrollment leaves no partial classroom or group membership',invalidRoster.length===0 && unrelatedMembership.length===0);
+  check('Unrelated discussion is inaccessible while classroom membership is saved',invalidRoster.length===1 && unrelatedMembership.length===0);
   const anonymous=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,config);
   check('Anonymous enrollment is forbidden',!!(await enroll(anonymous,ownClass)).error);
 }catch(error){check('Verification completed without unexpected failure',false);console.error(error.message);}

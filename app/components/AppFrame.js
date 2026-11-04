@@ -7,6 +7,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useData } from '../contexts/DataContext';
 import { canAccess } from '../lib/features';
 import { isAuthRoute, requiresWorkspaceAuth, usesWorkspaceShell } from '../lib/workspace-routes.mjs';
+import { safeAuthDestination } from '../lib/provider-auth.mjs';
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
 import PublicFooter from './PublicFooter';
@@ -24,7 +25,7 @@ export default function AppFrame({ children }) {
     const pageHasFooter = pathname === '/' || pathname === '/updates' || pathname.startsWith('/updates/');
     useEffect(() => {
         if (appPage && !guestPage && !authLoading && !user) {
-            const returnPath = pathname + window.location.search + window.location.hash;
+            const returnPath = safeAuthDestination(pathname + window.location.search + window.location.hash);
             router.replace('/login?next=' + encodeURIComponent(returnPath));
         }
     }, [appPage, guestPage, authLoading, user, pathname, router]);
@@ -46,6 +47,6 @@ export default function AppFrame({ children }) {
             <main className="public-content" id="main-content">{children}</main>
             {!pageHasFooter && <PublicFooter compact={isAuthRoute(pathname)} />}
         </>}
-        {user && allowed && canAccess(user, rolePermissions, '/assistant') && !['/learn', '/messages', '/community', '/assistant', '/admin', '/contact', '/courses', '/exam-prep', '/classes', '/notices'].some(route => pathname.startsWith(route)) && !/^\/classroom\/.*\/summative\//.test(pathname) && <Chatbot />}
+        {user && allowed && canAccess(user, rolePermissions, '/assistant') && !['/learn', '/national-library', '/messages', '/community', '/assistant', '/admin', '/contact', '/courses', '/exam-prep', '/classes', '/notices', '/flashcards', '/exam-creator', '/resources'].some(route => pathname.startsWith(route)) && !/^\/classroom\/.*\/summative\//.test(pathname) && <Chatbot />}
     </>;
 }
