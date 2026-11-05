@@ -164,13 +164,25 @@ export function DataProvider({ children }) {
         const wantPrep = manage || pathname.startsWith('/exam-prep');
         const wantCourses = manage || pathname.startsWith('/courses');
         const wantMessages = manage || pathname.startsWith('/messages');
-        const wantHistory = manage || ['/dashboard', '/metrics', '/study-room', '/study-archive', '/mistake-log', '/exam-creator', '/study-plans', '/profile'].some(route => pathname.startsWith(route));
-        const tasks = [
-            read('courses').then(rows => assign(setCourses, rows, row => ({ ...camel(row), title: row.name || row.title || 'Untitled course' }))),
+        const onRoute = route => pathname === route || pathname.startsWith(route + '/');
+        const wantCards = manage || onRoute('/flashcards');
+        const wantCourseCatalog = wantCourses || wantCards || onRoute('/dashboard');
+        const wantPrepCatalog = wantPrep || wantCourses || wantCards;
+        const wantSettings = manage || onRoute('/dashboard') || onRoute('/profile');
+        const wantClassrooms = manage || ['/dashboard', '/classes', '/classroom', '/messages', '/exam-creator', '/study-plans', '/profile'].some(onRoute);
+        const wantStudySessions = manage || ['/dashboard', '/metrics', '/study-room', '/study-archive'].some(onRoute);
+        const wantMistakes = manage || ['/metrics', '/mistake-log'].some(onRoute);
+        const wantExams = manage || onRoute('/exam-creator');
+        // Read only collections consumed by this route. Account-level access,
+        // enrollment and credit rows remain shared; teaching and private classroom
+        // summaries must not delay unrelated notes, practice or admissions pages.
+        const tasks = [];
+        if (wantCourseCatalog) tasks.push(
+            read('courses').then(rows => assign(setCourses, rows, row => ({ ...camel(row), title: row.name || row.title || 'Untitled course' }))));
+        if (wantPrepCatalog) tasks.push(
             read('prep_subjects').then(rows => assign(setPrepSubjects, rows)),
-            read('prep_units').then(rows => assign(setPrepUnits, rows)),
-            read('system_settings').then(rows => { if (live()) setSystemSettings(rows); }),
-        ];
+            read('prep_units').then(rows => assign(setPrepUnits, rows)));
+        if (wantSettings) tasks.push(read('system_settings').then(rows => { if (live()) setSystemSettings(rows); }));
         if (manage) tasks.push(
             read('universities', q => q.order('rank', { ascending: true })).then(rows => assign(setUniversities, rows)));
         if (wantCourses) tasks.push(
@@ -183,7 +195,7 @@ export function DataProvider({ children }) {
         // Topic practice reads its selected unit directly. Flashcards and the
         // paper creator do not consume the complete answer bank.
         if (manage) tasks.push(read('prep_questions').then(rows => assign(setPrepQuestions, rows)));
-        if (manage || pathname.startsWith('/flashcards')) tasks.push(
+        if (wantCards) tasks.push(
             read('prep_flashcards').then(rows => assign(setPrepFlashcards, rows)));
         if (user && (manage || pathname.startsWith('/courses') || pathname.startsWith('/flashcards') || pathname.startsWith('/exam-prep'))) tasks.push(
             read('course_prep_subjects', query => query.order('subject_id')).then(rows => assign(setCoursePrepSubjects, rows)));
@@ -194,7 +206,7 @@ export function DataProvider({ children }) {
                 read('user_credits', q => admin ? q : q.eq('user_id', user.id)).then(rows => assign(setUserCredits, rows)),
                 read('role_permissions').then(rows => { if (live()) setRolePermissions(rows); }));
             // RLS returns only owned/enrolled classrooms; admins can manage all.
-            tasks.push((async () => {
+            if (wantClassrooms) tasks.push((async () => {
                 const rows = await read('classes');
                 const ids = rows.map(row => row.id);
                 if (!ids.length) { if (live()) setClasses([]); return; }
@@ -234,10 +246,9 @@ export function DataProvider({ children }) {
                 }
                 assign(setClasses, rows, row => ({ ...camel(row), students: members.get(row.id) || [], teachers: (protectedData.teachers || []).filter(member => member.class_id === row.id).map(camel), summatives: assignments.get(row.id) || [] }));
             })());
-            if (wantHistory) tasks.push(
-                read('study_sessions', q => q.eq('user_id', user.id).order('created_at', { ascending: false })).then(rows => assign(setStudySessions, rows)),
-                read('mistake_logs', q => q.eq('user_id', user.id).order('created_at', { ascending: false })).then(rows => assign(setMistakeLogs, rows)),
-                read('exams', q => (admin ? q : q.eq('user_id', user.id)).order('created_at', { ascending: false })).then(rows => assign(setExams, rows)));
+            if (wantStudySessions) tasks.push(read('study_sessions', q => q.eq('user_id', user.id).order('created_at', { ascending: false })).then(rows => assign(setStudySessions, rows)));
+            if (wantMistakes) tasks.push(read('mistake_logs', q => q.eq('user_id', user.id).order('created_at', { ascending: false })).then(rows => assign(setMistakeLogs, rows)));
+            if (wantExams) tasks.push(read('exams', q => (admin ? q : q.eq('user_id', user.id)).order('created_at', { ascending: false })).then(rows => assign(setExams, rows)));
             if (manage || pathname === '/bin') tasks.push(read('bin', q => q.eq('owner_id', user.id)).then(rows => assign(setBin, rows,
                 row => ({ ...row.data, binId: row.id, id: row.id, originalId: row.data?.id, owner_id: row.owner_id, type: row.type, deletedAt: row.deleted_at }))));
             if (manage || pathname.startsWith('/university') || pathname === '/metrics') tasks.push(read('uni_journeys', q => q.eq('user_id', user.id)).then(rows => assign(setUniJourneys, rows)));

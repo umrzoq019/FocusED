@@ -131,3 +131,39 @@
 }
 
 .textAnswer select { width: 100%; min-height: 48px; padding: 12px; font: inherit; font-size: 16px; border: 1px solid var(--border-default); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary); }
+
+.workspace[data-focus-mode='true'] { position: fixed; inset: 0; z-index: 1200; width: 100%; height: 100dvh; max-width: none; margin: 0; overflow: auto; overscroll-behavior: contain; scroll-padding-top: calc(var(--exam-toolbar-height, 140px) + 12px); scroll-padding-bottom: 24px; padding: 16px max(24px, calc((100vw - 1500px)/2)); isolation: isolate; }
+.workspace[data-focus-mode='true'] .toolbar { position: sticky; top: -16px; background: var(--bg-primary); z-index: 5; padding-top: 16px; }
+.workspace[data-focus-mode='true'] .toolbar h1 { font-size: 20px; }
+.workspace[data-focus-mode='true'] .examLayout { padding-top: 18px; }
+.textScale { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--text-secondary); }
+.textScale select { font: inherit; font-size: 12px; min-height: 36px; color: var(--text-primary); background: var(--bg-secondary); border: 1px solid var(--border-default); border-radius: 6px; padding: 6px 10px; }
+.recovery { color: var(--text-secondary); font-size: 12px; line-height: 1.7; padding: 8px 0 0; margin-bottom: 0; }
+.optionRow { display: flex; align-items: stretch; gap: 8px; margin-bottom: 12px; min-width: 0; }
+.optionRow .option { flex: 1; min-width: 0; margin-bottom: 0; font-size: calc(15px * var(--exam-text-scale, 1)); }
+.option[data-excluded='true'] > span:last-child { text-decoration: line-through; opacity: .65; }
+.option[data-excluded='true'] { background: var(--bg-secondary); }
+.eliminate { flex-shrink: 0; width: 44px; min-height: 44px; border: 1px solid var(--border-default); border-radius: 6px; color: var(--text-secondary); background: var(--bg-secondary); font: inherit; font-size: 24px; cursor: pointer; }
+.eliminate[aria-pressed='true'] { color: var(--practice-accent); border-color: var(--practice-accent); }
+.eliminate:disabled { cursor: default; opacity: .5; }
+.annotationTools { padding-top: 8px; margin-top: 12px; border-top: 1px solid var(--border-default); }
+.annotationActions { display: flex; flex-wrap: wrap; gap: 16px; }
+.annotationTools details, .notes { margin-top: 14px; }
+.annotationTools summary, .notes summary { font-size: 13px; color: var(--practice-accent); cursor: pointer; min-height: 36px; padding: 8px 0; }
+.annotationTools label, .notes label { display: block; color: var(--text-secondary); font-size: 12px; line-height: 1.7; margin: 10px 0; }
+.annotationTools input, .notes textarea { width: 100%; padding: 12px; min-height: 44px; color: var(--text-primary); background: var(--bg-primary); border: 1px solid var(--border-default); border-radius: 6px; font: inherit; font-size: 16px; }
+.annotationTools .button { margin-top: 10px; }
+.notes textarea { resize: vertical; line-height: 1.8; }
+.workspace mark { color: #17202f; background: #fff0a3; border-radius: 2px; padding: 1px 0; }
+.workspace .mathPrompt { font-size: calc(19px * var(--exam-text-scale, 1)); }
+.workspace .passageParagraph { font-size: calc(15px * var(--exam-text-scale, 1)); }
+.workspace .readingQuestion { font-size: calc(17px * var(--exam-text-scale, 1)); }
+.workspace :is(select, textarea, summary):focus-visible { outline: 3px solid var(--practice-accent); outline-offset: 3px; }
+.workspace .questionHeading, .workspace .results h2, .workspace .confirm h2 { scroll-margin-top: 180px; }
+.workspace .readingGroup .questionHeading { scroll-margin-top: 8px; }
+@media (min-width: 1000px) { .workspace[data-focus-mode='true'] .readingGroup, .workspace[data-focus-mode='true'] .readingSplit > .prompt { max-height: max(320px, calc(100dvh - 315px)); } }
+@media (max-width: 600px) { .workspace[data-focus-mode='true'] { padding: 12px; scroll-padding-top: 12px; }.workspace[data-focus-mode='true'] .toolbar { top: -12px; padding-top: 12px; position: static; }.workspace .mathPrompt { font-size: calc(17px * var(--exam-text-scale, 1)); }.eliminate { width: 40px; }.workspace .questionHeading, .workspace .results h2, .workspace .confirm h2 { scroll-margin-top: 20px; } }
+
+.page section[id] { scroll-margin-top: 100px; }
+.jumpNav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.jumpNav a { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 14px; border: 1px solid var(--border-default); border-radius: 8px; font-size: 13px; background: var(--bg-primary); color: var(--text-primary); }

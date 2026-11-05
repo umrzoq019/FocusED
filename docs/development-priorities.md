@@ -1,5 +1,13 @@
 # Current FocusED development priorities
 
+## 5 November — exam comfort, speed and classroom teaching
+
+The user's current priority is interface quality, loading speed, SAT/IELTS exam-style comfort and a useful classroom facilitation tool. The prior verified production release is source `294ade4def1c808cb37da65f710171f2ed99a9f0`, deployment `dpl_7AKUwKMCtYsPdoEaNdmSMdo3UobS`, with merged code and successful CI on `f2a9c429b93a0010e6ac8a4589d71fa89c09c009`. All 161 canonical lessons were unchanged, and eight additive science/IB foundations were published; one old Biology PDF remains unavailable.
+
+The current continuation connects native SAT/Listening rooms to the central practice hub, adds same-tab recovery and exam tools, scopes provider reads to actual route consumers and adds a teacher's local Lesson board. See [exam interface references](exam-comfort-reference.md), [loading evidence](route-loading-optimization.md) and [lesson-board scope](classroom-lesson-board.md). The release pull request records exact tested-source, hosted-deployment and browser receipts. No existing course content, classroom submissions, user permissions or enrollments are replaced.
+
+Keep the remaining exam boundaries explicit: the published SAT sets are fixed module practice with raw marks, and IELTS Listening is short original drills; the complete Reading format rehearsal does not constitute a full four-skill IELTS test. New authored-runner drafts recover in the same tab for up to 24 hours, with original timed deadlines; no cross-device score sync or calibrated adaptive SAT score is provided. Further quality work should preserve this accuracy rather than copying unverified rival timings or inflating content coverage.
+
 ## 30 October — live assessment, communication and preparation
 
 Latest verified public runtime: `f643cba6a81c74734abba157ef90f032e3965469`, deployment `dpl_2W3UopbsXCyCZoLQ9FfkF4byCRyZ`. Exact-source CI `40886627418`, Vercel build and six public browser groups passed with zero runtime errors, provider calls or cloud writes. SAT practice is reachable within any topic; IELTS Listening is reachable across the qualification; guided reading retains interactive work. The Hodder-led 9231 order is applied in both native outlines, with unchanged unrelated content. See [study UI evidence](study-ui-live-20261029.md). A follow-up fixes consecutive headings becoming an empty first Guided part and hides incomplete library counts while loading.

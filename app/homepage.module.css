@@ -107,6 +107,7 @@
 .finalCallout h2 { font-size: 1.8rem; font-weight: 700; letter-spacing: -.035em; }
 .finalCallout p { font-size: .9rem; margin-top: 9px; color: var(--text-secondary); }
 .page a:focus-visible, .page button:focus-visible { outline: 3px solid var(--brand-primary); outline-offset: 4px; }
+.practiceLink { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 12px; color: var(--brand-primary); font-size: .85rem; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 1100px) {
     .heroGrid { gap: 38px; grid-template-columns: 1.1fr 1fr; }
     .qualificationGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

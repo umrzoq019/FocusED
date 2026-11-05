@@ -4,6 +4,7 @@ import { mockExams, satMathMock, findMockExam } from '../content/mock-exams.mjs'
 import { ieltsReadingMocks } from '../content/mock-ielts.mjs';
 import { validateMockExam, normalizeMockAnswer, mockNumericValue, mockAnswerCorrect, createMockAttempt, mockAttemptExpired, mockSecondsRemaining, finishMockAttempt, changeMockAttempt, mockResults, reviewMockWritten } from '../app/lib/mock-exam.mjs';
 import { buildTopicMock } from '../app/lib/topic-mock.mjs';
+import { mockExamRevision, mockAttemptStorageKey, serializeMockAttempt, restoreMockAttempt, mergeMockHighlight, mockTextSegments } from '../app/lib/mock-attempt-storage.mjs';
 
 test('The public collection contains one complete math module and two honestly scoped reading sets', () => {
   assert.ok(mockExams.length >= 3);
@@ -173,4 +174,80 @@ test('Written topics never receive automatic marks and self-review is permitted 
   assert.equal(mockResults(exam, revisit).revisit, 1); assert.equal(mockResults(exam, revisit).understood, 0);
   assert.equal(reviewMockWritten(reviewed, question, 'correct'), reviewed);
   assert.equal(reviewMockWritten(reviewed, satMathMock.questions[0], 'understood'), reviewed);
+});
+
+test('Draft recovery preserves answers, flags, eliminated options, notes and the original timed deadline', () => {
+  const startedAt = 100000;
+  const attempt = createMockAttempt(satMathMock, 'timed', startedAt);
+  const question = satMathMock.questions[0];
+  attempt.answers[question.id] = question.options[1]; attempt.flags[question.id] = true;
+  attempt.eliminated[question.id] = [0,2]; attempt.notes[`question:${question.id}`] = 'Check signs before simplifying.';
+  attempt.highlights[`question:${question.id}`] = [[0,10]]; attempt.index = 3;
+  const restored = restoreMockAttempt(serializeMockAttempt(satMathMock, attempt, startedAt + 10000), satMathMock, startedAt + 120000);
+  assert.deepEqual(restored, attempt);
+  assert.equal(mockSecondsRemaining(restored, startedAt + 120000), 1980);
+  assert.equal(restored.deadline, startedAt + 35 * 60000);
+  const expired = restoreMockAttempt(serializeMockAttempt(satMathMock, attempt, startedAt + 10000), satMathMock, attempt.deadline + 300000);
+  assert.equal(expired.status, 'review'); assert.equal(expired.reason, 'expired'); assert.equal(expired.endedAt, attempt.deadline);
+  assert.deepEqual(expired.answers, attempt.answers);
+});
+
+test('Browser drafts store no copied bank, correct answers, explanations, user profile or credentials', () => {
+  const attempt = createMockAttempt(satMathMock, 'untimed', 1000);
+  const raw = serializeMockAttempt(satMathMock, attempt, 2000);
+  assert.deepEqual(Object.keys(JSON.parse(raw)).sort(), ['attempt','revision','savedAt','version']);
+  for (const question of satMathMock.questions) { assert.equal(raw.includes(question.prompt), false); assert.equal(raw.includes(question.explanation), false); }
+  assert.equal(mockAttemptStorageKey(null, satMathMock), null);
+  assert.notEqual(mockAttemptStorageKey('student-a', satMathMock), mockAttemptStorageKey('student-b', satMathMock));
+  assert.notEqual(mockAttemptStorageKey('guest', satMathMock), mockAttemptStorageKey('student-a', satMathMock));
+  assert.notEqual(mockAttemptStorageKey('student-a', satMathMock), mockAttemptStorageKey('student-a', ieltsReadingMocks[0]));
+});
+
+test('Changed content, keys or durations invalidate old drafts rather than mixing different question banks', () => {
+  const attempt = createMockAttempt(satMathMock, 'untimed', 1000), raw = serializeMockAttempt(satMathMock, attempt, 2000);
+  assert.equal(mockExamRevision(satMathMock), mockExamRevision(structuredClone(satMathMock)));
+  for (const changed of [
+    { ...satMathMock, minutes: 36 },
+    { ...satMathMock, questions: satMathMock.questions.slice(1) },
+    { ...satMathMock, questions: satMathMock.questions.map((question, index) => index ? question : { ...question, prompt: question.prompt + ' Revised.' }) },
+    { ...satMathMock, questions: satMathMock.questions.map((question, index) => index ? question : { ...question, answers: [question.options.find(option => !question.answers.includes(option))] }) },
+  ]) { assert.notEqual(mockExamRevision(changed), mockExamRevision(satMathMock)); assert.equal(restoreMockAttempt(raw, changed, 3000), null); }
+});
+
+test('Malformed, stale and corrupt saved attempts are rejected without throwing or extending deadlines', () => {
+  const attempt = createMockAttempt(satMathMock, 'timed', 1000), raw = serializeMockAttempt(satMathMock, attempt, 2000);
+  for (const value of [null, '', '{bad JSON', 'x'.repeat(2_000_001), JSON.stringify({}), JSON.stringify({version:2,attempt:null})]) assert.equal(restoreMockAttempt(value, satMathMock, 3000), null);
+  assert.equal(restoreMockAttempt(raw, satMathMock, 2000 + 24*60*60*1000 + 1), null);
+  for (const mutate of [
+    value => { value.version = 999; }, value => { value.savedAt = 999999999; },
+    value => { value.attempt.deadline += 60000; }, value => { value.attempt.startedAt = 999999999; },
+    value => { value.attempt.index = 99; }, value => { value.attempt.answers = []; },
+    value => { value.attempt.answers[satMathMock.questions[0].id] = 'Invented choice'; },
+    value => { value.attempt.flags[satMathMock.questions[0].id] = 'true'; },
+    value => { value.attempt.eliminated[satMathMock.questions[0].id] = [9]; },
+    value => { value.attempt.highlights[`question:${satMathMock.questions[0].id}`] = [[0,999999]]; },
+  ]) { const saved = JSON.parse(raw); mutate(saved); assert.equal(restoreMockAttempt(JSON.stringify(saved), satMathMock, 3000), null); }
+});
+
+test('Written review and IELTS annotations survive reload without leaking unknown question state', () => {
+  const exam = buildTopicMock({ unit: { id:'u',name:'A topic' }, questions:[{id:'q',unitId:'u',question:'Explain clearly.',answer:'Worked method.'}] });
+  const attempt = finishMockAttempt(createMockAttempt(exam, 'untimed', 1000), 2000);
+  attempt.answers = { q:'My full working.', other:'Never restore another bank.' }; attempt.reviews = {q:'understood',other:'revisit'};
+  const restored = restoreMockAttempt(serializeMockAttempt(exam, attempt, 2500), exam, 3000);
+  assert.deepEqual(restored.answers, {q:'My full working.'}); assert.deepEqual(restored.reviews, {q:'understood'}); assert.equal(restored.status, 'review');
+  const reading = ieltsReadingMocks[0], passage = reading.passages[0], key = `passage:${passage.id}:${passage.paragraphs[0].label}`;
+  const draft = createMockAttempt(reading, 'untimed', 1000); draft.highlights[key] = [[0,10]]; draft.notes[`passage:${passage.id}`] = 'Evidence appears in paragraph A.';
+  assert.deepEqual(restoreMockAttempt(serializeMockAttempt(reading, draft, 2000), reading, 3000), draft);
+});
+
+test('Overlapping text highlights merge safely and render original text without interpreting HTML', () => {
+  const text = 'Read <script> literally; use evidence.';
+  const ranges = mergeMockHighlight(mergeMockHighlight([], 5, 12, text.length), 9, 22, text.length);
+  assert.deepEqual(ranges, [[5,22]]);
+  const segments = mockTextSegments(text, ranges);
+  assert.equal(segments.map(segment => segment.text).join(''), text);
+  assert.equal(segments.find(segment => segment.highlighted).text, text.slice(5,22));
+  assert.equal(mergeMockHighlight(ranges, -1, 5, text.length), ranges);
+  assert.equal(mergeMockHighlight(ranges, 0, text.length + 1, text.length), ranges);
+  assert.deepEqual(mergeMockHighlight(ranges, 22, 30, text.length), [[5,30]]);
 });

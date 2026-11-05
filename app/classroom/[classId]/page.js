@@ -11,6 +11,7 @@ import { canManageClassroom, classroomMemberRole } from '../../lib/classroom-con
 
 const ClassroomSessions = dynamic(() => import('../../components/ClassroomSessions'), { loading: () => <p role="status">Loading live lessons…</p> });
 const ClassroomSettings = dynamic(() => import('../../components/ClassroomSettings'), { loading: () => <p role="status">Loading classroom settings…</p> });
+const ClassroomLessonBoard = dynamic(() => import('../../components/ClassroomLessonBoard'), { loading: () => <p role="status">Loading lesson board…</p> });
 
 export default function ClassroomPage() {
     const params = useParams();
@@ -94,6 +95,7 @@ export default function ClassroomPage() {
                 <div className="tabs" style={{ marginBottom: 'var(--space-xl)' }}>
                     <button className={`tab ${activeTab === 'overview' ? 'active' : ''}`} onClick={() => setActiveTab('overview')}>Overview</button>
                     <button className={`tab ${activeTab === 'sessions' ? 'active' : ''}`} onClick={() => setActiveTab('sessions')}>Live lessons</button>
+                    {isTeacherOwner && <button className={`tab ${activeTab === 'lesson-board' ? 'active' : ''}`} onClick={() => setActiveTab('lesson-board')}>Lesson board</button>}
                     <button className={`tab ${activeTab === 'summatives' ? 'active' : ''}`} onClick={() => setActiveTab('summatives')}>Summatives</button>
                     <button className={`tab ${activeTab === 'marks' ? 'active' : ''}`} onClick={() => setActiveTab('marks')}>Marks Table</button>
                     <button className={`tab ${activeTab === 'community' ? 'active' : ''}`} onClick={() => setActiveTab('community')}>Community</button>
@@ -102,6 +104,7 @@ export default function ClassroomPage() {
 
                 {/* Overview Tab */}
                 {activeTab === 'sessions' && <ClassroomSessions classId={cls.id} canManage={isTeacherOwner} />}
+                {activeTab === 'lesson-board' && isTeacherOwner && <ClassroomLessonBoard key={`${cls.id}:${user.id}`} classroom={freshClass} user={user} onAssessments={() => setActiveTab('summatives')} />}
                 {activeTab === 'settings' && <ClassroomSettings key={`${cls.id}:${user.id}`} classroom={freshClass} user={user} />}
                 {activeTab === 'overview' && (
                     <div className="overview-layout" style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: 'var(--space-lg)' }}>
@@ -273,6 +276,8 @@ export default function ClassroomPage() {
 
             <style jsx>{`
         .summative-item:hover { background: var(--bg-glass-strong) !important; }
+        .tabs { max-width: 100%; overflow-x: auto; }
+        .tab { flex-shrink: 0; white-space: nowrap; }
         @media (max-width: 768px) {
           .overview-layout { grid-template-columns: 1fr !important; }
         }

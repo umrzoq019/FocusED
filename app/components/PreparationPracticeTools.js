@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { ProductIcon } from './AppIcons';
 import { preparationPracticeCopy } from '../lib/preparation-practice-copy.mjs';
+import { practiceEntryCopy } from '../lib/practice-entry-copy.mjs';
 import styles from './preparation-practice-tools.module.css';
 
 // Do not fetch practice banks or audio while students are browsing lessons.
@@ -12,6 +14,7 @@ const IeltsListeningPractice = dynamic(() => import('./IeltsListeningPractice'),
 
 export default function PreparationPracticeTools({ examType, actor, language = 'en', autoOpenListening = false }) {
     const copy = preparationPracticeCopy[language] || preparationPracticeCopy.en;
+    const entry = practiceEntryCopy[language] || practiceEntryCopy.en;
     const [open, setOpen] = useState(false);
     const [loaded, setLoaded] = useState(false);
     const listening = examType === 'ielts';
@@ -30,6 +33,7 @@ export default function PreparationPracticeTools({ examType, actor, language = '
                 <span id={`${panelId}-label`} className={styles.label}><ProductIcon name={listening ? 'headphones' : 'document'} size={18}/>{copy.label}</span>
                 <h2 id={`${panelId}-title`}>{tool.title}</h2>
                 <p>{tool.summary}</p>
+                <Link href={'/mock-exams#' + (listening ? 'full-reading' : 'sat')} className={styles.hubLink}>{entry.all} →</Link>
             </div>
             <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={panelId} onClick={() => { setLoaded(true); setOpen(value => !value); }}>
                 {open ? copy.hide : tool.action}<span aria-hidden="true">{open ? '−' : '→'}</span>

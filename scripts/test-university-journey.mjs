@@ -111,7 +111,7 @@ const browser = {
 function providerHarness(initialUser = learner, initialPath = '/university') {
     const r = renderer(), calls = [];
     let currentUser = initialUser, rows = initialUser ? [snakeJourney(baseJourney(initialUser.id))] : [];
-    let response, courseResponse, readErrors = new Map(), malformedCourses = false;
+    let response, courseResponse, readErrors = new Map(), malformedJourneys = false;
     class Query {
         constructor(table) { this.table = table; this.filters = {}; this.operation = 'read'; }
         select(columns) { this.selected = true; this.columns = columns; return this; }
@@ -130,7 +130,7 @@ function providerHarness(initialUser = learner, initialPath = '/university') {
                 return result;
             }
             if (readErrors.has(this.table)) return { data: null, error: { message: readErrors.get(this.table) } };
-            const data = this.table === 'uni_journeys' ? rows.filter(row => !this.filters.user_id || row.user_id === this.filters.user_id) : this.table === 'courses' && malformedCourses ? [null] : [];
+            const data = this.table === 'uni_journeys' ? malformedJourneys ? [null] : rows.filter(row => !this.filters.user_id || row.user_id === this.filters.user_id) : [];
             return { data: clone(data), error: null };
         }
         single() { this.one = true; return this.execute(); }
@@ -165,7 +165,7 @@ function providerHarness(initialUser = learner, initialPath = '/university') {
         get value() { return r.output.props.value; }, calls,
         response(next) { response = next; }, failRead(table, error = 'Controlled offline read') { readErrors.set(table, error); },
         courseResponse(next) { courseResponse = next; },
-        malformedRefresh() { malformedCourses = true; },
+        malformedRefresh() { malformedJourneys = true; },
         setUser(user) { currentUser = user; r.update(); },
         destroy: () => r.destroy(),
     };
@@ -262,11 +262,11 @@ await test('A confirmed save remains successful when an unrelated read is offlin
     for (const throws of [false, true]) {
         const h = providerHarness();
         try {
-            await flush(); if (throws) h.malformedRefresh(); else h.failRead('courses');
+            await flush(); if (throws) h.malformedRefresh(); else h.failRead('role_permissions');
             const result = await h.value.saveUniJourney({ ...baseJourney(), majors: ['Saved Physics'] }); await flush();
             assert.equal(result.success, true); assert.deepEqual(clone(result.journey.majors), ['Saved Physics']);
             if (throws) assert.match(result.warning, /saved.*could not be refreshed/i);
-            else assert.ok(h.value.dataErrors.some(error => error.table === 'courses'));
+            else assert.ok(h.value.dataErrors.some(error => error.table === 'role_permissions'));
         } finally { h.destroy(); }
     }
 });

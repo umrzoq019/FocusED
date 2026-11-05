@@ -114,11 +114,11 @@ test('Actual messaging provider rereads one changed message table, retaining cla
     } finally { h.destroy(); }
 });
 
-test('Debounced changes are combined and classroom result changes refresh only their protected API', async () => {
+test('Debounced changes refresh consumed collections without downloading an unrelated catalog; classroom results remain scoped', async () => {
     const h = provider();
     try { await flush(); let count = h.reads.length;
         h.event('messages'); h.event('courses'); h.timers(); await flush();
-        assert.deepEqual(h.reads.slice(count).map(row => row.table).sort(), ['courses', 'messages']);
+        assert.deepEqual(h.reads.slice(count).map(row => row.table), ['messages']);
         count = h.reads.length; h.event('student_papers'); h.timers(); await flush();
         assert.deepEqual(h.reads.slice(count).map(row => row.table), ['classroom']);
         assert.match(h.reads.at(-1).url, /summary=1/);
@@ -162,6 +162,73 @@ test('University browsing and dashboard do not download the full directory; the 
         try { await flush(); assert.equal(h.reads.some(row => row.table === 'universities'), path === '/admin'); }
         finally { h.destroy(); }
     }
+});
+
+test('Cold workspaces read only their consumed data instead of unrelated catalogs and classroom records', async () => {
+    const account = ['role_permissions', 'user_courses', 'user_credits'];
+    const expected = {
+        '/notes': account,
+        '/assistant': account,
+        '/university': [...account, 'uni_journeys'],
+        '/courses': [...account, 'courses', 'prep_subjects', 'prep_units', 'course_subtopics', 'course_lectures', 'course_prep_subjects'],
+        '/exam-prep/sat': [...account, 'prep_subjects', 'prep_units', 'prep_materials', 'course_prep_subjects'],
+        '/classes': [...account, 'classes', 'class_students', 'classroom'],
+    };
+    for (const [path, tables] of Object.entries(expected)) {
+        const h = provider({ path });
+        try {
+            await flush();
+            assert.deepEqual(h.reads.map(read => read.table).sort(), [...tables].sort(), path);
+            assert.equal(h.value.dataReady, true);
+            assert.equal(h.value.loading, false);
+            for (const table of ['user_courses', 'user_credits']) assert.ok(h.reads.find(read => read.table === table).filters.some(filter => filter[0] === 'eq' && filter[1] === 'user_id' && filter[2] === 'performance-fixture'));
+        } finally { h.destroy(); }
+    }
+});
+
+test('History pages load the relevant history without fetching other answer banks or private assignment records', async () => {
+    const history = ['study_sessions', 'mistake_logs', 'exams'];
+    for (const [path, expected] of [
+        ['/dashboard', ['study_sessions']], ['/study-room', ['study_sessions']], ['/study-archive', ['study_sessions']],
+        ['/metrics', ['study_sessions', 'mistake_logs']], ['/mistake-log', ['mistake_logs']], ['/exam-creator', ['exams']],
+        ['/study-plans', []], ['/profile', []],
+    ]) {
+        const h = provider({ path });
+        try {
+            await flush();
+            assert.deepEqual(h.reads.filter(read => history.includes(read.table)).map(read => read.table).sort(), [...expected].sort(), path);
+            if (['/study-room', '/study-archive', '/metrics', '/mistake-log'].includes(path)) assert.equal(h.reads.some(read => ['classes', 'class_students', 'classroom'].includes(read.table)), false, path);
+            assert.equal(h.reads.some(read => ['prep_questions', 'prep_materials'].includes(read.table)), false, path);
+        } finally { h.destroy(); }
+    }
+});
+
+test('A membership event on an unrelated route invalidates cached classroom access before returning to class', async () => {
+    const h = provider({ path: '/classes' });
+    try {
+        await flush(); h.update({ path: '/notes' }); await flush(); const count = h.reads.length;
+        h.event('class_students'); h.timers(); await flush();
+        assert.equal(h.reads.length, count, 'Notes should not retrieve a classroom just because its roster changed.');
+        h.update({ path: '/classroom/read-only-class' }); await flush();
+        assert.deepEqual(h.reads.slice(count).map(read => read.table).sort(), ['classes', 'class_students', 'classroom'].sort());
+        assert.match(h.reads.at(-1).url, /classId=read-only-class/);
+        assert.equal(h.value.dataReady, true);
+    } finally { h.destroy(); }
+});
+
+test('Navigating into a new course scope fetches its full required catalog while retaining account caches', async () => {
+    const h = provider({ path: '/notes' });
+    try {
+        await flush(); const count = h.reads.length;
+        h.update({ path: '/courses' }); await flush();
+        assert.deepEqual(h.reads.slice(count).map(read => read.table).sort(), ['courses', 'prep_subjects', 'prep_units', 'course_subtopics', 'course_lectures', 'course_prep_subjects'].sort());
+        const metadata = h.reads.find(read => read.table === 'course_lectures');
+        assert.ok(metadata.columns.includes('title')); assert.equal(metadata.columns.includes('content'), false);
+        assert.equal(h.value.dataReady, true);
+        h.update({ actor: { id: 'replacement-profile', role: 'student' } }); await flush();
+        assert.ok(h.reads.slice(count + 6).every(read => read.actor === 'replacement-profile'));
+        assert.ok(h.reads.slice(count + 6).some(read => read.table === 'user_courses' && read.filters.some(filter => filter[1] === 'user_id' && filter[2] === 'replacement-profile')));
+    } finally { h.destroy(); }
 });
 
 test('Retired community feeds do not load on university and classroom routes; private chats remain available', async () => {

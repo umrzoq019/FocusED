@@ -1,4 +1,4 @@
-// Pure attempt logic. Practice attempts live only in the current page session.
+// Pure attempt logic. Browser draft recovery is kept in mock-attempt-storage.mjs.
 export const normalizeMockAnswer = value => String(value ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
 
 // The runner accepts any authored set satisfying this contract; neither its
@@ -61,7 +61,7 @@ export function mockAnswerCorrect(question, value) {
 }
 
 export function createMockAttempt(exam, mode, now = Date.now()) {
-  return { status: 'active', mode: mode === 'timed' ? 'timed' : 'untimed', startedAt: now, deadline: mode === 'timed' ? now + exam.minutes * 60000 : null, index: 0, answers: {}, flags: {}, reviews: {} };
+  return { status: 'active', mode: mode === 'timed' ? 'timed' : 'untimed', startedAt: now, deadline: mode === 'timed' ? now + exam.minutes * 60000 : null, index: 0, answers: {}, flags: {}, reviews: {}, eliminated: {}, highlights: {}, notes: {} };
 }
 
 export const mockAttemptExpired = (attempt, now = Date.now()) => attempt?.status === 'active' && attempt.mode === 'timed' && now >= attempt.deadline;
