@@ -18,9 +18,11 @@ export default function Navbar() {
     const practiceLabel = (practiceEntryCopy[language] || practiceEntryCopy.en).practice;
     const pathname = usePathname();
     const [menuOpen, setMenuOpen] = useState(false);
+    const [interactive, setInteractive] = useState(false);
     const [error, setError] = useState('');
     const headerRef = useRef(null);
     const toggleRef = useRef(null);
+    useEffect(() => { setInteractive(true); }, []);
     const links = [
         { href: '/learn', label: (homeDiscoveryCopy[language] || homeDiscoveryCopy.en).learn },
         { href: '/exam-prep', label: copy.prepare },
@@ -60,7 +62,7 @@ export default function Navbar() {
                     <Link href="/login" className={styles.signIn}>{copy.signIn}</Link>
                     <Link href="/register" className={styles.primaryButton}>{copy.signUp}</Link>
                 </>}
-                <button type="button" className={styles.menuButton} onClick={() => setMenuOpen(open => !open)} ref={toggleRef} aria-label={menuOpen ? copy.closeMenu : copy.openMenu} aria-expanded={menuOpen} aria-controls="public-navigation">
+                <button type="button" className={styles.menuButton} onClick={() => setMenuOpen(open => !open)} ref={toggleRef} disabled={!interactive} aria-busy={!interactive} aria-label={menuOpen ? copy.closeMenu : copy.openMenu} aria-expanded={menuOpen} aria-controls="public-navigation">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d={menuOpen ? 'M6 6l12 12M6 18 18 6' : 'M4 6h16M4 12h16M4 18h16'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
                 </button>
             </div>
