@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -9,6 +9,7 @@ import Logo from '../components/Logo';
 import { ProductIcon } from '../components/AppIcons';
 import { useLanguage } from '../contexts/LanguageContext';
 import { authCopy, signupEmailNotice } from '../locales/auth.mjs';
+import { safeAuthDestination } from '../lib/provider-auth.mjs';
 
 export default function RegisterPage() {
   const { register, isAuthenticated } = useAuth();
@@ -21,12 +22,20 @@ export default function RegisterPage() {
   const [errors, setErrors] = useState({});
   const [globalError, setGlobalError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [loginHref, setLoginHref] = useState('/login');
+  const redirecting = useRef(false);
 
   useEffect(() => {
-    if (isAuthenticated) {
-      router.push('/dashboard');
+    const requested = new URLSearchParams(window.location.search).get('next');
+    setLoginHref(requested ? '/login?next=' + encodeURIComponent(safeAuthDestination(requested)) : '/login');
+  }, []);
+
+  useEffect(() => {
+    if (isAuthenticated && !busy && !redirecting.current) {
+      redirecting.current = true;
+      router.replace(safeAuthDestination(new URLSearchParams(window.location.search).get('next')));
     }
-  }, [isAuthenticated, router]);
+  }, [isAuthenticated, busy, router]);
 
   if (isAuthenticated) return null;
 
@@ -44,12 +53,15 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validateStep2()) return;
+    if (busy || redirecting.current || !validateStep2()) return;
     setBusy(true);
     setGlobalError('');
+    const requested = new URLSearchParams(window.location.search).get('next');
+    const destination = requested ? safeAuthDestination(requested) : '/courses';
     const result = await register({ ...form, role });
     if (result.success) {
-      router.push('/courses');
+      redirecting.current = true;
+      router.replace(destination);
     } else {
       setGlobalError(result.error);
     }
@@ -156,7 +168,7 @@ export default function RegisterPage() {
             <button type="submit" className="btn btn-primary btn-lg w-full" disabled={busy}>{busy ? ui.auth.working : ui.auth.signUp}</button>
 
             <p className="auth-switch">
-              {ui.auth.haveAccount} <Link href="/login">{ui.auth.signIn}</Link>
+              {ui.auth.haveAccount} <Link href={loginHref}>{ui.auth.signIn}</Link>
             </p>
           </form>
         )}
@@ -194,7 +206,7 @@ export default function RegisterPage() {
         }
         .role-cards {
           display: grid;
-          grid-template-columns: 1fr 1fr;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: var(--space-md);
         }
         .role-card {
@@ -225,9 +237,10 @@ export default function RegisterPage() {
         }
         .form-row {
           display: grid;
-          grid-template-columns: 1fr 1fr;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: var(--space-md);
         }
+        .form-group, .form-input { min-width: 0; }
         .selected-role {
           display: flex;
           align-items: center;
@@ -254,6 +267,11 @@ export default function RegisterPage() {
         .auth-switch a {
           color: var(--accent-blue);
           font-weight: 600;
+        }
+        @media (max-width: 520px) {
+          .auth-page { padding: var(--space-md); }
+          .auth-container { padding: var(--space-lg); }
+          .form-row { grid-template-columns: minmax(0, 1fr); }
         }
       `}</style>
     </div>

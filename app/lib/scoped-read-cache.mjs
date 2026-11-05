@@ -1,4 +1,5 @@
 const GROUP_ACCESS = ['community_groups', 'community_group_members', 'classes', 'class_students', 'class_teachers'];
+const ACCESS_CHANGES = new Set([...GROUP_ACCESS, 'parent_student_links', 'user_courses', 'course_prep_subjects']);
 export function dataReadDependencies(table) {
     if (table === 'prep_flashcards' || table === 'flashcard_progress') return [table, 'user_courses', 'course_prep_subjects', 'prep_units'];
     if (['classes', 'class_students', 'class_teachers'].includes(table)) return ['classes', 'class_students', 'class_teachers', 'parent_student_links'];
@@ -17,8 +18,14 @@ export function createScopedReadCache({ maxAge = 45_000, now = Date.now } = {}) 
         clear() { generation++; entries.clear(); pending.clear(); },
         invalidate(tables) {
             const changed = tables && new Set(tables);
+            const accessChanged = changed && [...changed].some(table => ACCESS_CHANGES.has(table));
             const matches = entry => !changed || entry.dependencies.some(table => changed.has(table));
-            for (const entry of entries.values()) if (matches(entry)) entry.valid = false;
+            for (const [key, entry] of entries) if (matches(entry)) {
+                // After membership/enrollment changes, a failed refresh must not
+                // restore data whose visibility may have been revoked.
+                if (accessChanged) entries.delete(key);
+                else entry.valid = false;
+            }
             // A change received during a read must start a fresh read; the old
             // response can finish for its caller but cannot refill this cache.
             for (const [key, request] of pending) if (matches(request)) pending.delete(key);

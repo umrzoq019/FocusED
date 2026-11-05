@@ -18,9 +18,18 @@ const fs=require('node:fs'),cp=require('node:child_process'),vm=require('node:vm
   if(path.dirname(resolved)!==fs.realpathSync('.codex-temp')||!path.basename(resolved).startsWith('final-runtime-review-')||fs.lstatSync(review).isSymbolicLink())throw Error('Unsafe review cleanup path');
   fs.rmSync(resolved,{recursive:true});
  }
- const raw=git(['credential','fill'],{input:'protocol=https\nhost=github.com\npath='+repo+'.git\n\n',stdio:['pipe','pipe','ignore'],env:{...process.env,GIT_TERMINAL_PROMPT:'0',GCM_INTERACTIVE:'Never'}});
- const fields=Object.fromEntries(raw.trim().split(/\r?\n/).map(x=>{const i=x.indexOf('=');return[x.slice(0,i),x.slice(i+1)]}));
- const response=await fetch('https://api.github.com/repos/'+repo+'/tarball/'+commit,{headers:{Authorization:'Bearer '+fields.password,Accept:'application/vnd.github+json','User-Agent':'FocusED-release'},redirect:'manual',signal:AbortSignal.timeout(30000)});
+ const archiveEndpoint='https://api.github.com/repos/'+repo+'/tarball/'+commit;
+ const archiveHeaders={Accept:'application/vnd.github+json','User-Agent':'FocusED-release'};
+ const requestArchive=headers=>fetch(archiveEndpoint,{headers,redirect:'manual',signal:AbortSignal.timeout(30000)});
+ // Managed environments can authenticate through their inherited HTTPS proxy.
+ // Keep that identity in place; local desktops retain the credential-helper path.
+ let response=await requestArchive(archiveHeaders);
+ if([401,403,404].includes(response.status)){
+  const raw=git(['credential','fill'],{input:'protocol=https\nhost=github.com\npath='+repo+'.git\n\n',stdio:['pipe','pipe','ignore'],env:{...process.env,GIT_TERMINAL_PROMPT:'0',GCM_INTERACTIVE:'Never'}});
+  const fields=Object.fromEntries(raw.trim().split(/\r?\n/).map(x=>{const i=x.indexOf('=');return[x.slice(0,i),x.slice(i+1)]}));
+  if(!fields.password)throw Error('Repository authentication unavailable');
+  response=await requestArchive({...archiveHeaders,Authorization:'Bearer '+fields.password});
+ }
  if(response.status!==302)throw Error('Scoped archive unavailable');
  const url=new URL(response.headers.get('location'));
  if(url.protocol!=='https:'||url.hostname!=='codeload.github.com'||!url.pathname.startsWith('/'+repo+'/')||!url.pathname.endsWith('/'+commit))throw Error('Source archive scope mismatch');

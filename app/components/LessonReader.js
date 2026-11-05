@@ -62,7 +62,8 @@ export default function LessonReader({content,title,className='',sessionKey=''})
  const examples=useMemo(()=>lessonWorkedExamples(document),[document]),cards=useMemo(()=>lessonRecallCards(document),[document]);
  const guidedSections=useMemo(()=>lessonGuidedSections(document),[document]),guidedCopy=GUIDED_COPY[language]||GUIDED_COPY.en;
  const id=useId().replace(/[^a-zA-Z0-9_-]/g,''),prefix='lesson-'+id;
- const defaultView=guidedSections.length>1?'guided':'read';
+ // Start with every authored section visible. Guided reading remains optional.
+ const defaultView='read';
  const [larger,setLarger]=useState(false),[selectedView,setView]=useState(defaultView),[position,setPosition]=useState(0);
  const [review,setReview]=useState({content,sessionKey,entries:{}});
  const [guided,setGuided]=useState({content,sessionKey,index:0,visited:[0],fullRead:defaultView==='read'});

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import * as courseContentLinks from '../app/lib/course-content-links.mjs';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
@@ -17,7 +18,7 @@ const cards = [{ id: 'late-card', unitId: 'late', front: 'Later question', back:
 const mapped = decks.flashcardDecks(courses, [{ courseId: 'maths' }], units, links);
 
 test('Focus selection uses only supported qualification paths and isolates preferences by account', () => {
-    for (const id of ['sat', 'ielts', 'a-level', 'ap', 'igcse']) assert.equal(focus.focusForPath('/exam-prep/' + id), id);
+    for (const id of ['sat', 'ielts', 'a-level', 'ap', 'igcse', 'ib', 'dtm']) assert.equal(focus.focusForPath('/exam-prep/' + id), id);
     assert.equal(focus.focusForPath('/university/applications'), 'university');
     for (const path of ['/university-admin', '/courses', '/exam-prep/ap-other', '/exam-prep']) assert.equal(focus.focusForPath(path), null);
     assert.equal(focus.workspaceFocus('malicious-value').id, 'all');
@@ -154,6 +155,8 @@ function courseHarness(initialFocus) {
         if (name === 'react/jsx-runtime') return { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }) };
         if (name === 'next/link') return { __esModule: true, default: 'link' };
         if (name === 'next/navigation') return { useSearchParams: () => new URLSearchParams() };
+        if (name === 'next/dynamic') return { __esModule: true, default: () => 'course-content-manager' };
+        if (name.endsWith('/course-content-links.mjs')) return courseContentLinks;
         if (name.endsWith('/AuthContext')) return { useAuth: () => ({ user: actor }) };
         if (name.endsWith('/DataContext')) return { useData: () => data };
         if (name.endsWith('/LanguageContext')) return { useLanguage: () => ({ language: 'en' }) };
@@ -209,6 +212,8 @@ function courseDeepLinkHarness(savedFocus, query = 'course=reading&lesson=readin
         if(name==='react/jsx-runtime')return {jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props})};
         if(name==='next/link')return {__esModule:true,default:'link'};
         if(name==='next/navigation')return {useSearchParams:()=>new URLSearchParams(query)};
+        if(name==='next/dynamic')return {__esModule:true,default:()=> 'course-content-manager'};
+        if(name.endsWith('/course-content-links.mjs'))return courseContentLinks;
         if(name.endsWith('/AuthContext'))return {useAuth:()=>({user:actor})};
         if(name.endsWith('/DataContext'))return {useData:()=>data};
         if(name.endsWith('/LanguageContext'))return {useLanguage:()=>({language:'en'})};

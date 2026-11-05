@@ -4,13 +4,14 @@ import './globals.css';
 import 'katex/dist/katex.min.css';
 import { THEME_BOOTSTRAP } from './lib/appearance.mjs';
 import InstallSupport from './components/InstallSupport';
+import { SITE_ORIGIN, SITE_DESCRIPTION } from './lib/public-site.mjs';
 import TelegramExperience from './components/TelegramExperience';
 import { brandAsset } from './lib/brand.mjs';
 
 export const metadata = {
-  metadataBase: new URL('https://focused-edu.vercel.app'),
-  title: 'FocusED | The All-in-One Educational Platform',
-  description: 'AI exam creator, exam prep, university admissions, and classroom management.',
+  metadataBase: new URL(SITE_ORIGIN),
+  title: { default: 'FocusED | Study with a clear next step', template: '%s | FocusED' },
+  description: SITE_DESCRIPTION,
   manifest: '/manifest.webmanifest',
   applicationName: 'FocusED',
   appleWebApp: { capable: true, title: 'FocusED', statusBarStyle: 'default' },

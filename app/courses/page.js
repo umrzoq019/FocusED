@@ -2,6 +2,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useAuth } from '../contexts/AuthContext';
 import { useData } from '../contexts/DataContext';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -14,7 +15,10 @@ import { courseHref, courseLocation, indexCourseLessons, nextIncompleteLesson, r
 import { courseWorkspaceFocus, focusCourses, focusHasCourses } from '../lib/workspace-focus.mjs';
 import { useWorkspaceFocus } from '../lib/use-workspace-focus';
 import WorkspaceFocusSelect from '../components/WorkspaceFocusSelect';
+import { courseContentSubjects, courseSubjectHref } from '../lib/course-content-links.mjs';
 import styles from '../components/workspace.module.css';
+
+const CourseContentManager = dynamic(() => import('../components/CourseContentManager'), { loading: () => <p role="status">Loading course management…</p> });
 
 function videoSource(value) {
     try {
@@ -82,6 +86,7 @@ function CoursesWorkspace() {
     const completed = new Set(enrollment?.completedLectures || []);
     const displayedProgress = courseStudyProgress(enrollment, lessons);
     const practiceHref = lecture ? coursePrepHref(courseId,lecture.subtopicId) : null;
+    const connectedSubjects = courseContentSubjects(courseId, prepSubjects, coursePrepSubjects);
     const courseLoadError = dataErrors.some(row => ['courses','course_subtopics','course_lectures','user_courses','course_prep_subjects','prep_subjects'].includes(row.table));
     const metadataReady = focusReady && dataReady && !loading && !courseLoadError;
     const act = async action => {
@@ -116,6 +121,8 @@ function CoursesWorkspace() {
         {course ? <>
             <button className="btn btn-ghost" style={{justifySelf:'start'}} onClick={()=>openCourse(null)}><ProductIcon name="arrowLeft" size={17}/> All courses</button>
             <header className={styles.header}><div><p className={styles.eyebrow}>{enrollment ? 'Your course' : 'Course preview'}</p><h1>{course.title}</h1>{course.description && <details className={styles.courseAbout}><summary>About this course</summary><p className={styles.muted}>{course.description}</p></details>}</div>{enrollment ? <span className={styles.badge}>{displayedProgress}% complete</span> : <button className="btn btn-primary" disabled={busy || !metadataReady} onClick={()=>act(async()=>{const result=await enrollCourse(course.id);if(!result.success)throw new Error(result.error);})}>{busy ? 'Enrolling…' : 'Enroll in course'}</button>}</header>
+            {user.role === 'admin' && <CourseContentManager key={user.id + ':' + course.id} course={course} onSaved={() => lessonBody.retry()}/>}
+            {connectedSubjects.some(subject => courseSubjectHref(subject)) && <div className={styles.readerToolbar} aria-label="Course practice subjects">{connectedSubjects.map(subject => courseSubjectHref(subject) && <Link key={subject.id} className="btn btn-outline btn-sm" href={courseSubjectHref(subject)}>Practise {subject.name} <ProductIcon name="arrowRight" size={16}/></Link>)}</div>}
             <div className={styles.readerToolbar}><button type="button" className="btn btn-outline btn-sm" aria-expanded={outlineOpen} aria-controls="course-curriculum" onClick={()=>setOutlineOpen(value=>!value)}>{outlineOpen ? 'Hide course outline' : 'Show course outline'}</button>{lecture && <span className={styles.muted}>Lesson {lessons.indexOf(lecture)+1} of {lessons.length}</span>}</div>
             <div className={`${styles.curriculum} ${!outlineOpen ? styles.readingFocus : ''}`}>
                 <CourseOutline key={user.id + ':' + courseId} units={units} lessons={lessons} completed={completed} lessonId={lecture?.id} onSelect={selectLesson} language={language} loading={loading} hidden={!outlineOpen}/>

@@ -5,6 +5,8 @@ export const WORKSPACE_FOCUSES = Object.freeze([
     { id: 'a-level', label: 'AS / A level', href: '/exam-prep/a-level', examType: 'A-level' },
     { id: 'ap', label: 'AP', href: '/exam-prep/ap', examType: 'AP' },
     { id: 'igcse', label: 'IGCSE', href: '/exam-prep/igcse', examType: 'IGCSE' },
+    { id: 'ib', label: 'IB', href: '/exam-prep/ib', examType: 'IB' },
+    { id: 'dtm', label: 'BMB / DTM', href: '/exam-prep/dtm', examType: 'DTM' },
     { id: 'classrooms', label: 'Classrooms', href: '/classes' },
     { id: 'university', label: 'University preparation', href: '/university' },
 ]);

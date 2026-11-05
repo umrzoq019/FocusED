@@ -1,3 +1,4 @@
+import { buildCourseContinuationTables } from './lib/course-continuation-import.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -34,14 +35,14 @@ test('Explicit administrator course-to-subject links work without guessed names'
     for (const courseId of ['one', 'two']) assert.equal(filterFlashcards([{ id: 'shared', subjectId: 'shared-subject' }], shared, courseId, '').length, 1);
 });
 
-test('The historical enrollment SQL plus guarded Further Mathematics release cover the current course mappings', () => {
+test('The historical enrollment SQL plus guarded Further Mathematics and continuation releases cover the current course mappings', () => {
     const sql = readFileSync('supabase/enrolled_flashcards_and_conversations.sql', 'utf8');
     const mappings = [...sql.matchAll(/\('([a-f0-9-]{36})','(focused-international-v1-subject-[^']+)'\)/g)].map(match => [match[1], match[2]]);
     const further = furtherMathMapping();
     assert.ok(mappings.every(([id, subjectId]) => COURSE_PREP_LINKS[id]?.subjectId === subjectId));
     assert.equal(new Set(mappings.map(([id]) => id)).size, mappings.length);
     assert.equal(mappings.some(([id]) => id === further.courseId), false);
-    assert.deepEqual([...mappings, [further.courseId, further.subjectId]].sort(), Object.entries(COURSE_PREP_LINKS).map(([id, link]) => [id, link.subjectId]).sort());
+    assert.deepEqual([...mappings, [further.courseId, further.subjectId], ...buildCourseContinuationTables().course_prep_subjects.map(row=>[row.course_id,row.subject_id])].sort(), Object.entries(COURSE_PREP_LINKS).map(([id, link]) => [id, link.subjectId]).sort());
     assert.match(sql, /enrollment\.user_id=\(select private\.current_user_id\(\)\)/);
     assert.match(sql, /link\.course_id=enrollment\.course_id/);
     assert.match(sql, /split_part\(coalesce\(item->>'path',''\),'\/',1\) is distinct from owner_profile/);
