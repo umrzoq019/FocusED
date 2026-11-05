@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { preparationPracticeCopy } from '../app/lib/preparation-practice-copy.mjs';
+import { practiceEntryCopy } from '../app/lib/practice-entry-copy.mjs';
 
 const require = createRequire(import.meta.url), swc = require('next/dist/build/swc');
 await swc.loadBindings();
@@ -26,8 +27,10 @@ function harness(initial = {}) {
         if (name === 'react') return react;
         if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'fragment' };
         if (name === 'next/dynamic') return { __esModule: true, default: loader => loader.toString().includes('IeltsListeningPractice') ? 'listening-lab' : 'sat-lab' };
+        if (name === 'next/link') return { __esModule: true, default: 'link' };
         if (name.endsWith('/AppIcons')) return { ProductIcon: 'icon' };
         if (name.endsWith('/preparation-practice-copy.mjs')) return { preparationPracticeCopy };
+        if (name.endsWith('/practice-entry-copy.mjs')) return { practiceEntryCopy };
         if (name.endsWith('.css')) return { __esModule: true, default: {} };
         throw new Error('Unexpected dependency ' + name);
     } });
@@ -76,6 +79,9 @@ test('Every supported language has explicit practice labels, scope limits and ti
             const copy = preparationPracticeCopy[language], tool = examType === 'sat' ? copy.sat : copy.ielts;
             assert.ok(text(h.tree).includes(tool.title)); assert.ok(text(h.tree).includes(tool.scope));
             assert.ok(text(h.tree).includes(copy.running)); assert.ok(text(h.tree).includes(copy.hide));
+            const hub = nodes(h.tree).find(node => node.type === 'link');
+            assert.equal(hub.props.href, '/mock-exams#' + (examType === 'sat' ? 'sat' : 'full-reading'));
+            assert.ok(text(hub).includes(practiceEntryCopy[language].all));
         }
     }
 });

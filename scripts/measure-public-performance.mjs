@@ -6,13 +6,14 @@ const [label, origin = 'https://focused-edu.vercel.app', expectedDeployment] = p
 assert.ok(['before','after','local'].includes(label),'Use before, after or local.');
 assert.ok(['https://focused-edu.vercel.app','http://127.0.0.1:3000'].includes(origin));
 if(origin.startsWith('https:')) assert.match(expectedDeployment||'',/^dpl_[A-Za-z0-9]+$/);
-const require=createRequire('C:/Users/Talaba/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/package.json');
+const require=createRequire(import.meta.url);
 const {chromium}=require('playwright');
-const browser=await chromium.launch({channel:'msedge',headless:true});
-const report={label,origin,expectedDeployment:expectedDeployment||null,measuredAt:new Date().toISOString(),method:'Fresh Edge contexts; no CPU/network throttling. Three samples per public route/viewport. LCP observed for 2 seconds after load. Local machine/network timings, not field-user guarantees.',samples:[],summary:[]};
+const browser=await chromium.launch({...(process.env.FOCUSED_BROWSER_PATH||process.platform==='linux'?{executablePath:process.env.FOCUSED_BROWSER_PATH||'/usr/bin/chromium',args:['--no-sandbox']}:{channel:'msedge'}),headless:true,proxy:process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY,bypass:'localhost,127.0.0.1'}:undefined});
+const paths=['/','/exam-prep/a-level','/mock-exams/ielts-academic-reading-full-1'];
+const report={label,origin,expectedDeployment:expectedDeployment||null,browserVersion:browser.version(),measuredAt:new Date().toISOString(),method:'Fresh Chromium contexts; no CPU/network throttling. Three samples per public route/viewport. LCP observed for 2 seconds after load. Local machine/network timings, not field-user guarantees. Compare only identical browser, origin and workload.',samples:[],summary:[]};
 try {
     for(const viewport of [{name:'desktop',width:1365,height:900},{name:'mobile',width:390,height:844}]) {
-        for(const path of ['/','/exam-prep/a-level']) for(let run=0;run<3;run++) {
+        for(const path of paths) for(let run=0;run<3;run++) {
             const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},serviceWorkers:'block'});
             try {
                 const page=await context.newPage();
@@ -35,7 +36,7 @@ try {
         }
     }
     const median=rows=>rows.sort((a,b)=>a-b)[Math.floor(rows.length/2)];
-    for(const viewport of ['desktop','mobile'])for(const path of ['/','/exam-prep/a-level']) {
+    for(const viewport of ['desktop','mobile'])for(const path of paths) {
         const rows=report.samples.filter(row=>row.viewport===viewport&&row.path===path);
         report.summary.push({viewport,path,...Object.fromEntries(['ttfb','lcp','cls','scriptBytes','resourceBytes','requests'].map(key=>[key,Math.round(median(rows.map(row=>row[key]))*100)/100]))});
     }

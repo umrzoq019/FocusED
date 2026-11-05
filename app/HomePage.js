@@ -8,6 +8,7 @@ import { IconCreator, IconPrep, IconUni, IconClasses, ArrowRight, IconCourses, I
 import PublicFooter from './components/PublicFooter';
 import styles from './homepage.module.css';
 import { homeDiscoveryCopy, sampleLessonSlugs } from './lib/home-discovery-copy.mjs';
+import { practiceEntryCopy } from './lib/practice-entry-copy.mjs';
 
 const qualificationIds = ['sat', 'ielts', 'a-level', 'ap', 'igcse'];
 const toolLinks = ['/exam-prep', '/classes', '/exam-creator'];
@@ -35,6 +36,7 @@ export default function HomePage() {
     const { ui, language } = useLanguage();
     const { isAuthenticated } = useAuth();
     const discovery = homeDiscoveryCopy[language] || homeDiscoveryCopy.en;
+    const practiceCopy = practiceEntryCopy[language] || practiceEntryCopy.en;
     const copy = ui.home;
     const [activeQualification, setActiveQualification] = useState('sat');
     const [showChecker, setShowChecker] = useState(false);
@@ -71,6 +73,7 @@ export default function HomePage() {
                             <p className={styles.focusLabel}>{copy.trackTopics}</p>
                             <ul className={styles.topicList}>{activeTrack.topics.map(topic => <li key={topic}><span aria-hidden="true">✓</span>{topic}</li>)}</ul>
                             <Link href={'/exam-prep/' + activeQualification} className={styles.trackLink}>{copy.openTrack}<ArrowRight size={16} /></Link>
+                            {['sat','ielts'].includes(activeQualification) && <Link href={'/mock-exams#' + (activeQualification === 'sat' ? 'sat' : 'full-reading')} className={styles.practiceLink}>{practiceCopy.practice}<ArrowRight size={16}/></Link>}
                         </div>
                     </div>
                 </div>

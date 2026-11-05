@@ -8,12 +8,14 @@ import AppearanceControls from './AppearanceControls';
 import Logo from './Logo';
 import styles from './public-shell.module.css';
 import { homeDiscoveryCopy } from '../lib/home-discovery-copy.mjs';
+import { practiceEntryCopy } from '../lib/practice-entry-copy.mjs';
 
 export default function Navbar() {
     const { user, isAuthenticated, logout } = useAuth();
     const { ui, t, language } = useLanguage();
     const copy = ui.nav;
     const resourcesLabel = { en: 'Free resources', uz: 'Bepul materiallar', ru: 'Материалы', ko: '무료 자료', zh: '免费资源' }[language] || 'Free resources';
+    const practiceLabel = (practiceEntryCopy[language] || practiceEntryCopy.en).practice;
     const pathname = usePathname();
     const [menuOpen, setMenuOpen] = useState(false);
     const [error, setError] = useState('');
@@ -65,7 +67,7 @@ export default function Navbar() {
         </div>
         <div id="public-navigation" className={styles.mobilePanel} hidden={!menuOpen}>
             <nav aria-label={copy.openMenu} className={styles.mobileLinks}>
-                {links.concat([{ href: '/notices', label: copy.notices }, { href: '/contact', label: copy.contact }]).map(link => <Link href={link.href} prefetch={link.href === '/resources' ? false : undefined} onClick={close} key={link.href}>{link.label}</Link>)}
+                {links.concat([{ href: '/mock-exams', label: practiceLabel }, { href: '/notices', label: copy.notices }, { href: '/contact', label: copy.contact }]).map(link => <Link href={link.href} prefetch={link.href === '/resources' ? false : undefined} onClick={close} key={link.href}>{link.label}</Link>)}
                 {user?.role === 'admin' && <Link href="/admin" onClick={close}>{copy.admin}</Link>}
                 {isAuthenticated && <Link href="/profile" onClick={close}>{copy.profile}</Link>}
             </nav>
