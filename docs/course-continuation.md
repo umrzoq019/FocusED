@@ -42,3 +42,7 @@ When using the optional service-role importer, `--check-cloud` is read-only and 
 The browser's metadata-only `COURSE_PREP_LINKS` should include the output of `buildCourseContinuationLinks()`; do not import the teaching pack or Node crypto into a client bundle. Read-only verification should confirm all 100 stable rows and all prerequisite relationships after publication.
 
 The tests exercise graph consistency, native/preparation body equality, stable UUIDs, source allowlisting, invalid-content rejection, missing/moved-parent blocking, read-error blocking before writes, conflict preservation, concurrent edits, idempotent reruns and independent science/mathematics calculations.
+
+## Applied publication
+
+On 4 November 2026, the reviewed database-side transaction published all 100 candidate rows. Read-only checks found every expected row and confirmed all 8 native lecture bodies equal their preparation bodies. Default lesson order 10 was assigned only to the new authored lesson rows; the original URL-less Biology PDF remains preserved. The 161 canonical international source lessons remained unchanged. No user enrollments, accounts or permissions were modified.

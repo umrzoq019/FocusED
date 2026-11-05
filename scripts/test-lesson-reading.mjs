@@ -222,7 +222,7 @@ test('The actual React reader escapes untrusted content and keeps answers availa
         content: '## Independent practice with worked answers\n1. What is 2 + 3?\n\nAnswer: 5.\n\n## Worked example\n1. First step\n\nAnswer: This is teaching.', title: 'Practice fixture',
     }));
     assert.match(practiceHtml, /<details class="answerReveal"><summary>Show answer<\/summary><p class="paragraph">5\.<\/p><\/details>/);
-    assert.ok(!practiceHtml.includes('This is teaching.'), 'Later parts are not mounted until requested.');
+    assert.ok(practiceHtml.includes('This is teaching.'), 'Full reading exposes every original teaching section immediately.');
     assert.match(practiceHtml, /<span>Guided<\/span><\/button>/);
     for (const [language, copy] of Object.entries(module.exports.LESSON_READER_COPY)) {
         assert.deepEqual(Object.keys(copy).sort(),Object.keys(module.exports.LESSON_READER_COPY.en).sort(),language);
@@ -230,10 +230,12 @@ test('The actual React reader escapes untrusted content and keeps answers availa
     }
 });
 
-test('Multi-part reading starts guided, exposes a labelled picker, and omits empty study modes', async()=>{
+test('Multi-part reading shows the full lesson first and keeps optional guided parts', async()=>{
     const host=await createLessonReaderHost({content:'## First\nFirst text.\n\n## Second\nSecond text.',title:'Lesson fixture',sessionKey:'actor-a'});
-    assert.equal(host.button('Guided').props['aria-pressed'],true);
-    assert.equal(host.button('Full lesson').props['aria-pressed'],false);
+    assert.equal(host.button('Guided').props['aria-pressed'],false);
+    assert.equal(host.button('Full lesson').props['aria-pressed'],true);
+    assert.ok(host.text().includes('First text.')&&host.text().includes('Second text.'));
+    host.button('Guided').props.onClick();await host.flush();
     assert.equal(host.nodes().some(node=>node.type==='button'&&host.text(node).startsWith('Examples & models')),false);
     assert.equal(host.nodes().some(node=>node.type==='button'&&host.text(node).startsWith('Recall & practise')),false);
     assert.ok(!host.text().includes('Second text.'));
@@ -260,6 +262,7 @@ test('Interactive answers and partial recall survive part and mode changes, but 
     const activity=JSON.stringify({type:'mcq',question:'What is 2 + 2?',options:['3','4'],correctIndex:1,explanation:'Adding two and two gives four.'});
     const content=`## Learn\n\`\`\`activity\n${activity}\n\`\`\`\n\n## Recall\nSelf-check: (1) Solve x+2=4. Answer: x=2. (2) Solve 2y=8. Answer: y=4.`;
     const host=await createLessonReaderHost({content,title:'Interactive fixture',sessionKey:'actor-a'});
+    host.button('Guided').props.onClick();await host.flush();
     const radio=()=>host.nodes().filter(node=>node.type==='input'&&node.props.type==='radio')[1];
     radio().props.onChange();await host.flush();host.button('Check answer').props.onClick();await host.flush();
     assert.equal(radio().props.checked,true);assert.ok(host.text().includes('Adding two and two gives four.'));
@@ -277,7 +280,7 @@ test('Interactive answers and partial recall survive part and mode changes, but 
     assert.equal(host.nodes().find(node=>node.type==='textarea').props.value,'Subtract two from both sides.');
     assert.equal(host.button('Revisit').props['aria-pressed'],true);
     await host.setProps({sessionKey:'actor-b'});
-    assert.equal(host.button('Guided').props['aria-pressed'],true);assert.equal(radio().props.checked,false);
+    assert.equal(host.button('Full lesson').props['aria-pressed'],true);assert.equal(radio().props.checked,false);
     host.button('Recall & practise2').props.onClick();await host.flush();assert.equal(host.nodes().find(node=>node.type==='textarea').props.value,'');
 });
 

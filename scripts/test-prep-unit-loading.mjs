@@ -30,11 +30,12 @@ function harness({actor='guest',unitId='unit-a',includeFlashcards=true}={}){
             select(columns){request.columns=columns;return this;},
             eq(column,id){request.column=column;request.unitId=id;return this;},
             order(column){request.order=column;return this;},
+            range(from,to){request.range=[from,to];return this;},
             abortSignal(signal){request.signal=signal;return new Promise((resolve,reject)=>{request.resolve=result=>{request.settled=true;resolve(result);};request.reject=error=>{request.settled=true;reject(error);};});},
         };
     }};
     const module={exports:{}};
-    vm.runInNewContext(code,{module,exports:module.exports,AbortController,require:name=>name==='react'?react:name==='./supabase'?{supabase}:name==='./study-materials.mjs'?studyMaterials:name==='../contexts/AuthContext'?{useAuth:()=>({user:currentActor==='guest'?null:{id:currentActor}})}:require(name)});
+    vm.runInNewContext(code,{module,exports:module.exports,AbortController,require:name=>name.endsWith('study-materials.mjs')?studyMaterials:name==='react'?react:name==='./supabase'?{supabase}:name==='./study-materials.mjs'?studyMaterials:name==='../contexts/AuthContext'?{useAuth:()=>({user:currentActor==='guest'?null:{id:currentActor}})}:require(name)});
     function render(){if(dead)return;cursor=0;value=module.exports.usePrepUnit(currentUnit,{includeFlashcards:currentInclude});for(const effect of effects.splice(0))effect();}
     render();
     return{
@@ -57,7 +58,52 @@ await test('Guests load public materials and questions without requesting privat
 });
 await test('Unenrolled signed-in readers never request private cards and permission loss clears in-flight cards',async()=>{const h=harness({actor:'student-a',includeFlashcards:false});try{await flush();assert.deepEqual(tables(h.requests),['prep_materials','prep_questions']);h.finish();await flush();assert.equal(h.value.flashcards.length,0);h.update({includeFlashcards:true});await flush();const previous=h.requests.slice(2);assert.deepEqual(tables(previous),['prep_materials','prep_questions','prep_flashcards']);h.update({includeFlashcards:false});assertEmpty(h.value);await flush();assert.ok(previous.every(r=>r.signal.aborted));h.finish(previous);h.finish(h.requests.slice(5));await flush();assert.equal(h.value.flashcards.length,0);}finally{h.destroy();}});
 await test('Signed-in accounts query all resources using the selected unit and native abort signal',async()=>{
-    const h=harness({actor:'student-a'});try{await flush();assert.deepEqual(tables(h.requests),['prep_materials','prep_questions','prep_flashcards']);for(const request of h.requests){assert.equal(request.columns,'*');assert.equal(request.column,'unit_id');assert.equal(request.unitId,'unit-a');assert.equal(request.order,'id');assert.equal(request.signal.aborted,false);}h.finish();await flush();assert.equal(h.value.flashcards.length,1);assert.equal(h.value.flashcardsRequireSignIn,false);assert.equal(h.value.error,'');}finally{h.destroy();}
+    const h=harness({actor:'student-a'});try{await flush();assert.deepEqual(tables(h.requests),['prep_materials','prep_questions','prep_flashcards']);for(const request of h.requests){assert.equal(request.columns,'*');assert.equal(request.column,'unit_id');assert.equal(request.unitId,'unit-a');assert.equal(request.order,'id');assert.deepEqual(request.range,[0,499]);assert.equal(request.signal.aborted,false);}h.finish();await flush();assert.equal(h.value.flashcards.length,1);assert.equal(h.value.flashcardsRequireSignIn,false);assert.equal(h.value.error,'');}finally{h.destroy();}
+});
+await test('Large unit banks load every ordered page beyond the REST cap without exposing partial content',async()=>{
+    const h=harness({actor:'student-a'});
+    try{
+        for(const [offset,count] of [[0,500],[500,500],[1000,37]]){
+            await flush();const batch=h.requests.filter(request=>!request.settled);
+            assert.deepEqual(tables(batch),['prep_materials','prep_questions','prep_flashcards']);
+            for(const request of batch){
+                assert.deepEqual(request.range,[offset,offset+499]);assert.equal(request.unitId,'unit-a');assert.equal(request.order,'id');
+                request.resolve({data:Array.from({length:count},(_,index)=>({id:request.table+'-'+(offset+index),unit_id:'unit-a',body_text:'Full text '+(offset+index)})),error:null});
+            }
+            if(count===500){await flush();assert.equal(h.value.loading,true);assertEmpty(h.value);}
+        }
+        await flush();assert.equal(h.value.loading,false);assert.equal(h.value.error,'');
+        for(const rows of [h.value.materials,h.value.questions,h.value.flashcards]){
+            assert.equal(rows.length,1037);assert.equal(new Set(rows.map(row=>row.id)).size,1037);assert.equal(rows.find(row=>row.id.endsWith('-1036')).bodyText,'Full text 1036');assert.ok(rows.every(row=>row.unitId==='unit-a'));
+        }
+        assert.equal(h.requests.length,9);
+    }finally{h.destroy();}
+});
+await test('An exactly full page requests an empty continuation before publishing the complete unit',async()=>{
+    const h=harness();try{
+        await flush();const first=h.requests.slice();
+        first[0].resolve({data:[],error:null});first[1].resolve({data:Array.from({length:500},(_,index)=>({id:'q-'+index,unit_id:'unit-a'})),error:null});
+        await flush();assert.equal(h.value.loading,true);assertEmpty(h.value);assert.equal(h.requests.length,3);assert.deepEqual(h.requests[2].range,[500,999]);
+        h.requests[2].resolve({data:[],error:null});await flush();assert.equal(h.value.loading,false);assert.equal(h.value.questions.length,500);assert.equal(h.requests.length,3);
+    }finally{h.destroy();}
+});
+await test('A later page failure discards incomplete banks and retry restarts at the first page',async()=>{
+    const h=harness();try{
+        await flush();h.requests[0].resolve({data:[{id:'material',unit_id:'unit-a'}],error:null});h.requests[1].resolve({data:Array.from({length:500},(_,index)=>({id:'q-'+index,unit_id:'unit-a'})),error:null});
+        await flush();h.requests[2].resolve({data:null,error:{message:'Later page denied'}});await flush();assert.equal(h.value.loading,false);assert.ok(h.value.error.includes('Retry'));assertEmpty(h.value);
+        h.value.retry();await flush();const retried=h.requests.slice(3);assert.deepEqual(tables(retried),['prep_materials','prep_questions']);assert.ok(retried.every(request=>request.range[0]===0));
+        h.finish(retried,{marker:'retry-from-start'});await flush();assert.equal(h.value.error,'');assert.equal(h.value.questions[0].bodyText,'retry-from-start');
+    }finally{h.destroy();}
+});
+await test('An account change during pagination aborts later pages and prevents continuation or stale publication',async()=>{
+    const h=harness({actor:'student-a'});try{
+        await flush();for(const request of h.requests.slice())request.resolve({data:Array.from({length:500},(_,index)=>({id:request.table+'-'+index,unit_id:'unit-a'})),error:null});
+        await flush();const oldPages=h.requests.slice(3);assert.equal(oldPages.length,3);assert.ok(oldPages.every(request=>request.range[0]===500));
+        h.update({actor:'student-b',unitId:'unit-b'});assertEmpty(h.value);await flush();assert.ok(oldPages.every(request=>request.signal.aborted));
+        const current=h.requests.slice(6);h.finish(current,{marker:'student-b'});await flush();
+        for(const request of oldPages)request.resolve({data:Array.from({length:500},(_,index)=>({id:'stale-'+index,unit_id:'unit-a'})),error:null});
+        await flush();assert.equal(h.requests.length,9);assert.equal(h.value.error,'');assert.equal(h.value.questions.length,1);assert.equal(h.value.questions[0].bodyText,'student-b');assert.equal(h.value.questions[0].unitId,'unit-b');assert.equal(h.value.flashcards[0].bodyText,'student-b');
+    }finally{h.destroy();}
 });
 await test('Signed-in flashcard errors remain visible and retry reloads every resource',async()=>{
     const h=harness({actor:'student-a'});try{await flush();h.finish(undefined,{failure:'prep_flashcards'});await flush();assert.equal(h.value.loading,false);assert.ok(h.value.error.includes('Retry'));assertEmpty(h.value);h.value.retry();await flush();assert.equal(h.value.loading,true);assert.equal(h.requests.length,6);h.finish(h.requests.slice(3),{marker:'retried'});await flush();assert.equal(h.value.error,'');assert.equal(h.value.flashcards[0].bodyText,'retried');}finally{h.destroy();}
@@ -87,7 +133,7 @@ await test('All five guest interfaces explain protected flashcards and offer a s
         const state=[null,null,'dashboard',0,false,'',null,''];let cursor=0,tree;
         const Link=()=>null,jsx=(type,props)=>({type,props});
         const module={exports:{}};
-        vm.runInNewContext(compiled.code,{module,exports:module.exports,require:name=>name==='react'?{
+        vm.runInNewContext(compiled.code,{module,exports:module.exports,require:name=>name.endsWith('study-materials.mjs')?studyMaterials:name==='react'?{
             useState(initial){const at=cursor++;if(!(at in state))state[at]=initial;return[state[at],next=>{state[at]=typeof next==='function'?next(state[at]):next;render();}];},useEffect(){},useRef(){return{current:null};},
         }:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name==='next/navigation'?{useParams:()=>({type:'sat'}),useSearchParams:()=>new URLSearchParams()}:name==='next/link'?{__esModule:true,default:Link}:name.endsWith('.module.css')?{__esModule:true,default:{}}:name.includes('DataContext')?{useData:()=>({loading:false,dataReady:true,dataErrors:[],prepSubjects:[{id:'subject-a',examType:'SAT',name:'Existing SAT subject'}],prepUnits:[{id:'unit-a',subjectId:'subject-a',name:'Existing algebra unit',ord:1}]})}:name.includes('AuthContext')?{useAuth:()=>({user:null})}:name.includes('LanguageContext')?{useLanguage:()=>({language})}:name.includes('use-prep-unit')?{usePrepUnit:()=>({materials:[],questions:[{id:'q-a',question:'Existing question',answer:'Existing answer'}],flashcards:[],flashcardsRequireSignIn:true,loading:false,error:''})}:name.endsWith('/PrepLocationSync')?{__esModule:true,default:'prep-location-sync'}:name.includes('/components/')?{__esModule:true,default:'component',ProductIcon:'icon'}:name.includes('official-paper-catalog')?{officialPaperCatalog}:name.includes('official-papers.mjs')?officialPapers:name.includes('study-session.mjs')?studySession:name.includes('study-assessment-link.mjs')?studyAssessment:name.includes('prep-navigation.mjs')?prepNavigation:name.endsWith('practice-bank.mjs')?practiceBank:name.endsWith('prep-catalog.mjs')?prepCatalog:require(name)});
         function render(){cursor=0;tree=module.exports.default();const study=nodes(tree).find(node=>typeof node.type==='function'&&node.type.name==='StudyMaterials');if(study)study.props.children=study.type(study.props);}

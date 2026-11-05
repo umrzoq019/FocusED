@@ -27,6 +27,7 @@ export function PrepLibrary() {
     const searchParams = useSearchParams();
     const state = readDiscovery(searchParams.toString());
     const copy = libraryCopy[language] || libraryCopy.en;
+    const entries = { en: ['Uzbek national materials', 'SAT & IELTS mock practice'], uz: ['Milliy ta’lim materiallari', 'SAT va IELTS sinov mashqlari'], ru: ['Материалы Узбекистана', 'Пробные SAT и IELTS'], ko: ['우즈베키스탄 학습 자료', 'SAT 및 IELTS 모의 연습'], zh: ['乌兹别克斯坦学习资料', 'SAT 和 IELTS 模拟练习'] }[language] || ['Uzbek national materials', 'SAT & IELTS mock practice'];
     const labels = discoveryCopy[language] || discoveryCopy.en;
     const [showChecker, setShowChecker] = useState(false);
     const [expandedSearch, setExpandedSearch] = useState('');
@@ -51,6 +52,7 @@ export function PrepLibrary() {
     return <div className={styles.page}>
         <header className={styles.header}><div><p className={styles.eyebrow}>{copy.eyebrow}</p><h1>{copy.title}</h1><p>{copy.introduction}</p></div><Link href='/courses' className='btn btn-secondary'>{copy.browseCourses}</Link></header>
         {!user && <p className={styles.notice}>{copy.guestStart}<Link href='/register'>{copy.createAccount}</Link>{copy.guestEnd}</p>}
+        <nav className={styles.actions} style={{ marginTop: 18 }} aria-label={copy.title}><Link className="btn btn-secondary" href="/national-library">{entries[0]}</Link><Link className="btn btn-outline" href="/mock-exams">{entries[1]}</Link></nav>
         <div className={styles.discovery}>
             <label className={styles.toolbar}>{labels.search}<input className={styles.search} type='search' value={state.query} maxLength={160} onChange={event => update({query:event.target.value})} placeholder={labels.placeholder} /></label>
             <div className={styles.filters}>

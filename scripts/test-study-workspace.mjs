@@ -1,3 +1,4 @@
+import * as studyMaterials from '../app/lib/study-materials.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -27,7 +28,7 @@ function harness({ storage = new Map(), actor = 'owner-a', unitId = 'unit-a', fa
     };
     const jsx = (type, properties) => ({ type, props: properties });
     const module = { exports: {} };
-    vm.runInNewContext(code, { module, exports: module.exports, localStorage: { getItem(key) { if (failStorage) throw Error('blocked'); return storage.get(key) || null; }, setItem(key,value) { if (failStorage) throw Error('blocked'); storage.set(key,value); } }, require: name => {
+    vm.runInNewContext(code, { module, exports: module.exports, localStorage: { getItem(key) { if (failStorage) throw Error('blocked'); return storage.get(key) || null; }, setItem(key,value) { if (failStorage) throw Error('blocked'); storage.set(key,value); } }, require: name => { if(name.endsWith('study-materials.mjs')) return studyMaterials;
         if (name === 'react') return react;
         if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx };
         if (name === 'next/link') return { __esModule: true, default: 'link' };

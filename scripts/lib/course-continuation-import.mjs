@@ -76,7 +76,7 @@ export function buildCourseContinuationTables() {
         const source = COURSE_CONTINUATION_SCOPE.sources.find(row => row.key === lesson.source), parent = unitId(lesson), subject = subjectId(lesson);
         if (!lesson.unitId) tables.prep_units.push({ id: parent, subject_id: subject, name: lesson.unitName, ord: lesson.order });
         // prep_materials has a url column for both links and teaching text; do not add a nonexistent content field.
-        tables.prep_materials.push({ id: stable('lesson', lesson.key), unit_id: parent, title: lesson.title, type: 'Text', url: continuationLessonText(lesson) });
+        tables.prep_materials.push({ id: stable('lesson', lesson.key), unit_id: parent, title: lesson.title, type: 'Text', url: continuationLessonText(lesson), sort_order: 10 });
         tables.prep_materials.push({ id: stable('source', lesson.key), unit_id: parent, title: source.title, type: source.url.endsWith('.pdf') ? 'PDF' : 'Link', url: source.url });
         lesson.questions.forEach(([question, answer], index) => tables.prep_questions.push({ id: stable('question', `${lesson.key}-${index + 1}`), unit_id: parent, question, answer }));
         lesson.cards.forEach(([front, back], index) => tables.prep_flashcards.push({ id: stable('card', `${lesson.key}-${index + 1}`), unit_id: parent, subject_id: subject, front, back, user_id: null }));
