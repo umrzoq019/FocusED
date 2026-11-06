@@ -1,11 +1,12 @@
 'use client';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
-import { lessonInlineSegments, lessonSelfChecks, lessonWorkedExamples, lessonRecallCards, lessonGuidedSections, parseLessonContent } from '../lib/lesson-reading.mjs';
+import { lessonInlineSegments, lessonSelfChecks, lessonWorkedExamples, lessonRecallCards, lessonGuidedSections, lessonVisualSuggestions, parseLessonContent } from '../lib/lesson-reading.mjs';
 import { ProductIcon } from './AppIcons';
 import StudyMath, { Formula } from './StudyMath';
 import LessonDiagram from './LessonDiagram';
 import LessonActivity from './LessonActivity';
+import LessonVisual from './LessonVisual';
 import styles from './lesson-reader.module.css';
 
 const COPY = {
@@ -24,10 +25,17 @@ const GUIDED_COPY = {
  zh:{mode:'分步学习',full:'完整课程',hint:'每次学习一部分，包括课程中的图表和检查题。',part:'第',of:'部分，共',previous:'上一部分',next:'下一部分',region:'分步课程',choose:'跳转到部分',continued:'续'},
 };
 export { GUIDED_COPY as LESSON_GUIDED_COPY };
+const VISUAL_COPY={
+ en:{mode:'Visual explanation',hint:'Change a control, predict the effect and connect the visual to the lesson. The full original text remains available.',supplement:'Supplementary models',supplementHint:'These original examples illustrate this topic; they do not replace the lesson’s own examples.'},
+ uz:{mode:'Vizual tushuntirish',hint:'Boshqaruvni o‘zgartiring, natijani taxmin qiling va rasmni dars bilan bog‘lang. Asl dars matni to‘liq saqlanadi.',supplement:'Qo‘shimcha modellar',supplementHint:'Bu original misollar mavzuni ko‘rsatadi; ular darsning o‘z misollarini almashtirmaydi.'},
+ ru:{mode:'Наглядное объяснение',hint:'Изменяйте параметры, предсказывайте результат и связывайте схему с уроком. Полный исходный текст остаётся доступным.',supplement:'Дополнительные модели',supplementHint:'Эти авторские примеры иллюстрируют тему, сохраняя все примеры самого урока.'},
+ ko:{mode:'시각적 설명',hint:'값을 바꾸고 결과를 예상하며 그림과 수업을 연결하세요. 전체 원문은 그대로 볼 수 있습니다.',supplement:'추가 모델',supplementHint:'이 자체 제작 예시는 주제를 설명하며 수업의 원래 예시를 대체하지 않습니다.'},
+ zh:{mode:'直观讲解',hint:'调整参数，预测结果，并将图示与课程联系起来。完整原文始终可用。',supplement:'补充模型',supplementHint:'这些原创例子用于说明本主题，不替代课程本身的例题。'},
+};
 
 function Inline({text}) {
  return lessonInlineSegments(text).map((segment,index)=>{
-  if(segment.type==='strong')return <strong key={index}>{segment.text}</strong>;
+  if(segment.type==='strong')return <strong key={index}><StudyMath text={segment.text}/></strong>;
   if(segment.type==='code')return <code className={styles.inlineCode} key={index}>{segment.text}</code>;
   if(segment.type==='link')return <a href={segment.href} target="_blank" rel="noopener noreferrer" key={index}>{segment.text} ↗</a>;
   return <StudyMath key={index} text={segment.text}/>;
@@ -38,8 +46,7 @@ function CheckContent({text,copy}) {
  if(!checks)return <p className={styles.paragraph}><Inline text={text}/></p>;
  return <ol className={styles.checks}>{checks.map(check=><li key={check.marker}><p className={styles.paragraph}><strong>{check.marker}</strong> <Inline text={check.question}/></p><details className={styles.answerReveal}><summary>{copy.answer}</summary><p className={styles.paragraph}><Inline text={check.answer}/></p></details></li>)}</ol>;
 }
-function Blocks({blocks,copy,prefix,language,sessionKey}) {
- return blocks.map(block=>{
+function LessonBlock({block,copy,prefix,language,sessionKey}) {
   const index=block.sourceStart, target=block.anchor?{id:prefix+'-'+block.anchor,tabIndex:-1}:{};
   if(block.type==='metadata')return <details className={styles.metadata} key={index}><summary>{copy.information}</summary><p><Inline text={block.text}/></p></details>;
   if(block.type==='heading') {const Heading='h'+block.level;return <Heading key={index} {...target} className={[styles.heading,block.kind&&styles[block.kind+'Heading']].filter(Boolean).join(' ')}>{block.kind&&<ProductIcon name={block.kind==='warning'?'warning':block.kind==='check'?'checkCircle':block.kind==='example'?'edit':'book'} size={21}/>}<Inline text={block.text}/></Heading>;}
@@ -48,17 +55,23 @@ function Blocks({blocks,copy,prefix,language,sessionKey}) {
   if(block.type==='code')return <div className={styles.codeBlock} key={index}><div className={styles.codeLabel}>{block.language||copy.code}</div><pre tabIndex={0} aria-label={copy.code}><code>{block.text}</code></pre></div>;
   if(block.type==='diagram')return <LessonDiagram key={sessionKey+'-'+index+'-'+block.raw} diagram={block.diagram} language={language}/>;
   if(block.type==='activity')return <LessonActivity key={sessionKey+'-'+index+'-'+block.raw} activity={block.activity} language={language} Inline={Inline}/>;
+  if(block.type==='visual')return <LessonVisual key={sessionKey+'-'+index+'-'+block.raw} visual={block.visual} language={language}/>;
   if(block.type==='math')return <Formula key={index} text={block.text} raw={block.raw} display/>;
   if(block.type==='list') {const List=block.ordered?'ol':'ul';return <List key={index} className={styles.list} start={block.start}>{block.items.map((item,itemIndex)=><li key={itemIndex} value={block.ordered?Number.parseInt(item.marker,10):undefined} className={item.indent?styles.indentedItem:undefined}><Inline text={item.text}/></li>)}</List>;}
   if(block.type==='table')return <div className={styles.tableWrap} tabIndex={0} role="region" aria-label={copy.table} key={index}><table><thead><tr>{block.headers.map((cell,cellIndex)=><th scope="col" key={cellIndex}><Inline text={cell}/></th>)}</tr></thead><tbody>{block.rows.map((row,rowIndex)=><tr key={rowIndex}>{row.map((cell,cellIndex)=><td key={cellIndex}><Inline text={cell}/></td>)}</tr>)}</tbody></table></div>;
   return <p className={styles.paragraph} key={index}><Inline text={block.text}/></p>;
- });
+}
+function Blocks({blocks,visualOnly=false,...props}) {
+ return blocks.map(block=><div key={block.sourceStart} className={styles.lessonBlock} hidden={visualOnly&&!['diagram','visual'].includes(block.type)}><LessonBlock block={block} {...props}/></div>);
 }
 
 /** Content stays original. Recall is deliberately self-review, not grading. */
 export default function LessonReader({content,title,className='',sessionKey=''}) {
  const {language}=useLanguage(),copy=COPY[language]||COPY.en;
  const document=useMemo(()=>parseLessonContent(content),[content]);
+ const visualCopy=VISUAL_COPY[language]||VISUAL_COPY.en;
+ const supplementaryVisuals=useMemo(()=>lessonVisualSuggestions(document,title),[document,title]);
+ const visualCount=document.blocks.filter(block=>['diagram','visual'].includes(block.type)).length+supplementaryVisuals.length;
  const examples=useMemo(()=>lessonWorkedExamples(document),[document]),cards=useMemo(()=>lessonRecallCards(document),[document]);
  const guidedSections=useMemo(()=>lessonGuidedSections(document),[document]),guidedCopy=GUIDED_COPY[language]||GUIDED_COPY.en;
  const id=useId().replace(/[^a-zA-Z0-9_-]/g,''),prefix='lesson-'+id;
@@ -73,7 +86,7 @@ export default function LessonReader({content,title,className='',sessionKey=''})
  const view=current?selectedView:defaultView;
  const currentGuided=guided.content===content&&guided.sessionKey===sessionKey;
  const guidedIndex=currentGuided?Math.min(guided.index,Math.max(0,guidedSections.length-1)):0;
- const visitedParts=currentGuided?guided.visited:[0],mountAllParts=view==='read'||currentGuided&&guided.fullRead;
+ const visitedParts=currentGuided?guided.visited:[0],mountAllParts=view==='read'||view==='visual'||currentGuided&&guided.fullRead;
  const partLabels=useMemo(()=>{
   let heading='';
   return guidedSections.map((blocks,index)=>{
@@ -116,11 +129,12 @@ export default function LessonReader({content,title,className='',sessionKey=''})
   <div className={styles.studyModes} role="group" aria-label={copy.study}>{[
    ...(guidedSections.length>1?[['guided','book',guidedCopy.mode,null]]:[]),
    ['read','book',guidedCopy.full,null],
+   ...(visualCount?[['visual','eye',visualCopy.mode,visualCount]]:[]),
    ...(examples.length?[['examples','edit',copy.examples,examples.length]]:[]),
    ...(cards.length?[['recall','checkCircle',copy.recall,cards.length]]:[]),
   ].map(([key,icon,label,count])=><button key={key} type="button" aria-pressed={view===key} onClick={()=>changeView(key)}><ProductIcon name={icon} size={17}/><span>{label}</span>{count!==null&&<small>{count}</small>}</button>)}</div>
-  <p className={styles.studyGuide}>{view==='read'?copy.guide:view==='guided'?guidedCopy.hint:view==='examples'?copy.exampleHint:copy.recallHint}</p>
-  <section className={view==='guided'?styles.guided:undefined} aria-label={view==='guided'?guidedCopy.region:copy.read} hidden={view!=='guided'&&view!=='read'}>
+  <p className={styles.studyGuide}>{view==='visual'?visualCopy.hint:view==='read'?copy.guide:view==='guided'?guidedCopy.hint:view==='examples'?copy.exampleHint:copy.recallHint}</p>
+  <section className={view==='guided'?styles.guided:undefined} aria-label={view==='visual'?visualCopy.mode:view==='guided'?guidedCopy.region:copy.read} hidden={!['guided','read','visual'].includes(view)}>
    {view==='read'&&document.outline.length>1&&<details className={styles.contents}><summary>{copy.contents}<span>{document.outline.length} {copy.sections}</span></summary><nav aria-label={copy.contents}><ol>{document.outline.map(row=><li key={row.anchor}><a href={'#'+prefix+'-'+row.anchor} onClick={event=>jump(event,row.anchor)}><Inline text={row.label}/></a></li>)}</ol></nav></details>}
    {view==='guided'&&<header className={styles.guidedHeader}>
     <h2 ref={guidedHeading} tabIndex={-1} className={styles.guidedProgress}>{guidedCopy.part} {guidedIndex+1} {guidedCopy.of} {guidedSections.length}</h2>
@@ -130,7 +144,8 @@ export default function LessonReader({content,title,className='',sessionKey=''})
    </header>}
    {/* Keep visited parts mounted across modes. Revealing the same original
        exercise must not discard its working or reset an interactive check. */}
-   <div key={sessionKey+'|'+content} className={styles.body} data-guided={view==='guided'}>{guidedSections.map((blocks,i)=><div className={styles.lessonPart} key={i} hidden={view==='guided'&&i!==guidedIndex}>{(mountAllParts||visitedParts.includes(i))&&<Blocks blocks={blocks} copy={copy} prefix={prefix} language={language} sessionKey={sessionKey}/>}</div>)}</div>
+   <div key={sessionKey+'|'+content} className={styles.body} data-guided={view==='guided'}>{guidedSections.map((blocks,i)=><div className={styles.lessonPart} key={i} hidden={view==='guided'&&i!==guidedIndex}>{(mountAllParts||visitedParts.includes(i))&&<Blocks blocks={blocks} copy={copy} prefix={prefix} language={language} sessionKey={sessionKey} visualOnly={view==='visual'}/>}</div>)}</div>
+   {supplementaryVisuals.length>0&&<section className={styles.supplementaryVisuals} aria-label={visualCopy.supplement} hidden={view!=='visual'}><h2>{visualCopy.supplement}</h2><p>{visualCopy.supplementHint}</p>{supplementaryVisuals.map(visual=><LessonVisual key={sessionKey+'|'+content+'|'+visual.type} visual={visual} language={language}/>)}</section>}
    {view==='guided'&&<div className={styles.guidedActions}><button type="button" className={styles.textControl} disabled={guidedIndex===0} onClick={()=>showGuidedPart(guidedIndex-1,true)}><ProductIcon name="arrowLeft" size={16}/>{guidedCopy.previous}</button><button type="button" className={styles.textControl} disabled={guidedIndex===guidedSections.length-1} onClick={()=>showGuidedPart(guidedIndex+1,true)}>{guidedCopy.next}<ProductIcon name="arrowRight" size={16}/></button></div>}
   </section>
   {view==='examples'&&<div className={`${styles.body} ${styles.exampleCollection}`}>{examples.length?examples.map((example,i)=><div className={styles.exampleCard} key={example.key}><div className={styles.exampleNumber}>{String(i+1).padStart(2,'0')}</div><Blocks key={content} blocks={example.blocks} copy={copy} prefix={prefix+'-examples'} language={language} sessionKey={sessionKey}/></div>):<p>{copy.emptyExamples}</p>}<button type="button" className={styles.textControl} onClick={()=>changeView('read')}><ProductIcon name="arrowLeft" size={16}/>{copy.readAgain}</button></div>}

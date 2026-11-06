@@ -1,0 +1,897 @@
+{
+  "version": "focused-full-listening-v1",
+  "generated": "2026-11-05T15:00:15.306332+00:00",
+  "audio": "/audio/ielts-listening-full/full-practice-1.mp3",
+  "seconds": 1779.278367,
+  "bytes": 14234478,
+  "sha256": "4d57d4d7c42f7433d05489176817bd9ae45df25b623b2fc7b3113643fdfc5e85",
+  "spokenWords": 4708,
+  "intentionalPauseSeconds": 255.0,
+  "completeDecodePassed": true,
+  "syntheticVoices": [
+    "Piper en_GB-cori-medium",
+    "Piper en_GB-alba-medium"
+  ],
+  "segments": [
+    {
+      "segment": 1,
+      "part": null,
+      "speaker": "narrator",
+      "voice": "alba",
+      "start": 0.0,
+      "spokenSeconds": 29.582,
+      "pauseSeconds": 0.0,
+      "textSha256": "9251b7152e901db089d38baae28831fea1c2c1c70f432862036448358f166fab"
+    },
+    {
+      "segment": 2,
+      "part": 1,
+      "speaker": "narrator",
+      "voice": "alba",
+      "start": 29.582,
+      "spokenSeconds": 10.298,
+      "pauseSeconds": 30.0,
+      "textSha256": "c92450c4a3ed6ac779fc98e03f110acda9e8575aa8dbd4582c6b8dc1a3213aa6"
+    },
+    {
+      "segment": 3,
+      "part": 1,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 69.88,
+      "spokenSeconds": 4.923,
+      "pauseSeconds": 0.0,
+      "textSha256": "32e52b397e159c27ee1dd5798dfa74707b23db7e4d2b365eb6587fa8525afff8"
+    },
+    {
+      "segment": 4,
+      "part": 1,
+      "speaker": "caller",
+      "voice": "alba",
+      "start": 74.803,
+      "spokenSeconds": 10.461,
+      "pauseSeconds": 0.0,
+      "textSha256": "cebc6c7fd6a5417e76a25403b1c203c76f3a3ec22122155bea0418db150fa241"
+    },
+    {
+      "segment": 5,
+      "part": 1,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 85.263,
+      "spokenSeconds": 10.739,
+      "pauseSeconds": 0.0,
+      "textSha256": "5547b583d01aa043508f2fad818b041571ce42f175ee6ab7a097a15220e2c854"
+    },
+    {
+      "segment": 6,
+      "part": 1,
+      "speaker": "caller",
+      "voice": "alba",
+      "start": 96.003,
+      "spokenSeconds": 8.533,
+      "pauseSeconds": 0.0,
+      "textSha256": "f82abcaa0021c5fda9634a59895433bf34d80729b6db4c497dd27529f7e0318c"
+    },
+    {
+      "segment": 7,
+      "part": 1,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 104.536,
+      "spokenSeconds": 11.865,
+      "pauseSeconds": 0.0,
+      "textSha256": "f12b9dd1fabee0f5a56bfa30e896933e25af8939d6f3090d81eb3d6906b9c816"
+    },
+    {
+      "segment": 8,
+      "part": 1,
+      "speaker": "caller",
+      "voice": "alba",
+      "start": 116.401,
+      "spokenSeconds": 11.262,
+      "pauseSeconds": 0.0,
+      "textSha256": "766092ceaf6779e5b1a39001cab85c1d2497a313313bff7f1c6466e78a169858"
+    },
+    {
+      "segment": 9,
+      "part": 1,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 127.663,
+      "spokenSeconds": 15.267,
+      "pauseSeconds": 0.0,
+      "textSha256": "b271e7af0c661a288e22f6df20f553adb6b22f95f1da878e7cf0f34d3a724909"
+    },
+    {
+      "segment": 10,
+      "part": 1,
+      "speaker": "caller",
+      "voice": "alba",
+      "start": 142.93,
+      "spokenSeconds": 13.642,
+      "pauseSeconds": 0.0,
+      "textSha256": "166a85c5709bc38e8332d717692561ea55a9d11a64ce7ca15d23d7376eba2ca7"
+    },
+    {
+      "segment": 11,
+      "part": 1,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 156.572,
+      "spokenSeconds": 17.31,
+      "pauseSeconds": 0.0,
+      "textSha256": "7d02c0b639ea6fd4d8c476ae5040b703133ea99e604c682324845ade390af00e"
+    },
+    {
+      "segment": 12,
+      "part": 1,
+      "speaker": "caller",
+      "voice": "alba",
+      "start": 173.882,
+      "spokenSeconds": 9.636,
+      "pauseSeconds": 0.0,
+      "textSha256": "e4fa1a27dcc4c6372fe3a9914f0f681039eb90b256d88809626862feff7f6c6e"
+    },
+    {
+      "segment": 13,
+      "part": 1,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 183.519,
+      "spokenSeconds": 18.135,
+      "pauseSeconds": 0.0,
+      "textSha256": "9f81a29e2f5fe94bedcbbc6bc54efc080699c2401ddb300a05a578dd15754383"
+    },
+    {
+      "segment": 14,
+      "part": 1,
+      "speaker": "caller",
+      "voice": "alba",
+      "start": 201.654,
+      "spokenSeconds": 9.276,
+      "pauseSeconds": 0.0,
+      "textSha256": "acc39b355ef07d92a2489027e8fcc5c63bcc84bf4c3084c2a9289886bd468ad3"
+    },
+    {
+      "segment": 15,
+      "part": 1,
+      "speaker": "narrator",
+      "voice": "alba",
+      "start": 210.93,
+      "spokenSeconds": 3.309,
+      "pauseSeconds": 20.0,
+      "textSha256": "6ad969b204013af5c6783b3accbcd4909c29bf15ecea92ea28cfbcec93c842ee"
+    },
+    {
+      "segment": 16,
+      "part": 1,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 234.239,
+      "spokenSeconds": 8.046,
+      "pauseSeconds": 0.0,
+      "textSha256": "151afef7044809172a8f949cf4d3470dc9e49515759ea98ce22a2a47a9000d3a"
+    },
+    {
+      "segment": 17,
+      "part": 1,
+      "speaker": "caller",
+      "voice": "alba",
+      "start": 242.284,
+      "spokenSeconds": 13.154,
+      "pauseSeconds": 0.0,
+      "textSha256": "8ed0989ff08b536a60f3843d49022c6da56bc4cf70cc7cfead6034168ae3a6e8"
+    },
+    {
+      "segment": 18,
+      "part": 1,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 255.439,
+      "spokenSeconds": 20.027,
+      "pauseSeconds": 0.0,
+      "textSha256": "020d395894d8dc63a2b136101b5ea1a5bfc59267c4f231b7ebcc0345c209a75c"
+    },
+    {
+      "segment": 19,
+      "part": 1,
+      "speaker": "caller",
+      "voice": "alba",
+      "start": 275.466,
+      "spokenSeconds": 9.88,
+      "pauseSeconds": 0.0,
+      "textSha256": "10fdd2f5b5046d56cb9d7d8c96d183e1367efc43ec48b3e0d139db46daf186cc"
+    },
+    {
+      "segment": 20,
+      "part": 1,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 285.346,
+      "spokenSeconds": 14.756,
+      "pauseSeconds": 0.0,
+      "textSha256": "0d3ecd97158f59e8a38d5f936df334accc687fbe2cd30d6be21f47267ca0a714"
+    },
+    {
+      "segment": 21,
+      "part": 1,
+      "speaker": "caller",
+      "voice": "alba",
+      "start": 300.102,
+      "spokenSeconds": 12.458,
+      "pauseSeconds": 0.0,
+      "textSha256": "0f81f38b50542a0816293a4a707fb81fe566a80d5ba32afb1489fcfa6024f408"
+    },
+    {
+      "segment": 22,
+      "part": 1,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 312.56,
+      "spokenSeconds": 20.817,
+      "pauseSeconds": 0.0,
+      "textSha256": "a7ce8045b0f711dae1ab9347ba62a68c846e0dd5310e66769a6f0da7ef0c9996"
+    },
+    {
+      "segment": 23,
+      "part": 1,
+      "speaker": "caller",
+      "voice": "alba",
+      "start": 333.376,
+      "spokenSeconds": 11.157,
+      "pauseSeconds": 0.0,
+      "textSha256": "11dcfe69630e8f8840ba3f89f20f0d939420f8dfd8537d47aa01732da2d92664"
+    },
+    {
+      "segment": 24,
+      "part": 1,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 344.534,
+      "spokenSeconds": 17.194,
+      "pauseSeconds": 0.0,
+      "textSha256": "511e887f891c88692a5cc2dda22de3622771ddc516eda766d857f90908c2c0a4"
+    },
+    {
+      "segment": 25,
+      "part": 1,
+      "speaker": "caller",
+      "voice": "alba",
+      "start": 361.728,
+      "spokenSeconds": 10.066,
+      "pauseSeconds": 0.0,
+      "textSha256": "21c8a5d514647981bd27278a5714576a89b7070bb461914ddab9fbea6a145b6f"
+    },
+    {
+      "segment": 26,
+      "part": 1,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 371.794,
+      "spokenSeconds": 16.173,
+      "pauseSeconds": 0.0,
+      "textSha256": "edd1f6c75a26411cf84eef4e7ca21a510e51dc6150887ec342e14f04b884c509"
+    },
+    {
+      "segment": 27,
+      "part": 1,
+      "speaker": "caller",
+      "voice": "alba",
+      "start": 387.966,
+      "spokenSeconds": 9.451,
+      "pauseSeconds": 0.0,
+      "textSha256": "ce1ac0a55652af9bd33229fd1d84f5a1b3cbcf50e868a5d45d82b428d3c8b5be"
+    },
+    {
+      "segment": 28,
+      "part": 1,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 397.417,
+      "spokenSeconds": 5.248,
+      "pauseSeconds": 0.0,
+      "textSha256": "6c6d0c7bb4e560091c7e05fefff9f665b2b35dd37b3cff6389b991ba2ecdcd19"
+    },
+    {
+      "segment": 29,
+      "part": 1,
+      "speaker": "narrator",
+      "voice": "alba",
+      "start": 402.665,
+      "spokenSeconds": 4.795,
+      "pauseSeconds": 20.0,
+      "textSha256": "b7a8d58100c314b8d2192bb68762092d4a9fd389a849e734600f308e3659f8a0"
+    },
+    {
+      "segment": 30,
+      "part": 2,
+      "speaker": "narrator",
+      "voice": "alba",
+      "start": 427.46,
+      "spokenSeconds": 9.648,
+      "pauseSeconds": 30.0,
+      "textSha256": "65b9ea5e4766e52c470727ef0dd7714eb8c4072c2c2b8c15f7a36b97d2786fa7"
+    },
+    {
+      "segment": 31,
+      "part": 2,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 467.107,
+      "spokenSeconds": 22.326,
+      "pauseSeconds": 0.0,
+      "textSha256": "c5a431fb4e332750cf39d39938cea1e44a11a7a6b2c5ebb619ca6a153adc6925"
+    },
+    {
+      "segment": 32,
+      "part": 2,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 489.433,
+      "spokenSeconds": 24.207,
+      "pauseSeconds": 0.0,
+      "textSha256": "8b3ea87dcec7ea1505253ba1e684e680dc53d1eb6f193a84d24c4de5301ca15d"
+    },
+    {
+      "segment": 33,
+      "part": 2,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 513.64,
+      "spokenSeconds": 24.218,
+      "pauseSeconds": 0.0,
+      "textSha256": "f3b453df87b6a95c4c006e2e9f1607692b26413d206bec0837fc613a736a0696"
+    },
+    {
+      "segment": 34,
+      "part": 2,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 537.859,
+      "spokenSeconds": 23.719,
+      "pauseSeconds": 0.0,
+      "textSha256": "a22f3370ccceb5cfaa7cf8bfef1fc2413e5055e9822c237a4070a853dacbfd25"
+    },
+    {
+      "segment": 35,
+      "part": 2,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 561.578,
+      "spokenSeconds": 21.676,
+      "pauseSeconds": 0.0,
+      "textSha256": "ffcbcc34aedc8bbb7ac2cfa7f11e1b1ebb5fb7e32664357af03992b26489d683"
+    },
+    {
+      "segment": 36,
+      "part": 2,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 583.254,
+      "spokenSeconds": 26.506,
+      "pauseSeconds": 0.0,
+      "textSha256": "9f50dbb6540c519216c23483e520ad77fe4263a08ce9545c6c13681401e66c52"
+    },
+    {
+      "segment": 37,
+      "part": 2,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 609.759,
+      "spokenSeconds": 26.784,
+      "pauseSeconds": 0.0,
+      "textSha256": "900b06c2921396f47a89b1be97aa2a4cd72fe8528625be18ce835ac2f12b94d7"
+    },
+    {
+      "segment": 38,
+      "part": 2,
+      "speaker": "narrator",
+      "voice": "alba",
+      "start": 636.543,
+      "spokenSeconds": 4.203,
+      "pauseSeconds": 20.0,
+      "textSha256": "f5a4ac1e1f399e3493afa06a58f7b6de6f7ebccd298967d00e877639773497ff"
+    },
+    {
+      "segment": 39,
+      "part": 2,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 660.746,
+      "spokenSeconds": 22.732,
+      "pauseSeconds": 0.0,
+      "textSha256": "916bc08c1d9c1e197c4c49121be60a7d5cb5416cb7484e3a91143e862629de32"
+    },
+    {
+      "segment": 40,
+      "part": 2,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 683.479,
+      "spokenSeconds": 23.336,
+      "pauseSeconds": 0.0,
+      "textSha256": "48c20bb0d2a3b858c45745e23e32823b3b1a5e9bccc36ad19087a87960b60858"
+    },
+    {
+      "segment": 41,
+      "part": 2,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 706.815,
+      "spokenSeconds": 21.328,
+      "pauseSeconds": 0.0,
+      "textSha256": "afc709cd77f8ce034a6895b7537229b7ba9925c9349b88c6cea31dcc3d07cd93"
+    },
+    {
+      "segment": 42,
+      "part": 2,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 728.142,
+      "spokenSeconds": 24.276,
+      "pauseSeconds": 0.0,
+      "textSha256": "3c4d06b990d03a50e78b859beceed9613fbe718e14674186982752062728478a"
+    },
+    {
+      "segment": 43,
+      "part": 2,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 752.419,
+      "spokenSeconds": 22.814,
+      "pauseSeconds": 0.0,
+      "textSha256": "a2068eca355f1d3709f663622d67eef9eeb396bf9d2d0e5dda209e0a8c04f902"
+    },
+    {
+      "segment": 44,
+      "part": 2,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 775.232,
+      "spokenSeconds": 26.262,
+      "pauseSeconds": 0.0,
+      "textSha256": "01ea7d6bf3d7daaf027764b90927691715be6cdb33c16506958b3719e4059fff"
+    },
+    {
+      "segment": 45,
+      "part": 2,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 801.494,
+      "spokenSeconds": 18.878,
+      "pauseSeconds": 0.0,
+      "textSha256": "35567d067bde3fa1e237a366667a3389abfa899779ce197203be1c02fcd016c5"
+    },
+    {
+      "segment": 46,
+      "part": 2,
+      "speaker": "narrator",
+      "voice": "alba",
+      "start": 820.372,
+      "spokenSeconds": 4.586,
+      "pauseSeconds": 20.0,
+      "textSha256": "9c5b80410216762793590151dd8086666a2365bc833938ab6e044ca6966e478b"
+    },
+    {
+      "segment": 47,
+      "part": 3,
+      "speaker": "narrator",
+      "voice": "alba",
+      "start": 844.958,
+      "spokenSeconds": 10.67,
+      "pauseSeconds": 30.0,
+      "textSha256": "db215362797ec5ac1fba7ad4217e4093aa3b40ca15b927b89e6d9f1ff1ce69d4"
+    },
+    {
+      "segment": 48,
+      "part": 3,
+      "speaker": "caller",
+      "voice": "alba",
+      "start": 885.627,
+      "spokenSeconds": 18.657,
+      "pauseSeconds": 0.0,
+      "textSha256": "4a4582ba6105ec1c26257185be9a05b3b90e3bcfaae40f163505e0225380b2ad"
+    },
+    {
+      "segment": 49,
+      "part": 3,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 904.285,
+      "spokenSeconds": 21.954,
+      "pauseSeconds": 0.0,
+      "textSha256": "334d65f403cf5665daef60bed22122688b9f4f0cf545684c2fa1c05fa7c2d9eb"
+    },
+    {
+      "segment": 50,
+      "part": 3,
+      "speaker": "caller",
+      "voice": "alba",
+      "start": 926.239,
+      "spokenSeconds": 16.927,
+      "pauseSeconds": 0.0,
+      "textSha256": "27e2df7256ae739b9f431784675ab2d3326696c85021e7706aeee3d948e1866d"
+    },
+    {
+      "segment": 51,
+      "part": 3,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 943.166,
+      "spokenSeconds": 20.793,
+      "pauseSeconds": 0.0,
+      "textSha256": "c5c33499f90e3a404c5b2178d8c97a9e409b0011808fd081f261d939270c89d8"
+    },
+    {
+      "segment": 52,
+      "part": 3,
+      "speaker": "caller",
+      "voice": "alba",
+      "start": 963.96,
+      "spokenSeconds": 15.592,
+      "pauseSeconds": 0.0,
+      "textSha256": "2ee14fd6eed9f1e30abdd398cbf2e44b74c4e4b11ade3b5c27492d509d73338d"
+    },
+    {
+      "segment": 53,
+      "part": 3,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 979.552,
+      "spokenSeconds": 19.342,
+      "pauseSeconds": 0.0,
+      "textSha256": "877620c75643392d69ffb08bb6ec92833c7a72f81d4641a8e0a30c69dfc45088"
+    },
+    {
+      "segment": 54,
+      "part": 3,
+      "speaker": "caller",
+      "voice": "alba",
+      "start": 998.894,
+      "spokenSeconds": 12.713,
+      "pauseSeconds": 0.0,
+      "textSha256": "27358d811099f2b570ac0271bcd5a31afce6e8ac40888c555f60d6ddd9d76d12"
+    },
+    {
+      "segment": 55,
+      "part": 3,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 1011.607,
+      "spokenSeconds": 18.321,
+      "pauseSeconds": 0.0,
+      "textSha256": "23e352627c4de8f427b0c6dc40cf1df2691f2cb1e583274d9c68ed9112a98910"
+    },
+    {
+      "segment": 56,
+      "part": 3,
+      "speaker": "caller",
+      "voice": "alba",
+      "start": 1029.928,
+      "spokenSeconds": 17.775,
+      "pauseSeconds": 0.0,
+      "textSha256": "2305f997ab16bd6dc0454bf62f93d0587d2035c49cae76abdd008cfde48b3173"
+    },
+    {
+      "segment": 57,
+      "part": 3,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 1047.703,
+      "spokenSeconds": 19.702,
+      "pauseSeconds": 0.0,
+      "textSha256": "e29f852d4449a19eb0247ebe76209ab78312e1900558840b44eeda14c248f02b"
+    },
+    {
+      "segment": 58,
+      "part": 3,
+      "speaker": "caller",
+      "voice": "alba",
+      "start": 1067.405,
+      "spokenSeconds": 13.015,
+      "pauseSeconds": 0.0,
+      "textSha256": "1852edf75564984109f1682f5d95cf0e6fdbb14bcd5089d3709cbb36112b6473"
+    },
+    {
+      "segment": 59,
+      "part": 3,
+      "speaker": "narrator",
+      "voice": "alba",
+      "start": 1080.42,
+      "spokenSeconds": 3.657,
+      "pauseSeconds": 20.0,
+      "textSha256": "98c37ab1cc40a00d978b53b3942a1b94739c19142962c03e9f64ccc8f3ea1ef8"
+    },
+    {
+      "segment": 60,
+      "part": 3,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 1104.077,
+      "spokenSeconds": 11.273,
+      "pauseSeconds": 0.0,
+      "textSha256": "e143c0edfb0ec36cf1622c8bb46ea991d6bd9f721e5ba3dc2639804eed5fcb14"
+    },
+    {
+      "segment": 61,
+      "part": 3,
+      "speaker": "caller",
+      "voice": "alba",
+      "start": 1115.35,
+      "spokenSeconds": 14.547,
+      "pauseSeconds": 0.0,
+      "textSha256": "5dbd990b26da3ca2b19b88f8d1b398918619de18eec8b7deb0bf68fd8504a074"
+    },
+    {
+      "segment": 62,
+      "part": 3,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 1129.897,
+      "spokenSeconds": 16.475,
+      "pauseSeconds": 0.0,
+      "textSha256": "aaeb72e2395db51f7b3d809190cf6156ba97179df2193294e5ad245ab681ed6f"
+    },
+    {
+      "segment": 63,
+      "part": 3,
+      "speaker": "caller",
+      "voice": "alba",
+      "start": 1146.372,
+      "spokenSeconds": 16.091,
+      "pauseSeconds": 0.0,
+      "textSha256": "90213d226cc767bd65f922439445c3688960acdd45e146fb2a34e06e0fb0d690"
+    },
+    {
+      "segment": 64,
+      "part": 3,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 1162.463,
+      "spokenSeconds": 18.982,
+      "pauseSeconds": 0.0,
+      "textSha256": "aa51a2a7d223833cfb2d9593337d0c646f9ef819329221495afcac64e4844bb0"
+    },
+    {
+      "segment": 65,
+      "part": 3,
+      "speaker": "caller",
+      "voice": "alba",
+      "start": 1181.446,
+      "spokenSeconds": 14.698,
+      "pauseSeconds": 0.0,
+      "textSha256": "40b6fb3c2e0901e8e45d8bb03d5a2954130ff848a4cf40be909e77df3d3d4a8b"
+    },
+    {
+      "segment": 66,
+      "part": 3,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 1196.144,
+      "spokenSeconds": 17.241,
+      "pauseSeconds": 0.0,
+      "textSha256": "27072ab7c5428b1102e100b70066ad54fe45a19c9a2849dd8f1c4c2567f3f50c"
+    },
+    {
+      "segment": 67,
+      "part": 3,
+      "speaker": "caller",
+      "voice": "alba",
+      "start": 1213.385,
+      "spokenSeconds": 12.26,
+      "pauseSeconds": 0.0,
+      "textSha256": "7464f6ef13ee2dfe7ffa1767e3b2147a2db185092cc92e40ef0e9bdeddf88c3a"
+    },
+    {
+      "segment": 68,
+      "part": 3,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 1225.645,
+      "spokenSeconds": 20.666,
+      "pauseSeconds": 0.0,
+      "textSha256": "daa42ef2969000a90f7fde200cec15349e2b4f38285597d278b16f1c01d6389e"
+    },
+    {
+      "segment": 69,
+      "part": 3,
+      "speaker": "caller",
+      "voice": "alba",
+      "start": 1246.311,
+      "spokenSeconds": 15.058,
+      "pauseSeconds": 0.0,
+      "textSha256": "df484ff443f470bba23129cf432780b06b04e4b7a1bb28707b1dd85a5d1c8ffc"
+    },
+    {
+      "segment": 70,
+      "part": 3,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 1261.369,
+      "spokenSeconds": 17.67,
+      "pauseSeconds": 0.0,
+      "textSha256": "61827ed1bae532a8573ca57e60a601ba2e37ebd167940c930c0a6327940a140a"
+    },
+    {
+      "segment": 71,
+      "part": 3,
+      "speaker": "caller",
+      "voice": "alba",
+      "start": 1279.039,
+      "spokenSeconds": 13.073,
+      "pauseSeconds": 0.0,
+      "textSha256": "c5bd131be8efe9a438be999e578ee93f1ad779fac39cdcac9bb8060198ce89f2"
+    },
+    {
+      "segment": 72,
+      "part": 3,
+      "speaker": "narrator",
+      "voice": "alba",
+      "start": 1292.112,
+      "spokenSeconds": 5.016,
+      "pauseSeconds": 20.0,
+      "textSha256": "1630682e843ed7ccffaf323f4618f4055129ef60e8c3e0e73e69cf420acde5aa"
+    },
+    {
+      "segment": 73,
+      "part": 4,
+      "speaker": "narrator",
+      "voice": "alba",
+      "start": 1317.127,
+      "spokenSeconds": 8.8,
+      "pauseSeconds": 45.0,
+      "textSha256": "36f28033a8f752cf61e9def6f0a7bec587df77347e2088f140ec67c6f0aad767"
+    },
+    {
+      "segment": 74,
+      "part": 4,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 1370.928,
+      "spokenSeconds": 20.805,
+      "pauseSeconds": 0.0,
+      "textSha256": "bad86a0f6aec67afabdbd2a9e08aa2efacc85889a38bc7470aac76d0a31466db"
+    },
+    {
+      "segment": 75,
+      "part": 4,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 1391.733,
+      "spokenSeconds": 29.304,
+      "pauseSeconds": 0.0,
+      "textSha256": "ce415924ba33976e04d68b54cec9d954038b2ddee9aa2521e70e1337da69809e"
+    },
+    {
+      "segment": 76,
+      "part": 4,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 1421.036,
+      "spokenSeconds": 24.636,
+      "pauseSeconds": 0.0,
+      "textSha256": "5c0f0c9c0804df5031fce285a9ae5bffdf445063d705a4cebb2883610af780e3"
+    },
+    {
+      "segment": 77,
+      "part": 4,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 1445.673,
+      "spokenSeconds": 27.957,
+      "pauseSeconds": 0.0,
+      "textSha256": "94e2c65909fd131ac774c9438c972793ddfdf1f5b4762d89d293e67b2c4eeea5"
+    },
+    {
+      "segment": 78,
+      "part": 4,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 1473.63,
+      "spokenSeconds": 30.325,
+      "pauseSeconds": 0.0,
+      "textSha256": "f30bb6c5dcc03da9f5e0a0a163e0d866c7185cbd6c167f39355c675fa327aeb4"
+    },
+    {
+      "segment": 79,
+      "part": 4,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 1503.955,
+      "spokenSeconds": 29.083,
+      "pauseSeconds": 0.0,
+      "textSha256": "da3dbeff0abe2ebeeaeb0183df5f0c490f696e9695b5994066f618cb4537f942"
+    },
+    {
+      "segment": 80,
+      "part": 4,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 1533.038,
+      "spokenSeconds": 27.202,
+      "pauseSeconds": 0.0,
+      "textSha256": "d62c2fdc47eff8b341208fa3c84b0ec153dd9b8d7f661746d02b7095435301e3"
+    },
+    {
+      "segment": 81,
+      "part": 4,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 1560.24,
+      "spokenSeconds": 29.559,
+      "pauseSeconds": 0.0,
+      "textSha256": "6e4483f3754a9cbb4858a3879120a3f57ec9b2378cc50fc80a55f4c6132270d9"
+    },
+    {
+      "segment": 82,
+      "part": 4,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 1589.799,
+      "spokenSeconds": 28.398,
+      "pauseSeconds": 0.0,
+      "textSha256": "ef5f679c2214d57e02a93d2e2727160574da1c455d46665b1f29dc2c62574185"
+    },
+    {
+      "segment": 83,
+      "part": 4,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 1618.197,
+      "spokenSeconds": 30.581,
+      "pauseSeconds": 0.0,
+      "textSha256": "f545fd81415e169885cd5f345df92e83200115239a91cae3ac2a6b814f0a4f8f"
+    },
+    {
+      "segment": 84,
+      "part": 4,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 1648.778,
+      "spokenSeconds": 28.862,
+      "pauseSeconds": 0.0,
+      "textSha256": "da710b0271948294eb7a14e2afc86d94174e19f931c0d892d0b0e4845f985bf0"
+    },
+    {
+      "segment": 85,
+      "part": 4,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 1677.64,
+      "spokenSeconds": 32.194,
+      "pauseSeconds": 0.0,
+      "textSha256": "ec13cca8a7f9212ec070d9eccff5f4249c19dc9ce8002626947747fc46a03ef7"
+    },
+    {
+      "segment": 86,
+      "part": 4,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 1709.835,
+      "spokenSeconds": 26.134,
+      "pauseSeconds": 0.0,
+      "textSha256": "b202b65557d9d8186ca51140c63465a59406383bd0dc6788a293019c41d92fa0"
+    },
+    {
+      "segment": 87,
+      "part": 4,
+      "speaker": "adviser",
+      "voice": "cori",
+      "start": 1735.969,
+      "spokenSeconds": 32.926,
+      "pauseSeconds": 0.0,
+      "textSha256": "4e22e10b5103e638a7ec20620e4e56bea7e1482fec1bf7ba896eba9775513474"
+    },
+    {
+      "segment": 88,
+      "part": 4,
+      "speaker": "narrator",
+      "voice": "alba",
+      "start": 1768.895,
+      "spokenSeconds": 10.31,
+      "pauseSeconds": 0.0,
+      "textSha256": "57c5c8f7a8c6181dfd5d3d5758986334150b6b053965d23e0acf6b95f3ec467a"
+    }
+  ]
+}

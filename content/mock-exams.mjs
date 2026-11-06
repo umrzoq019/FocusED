@@ -1,5 +1,6 @@
 import { fullIeltsReadingMock } from './ielts-full-reading.mjs';
 import { ieltsReadingMocks } from './mock-ielts.mjs';
+import { ieltsReadingExpansion } from './ielts-reading-expansion.mjs';
 
 const choice = (id, domain, prompt, options, answer, explanation) => ({ id, domain, prompt, type: 'choice', options, answers: [answer], explanation });
 const numeric = (id, domain, prompt, answer, explanation) => ({ id, domain, prompt, type: 'numeric', answers: [String(answer)], explanation });
@@ -42,5 +43,5 @@ export const satMathMock = {
   ],
 };
 
-export const mockExams = [satMathMock, ...ieltsReadingMocks, fullIeltsReadingMock];
+export const mockExams = [satMathMock, ...ieltsReadingMocks, fullIeltsReadingMock, ...ieltsReadingExpansion];
 export const findMockExam = slug => mockExams.find(exam => exam.slug === slug);

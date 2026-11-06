@@ -1,0 +1,32 @@
+.visual { border: 1px solid var(--border-default); border-radius: 14px; padding: 24px; margin: 24px 0; background: var(--bg-secondary); color: var(--text-primary); }
+.visual figcaption > span { color: var(--brand-primary); font-size: .75rem; font-weight: 700; letter-spacing: .04em; }
+.visual h3 { font-size: 1.2rem; margin: 8px 0 12px; }
+.visual figcaption p, .explanation { line-height: 1.8; color: var(--text-secondary); font-size: .9rem; }
+.layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(180px, 1fr); gap: 28px; align-items: center; margin-top: 20px; }
+.figure, .controls { min-width: 0; }
+.graph { display: block; width: 100%; max-width: 520px; margin: auto; overflow: visible; }
+.graph text { fill: var(--text-primary); font-size: 13px; }
+.grid { stroke: var(--border-light); stroke-width: 1; }
+.axes { stroke: var(--text-secondary); stroke-width: 1.4; fill: none; }
+.curve { stroke: var(--brand-primary); stroke-width: 3; fill: none; }
+.secondary { stroke: #b0446f; stroke-width: 2.5; stroke-dasharray: 7 4; fill: none; }
+.point { fill: #b0446f; stroke: var(--bg-primary); stroke-width: 2; }
+.triangle { fill: var(--brand-primary-bg); stroke: var(--brand-primary); stroke-width: 2.5; }
+.rightAngle { fill: none; stroke: var(--text-secondary); stroke-width: 1.5; }
+.area { fill: var(--brand-primary-bg); stroke: none; }
+.strip { fill: #b0446f22; stroke: #b0446f; stroke-width: 1; }
+.control { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; font-size: .88rem; margin: 0 0 18px; }
+.control output { padding: 5px 10px; background: var(--bg-primary); border: 1px solid var(--border-default); border-radius: 6px; min-width: 48px; text-align: center; }
+.control input { grid-column: 1 / -1; width: 100%; min-height: 44px; accent-color: var(--brand-primary); }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: .85rem; }
+.check input { width: 18px; height: 18px; accent-color: var(--brand-primary); }
+.controls button { margin-top: 8px; min-height: 44px; padding: 10px 14px; border: 1px solid var(--border-default); border-radius: 8px; color: var(--text-primary); background: var(--bg-primary); cursor: pointer; }
+.visual :is(button,input):focus-visible { outline: 3px solid var(--brand-primary); outline-offset: 3px; }
+.math { margin-top: 16px; min-width: 0; }
+.math > span { font-size: 1em; }
+.explanation { margin-top: 18px; }
+.comparison { display: flex; flex-wrap: wrap; gap: 10px 24px; font-size: .85rem; }
+.tableWrap { max-width: 100%; overflow-x: auto; }
+.tableWrap table { width: 100%; border-collapse: collapse; text-align: center; font-size: .82rem; }
+.tableWrap :is(th,td) { padding: 8px; border: 1px solid var(--border-default); }
+@media (max-width: 680px) { .visual { padding: 18px; }.layout { grid-template-columns: 1fr; gap: 20px; }.graph { max-width: 420px; }.visual h3 { font-size: 1.05rem; } }

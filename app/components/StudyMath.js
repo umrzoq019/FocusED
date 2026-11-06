@@ -1,6 +1,6 @@
 'use client';
 import { Fragment, useMemo } from 'react';
-import { renderStudyMath, splitStudyMath } from '../lib/study-math.mjs';
+import { renderStudyMath, splitStudyMathText } from '../lib/study-math.mjs';
 import styles from './study-math.module.css';
 
 export function Formula({ text, raw = text, display = false }) {
@@ -11,8 +11,8 @@ export function Formula({ text, raw = text, display = false }) {
     return <span className={display ? styles.display : styles.inline} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-export default function StudyMath({ text }) {
-    return splitStudyMath(text).map((segment, index) => segment.type === 'math'
+export default function StudyMath({ text, legacy = true }) {
+    return splitStudyMathText(text, { legacy }).map((segment, index) => segment.type === 'math'
         ? <Formula key={index} {...segment} />
         : <Fragment key={index}>{segment.text}</Fragment>);
 }

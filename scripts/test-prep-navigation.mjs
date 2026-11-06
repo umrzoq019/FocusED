@@ -1,4 +1,5 @@
 import { buildCourseContinuationLinks } from './lib/course-continuation-import.mjs';
+import { buildNationalFoundationLinks } from './lib/national-course-import.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { prepHref, parsePrepLocation, resolvePrepLocation, coursePrepHref, courseStudyProgress } from '../app/lib/prep-navigation.mjs';
@@ -63,7 +64,8 @@ test('All 16 native courses and 132 unit links match real stable preparation ide
         }
     }
     for(const [id,link] of Object.entries(buildCourseContinuationLinks())) assert.deepEqual(COURSE_PREP_LINKS[id],link);
-    assert.equal(Object.keys(COURSE_PREP_LINKS).length,16+Object.keys(buildCourseContinuationLinks()).length);assert.equal(total,132);
+    for(const [id,link] of Object.entries(buildNationalFoundationLinks())) assert.deepEqual(COURSE_PREP_LINKS[id],link);
+    assert.equal(Object.keys(COURSE_PREP_LINKS).length,16+Object.keys(buildCourseContinuationLinks()).length+Object.keys(buildNationalFoundationLinks()).length);assert.equal(total,132);
 });
 
 test('The final 9618 chapter opens its exact practice route and preserves lesson sequence after reload',()=>{

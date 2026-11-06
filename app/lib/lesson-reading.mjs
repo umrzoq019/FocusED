@@ -1,5 +1,7 @@
 import { parseLessonDiagram } from './lesson-diagrams.mjs';
 import { parseLessonActivity } from './lesson-activity.mjs';
+import { parseLessonVisual } from './lesson-visuals.mjs';
+export { lessonVisualSuggestions } from './lesson-visuals.mjs';
 // Deliberately small lesson parser. Every block retains its exact
 // source slice; HTML, embedded scripts and arbitrary Markdown extensions are
 // never interpreted. Existing teaching is presented, not rewritten.
@@ -110,7 +112,8 @@ export function parseLessonContent(content) {
             if (closed) index += 1;
             const diagram = fenced[2] === 'diagram' ? parseLessonDiagram(text) : null;
             const activity = closed && fenced[2] === 'activity' ? parseLessonActivity(text) : null;
-            push(diagram ? 'diagram' : activity ? 'activity' : 'code', start, index, diagram ? { diagram } : activity ? { activity } : { text, language: fenced[2] }); continue;
+            const visual = closed && fenced[2] === 'visual' ? parseLessonVisual(text) : null;
+            push(diagram ? 'diagram' : activity ? 'activity' : visual ? 'visual' : 'code', start, index, diagram ? { diagram } : activity ? { activity } : visual ? { visual } : { text, language: fenced[2] }); continue;
         }
         if (heading) {
             index += 1; push('heading', start, index, { text: heading[2], level: Math.min(4, Math.max(2, heading[1].length)), kind: kindOf(heading[2]) }); continue;

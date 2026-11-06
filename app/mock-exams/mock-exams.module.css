@@ -167,3 +167,78 @@
 .page section[id] { scroll-margin-top: 100px; }
 .jumpNav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .jumpNav a { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 14px; border: 1px solid var(--border-default); border-radius: 8px; font-size: 13px; background: var(--bg-primary); color: var(--text-primary); }
+
+/* Computer-test Reading workspace: independent panes, compact control bar and
+   an always-available part/question dock. */
+.readingDock { position: sticky; bottom: 0; z-index: 8; margin-top: 16px; padding: 8px 18px 10px; background: var(--bg-primary); border-top: 2px solid var(--border-default); box-shadow: 0 -4px 18px #1722340a; }
+.dockParts { display: flex; gap: 8px; align-items: stretch; margin-bottom: 8px; }
+.partButton { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 6px 14px; border: 1px solid transparent; border-radius: 5px; background: var(--bg-secondary); color: var(--text-secondary); font: inherit; cursor: pointer; }
+.partButton strong { font-size: 13px; }
+.partButton span { font-size: 11px; }
+.partButton[aria-current='step'] { color: var(--text-primary); border-color: var(--brand-primary); background: var(--brand-primary-bg); }
+.dockMap { margin-left: auto; min-height: 42px; padding: 6px 12px; border: 1px solid var(--border-default); border-radius: 5px; background: var(--bg-primary); color: var(--text-secondary); font: inherit; font-size: 12px; cursor: pointer; }
+.dockBottom { display: flex; align-items: center; gap: 12px; }
+.dockNumbers { display: flex; flex: 1; min-width: 0; gap: 5px; padding: 4px 2px; overflow-x: auto; scrollbar-width: thin; }
+.dockNumbers button, .dockArrows button { position: relative; flex-shrink: 0; min-width: 38px; min-height: 40px; border: 1px solid var(--border-default); border-radius: 4px; font: inherit; font-size: 13px; color: var(--text-primary); background: var(--bg-primary); cursor: pointer; }
+.dockNumbers button[aria-current='step'] { color: white; background: var(--brand-primary); border-color: var(--brand-primary); box-shadow: 0 0 0 2px var(--bg-primary), 0 0 0 3px var(--brand-primary); }
+.dockNumbers button[data-answered='true']:not([aria-current='step']) { background: var(--brand-primary-bg); border-color: var(--brand-primary); }
+.dockNumbers button[data-marked='true']::after { content: ''; position: absolute; right: 3px; top: 3px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.dockNumbers button > span { display: none; }
+.dockArrows { display: flex; gap: 6px; }
+.dockArrows button { font-size: 20px; min-width: 42px; }
+.dockArrows button:disabled { opacity: .35; cursor: default; }
+.readingGroup .quiet + .quiet { margin-inline-start: 12px; }
+.dockBottom .primary { min-height: 42px; font-size: 12px; padding: 8px 14px; flex-shrink: 0; }
+.workspace[data-exam-kind='reading'] .palette { position: fixed; bottom: 134px; left: max(18px, calc((100vw - 960px)/2)); right: max(18px, calc((100vw - 960px)/2)); z-index: 12; max-height: min(60vh, 540px); overflow-y: auto; margin: 0; box-shadow: 0 8px 35px #17223435; border-top: 1px solid var(--border-default); }
+.workspace[data-exam-kind='reading'] .palette[hidden] { display: none; }
+.workspace[data-exam-kind='reading'] .palette .small { display: none; }
+.workspace[data-exam-kind='reading'] .toolbar { border-bottom: 1px solid var(--border-default); }
+.workspace[data-exam-kind='reading'] .toolbar .tools { max-width: none; }
+.workspace[data-exam-kind='reading'] .toolbar .eyebrow { font-size: 10px; margin-bottom: 3px; }
+.workspace[data-exam-kind='reading'] .toolbar h1 { font-size: 17px; max-width: 430px; }
+.workspace[data-exam-kind='reading'] .questionTop { padding: 8px 20px; min-height: 48px; }
+.workspace[data-exam-kind='reading'] .questionTop .button { min-height: 34px; padding: 6px 10px; }
+.workspace[data-focus-mode='true'][data-exam-kind='reading'][data-mock-status='active'] { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.workspace[data-focus-mode='true'][data-exam-kind='reading'][data-mock-status='active'] .toolbar { position: relative; top: 0; flex-shrink: 0; padding: 10px 20px; gap: 16px; }
+.workspace[data-focus-mode='true'][data-exam-kind='reading'][data-mock-status='active'] .examLayout { flex: 1; min-height: 0; padding: 0; gap: 0; }
+.workspace[data-focus-mode='true'][data-exam-kind='reading'][data-mock-status='active'] .questionArea { display: flex; flex-direction: column; flex: 1; min-height: 0; border: 0; border-radius: 0; }
+.workspace[data-focus-mode='true'][data-exam-kind='reading'][data-mock-status='active'] .readingSplit { flex: 1; min-height: 0; height: 100%; }
+.workspace[data-focus-mode='true'][data-exam-kind='reading'][data-mock-status='active'] .readingSplit > .prompt,
+.workspace[data-focus-mode='true'][data-exam-kind='reading'][data-mock-status='active'] .readingGroup { height: 100%; max-height: none; overflow-y: auto; overscroll-behavior: contain; padding: 24px 28px; }
+.workspace[data-focus-mode='true'][data-exam-kind='reading'][data-mock-status='active'] .readingGroup { padding: 0; }
+.workspace[data-focus-mode='true'][data-exam-kind='reading'][data-mock-status='active'] .readingDock { margin-top: 0; flex-shrink: 0; position: relative; bottom: auto; }
+.workspace[data-focus-mode='true'][data-exam-kind='reading'][data-mock-status='active'] .recovery { margin: 0; padding: 4px 20px; flex-shrink: 0; font-size: 11px; }
+.workspace[data-focus-mode='true'][data-exam-kind='reading'][data-mock-status='active'] .directions { flex-shrink: 0; margin: 8px 20px; padding: 18px; max-height: 35vh; overflow-y: auto; }
+.workspace[data-exam-kind='reading'] .confirm { position: fixed; z-index: 30; width: min(680px, calc(100vw - 32px)); bottom: 142px; left: 50%; transform: translateX(-50%); margin: 0; max-height: calc(100dvh - 190px); overflow-y: auto; box-shadow: 0 16px 70px #101b4260; }
+.workspace[data-exam-kind='reading'] .prompt:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: -2px; }
+@media (max-width: 900px) {
+  .workspace[data-focus-mode='true'][data-exam-kind='reading'][data-mock-status='active'] .readingSplit { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .workspace[data-focus-mode='true'][data-exam-kind='reading'][data-mock-status='active'] .readingSplit > .prompt { border-right: 1px solid var(--border-default); border-bottom: 0; padding: 20px; }
+  .partButton { gap: 6px; padding: 6px 10px; }
+}
+@media (max-width: 600px) {
+  .workspace[data-focus-mode='true'][data-exam-kind='reading'][data-mock-status='active'] { overflow: auto; }
+  .workspace[data-focus-mode='true'][data-exam-kind='reading'][data-mock-status='active'] .toolbar { padding: 10px 12px; gap: 8px; }
+  .workspace[data-exam-kind='reading'] .toolbar h1 { font-size: 15px; }
+  .workspace[data-exam-kind='reading'] .toolbar p { display: none; }
+  .workspace[data-exam-kind='reading'] .tools { gap: 6px; }
+  .workspace[data-exam-kind='reading'] .tools .button { min-height: 34px; padding: 6px 8px; font-size: 11px; }
+  .workspace[data-exam-kind='reading'] .textScale { flex-direction: row; align-items: center; }
+  .workspace[data-exam-kind='reading'] .timer { flex-direction: row; gap: 8px; margin-right: 10px; font-size: 18px; }
+  .workspace[data-exam-kind='reading'] .timer .quiet { font-size: 11px; }
+  .workspace[data-focus-mode='true'][data-exam-kind='reading'][data-mock-status='active'] .examLayout { flex: none; min-height: 520px; }
+  .workspace[data-focus-mode='true'][data-exam-kind='reading'][data-mock-status='active'] .readingSplit { grid-template-columns: 1fr; grid-template-rows: 240px 300px; flex: none; height: auto; }
+  .workspace[data-focus-mode='true'][data-exam-kind='reading'][data-mock-status='active'] .readingSplit > .prompt { border-right: 0; border-bottom: 1px solid var(--border-default); }
+  .readingDock { padding: 8px 10px; }
+  .workspace[data-focus-mode='true'][data-exam-kind='reading'][data-mock-status='active'] .readingDock { position: sticky; bottom: 0; }
+  .dockParts { gap: 4px; }
+  .partButton { flex: 1; flex-direction: column; justify-content: center; gap: 2px; padding: 5px; min-height: 44px; }
+  .partButton strong { font-size: 12px; }.partButton span { font-size: 9px; }
+  .dockMap { width: 52px; font-size: 10px; padding: 4px; }
+  .dockBottom { gap: 6px; }
+  .dockNumbers button { min-width: 36px; min-height: 40px; }
+  .dockArrows { gap: 4px; }.dockArrows button { min-width: 34px; min-height: 40px; }
+  .dockBottom .primary { font-size: 10px; padding: 6px 8px; max-width: 70px; }
+  .workspace[data-exam-kind='reading'] .palette { left: 10px; right: 10px; bottom: 136px; padding: 16px; }
+  .workspace[data-exam-kind='reading'] .confirm { bottom: 142px; padding: 20px; }
+}

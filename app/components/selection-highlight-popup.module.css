@@ -1,0 +1,6 @@
+.popup { position: fixed; z-index: 1900; display: flex; align-items: stretch; width: 180px; min-height: 48px; background: #172234; color: white; border: 1px solid #34435b; border-radius: 8px; box-shadow: 0 8px 28px #08132640; overflow: hidden; }
+.popup button { border: 0; background: transparent; color: inherit; min-height: 46px; cursor: pointer; font: inherit; }
+.highlight { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 12px; flex: 1; font-size: 13px!important; font-weight: 650!important; }
+.dismiss { width: 42px; font-size: 23px!important; border-left: 1px solid #526176!important; }
+.popup button:hover { background: #31435d; }
+.popup button:focus-visible { outline: 3px solid #ffdf70; outline-offset: -4px; }

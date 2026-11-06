@@ -1,0 +1,40 @@
+FocusED IELTS Listening — Full practice 1
+
+All scripts, questions, fictional settings and the audio arrangement are original
+FocusED educational practice. The recording uses synthetic speech, not IELTS
+recordings or recordings of an actual field centre, repair centre or university.
+
+Generated locally with Piper text-to-speech using these published voice models:
+
+1. Piper en_GB-cori-medium
+   Model: https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/cori/medium
+   Model card: https://huggingface.co/rhasspy/piper-voices/raw/main/en/en_GB/cori/medium/MODEL_CARD
+   Dataset/training attribution: Bryce Beattie; recordings compiled from LibriVox.
+   Dataset source: https://librivox.org
+   Model-card dataset license: public domain.
+   Training details: https://brycebeattie.com/files/tts/
+
+2. Piper en_GB-alba-medium
+   Model: https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_GB/alba/medium
+   Model card: https://huggingface.co/rhasspy/piper-voices/raw/main/en/en_GB/alba/medium/MODEL_CARD
+   Dataset attribution/source: University of Edinburgh DataShare, Alba English
+   speech dataset: https://datashare.ed.ac.uk/handle/10283/3270
+   Model-card dataset license: Creative Commons Attribution 4.0 International
+   https://creativecommons.org/licenses/by/4.0/
+   The model card states that this voice was fine-tuned from the medium Lessac voice.
+
+Changes: original FocusED text was synthesised with two distinct voices; segments
+were arranged into one continuous four-part paper with explicit reading/checking
+pauses and encoded as mono 22,050 Hz MP3 at 64 kbps. The voice models and Piper
+runtime are authoring dependencies and are not distributed in the website.
+
+Full recording: 29 minutes 39.278 seconds. Forty questions, four parts of ten.
+There are 4,708 spoken words and 255 seconds of instructed question-reading or
+part-checking pauses. Two minutes of final checking are allocated by the practice
+screen after the recording, rather than padded into the audio.
+
+Manifest and source verification: /audio/ielts-listening-full/manifest.json
+Audio SHA-256: 4d57d4d7c42f7433d05489176817bd9ae45df25b623b2fc7b3113643fdfc5e85
+
+FocusED is independent of the IELTS test owners. This is an original, uncalibrated
+practice paper; raw results do not predict an official IELTS band.
