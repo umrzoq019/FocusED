@@ -73,7 +73,7 @@ export default function HomePage() {
                             <p className={styles.focusLabel}>{copy.trackTopics}</p>
                             <ul className={styles.topicList}>{activeTrack.topics.map(topic => <li key={topic}><span aria-hidden="true">✓</span>{topic}</li>)}</ul>
                             <Link href={'/exam-prep/' + activeQualification} className={styles.trackLink}>{copy.openTrack}<ArrowRight size={16} /></Link>
-                            {['sat','ielts'].includes(activeQualification) && <Link href={'/mock-exams#' + (activeQualification === 'sat' ? 'sat' : 'full-reading')} className={styles.practiceLink}>{practiceCopy.practice}<ArrowRight size={16}/></Link>}
+                            {['sat','ielts'].includes(activeQualification) && <Link href={activeQualification === 'sat' ? '/mock-exams#sat' : '/mock-exams/ielts'} className={styles.practiceLink}>{practiceCopy.practice}<ArrowRight size={16}/></Link>}
                         </div>
                     </div>
                 </div>

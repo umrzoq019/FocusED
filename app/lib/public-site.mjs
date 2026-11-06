@@ -19,7 +19,7 @@ export const qualificationPages = {
     igcse: { title: 'IGCSE preparation', description: 'Browse available IGCSE subject units, explanations, topic practice and official-resource links. Choose the materials that match your qualification.' },
     ib: { title: 'IB preparation', description: 'Browse the current IB preparation catalog on FocusED and check available subjects, topics and resources before planning your study.' },
     duolingo: { title: 'Duolingo English Test preparation', description: 'Explore the current Duolingo English Test preparation route on FocusED. Check the available materials and use official guidance for test requirements.' },
-    dtm: { title: 'BMB / DTM preparation', description: 'Explore the original BMB / DTM starter library on FocusED, with subject topics, worked questions and recall practice. Coverage is an introductory selection.' },
+    dtm: { title: 'National certificate and BMB / DTM preparation', description: 'Study original Uzbek foundation lessons for national Mathematics, Ona tili and CEFR/Multilevel, with visual explanations, worked examples and answered practice. Course cards state their introductory scope.' },
     presidential: { title: 'Presidential school preparation', description: 'Explore the original Presidential school preparation starter library on FocusED. Find introductory topics, worked examples and practice questions.' },
 };
 

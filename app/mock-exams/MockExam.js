@@ -4,11 +4,15 @@ import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { SAT_CALCULATOR_URL } from '../lib/sat-module.mjs';
+import { examSelectionRange } from '../lib/exam-selection.mjs';
+import SelectionHighlightPopup from '../components/SelectionHighlightPopup';
 import { createMockAttempt, changeMockAttempt, finishMockAttempt, mockAttemptExpired, mockSecondsRemaining, mockResults, mockAnswerCorrect, normalizeMockAnswer, reviewMockWritten } from '../lib/mock-exam.mjs';
 import { mockExamRevision, mockAttemptStorageKey, serializeMockAttempt, restoreMockAttempt, mockHighlightTexts, mergeMockHighlight, mockTextSegments } from '../lib/mock-attempt-storage.mjs';
 import styles from './mock-exams.module.css';
 
 const clock = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+const StudyMath = dynamic(() => import('../components/StudyMath'));
+const EmbeddedDesmos = dynamic(() => import('../components/EmbeddedDesmos'), { ssr: false });
 const LessonReader = dynamic(() => import('../components/LessonReader'), { loading: () => <p>Opening question text…</p> });
 
 export default function MockExam({ exam }) {
@@ -32,6 +36,8 @@ function ExamSession({ exam, actor, revision }) {
   const [storageFailed, setStorageFailed] = useState(false);
   const [recoveryMessage, setRecoveryMessage] = useState('');
   const [selection, setSelection] = useState(null);
+  const [calculatorOpen, setCalculatorOpen] = useState(false);
+  const calculatorButton = useRef(null);
   const [highlightPhrase, setHighlightPhrase] = useState('');
   const [annotationMessage, setAnnotationMessage] = useState('');
   const questionNodes = useRef({}), navigationRequested = useRef(false);
@@ -52,7 +58,7 @@ function ExamSession({ exam, actor, revision }) {
       const raw = sessionStorage.getItem(storageKey);
       const restored = restoreMockAttempt(raw, exam);
       if (restored) {
-        setAttempt(restored); setNow(Date.now()); setShowNavigator(exam.kind === 'reading' || restored.status === 'review');
+        setAttempt(restored); setNow(Date.now()); setShowNavigator(exam.kind !== 'reading' && restored.status === 'review');
         setRecoveryMessage(restored.reason === 'expired' ? 'Recovered your answers. The original deadline has passed, so this attempt is submitted.' : 'Recovered your attempt in this tab. Timed deadlines continue while you are away.');
       } else if (raw) {
         sessionStorage.removeItem(storageKey);
@@ -93,11 +99,12 @@ function ExamSession({ exam, actor, revision }) {
         else setFocusMode(false);
       }
       if (event.key !== 'Tab') return;
-      if (!workspace.current) return;
-      const nodes = [...workspace.current.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex="0"]')].filter(node => node.getClientRects().length > 0);
+      const focusRoot = confirm ? confirmHeading.current?.closest('section') : workspace.current;
+      if (!focusRoot) return;
+      const nodes = [...focusRoot.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, iframe, [tabindex="0"]')].filter(node => node.getClientRects().length > 0);
       const first = nodes[0], last = nodes.at(-1);
       if (!first) return;
-      if (!workspace.current.contains(document.activeElement)) { event.preventDefault(); first.focus(); }
+      if (!focusRoot.contains(document.activeElement)) { event.preventDefault(); first.focus(); }
       else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     };
@@ -148,13 +155,15 @@ function ExamSession({ exam, actor, revision }) {
   useEffect(() => { setSelection(null); setHighlightPhrase(''); setAnnotationMessage(''); }, [passage?.id, question.id]);
   useEffect(() => { if (confirm) confirmHeading.current?.focus(); }, [confirm]);
   useEffect(() => {
-    if (attempt?.status === 'review') { setConfirm(''); setShowNavigator(true); reviewHeading.current?.focus(); }
+    if (attempt?.status === 'review') { setConfirm(''); setShowNavigator(exam.kind !== 'reading'); reviewHeading.current?.focus(); }
   }, [attempt?.status]);
 
-  const start = mode => { const time = Date.now(); setNow(time); setAttempt(createMockAttempt(exam, mode, time)); setConfirm(''); setHideClock(false); setShowNavigator(exam.kind === 'reading'); setShowDirections(false); setFocusMode(true); setRecoveryMessage(''); };
+  const start = mode => { const time = Date.now(); setNow(time); setAttempt(createMockAttempt(exam, mode, time)); setConfirm(''); setHideClock(false); setShowNavigator(false); setShowDirections(false); setFocusMode(true); setRecoveryMessage(''); };
   const update = change => setAttempt(value => changeMockAttempt(value, change));
   const move = index => {
     navigationRequested.current = true;
+    if (exam.kind === 'reading') setShowNavigator(false);
+    setSelection(null);
     setConfirm('');
     setAttempt(value => value ? { ...value, index } : value);
   };
@@ -171,22 +180,45 @@ function ExamSession({ exam, actor, revision }) {
     } catch { setScreenMessage('Fullscreen could not open. You can still complete the practice here.'); }
   };
 
-  const highlight = ({ key, start, end }) => {
-    const text = highlightTexts[key];
-    if (!text) return;
-    update(value => ({ ...value, highlights: { ...value.highlights, [key]: mergeMockHighlight(value.highlights?.[key], start, end, text.length) } }));
+  const highlight = selected => {
+    const ranges = selected.ranges || [selected];
+    update(value => {
+      const highlights = { ...value.highlights };
+      for (const { key, start, end } of ranges) {
+        const text = highlightTexts[key];
+        if (text) highlights[key] = mergeMockHighlight(highlights[key], start, end, text.length);
+      }
+      return { ...value, highlights };
+    });
+    window.getSelection()?.removeAllRanges();
     setSelection(null); setAnnotationMessage('Text highlighted.');
   };
   const captureSelection = () => {
     const selected = window.getSelection();
     if (!active || !selected?.rangeCount || selected.isCollapsed) { setSelection(null); return; }
-    const range = selected.getRangeAt(0);
-    const element = (range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement)?.closest('[data-highlight-key]');
-    if (!element || !promptPane.current?.contains(element) || !element.contains(range.endContainer)) { setSelection(null); return; }
-    const prefix = range.cloneRange(); prefix.selectNodeContents(element); prefix.setEnd(range.startContainer, range.startOffset);
-    const start = prefix.toString().length, end = start + range.toString().length;
-    setSelection(end > start && end - start <= 2000 ? { key: element.dataset.highlightKey, start, end } : null);
+    const range = selected.getRangeAt(0), pane = promptPane.current;
+    if (!pane?.contains(range.startContainer) || !pane.contains(range.endContainer) || selected.toString().length > 10000) { setSelection(null); return; }
+    const ranges = [];
+    for (const element of pane.querySelectorAll('[data-highlight-key]')) {
+      if (!range.intersectsNode(element)) continue;
+      const local = document.createRange(); local.selectNodeContents(element);
+      if (element.contains(range.startContainer)) local.setStart(range.startContainer, range.startOffset);
+      if (element.contains(range.endContainer)) local.setEnd(range.endContainer, range.endOffset);
+      const prefix = local.cloneRange(); prefix.selectNodeContents(element); prefix.setEnd(local.startContainer, local.startOffset);
+      const key = element.dataset.highlightKey;
+      const offsets = examSelectionRange(highlightTexts[key], local.toString(), prefix.toString().length);
+      if (offsets) ranges.push({ key, start: offsets[0], end: offsets[1] });
+    }
+    const rect = [...range.getClientRects()].find(rect => rect.bottom > 0 && rect.top < innerHeight) || range.getBoundingClientRect();
+    setSelection(ranges.length ? { ranges, anchor: { left: rect.left, top: rect.top, bottom: rect.bottom, width: rect.width } } : null);
   };
+  useEffect(() => {
+    if (!selection) return;
+    const dismiss = event => { if (!event.target.closest?.('[data-selection-popup]') && !promptPane.current?.contains(event.target)) setSelection(null); };
+    const scrolling = () => setSelection(null);
+    document.addEventListener('pointerdown', dismiss); document.addEventListener('scroll', scrolling, true);
+    return () => { document.removeEventListener('pointerdown', dismiss); document.removeEventListener('scroll', scrolling, true); };
+  }, [selection]);
   const highlightTypedPhrase = () => {
     const phrase = highlightPhrase.trim();
     if (!phrase) { setAnnotationMessage('Type a phrase from the passage or question.'); return; }
@@ -196,7 +228,7 @@ function ExamSession({ exam, actor, revision }) {
     }
     setAnnotationMessage('That phrase was not found in this passage or question.');
   };
-  const highlightedText = (key, text) => <span data-highlight-key={key}>{mockTextSegments(text, attempt?.highlights?.[key]).map((segment, index) => segment.highlighted ? <mark key={index}>{segment.text}</mark> : <span key={index}>{segment.text}</span>)}</span>;
+  const highlightedText = (key, text) => <span data-highlight-key={key}>{mockTextSegments(text, attempt?.highlights?.[key]).map((segment, index) => segment.highlighted ? <mark key={index}>{exam.kind === 'math' ? <StudyMath text={segment.text}/> : segment.text}</mark> : <span key={index}>{exam.kind === 'math' ? <StudyMath text={segment.text}/> : segment.text}</span>)}</span>;
   const toggleElimination = (question, index) => update(value => {
     const previous = value.eliminated?.[question.id] || [];
     const removing = previous.includes(index);
@@ -219,13 +251,13 @@ function ExamSession({ exam, actor, revision }) {
               return <div className={styles.optionRow} key={option}>
                 <label className={styles.option} data-selected={attempt.answers[question.id] === option} data-correct={!active && question.answers.includes(option)} data-excluded={excluded}>
                   <input type="radio" name={question.id} value={option} disabled={!active || excluded} checked={attempt.answers[question.id] === option} onChange={() => update(value => ({ ...value, answers: { ...value.answers, [question.id]: option } }))} />
-                  <span className={styles.optionLetter} aria-hidden="true">{letter}</span><span>{option}</span>
+                  <span className={styles.optionLetter} aria-hidden="true">{letter}</span><span>{exam.kind === 'math' ? <StudyMath text={option}/> : option}</span>
                 </label>
                 {exam.kind === 'math' && <button type="button" className={styles.eliminate} aria-label={`${excluded ? 'Restore' : 'Eliminate'} option ${letter}`} aria-pressed={excluded} disabled={!active} onClick={() => toggleElimination(question, optionIndex)}><span aria-hidden="true">{excluded ? '↶' : '×'}</span></button>}
               </div>;
             })}</fieldset> : <div className={styles.textAnswer}><label htmlFor={'answer-' + question.id}>{question.type === 'numeric' ? 'Numeric answer' : question.type === 'written' ? 'Your answer and working' : 'Your answer'}</label>{question.type === 'written' ? <textarea id={'answer-' + question.id} rows={10} value={attempt.answers[question.id] || ''} disabled={!active} onChange={event => { const answer = event.target.value; update(value => ({ ...value, answers: { ...value.answers, [question.id]: answer } })); }} maxLength={20000} /> : <input id={'answer-' + question.id} type="text" autoComplete="off" spellCheck={false} value={attempt.answers[question.id] || ''} disabled={!active} aria-describedby={question.answerInstructions ? 'instructions-' + question.id : undefined} onChange={event => { const answer = event.target.value; update(value => ({ ...value, answers: { ...value.answers, [question.id]: answer } })); }} maxLength={100} />}{question.type === 'numeric' && <p className={styles.small}>Enter a number or fraction, without units.</p>}{question.type === 'written' && <p className={styles.small}>Written working requires self-review after submission; no automatic mark is assigned.</p>}</div>}
             {active && answered && <button className={styles.quiet} onClick={() => update(value => { const answers = { ...value.answers }; delete answers[question.id]; return { ...value, answers }; })}>Clear answer</button>}
-            {!active && <section className={styles.explanation} aria-label="Answer and explanation"><h3>{question.type === 'written' ? 'Compare your working' : correct ? 'Correct' : answered ? 'Not quite' : 'Unanswered'}</h3>{question.type === 'written' ? <><LessonReader content={question.explanation} sessionKey={'topic-solution-' + question.id} /><p>Choose your own review status. This does not assign an examination mark.</p><div className={styles.actions}><button className={styles.button} aria-pressed={attempt.reviews?.[question.id] === 'understood'} onClick={() => setAttempt(value => reviewMockWritten(value, question, 'understood'))}>I understand this</button><button className={styles.button} aria-pressed={attempt.reviews?.[question.id] === 'revisit'} onClick={() => setAttempt(value => reviewMockWritten(value, question, 'revisit'))}>Revisit this question</button></div></> : <><p><strong>Your answer:</strong> {attempt.answers[question.id] || 'No answer'}</p><p><strong>Correct answer:</strong> {question.answers[0]}</p><p>{question.explanation}</p></>}</section>}
+            {!active && <section className={styles.explanation} aria-label="Answer and explanation"><h3>{question.type === 'written' ? 'Compare your working' : correct ? 'Correct' : answered ? 'Not quite' : 'Unanswered'}</h3>{question.type === 'written' ? <><LessonReader content={question.explanation} sessionKey={'topic-solution-' + question.id} /><p>Choose your own review status. This does not assign an examination mark.</p><div className={styles.actions}><button className={styles.button} aria-pressed={attempt.reviews?.[question.id] === 'understood'} onClick={() => setAttempt(value => reviewMockWritten(value, question, 'understood'))}>I understand this</button><button className={styles.button} aria-pressed={attempt.reviews?.[question.id] === 'revisit'} onClick={() => setAttempt(value => reviewMockWritten(value, question, 'revisit'))}>Revisit this question</button></div></> : <><p><strong>Your answer:</strong> {exam.kind === 'math' ? <StudyMath text={attempt.answers[question.id] || 'No answer'}/> : attempt.answers[question.id] || 'No answer'}</p><p><strong>Correct answer:</strong> {exam.kind === 'math' ? <StudyMath text={question.answers[0]}/> : question.answers[0]}</p><p>{exam.kind === 'math' ? <StudyMath text={question.explanation}/> : question.explanation}</p></>}</section>}
 
     {reading && <button type="button" className={styles.quiet} aria-label={'Mark question ' + (index + 1) + ' for review'} aria-pressed={Boolean(attempt?.flags[question.id])} disabled={!active} onClick={() => update(value => ({ ...value, flags: { ...value.flags, [question.id]: !value.flags[question.id] } }))}>{attempt?.flags[question.id] ? '⚑ Marked for review' : 'Mark for review'}</button>}
     </section>;
@@ -235,7 +267,7 @@ function ExamSession({ exam, actor, revision }) {
     <Link className={styles.back} href={exam.originHref || '/mock-exams'}>← {exam.originLabel || 'All mock practice'}</Link>
     <header className={styles.intro}><p className={styles.eyebrow}>{exam.qualification} · {exam.authorLabel || 'Original FocusED practice'}</p><h1>{exam.title}</h1><p className={styles.lead}>{exam.description}</p><p className={styles.scope}>{exam.scope}</p></header>
     <section className={styles.instructions} aria-labelledby="instructions-heading"><h2 id="instructions-heading">Before you begin</h2><ul>{exam.instructions.map(instruction => <li key={instruction}>{instruction}</li>)}</ul>
-      {exam.kind === 'math' && <p><a href={SAT_CALCULATOR_URL} target="_blank" rel="noopener noreferrer">Open the Desmos SAT calculator ↗</a> before starting. The timer continues when you use another tab.</p>}
+      {exam.kind === 'math' && <p>The Calculator button opens the official Desmos SAT calculator inside your practice. You can also <a href={SAT_CALCULATOR_URL} target="_blank" rel="noopener noreferrer">open the Desmos SAT calculator ↗</a> in a separate tab. Your timer continues while you use it.</p>}
       <p>There is no pause in timed mode. Answers, flags, highlights and notes recover after a refresh in this tab; the original deadline keeps running. Drafts expire after 24 hours and are cleared when this tab closes. No score is saved to your account.</p>
       {recoveryMessage && <p className={styles.notice} role="status">{recoveryMessage}</p>}{storageFailed && <p className={styles.notice} role="status">{storageMessage}</p>}
       <div className={styles.actions}><button className={styles.primary} disabled={!ready} onClick={() => start('timed')}>Start {exam.minutes}-minute practice</button><button className={styles.button} disabled={!ready} onClick={() => start('untimed')}>Start untimed practice</button></div>
@@ -243,23 +275,23 @@ function ExamSession({ exam, actor, revision }) {
   </div>;
 
   return <div ref={workspace} className={styles.workspace} lang="en" role={focusMode ? 'dialog' : undefined} aria-modal={focusMode || undefined} aria-labelledby={focusMode ? 'exam-room-title' : undefined} data-mock-status={attempt.status} data-exam-kind={exam.kind} data-focus-mode={focusMode} style={{ '--exam-text-scale': textScale }}>
-    <header ref={toolbar} className={styles.toolbar}><div><span className={styles.eyebrow}>FOCUSED PRACTICE ROOM</span><h1 id="exam-room-title">{exam.title}</h1><p>{active ? attempt.mode === 'timed' ? 'Timed practice' : 'Untimed practice' : 'Answer review'} · {exam.questions.length} questions</p></div>
-      <div className={styles.tools}>{active && remaining !== null && <div className={styles.timer} data-urgent={remaining <= 300}><span aria-label="Time remaining">{hideClock && remaining > 300 ? 'Timer running' : clock(remaining)}</span><button className={styles.quiet} onClick={() => setHideClock(value => !value)} aria-pressed={hideClock}>{hideClock ? 'Show' : 'Hide'} clock</button></div>}<button className={styles.button} aria-expanded={showDirections} aria-controls="practice-directions" onClick={() => setShowDirections(value => !value)}>Directions</button><button className={styles.button} aria-pressed={focusMode} onClick={() => setFocusMode(value => !value)}>{focusMode ? 'Exit focus view' : 'Focus view'}</button><button className={styles.button} onClick={focusScreen}>Toggle fullscreen</button><label className={styles.textScale}>Text size<select aria-label="Exam text size" value={textScale} onChange={event => setTextScale(event.target.value)}><option value="1">Standard</option><option value="1.15">Large</option><option value="1.3">Larger</option></select></label>{exam.kind === 'math' && <a className={styles.button} href={SAT_CALCULATOR_URL} target="_blank" rel="noopener noreferrer">Calculator ↗</a>}</div>
+    <header ref={toolbar} className={styles.toolbar}><div><span className={styles.eyebrow}>{exam.kind === 'reading' ? 'IELTS · READING' : exam.kind === 'math' ? 'DIGITAL SAT · MATH' : 'FOCUSED PRACTICE ROOM'}</span><h1 id="exam-room-title">{exam.title}</h1><p>{active ? attempt.mode === 'timed' ? 'Timed practice' : 'Untimed practice' : 'Answer review'} · {exam.questions.length} questions</p></div>
+      <div className={styles.tools}>{active && remaining !== null && <div className={styles.timer} data-urgent={remaining <= 300}><span aria-label="Time remaining">{hideClock && remaining > 300 ? 'Timer running' : clock(remaining)}</span><button className={styles.quiet} onClick={() => setHideClock(value => !value)} aria-pressed={hideClock}>{hideClock ? 'Show' : 'Hide'} clock</button></div>}<button className={styles.button} aria-expanded={showDirections} aria-controls="practice-directions" onClick={() => setShowDirections(value => !value)}>Directions</button><button className={styles.button} aria-pressed={focusMode} onClick={() => setFocusMode(value => !value)}>{focusMode ? 'Exit focus view' : 'Focus view'}</button><button className={styles.button} onClick={focusScreen}>Toggle fullscreen</button><label className={styles.textScale}>Text size<select aria-label="Exam text size" value={textScale} onChange={event => setTextScale(event.target.value)}><option value="1">Standard</option><option value="1.15">Large</option><option value="1.3">Larger</option></select></label>{exam.kind === 'math' && <button type="button" ref={calculatorButton} className={styles.button} aria-expanded={calculatorOpen} onClick={() => setCalculatorOpen(value => !value)}>Calculator</button>}</div>
     </header>
-    {showDirections && <section className={styles.directions} id="practice-directions" aria-label="Practice directions"><h2>Directions</h2><p>{exam.scope}</p><ul>{exam.instructions.map(instruction => <li key={instruction}>{instruction}</li>)}</ul></section>}
+    {showDirections && <section className={styles.directions} id="practice-directions" aria-label="Practice directions"><h2>Directions</h2><p>{exam.scope}</p><ul>{exam.instructions.map(instruction => <li key={instruction}>{instruction}</li>)}</ul>{active && exam.kind === 'reading' && <button type="button" className={styles.button} onClick={() => setConfirm('reset')}>Clear attempt</button>}</section>}
     {screenMessage && <p className={styles.notice} role="status">{screenMessage}</p>}{recoveryMessage && <p className={styles.recovery} role="status">{recoveryMessage}</p>}{storageFailed && <p className={styles.notice} role="status">{storageMessage}</p>}
     {!active && <section className={styles.results} aria-labelledby="results-heading"><h2 id="results-heading" ref={reviewHeading} tabIndex={-1}>{results.scoredTotal ? `${results.correct} / ${results.scoredTotal} correct` : 'Your topic practice review'}</h2><p>{attempt.reason === 'expired' ? 'Time expired and your answers were submitted automatically. ' : 'Your practice has been submitted. '}{results.answered} answered · {results.unanswered} unanswered. {exam.resultNote || (exam.kind === 'math' ? 'This is a raw practice mark, not a scaled SAT score.' : 'These raw practice marks do not predict an IELTS band.')}</p>{results.scoredTotal > 0 && <dl>{Object.entries(results.byDomain).filter(([, group]) => group.scored).map(([domain, group]) => <div key={domain}><dt>{domain}</dt><dd>{group.correct} / {group.scored}</dd></div>)}</dl>}{results.manualTotal > 0 && <p>{results.manualTotal} written questions require self-review · {results.understood} marked understood · {results.revisit} marked revisit. No automatic mark is assigned to written responses.</p>}<p>Use the question numbers to review your answers and the explanations.</p></section>}
     <div className={styles.examLayout}>
-      <aside className={styles.palette} aria-label="Question navigation" id="practice-question-menu" hidden={!showNavigator}><h2>Questions</h2><p>{results.answered} / {results.total} answered · {results.flagged} marked</p>{exam.passages?.length > 1 && <nav className={styles.passageTabs} aria-label="Choose a passage">{exam.passages.map((item, index) => <button key={item.id} className={styles.button} aria-current={passage?.id === item.id ? 'step' : undefined} onClick={() => { const first = exam.questions.findIndex(question => question.passageId === item.id); if (first >= 0) move(first); }}>Passage {index + 1}<span className={styles.small}>{item.title}</span></button>)}</nav>}<nav className={styles.numbers} aria-label="Choose a question">{exam.questions.map((item, index) => {
+      <aside className={styles.palette} aria-label="Question navigation" id="practice-question-menu" data-reading-map={exam.kind === 'reading'} hidden={!showNavigator}><h2>Questions</h2><p>{results.answered} / {results.total} answered · {results.flagged} marked</p><nav className={styles.numbers} aria-label="Choose a question">{exam.questions.map((item, index) => {
         const hasAnswer = Boolean(normalizeMockAnswer(attempt.answers[item.id]));
         const marked = Boolean(attempt.flags[item.id]);
         const status = active ? hasAnswer ? 'Answered' : 'Unanswered' : item.type === 'written' ? attempt.reviews?.[item.id] === 'understood' ? 'Marked understood' : attempt.reviews?.[item.id] === 'revisit' ? 'Marked revisit' : hasAnswer ? 'Awaiting self-review' : 'Unanswered' : mockAnswerCorrect(item, attempt.answers[item.id]) ? 'Correct' : hasAnswer ? 'Incorrect' : 'Unanswered';
-        return <button key={item.id} onClick={() => move(index)} aria-current={attempt.index === index ? 'step' : undefined} aria-label={`Question ${index + 1}: ${status}${marked ? ', marked for review' : ''}`} data-answered={hasAnswer} data-marked={marked} data-result={!active ? status.toLowerCase() : undefined}>{index + 1}{marked && <span aria-hidden="true"> ⚑</span>}</button>;
+        return <button key={item.id} onClick={() => move(index)} aria-current={attempt.index === index ? 'step' : undefined} aria-label={`${exam.kind === 'reading' ? 'Map question' : 'Question'} ${index + 1}: ${status}${marked ? ', marked for review' : ''}`} data-answered={hasAnswer} data-marked={marked} data-result={!active ? status.toLowerCase() : undefined}>{index + 1}{marked && <span aria-hidden="true"> ⚑</span>}</button>;
       })}</nav><p className={styles.small}>Filled = answered · ⚑ = marked</p><p className={styles.small}>{storageMessage}</p></aside>
       <div className={styles.questionArea}>
         <div className={styles.questionTop}><span>Question {attempt.index + 1} of {exam.questions.length} · {question.domain}</span><button className={styles.button} aria-pressed={Boolean(attempt.flags[question.id])} disabled={!active} onClick={() => update(value => ({ ...value, flags: { ...value.flags, [question.id]: !value.flags[question.id] } }))}>{attempt.flags[question.id] ? '⚑ Marked for review' : 'Mark for review'}</button></div>
         <div className={passage ? styles.readingSplit : styles.mathSplit}>
-          <section ref={promptPane} className={styles.prompt} aria-label={passage ? 'Reading passage' : 'Question prompt'} onMouseUp={captureSelection} onKeyUp={captureSelection}>
+          <section ref={promptPane} className={styles.prompt} aria-label={passage ? 'Reading passage' : 'Question prompt'} tabIndex={0} onMouseUp={captureSelection} onKeyUp={captureSelection}>
             {passage ? <><p className={styles.eyebrow}>Reading passage {exam.passages.indexOf(passage) + 1} of {exam.passages.length}</p><h2>{passage.title}</h2>{passage.paragraphs.map(paragraph => <p className={styles.passageParagraph} key={paragraph.label}><strong>{paragraph.label}</strong>{highlightedText(`passage:${passage.id}:${paragraph.label}`, paragraph.text)}</p>)}</> : <><p className={styles.eyebrow}>{exam.kind === 'math' ? 'Mathematical reasoning' : 'Course topic question'}</p><h2 className={styles.questionHeading} ref={heading} tabIndex={-1}>Question {attempt.index + 1}</h2>{question.type === 'written' ? <LessonReader content={question.prompt} sessionKey={'topic-prompt-' + question.id} /> : <p className={styles.mathPrompt}>{highlightedText(`question:${question.id}`, question.prompt)}</p>}</>}
             {question.type !== 'written' && <div className={styles.annotationTools}>
               <div className={styles.annotationActions}><button type="button" className={styles.quiet} disabled={!active || !selection} onClick={() => selection && highlight(selection)}>Highlight selection</button><button type="button" className={styles.quiet} disabled={!active || !passageHighlightKeys.some(key => attempt.highlights?.[key]?.length)} onClick={() => update(value => { const highlights = { ...value.highlights }; passageHighlightKeys.forEach(key => { delete highlights[key]; }); return { ...value, highlights }; })}>Clear highlights</button></div>
@@ -270,10 +302,20 @@ function ExamSession({ exam, actor, revision }) {
           </section>
           {passage ? <div className={styles.readingGroup} aria-label="Questions for this passage">{exam.questions.map((item, index) => item.passageId === passage.id ? renderQuestion(item, index, true) : null)}</div> : renderQuestion(question, attempt.index)}
         </div>
-        <footer className={styles.questionFooter}><button className={styles.button} disabled={attempt.index === 0} onClick={() => move(attempt.index - 1)}>← Previous</button><button className={styles.navigatorToggle} aria-expanded={showNavigator} aria-controls="practice-question-menu" onClick={() => setShowNavigator(value => !value)}>Question {attempt.index + 1} of {exam.questions.length} <span aria-hidden="true">▾</span></button>{attempt.index < exam.questions.length - 1 ? <button className={styles.primary} onClick={() => move(attempt.index + 1)}>Next →</button> : <button className={styles.button} onClick={() => move(0)}>Back to question 1</button>}</footer>
+        {exam.kind !== 'reading' && <footer className={styles.questionFooter}><button className={styles.button} disabled={attempt.index === 0} onClick={() => move(attempt.index - 1)}>← Previous</button><button className={styles.navigatorToggle} aria-expanded={showNavigator} aria-controls="practice-question-menu" onClick={() => setShowNavigator(value => !value)}>Question {attempt.index + 1} of {exam.questions.length} <span aria-hidden="true">▾</span></button>{attempt.index < exam.questions.length - 1 ? <button className={styles.primary} onClick={() => move(attempt.index + 1)}>Next →</button> : <button className={styles.button} onClick={() => move(0)}>Back to question 1</button>}</footer>}
       </div>
     </div>
-    <div className={styles.sessionActions}>{active ? <><span>Answers remain editable until you submit or time expires.</span><button className={styles.quiet} onClick={() => setConfirm('reset')}>Clear attempt</button><button ref={submitButton} className={styles.primary} onClick={() => setConfirm('submit')}>Finish and review</button></> : <><Link className={styles.button} href={exam.originHref || '/mock-exams'}>{exam.originLabel || 'All mock practice'}</Link><button ref={submitButton} className={styles.primary} onClick={() => setConfirm('reset')}>Start again</button></>}</div>
+    {exam.kind === 'reading' && passage && <nav className={styles.readingDock} aria-label="Reading parts and questions">
+      <div className={styles.dockParts}>{exam.passages.map((item, index) => {
+        const partQuestions = exam.questions.filter(question => question.passageId === item.id);
+        const count = partQuestions.filter(question => normalizeMockAnswer(attempt.answers[question.id])).length;
+        return <button type="button" key={item.id} className={styles.partButton} aria-current={passage.id === item.id ? 'step' : undefined} aria-label={`Passage ${index + 1}: ${item.title}`} onClick={() => move(exam.questions.findIndex(question => question.passageId === item.id))}><strong>Part {index + 1}</strong><span>{count} of {partQuestions.length} answered</span></button>;
+      })}<button type="button" className={styles.dockMap} aria-expanded={showNavigator} aria-controls="practice-question-menu" onClick={() => setShowNavigator(value => !value)}>Question map</button></div>
+      <div className={styles.dockBottom}><div className={styles.dockNumbers} aria-label="Questions in the current part">{exam.questions.map((item, index) => item.passageId === passage.id ? <button type="button" key={item.id} aria-current={index === attempt.index ? 'step' : undefined} aria-label={`Question ${index + 1}: ${normalizeMockAnswer(attempt.answers[item.id]) ? 'Answered' : 'Unanswered'}${attempt.flags[item.id] ? ', marked for review' : ''}`} data-answered={Boolean(normalizeMockAnswer(attempt.answers[item.id]))} data-marked={Boolean(attempt.flags[item.id])} onClick={() => move(index)}>{index + 1}{attempt.flags[item.id] && <span aria-hidden="true">•</span>}</button> : null)}</div><div className={styles.dockArrows}><button type="button" disabled={!attempt.index} aria-label="Previous question" onClick={() => move(attempt.index - 1)}>←</button><button type="button" disabled={attempt.index === exam.questions.length - 1} aria-label="Next question" onClick={() => move(attempt.index + 1)}>→</button></div>{active && <button type="button" ref={submitButton} className={styles.primary} onClick={() => setConfirm('submit')}>Finish and review</button>}</div>
+    </nav>}
+    {!(exam.kind === 'reading' && active) && <div className={styles.sessionActions} data-reading-actions={exam.kind === 'reading'}>{active ? <><span>Answers remain editable until you submit or time expires.</span><button className={styles.quiet} onClick={() => setConfirm('reset')}>Clear attempt</button><button ref={submitButton} className={styles.primary} onClick={() => setConfirm('submit')}>Finish and review</button></> : <><Link className={styles.button} href={exam.originHref || '/mock-exams'}>{exam.originLabel || 'All mock practice'}</Link><button ref={submitButton} className={styles.primary} onClick={() => setConfirm('reset')}>Start again</button></>}</div>}
+    {selection && active && <SelectionHighlightPopup selection={selection} onHighlight={() => highlight(selection)} onDismiss={() => setSelection(null)}/> }
+    {exam.kind === 'math' && <EmbeddedDesmos open={calculatorOpen} onClose={() => setCalculatorOpen(false)} returnFocusRef={calculatorButton}/>}
     {confirm && <section className={styles.confirm} aria-labelledby="confirm-heading"><h2 id="confirm-heading" tabIndex={-1} ref={confirmHeading}>{confirm === 'submit' ? 'Submit this practice?' : 'Clear this attempt and start again?'}</h2><p>{confirm === 'submit' ? `${results.unanswered} unanswered questions and ${results.flagged} marked for review. After submission, answers close and explanations become available.${attempt.mode === 'timed' ? ' Your timer continues while you decide.' : ''}` : 'Your answers, notes, highlights and saved draft will be cleared from this tab.'}</p><div className={styles.actions}><button className={styles.button} onClick={cancelConfirm}>{confirm === 'submit' || active ? 'Keep working' : 'Keep this result'}</button><button className={styles.primary} onClick={() => confirm === 'submit' ? setAttempt(value => finishMockAttempt(value)) : reset()}>{confirm === 'submit' ? 'Submit answers' : 'Clear and restart'}</button></div></section>}
   </div>;
 }

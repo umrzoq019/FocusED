@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import * as reading from '../../app/lib/lesson-reading.mjs';
+import * as visuals from '../../app/lib/lesson-visuals.mjs';
 
 export async function createLessonReaderHost(initialProps) {
     const require=createRequire(import.meta.url),swc=require('next/dist/build/swc');await swc.loadBindings();
@@ -31,16 +32,18 @@ export async function createLessonReaderHost(initialProps) {
             if(name==='react/jsx-runtime')return {jsx,jsxs:jsx,Fragment:'fragment'};
             if(name.endsWith('LanguageContext'))return {useLanguage:()=>({language:'en'})};
             if(name.endsWith('lesson-reading.mjs'))return reading;
+            if(name.endsWith('lesson-visuals.mjs'))return visuals;
             if(name.endsWith('AppIcons'))return {ProductIcon:()=>null};
             if(name.endsWith('StudyMath'))return {__esModule:true,default:({text})=>text,Formula:({text})=>text};
             if(name.endsWith('LessonDiagram'))return {__esModule:true,default:()=>null};
             if(name.endsWith('LessonActivity'))return {__esModule:true,default:components.get('LessonActivity')};
+            if(name.endsWith('LessonVisual'))return {__esModule:true,default:components.get('LessonVisual')};
             if(name.endsWith('.module.css'))return {__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})};
             return require(name);
         }});
         components.set(name,module.exports.default);return module.exports.default;
     }
-    await load('LessonActivity');const Reader=await load('LessonReader');
+    await load('LessonActivity');await load('LessonVisual');const Reader=await load('LessonReader');
     let seen;
     function reconcile(node,path) {
         if(node==null||typeof node==='boolean')return null;

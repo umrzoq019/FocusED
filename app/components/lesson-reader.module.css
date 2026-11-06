@@ -128,3 +128,7 @@ h3.heading, h4.heading { font-size: 1.15em; }
     .recallActions .textControl { flex: 1; justify-content: center; font-size: .73rem; padding: 9px 7px; }
     .resetControl { order: 3; width: 100%; }
 }
+.lessonBlock[hidden], .supplementaryVisuals[hidden] { display: none; }
+.supplementaryVisuals { margin-top: 24px; }
+.supplementaryVisuals > h2 { font-size: 1.1rem; margin-bottom: 10px; }
+.supplementaryVisuals > p { font-size: .9rem; line-height: 1.8; color: var(--text-secondary); }
