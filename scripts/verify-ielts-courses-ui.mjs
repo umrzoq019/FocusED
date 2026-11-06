@@ -197,17 +197,19 @@ try {
     assert.ok(await reader.locator('math mfrac').count() > 0, 'Fractions must be semantic MathML, rather than raw TeX.');
     const originalExample = reader.getByRole('heading', { name: 'Worked example 1: jami miqdorni tiklash', exact: true });
     await originalExample.waitFor();
-    await reader.getByRole('button', { name: /^Visual explanation/ }).click();
+    await reader.getByRole('button', { name: /^(?:Visual explanation|Vizual tushuntirish)(?:\s*\d+)?$/ }).click();
     const fraction = reader.locator('[data-lesson-visual="fraction"]').first();
     await fraction.waitFor();
-    const numerator = fraction.getByRole('slider', { name: /^Numerator/ });
+    // Authored national visuals can use the lesson's Uzbek labels while the
+    // surrounding reader follows the learner's English interface language.
+    const numerator = fraction.getByRole('slider', { name: /^(?:Numerator|Surat)(?:\s*\d+)?$/ });
     const initialValue = await numerator.inputValue(), initialFigure = await fraction.getByRole('img').getAttribute('aria-label');
     await numerator.focus();
     await numerator.press(Number(initialValue) < Number(await numerator.getAttribute('max')) ? 'ArrowRight' : 'ArrowLeft');
     assert.notEqual(await numerator.inputValue(), initialValue);
     assert.notEqual(await fraction.getByRole('img').getAttribute('aria-label'), initialFigure, 'Changing the control must change the visual model.');
     assert.equal(await originalExample.isVisible(), false);
-    await reader.getByRole('button', { name: 'Full lesson', exact: true }).click();
+    await reader.getByRole('button', { name: /^(?:Full lesson|To[ʻ‘’']liq dars)$/ }).click();
     await originalExample.waitFor();
     assert.ok(await reader.locator('math mfrac').count() > 0);
     await screenshot('national-fractions-desktop');
@@ -215,7 +217,7 @@ try {
     reader = readerFor();
     await reader.getByRole('group', { name: 'Study tools', exact: true }).waitFor();
     assert.ok(await reader.locator('math mi').filter({ hasText: /^θ$/ }).count() > 0, 'Trigonometry uses the actual theta symbol in MathML.');
-    await reader.getByRole('button', { name: /^Visual explanation/ }).click();
+    await reader.getByRole('button', { name: /^(?:Visual explanation|Vizual tushuntirish)(?:\s*\d+)?$/ }).click();
     const triangle = reader.locator('[data-lesson-visual="right-triangle"]').first();
     await triangle.waitFor();
     assert.ok((await triangle.getByRole('img').textContent()).includes('θ'));
