@@ -200,8 +200,8 @@ try {
     await reader.getByRole('button', { name: /^(?:Visual explanation|Vizual tushuntirish)(?:\s*\d+)?$/ }).click();
     const fraction = reader.locator('[data-lesson-visual="fraction"]').first();
     await fraction.waitFor();
-    // Authored national visuals can use the lesson's Uzbek labels while the
-    // surrounding reader follows the learner's English interface language.
+    // National visuals retain meaningful accessible control names in either
+    // English or Uzbek; the live numeric output may be part of that name.
     const numerator = fraction.getByRole('slider', { name: /^(?:Numerator|Surat)(?:\s*\d+)?$/ });
     const initialValue = await numerator.inputValue(), initialFigure = await fraction.getByRole('img').getAttribute('aria-label');
     await numerator.focus();

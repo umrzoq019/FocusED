@@ -21,7 +21,7 @@ export default function LessonVisual({visual,language='en'}) {
  const copy=COPY[language]||COPY.en,id=useId().replace(/[^a-zA-Z0-9_-]/g,''),[values,setValues]=useState({...visual}),[inverse,setInverse]=useState(false);
  const number=visualNumber;
  const change=(key,value)=>setValues(previous=>({...previous,[key]:Number(value),...(key==='denominator'?{numerator:Math.min(previous.numerator,Number(value)*2)}:{})}));
- const control=(key,label,min,max,step=1)=><label className={styles.control} key={key}>{label}<output htmlFor={`${id}-${key}`}>{number(values[key])}</output><input id={`${id}-${key}`} type="range" min={min} max={max} step={step} value={values[key]} onChange={event=>change(key,event.target.value)}/></label>;
+ const control=(key,label,min,max,step=1)=><label className={styles.control} htmlFor={`${id}-${key}`} key={key}>{label}<output htmlFor={`${id}-${key}`}>{number(values[key])}</output><input id={`${id}-${key}`} type="range" min={min} max={max} step={step} value={values[key]} onChange={event=>change(key,event.target.value)}/></label>;
  const formula=text=><Formula text={text} display/>;
  let figure,controls,explanation,math;
  if(visual.type==='fraction'){

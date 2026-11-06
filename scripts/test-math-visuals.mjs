@@ -118,6 +118,9 @@ test('Actual model controls change mathematical outputs and reset to the authore
     const text=node=>node==null?'':Array.isArray(node)?node.map(text).join(''):typeof node==='object'?(node.props?.text??text(node.props?.children)):String(node);
     const render=()=>{cursor=0;tree=Component({visual:models[0],language:'uz'});};
     render();assert.equal(nodes(tree).filter(node=>node.type==='input'&&node.props.type==='range').length,2);
+    for(const range of nodes(tree).filter(node=>node.type==='input'&&node.props.type==='range')) {
+        assert.equal(nodes(tree).filter(node=>node.type==='label'&&node.props.htmlFor===range.props.id).length,1,'Each range must have its own explicit label; an earlier output must not capture the association.');
+    }
     const numerator=()=>nodes(tree).find(node=>node.type==='input'&&node.props.id.endsWith('-numerator'));
     numerator().props.onChange({target:{value:'2'}});render();assert.ok(text(tree).includes('\\frac{2}{4}=0.5'));
     const denominator=()=>nodes(tree).find(node=>node.type==='input'&&node.props.id.endsWith('-denominator'));
