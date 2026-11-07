@@ -36,7 +36,7 @@ const fs=require('node:fs'),cp=require('node:child_process'),vm=require('node:vm
  release.archiveUrl=url.href;delete release.archiveSHA1;
  const expectedLine="if(crypto.createHash('sha1').update(archive).digest('hex')!==release.archiveSHA1)throw Error('Source archive integrity failed');";
  if(!bootstrap.includes(expectedLine))throw Error('Unexpected bootstrap');
- const validateArchive=`if(archive.length<1000||archive.length>50*1024*1024)throw Error('Source archive size invalid');
+ const validateArchive=`if(archive.length<1000||archive.length>96*1024*1024)throw Error('Source archive size invalid');
 const archiveNames=cp.execFileSync('tar',['-tzf','focused-web-source.tar.gz'],{encoding:'utf8',maxBuffer:4*1024*1024}).trim().split(/\\r?\\n/);
 const archiveRoot=archiveNames[0].split('/')[0];
 if(!archiveRoot||!archiveNames.every(file=>file.startsWith(archiveRoot+'/')&&!file.startsWith('/')&&!file.includes('\\\\')&&!file.split('/').includes('..')))throw Error('Unsafe source archive path');`;

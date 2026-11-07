@@ -1,6 +1,6 @@
 const fs=require('node:fs'),cp=require('node:child_process'),crypto=require('node:crypto'),path=require('node:path');
 if(process.cwd()!==path.resolve(__dirname,'../..'))throw Error('Run this tool from the repository root');
-const git=(args,o={})=>cp.execFileSync('git',args,{windowsHide:true,maxBuffer:64*1024*1024,...o});
+const git=(args,o={})=>cp.execFileSync('git',args,{windowsHide:true,maxBuffer:128*1024*1024,...o});
 const scope=['app','content','public','package.json','package-lock.json','next.config.mjs','jsconfig.json'];
 fs.mkdirSync('.codex-temp',{recursive:true});
 if(git(['status','--porcelain','--untracked-files=all','--',...scope],{encoding:'utf8'}).trim())throw Error('Runtime must be committed');
