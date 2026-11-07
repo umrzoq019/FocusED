@@ -25,6 +25,16 @@ export default function UpdatesPage() {
                 <h1>A better place to make progress.</h1>
                 <p>Practical improvements to studying, teaching and planning your next step. Here is what has changed, and how to use it.</p>
             </header>
+            <article className={styles.videoUpdate} aria-labelledby="video-update-title">
+                <div className={styles.meta}><time dateTime="2026-11-07">7 November 2026</time><span>Platform films</span></div>
+                <h2 id="video-update-title"><Link href="/watch">See FocusED in action.</Link></h2>
+                <p>Watch the launch film or explore the full platform, chapter by chapter: exam creation and checking, online classrooms, course lessons, SAT and IELTS practice, university planning and course authoring.</p>
+                <div className={styles.articleActions}>
+                    <Link href="/watch" className={styles.primaryButton}>Full platform tour · 10:38<ProductIcon name="arrowRight" size={18} /></Link>
+                    <Link href="/watch#launch" className={styles.secondaryButton}>Launch film · 1:22</Link>
+                </div>
+                <p className={styles.videoNote}>English narration and subtitles. Choose a chapter or watch at your own pace.</p>
+            </article>
             <article className={styles.changeCard} style={{marginBottom:28,padding:24,border:'1px solid var(--border-light)',borderRadius:14}}><div className={styles.meta}><time dateTime="2026-10-20">20 October 2026</time><span>Study &amp; Telegram</span></div><h2><Link href="/updates/computer-science-and-telegram">Computer Science, clearer study tools, and FocusED in Telegram</Link></h2><p>Follow the expanded Computer Science route, use course-by-course flashcards, open the paper checker directly and take your learning workspace into Telegram.</p><Link href="/updates/computer-science-and-telegram">Read the update →</Link></article>
             <article className={styles.featured} aria-labelledby="release-title">
                 <div className={styles.featuredCopy}>

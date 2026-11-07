@@ -13,6 +13,13 @@ import { practiceEntryCopy } from './lib/practice-entry-copy.mjs';
 const qualificationIds = ['sat', 'ielts', 'a-level', 'ap', 'igcse'];
 const toolLinks = ['/exam-prep', '/classes', '/exam-creator'];
 const toolIcons = [IconCourses, IconClasses, IconCreator];
+const watchLinkCopy = {
+    en: 'Watch the platform tour · 10:38 · English',
+    uz: 'Platforma videosini ko‘rish · 10:38 · Ingliz tilida',
+    ru: 'Обзор платформы · 10:38 · На английском',
+    ko: '플랫폼 둘러보기 · 10:38 · 영어',
+    zh: '观看平台导览 · 10:38 · 英语',
+};
 function CheckerLoading() {
     const { ui } = useLanguage();
     return <p role="status" className={styles.checkerLoading}>{ui.home.checkerLoading}</p>;
@@ -57,6 +64,7 @@ export default function HomePage() {
                             <Link href="/learn" className={styles.secondaryButton}>{discovery.learn}</Link>
                         </div>
                         <p className={styles.quietNote}>{copy.quietNote}</p>
+                        <p className={styles.quietNote}><Link href="/watch" className={styles.textLink}>{watchLinkCopy[language] || watchLinkCopy.en}<ArrowRight size={16} /></Link></p>
                         <form action="/exam-prep" method="get" role="search" className={styles.heroSearch}>
                             <label htmlFor="home-topic-search">{discovery.search}</label>
                             <div><input id="home-topic-search" name="q" type="search" maxLength={160} placeholder={discovery.placeholder} /><button type="submit" aria-label={discovery.find}><ArrowRight size={20} /></button></div>

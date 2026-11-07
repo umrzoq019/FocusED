@@ -5,7 +5,7 @@ import { SITE_ORIGIN as origin } from './lib/public-site.mjs';
 
 export default function sitemap() {
     const publicPaths = [
-        '/', '/exam-prep', '/exam-prep/a-level', '/exam-prep/ielts', '/exam-prep/ap', '/exam-prep/sat',
+        '/', '/watch', '/exam-prep', '/exam-prep/a-level', '/exam-prep/ielts', '/exam-prep/ap', '/exam-prep/sat',
         '/exam-prep/igcse', '/learn', '/national-library', '/mock-exams', '/mock-exams/ielts', '/mock-exams/listening-full', '/mock-exams/writing', '/mock-exams/sat-modules', '/mock-exams/ielts-listening', '/exam-prep/ib', '/exam-prep/dtm', '/contact', '/install', '/updates', '/terms', '/privacy', '/responsible-ai', '/premium', '/telegram', '/resources',
     ];
     return [
