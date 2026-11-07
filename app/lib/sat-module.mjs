@@ -83,7 +83,7 @@ export function satAttemptKey(actor, section) {
 export function createSatAttempt(questions, mode, now=Date.now()) {
     const section = questions[0]?.section;
     if (!sectionOf(section) || questions.length !== SAT_SECTIONS[section].count || !['study','timed'].includes(mode) || !Number.isFinite(now)) throw new Error('Invalid module attempt.');
-    return { version:1, signature:satContentSignature(questions), section, mode, startedAt:now, deadline:mode === 'timed' ? now + SAT_SECTIONS[section].minutes*60000 : null, index:0, answers:{}, flags:{}, highlights:{}, status:'active', endedAt:null };
+    return { version:1, signature:satContentSignature(questions), section, mode, startedAt:now, deadline:mode === 'timed' ? now + SAT_SECTIONS[section].minutes*60000 : null, index:0, answers:{}, flags:{}, highlights:{}, eliminated:{}, notes:{}, status:'active', endedAt:null };
 }
 export function satSecondsRemaining(attempt, now=Date.now()) {
     return attempt?.mode === 'timed' ? Math.max(0, Math.ceil((attempt.deadline-now)/1000)) : null;
@@ -101,15 +101,18 @@ export function restoreSatAttempt(raw, questions, now=Date.now()) {
         if (value?.version !== 1 || value.signature !== satContentSignature(questions) || value.section !== section || !['study','timed'].includes(value.mode) || !['active','complete'].includes(value.status) || !Number.isFinite(value.startedAt) || value.startedAt > now+60000 || !Number.isInteger(value.index) || value.index < 0 || value.index >= questions.length) return null;
         if (value.mode === 'timed' && value.deadline !== value.startedAt + SAT_SECTIONS[section].minutes*60000 || value.mode === 'study' && value.deadline !== null) return null;
         if (!value.answers || typeof value.answers !== 'object' || !value.flags || typeof value.flags !== 'object' || !value.highlights || typeof value.highlights !== 'object') return null;
-        const answers={},flags={},highlights={};
+        const answers={},flags={},highlights={},eliminated={},notes={};
         for (const item of questions) {
             const answer=value.answers[item.id];
             if (typeof answer === 'string' && (item.format === 'choice' ? /^[A-D]$/.test(answer) : answer.length <= 20)) answers[item.id]=answer;
             if (value.flags[item.id] === true) flags[item.id]=true;
+            if (item.format === 'choice' && Array.isArray(value.eliminated?.[item.id])) eliminated[item.id]=[...new Set(value.eliminated[item.id].filter(letter=>/^[A-D]$/.test(letter)))].slice(0,4);
+            if (eliminated[item.id]?.includes(answers[item.id])) delete answers[item.id];
+            if (typeof value.notes?.[item.id] === 'string') notes[item.id]=value.notes[item.id].slice(0,10000);
             const highlight=value.highlights[item.id];
             if (typeof highlight === 'string' && highlight.length > 1 && highlight.length <= 500 && item.prompt.includes(highlight)) highlights[item.id]=highlight;
         }
-        const attempt={...createSatAttempt(questions,value.mode,value.startedAt),index:value.index,answers,flags,highlights,status:value.status,endedAt:value.status === 'complete' && Number.isFinite(value.endedAt) ? value.endedAt : null};
+        const attempt={...createSatAttempt(questions,value.mode,value.startedAt),index:value.index,answers,flags,highlights,eliminated,notes,status:value.status,endedAt:value.status === 'complete' && Number.isFinite(value.endedAt) ? value.endedAt : null};
         return satAttemptExpired(attempt,now) ? closeSatAttempt(attempt,now) : attempt;
     } catch { return null; }
 }
@@ -125,4 +128,22 @@ export function satResult(questions, attempt) {
         byDomain[item.unitKey] = domain;
     }
     return { total:questions.length,answered,correct,unanswered:questions.length-answered,byDomain };
+}
+
+// Eliminating a selected choice clears that answer, so a crossed-out option
+// cannot silently remain submitted. Restoring it never guesses a new answer.
+export function toggleSatElimination(attempt, question, letter) {
+    if (!attempt || attempt.status !== 'active' || question?.format !== 'choice' || !/^[A-D]$/.test(letter)) return attempt;
+    const previous=attempt.eliminated?.[question.id] || [], removing=previous.includes(letter);
+    const answers={...attempt.answers};
+    if (!removing && answers[question.id] === letter) delete answers[question.id];
+    return {...attempt,answers,eliminated:{...attempt.eliminated,[question.id]:removing ? previous.filter(value=>value!==letter) : [...previous,letter]}};
+}
+
+export function satReadingParts(prompt) {
+    const text=String(prompt), split=text.lastIndexOf('\n\n');
+    if (split>=0) return {passage:text.slice(0,split),question:text.slice(split+2)};
+    const query=text.lastIndexOf('Which ');
+    if (query>0) return {passage:text.slice(0,query).trimEnd(),question:text.slice(query)};
+    return {passage:'',question:text};
 }

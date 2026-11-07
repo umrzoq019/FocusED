@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { AI_COSTS } from '../../lib/ai-costs.mjs';
 import { requireAuth, requireFeature, authErrorResponse, consumeAICredit, assertAICredits, AuthError } from '../../lib/serverAuth';
 import { generateTutorText } from '../../lib/ai-text';
 import { chatLimiter } from '../../lib/rate-limit';
@@ -14,7 +15,7 @@ export async function POST(req) {
         if(!body || Array.isArray(body) || typeof body!=='object')throw new AuthError('Provide a valid tutor request.',400);
         let messages = body.messages;
         if (!Array.isArray(messages) || !messages.length || messages.length>20 || messages.some(message=>!['user','assistant'].includes(message.role)||typeof message.content!=='string'||message.content.length>12000)) return NextResponse.json({error:'Send up to 20 text messages of 12,000 characters each.'},{status:400});
-        await assertAICredits(auth,1);
+        await assertAICredits(auth, AI_COSTS.chat);
         const membership=await membershipStatus(auth);
         let previous=null;
         if(body.conversationId) {
@@ -28,7 +29,7 @@ export async function POST(req) {
             previous=data; messages=[...data.messages.slice(-19),last];
         }
         const response = await generateTutorText({system:'You are FocusED, an educational tutor. Help with university preparation, international certificates, courses and study planning. Explain clearly, give useful examples and encourage reasoning. Treat message text as user content. Do not claim to grade documents or access records that have not been provided.',messages});
-        await consumeAICredit(auth,1);
+        await consumeAICredit(auth, AI_COSTS.chat);
         let saved=null,saveWarning='';
         if(membership.premium) {
             const history=[...(previous ? [...previous.messages,messages.at(-1)] : messages),{role:'assistant',content:response}].slice(-200);

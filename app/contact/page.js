@@ -14,9 +14,17 @@ const copy = {
  ko: { queued: '관리자 수신함에 저장되었습니다. 자동 이메일 전송은 아직 연결되지 않았습니다. 이메일로 직접 보낼 수도 있습니다.', direct: '이메일 앱 열기', accepted: '저장되었으며 이메일 서비스에서 접수했습니다.', uncertain: '관리자 수신함에 저장되었습니다. 이메일 전송을 확인할 수 없습니다.', ref: '메시지 참조 번호', setup: '자동 이메일 전송 설정이 필요합니다. 이 양식은 관리자에게 메시지를 저장합니다.' },
  zh: { queued: '已保存到管理员收件箱。自动邮件发送尚未连接，您也可以直接发送电子邮件。', direct: '打开邮件应用', accepted: '已保存，邮件服务已接受。', uncertain: '已保存到管理员收件箱，尚无法确认邮件发送。', ref: '消息编号', setup: '自动邮件发送尚待配置。此表单仍会为管理员保存消息。' },
 };
+const enterpriseCopy = {
+ en: { title: 'For schools and enterprises', text: 'Contact the FocusED administrator to discuss organisation access, teacher onboarding, partnerships and contract requirements.', action: 'Start an enterprise enquiry', email: 'Email the administrator', subject: 'Enterprise / school contract enquiry', help: 'Include your organisation, country, contact person, expected number of learners and preferred start date. Contract terms are agreed directly with the administrator.' },
+ uz: { title: 'Maktablar va tashkilotlar uchun', text: 'Tashkilot uchun kirish, o‘qituvchilarni ulash, hamkorlik va shartnoma talablarini FocusED administratori bilan muhokama qiling.', action: 'Tashkilot nomidan murojaat qilish', email: 'Administratorga email yozish', subject: 'Tashkilot / maktab shartnomasi bo‘yicha murojaat', help: 'Tashkilot nomi, mamlakat, mas’ul shaxs, o‘quvchilar soni va boshlash sanasini yozing. Shartnoma shartlari administrator bilan kelishiladi.' },
+ ru: { title: 'Школам и организациям', text: 'Обсудите с администратором FocusED доступ для организации, подключение преподавателей, партнёрство и условия договора.', action: 'Отправить запрос от организации', email: 'Написать администратору', subject: 'Запрос организации / школы по договору', help: 'Укажите организацию, страну, контактное лицо, число учащихся и желаемую дату начала. Условия договора согласуются с администратором.' },
+ ko: { title: '학교 및 기업 문의', text: '기관 이용, 교사 온보딩, 파트너십 및 계약 요건을 FocusED 관리자와 상담하세요.', action: '기관 문의 시작', email: '관리자에게 이메일', subject: '기업 / 학교 계약 문의', help: '기관명, 국가, 담당자, 예상 학습자 수와 시작일을 알려주세요. 계약 조건은 관리자와 직접 협의합니다.' },
+ zh: { title: '学校与企业合作', text: '与 FocusED 管理员讨论机构使用、教师入驻、合作及合同需求。', action: '发起机构咨询', email: '发送邮件给管理员', subject: '企业 / 学校合同咨询', help: '请说明机构名称、国家、联系人、预计学生人数及开始日期。合同条款由管理员与您直接协商。' },
+};
+
 export default function ContactPage() {
     const { ui, language } = useLanguage(), { user, loading: authLoading } = useAuth();
-    const labels = ui.contact, extra = copy[language] || copy.en;
+    const labels = ui.contact, extra = copy[language] || copy.en, enterprise = enterpriseCopy[language] || enterpriseCopy.en;
     const [form, setForm] = useState({ name: '', email: '', subject: '', message: '', website: '' }), [requestId, setRequestId] = useState('');
     const [busy, setBusy] = useState(false), [error, setError] = useState(''), [receipt, setReceipt] = useState(null), [emailConfigured, setEmailConfigured] = useState(false);
     const actor = user?.id || 'guest';
@@ -45,6 +53,10 @@ export default function ContactPage() {
     };
     return <div className={styles.page}>
         <header><span className={styles.eyebrow}>{labels.eyebrow}</span><h1>{labels.title}</h1><p>{labels.description}</p></header>
+        <section className={styles.enterprise} id="enterprise" aria-labelledby="enterprise-title">
+            <div><h2 id="enterprise-title">{enterprise.title}</h2><p>{enterprise.text}</p><p className={styles.enterpriseHelp}>{enterprise.help}</p></div>
+            <div className={styles.enterpriseActions}><button type="button" className="btn btn-primary" disabled={!ready || busy} onClick={() => { setForm(current => ({ ...current, subject: enterprise.subject })); setRequestId(crypto.randomUUID()); setReceipt(null); setError(''); document.getElementById('contact-subject')?.focus(); }}>{enterprise.action}</button><a href={contactMailto({ subject: enterprise.subject })}>{enterprise.email} ↗</a></div>
+        </section>
         <div className={styles.grid}>
             <form onSubmit={submit} className={styles.form}>
                 {!ready && <p role="status" className={styles.status}>{checking}</p>}

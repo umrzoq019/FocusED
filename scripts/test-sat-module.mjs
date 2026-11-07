@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { clampCalculatorPosition, defaultCalculatorPosition } from '../app/lib/calculator-position.mjs';
 import { SAT_MODULE_QUESTIONS,SAT_MODULE_MANIFEST } from '../content/sat-module-practice.mjs';
 import { SAT_MODULE_MANIFEST as clientManifest } from '../content/sat-module-manifest.mjs';
-import { SAT_SECTIONS,satManifest,satNumericValue,satAnswerCorrect,serializeSatQuestion,parseSatQuestion,loadSatModule,satContentSignature,satAttemptKey,createSatAttempt,restoreSatAttempt,satSecondsRemaining,satAttemptExpired,closeSatAttempt,satResult,satPromptBlocks } from '../app/lib/sat-module.mjs';
+import { SAT_SECTIONS,satManifest,satNumericValue,satAnswerCorrect,serializeSatQuestion,parseSatQuestion,loadSatModule,satContentSignature,satAttemptKey,createSatAttempt,restoreSatAttempt,satSecondsRemaining,satAttemptExpired,closeSatAttempt,satResult,satPromptBlocks,satReadingParts,toggleSatElimination } from '../app/lib/sat-module.mjs';
 import { validateSatModuleContent,buildSatModuleRows,planSatModuleImport,satModuleParents,inspectSatModuleImport,applySatModuleImport } from './lib/sat-module-import.mjs';
 const math=SAT_MODULE_QUESTIONS.filter(item=>item.section==='math'),reading=SAT_MODULE_QUESTIONS.filter(item=>item.section==='reading-writing');
 
@@ -88,4 +89,35 @@ test('Question tables preserve exact original values and fall back to text for m
     const item=reading.find(item=>item.id.endsWith('r05')),blocks=satPromptBlocks(item.prompt),table=blocks.find(block=>block.type==='table');
     assert.deepEqual(table.headers,['Garden','Native plant species','Bird species']);assert.deepEqual(table.rows[0],['East','6','12']);assert.equal(table.rows.length,3);
     assert.equal(satPromptBlocks('| A | B |\n| --- | --- |\n| 1 | 2 | 3 |').some(block=>block.type==='table'),false);
+});
+
+test('Calculator dragging and keyboard movement remain inside the viewport after resize',()=>{
+    const size={width:570,height:690},viewport={width:1440,height:1000};
+    assert.deepEqual(clampCalculatorPosition({x:-400,y:5000},size,viewport),{x:8,y:302});
+    assert.deepEqual(clampCalculatorPosition({x:5000,y:-400},size,viewport),{x:862,y:8});
+    assert.deepEqual(defaultCalculatorPosition(size,viewport),{x:846,y:155});
+    assert.deepEqual(clampCalculatorPosition({x:846,y:155},{width:374,height:634},{width:390,height:650}),{x:8,y:8});
+    assert.deepEqual(clampCalculatorPosition({x:NaN,y:Infinity},size,viewport),{x:862,y:8});
+    assert.deepEqual(clampCalculatorPosition({x:50,y:50},{width:700,height:900},{width:320,height:390}),{x:8,y:8});
+});
+
+
+test('Eliminating a choice clears its selected answer and restores only valid saved annotations',()=>{
+    const question=math.find(item=>item.format==='choice'),attempt=createSatAttempt(math,'study',100);
+    attempt.answers[question.id]='A';
+    const excluded=toggleSatElimination(attempt,question,'A');
+    assert.equal(excluded.answers[question.id],undefined);assert.deepEqual(excluded.eliminated[question.id],['A']);
+    assert.equal(attempt.answers[question.id],'A');
+    const restoredChoice=toggleSatElimination(excluded,question,'A');
+    assert.deepEqual(restoredChoice.eliminated[question.id],[]);assert.equal(restoredChoice.answers[question.id],undefined);
+    assert.equal(toggleSatElimination({...attempt,status:'complete'},question,'B').status,'complete');
+    assert.equal(toggleSatElimination(attempt,question,'Z'),attempt);
+    const saved=JSON.stringify({...excluded,answers:{[question.id]:'A'},notes:{[question.id]:'My method'},eliminated:{[question.id]:['A','A','Z',null]}});
+    const recovered=restoreSatAttempt(saved,math,200);assert.deepEqual(recovered.eliminated[question.id],['A']);assert.equal(recovered.answers[question.id],undefined);assert.equal(recovered.notes[question.id],'My method');
+    const old=JSON.stringify({...attempt,eliminated:undefined,notes:undefined});assert.ok(restoreSatAttempt(old,math,200));
+});
+test('Reading split retains the complete stimulus, including tables and question instructions',()=>{
+    for(const question of reading){const parts=satReadingParts(question.prompt);assert.equal((parts.passage+(parts.passage?' ':'')+parts.question).replace(/\s+/g,' ').trim(),question.prompt.replace(/\s+/g,' ').trim());}
+    assert.equal(satReadingParts(reading.find(item=>item.id.endsWith('r05')).prompt).passage.includes('| North | 1 | 4 |'),true);
+    assert.equal(satReadingParts('Which sentence is correct?').passage,'');
 });

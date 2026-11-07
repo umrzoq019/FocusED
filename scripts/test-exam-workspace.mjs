@@ -1,3 +1,4 @@
+import * as aiCosts from '../app/lib/ai-costs.mjs';
 import './test-exam-readback-ui.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -83,6 +84,7 @@ function uiHarness({ checker = false, assessment = null, language = 'en', role =
             if (name.endsWith('/StudyMath')) return { __esModule: true, default: 'study-math' };
             if (name.endsWith('/AssessmentViewSync')) return { __esModule: true, default: 'assessment-view-sync' };
             if (name.endsWith('.module.css')) return { __esModule: true, default: new Proxy({}, { get: (_, key) => String(key) }) };
+            if (name.endsWith('/AICost')) return { __esModule: true, default: 'ai-cost' };
             throw new Error('Unexpected exam workspace dependency ' + name);
         },
     });
@@ -313,7 +315,9 @@ function apiHarness(code, output, { scope = null, review = null, classroom = nul
         return { select() { return this; }, eq() { return this; }, async maybeSingle() { return { data: records[table] || null }; }, async upsert(row) { assert.equal(table, 'student_papers'); saved.push(row); return { error: null }; } };
     } } };
     vm.runInNewContext(code, { module, exports: module.exports, console: { error() {} }, require(name) {
+        if (name.endsWith('/ai-costs.mjs')) return aiCosts;
         if (name === 'next/server') return { NextResponse: { json: (body, options = {}) => ({ body, status: options.status || 200 }) } };
+        if (name.endsWith('/ai-costs.mjs')) return aiCosts;
         if (name.endsWith('/serverAuth')) return { requireAuth: async () => auth, requireFeature: async () => {}, assertAICredits:async()=>{}, consumeAICredit: async (_, count) => credits.push(count), authErrorResponse: error => ({ status: error.status, body: { error: error.message } }) };
         if (name.endsWith('/serverMonetization')) return {reserveAssessment:async()=> '11111111-1111-4111-8111-111111111111',finishAssessment:async()=>{}};
         if (name.endsWith('/rate-limit')) return { gradeLimiter: () => ({ ok: true }), examLimiter: () => ({ ok: true }) };

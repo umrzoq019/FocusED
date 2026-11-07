@@ -1,4 +1,5 @@
 'use client';
+import AICost from '../components/AICost';
 import { authFetch } from '../lib/api-client';
 
 import { useState, useEffect } from 'react';
@@ -136,6 +137,7 @@ export default function StudyPlansPage() {
                     {isGenerating ? 'Generating...' : '✨ Generate My Plan'}
                 </button>
             </div>
+            <div style={{marginBottom:16}}><AICost feature="plan" /> <span style={{fontSize:12,color:'var(--text-secondary)'}}>per generated plan</span></div>
             {planError && <p role="alert" style={{ color: 'var(--color-red)', marginBottom: 'var(--space-lg)' }}>{planError}</p>}
             {savingMission && <p role="status" style={{ color: 'var(--text-secondary)' }}>Saving mission progress…</p>}
 

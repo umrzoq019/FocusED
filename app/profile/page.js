@@ -9,16 +9,18 @@ import { useData } from '../contexts/DataContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
+import { SCHOOL_NAME_MAX_LENGTH, teacherSchoolCopy, validSchoolName } from '../lib/teacher-school.mjs';
 
 export default function ProfilePage() {
     const { user, isAuthenticated, loading, updateUser, logout } = useAuth();
     const { getMyClasses, redeemPromocode, uploadFile, systemSettings } = useData();
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
+    const schoolCopy = teacherSchoolCopy[language] || teacherSchoolCopy.en;
     const router = useRouter();
     const configuredContact = systemSettings.find(setting => setting.key === 'subscription_contact_url')?.value;
     const contactURL = typeof configuredContact === 'string' && /^https:\/\//.test(configuredContact) ? configuredContact : null;
     const [editing, setEditing] = useState(false);
-    const [form, setForm] = useState({ firstName: '', surname: '', email: '', username: '', avatarUrl: '', bio: '' });
+    const [form, setForm] = useState({ firstName: '', surname: '', email: '', username: '', avatarUrl: '', bio: '', schoolName: '' });
     const [mounted, setMounted] = useState(false);
     const [promoInput, setPromoInput] = useState('');
     const [promoStatus, setPromoStatus] = useState({ msg: '', type: '' });
@@ -36,7 +38,8 @@ export default function ProfilePage() {
             email: user.email || '',
             username: user.username || '',
             avatarUrl: (user.avatar && user.avatar.length > 2) ? user.avatar : '',
-            bio: user.bio || ''
+            bio: user.bio || '',
+            schoolName: user.schoolName || ''
         });
     }, [mounted, loading, isAuthenticated, router, user]);
 
@@ -48,6 +51,7 @@ export default function ProfilePage() {
 
     const handleSave = async () => {
         if (!form.firstName.trim() || !form.surname.trim()) return;
+        if (user.role === 'teacher' && !validSchoolName(form.schoolName)) { setProfileStatus(schoolCopy.error); return; }
         setSaving(true);
         setProfileStatus('');
         try {
@@ -65,7 +69,8 @@ export default function ProfilePage() {
             email: form.email.trim(),
             username: form.username.trim(),
             avatar: finalAvatar,
-            bio: form.bio.trim()
+            bio: form.bio.trim(),
+            ...(user.role === 'teacher' ? { schoolName: form.schoolName } : {})
         });
         if (!result?.success) { setProfileStatus(result?.error || 'Your profile could not be saved. Please try again.'); return; }
         if (result.emailConfirmation) setProfileStatus('Profile saved. Check your new email address to confirm the email change.');
@@ -123,6 +128,11 @@ export default function ProfilePage() {
                                         <input className="form-input" value={form.surname} onChange={e => setForm({ ...form, surname: e.target.value })} />
                                     </div>
                                 </div>
+                                {user.role === 'teacher' && <div className="form-group">
+                                    <label className="form-label" htmlFor="profile-school-name">{schoolCopy.label}</label>
+                                    <input id="profile-school-name" className="form-input" autoComplete="organization" required maxLength={SCHOOL_NAME_MAX_LENGTH} value={form.schoolName} aria-describedby="profile-school-help" onChange={e => setForm({ ...form, schoolName: e.target.value })} />
+                                    <small id="profile-school-help" style={{ color: 'var(--text-secondary)' }}>{schoolCopy.help}</small>
+                                </div>}
                                 <div className="form-group">
                                     <label className="form-label">Bio (Tell your story)</label>
                                     <textarea className="form-input" value={form.bio} onChange={e => setForm({ ...form, bio: e.target.value })} rows={3} maxLength={200} />
@@ -142,6 +152,7 @@ export default function ProfilePage() {
                                     </div>
                                 </div>
 
+                                {user.role === 'teacher' && <p style={{ color: 'var(--text-secondary)', fontSize: '.9rem', marginBottom: 'var(--space-lg)' }}>{user.schoolName || schoolCopy.missing}</p>}
                                 {user.bio && <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', maxWidth: '500px', margin: '0 auto var(--space-lg)', fontStyle: 'italic' }}>"{user.bio}"</p>}
 
                                 <div style={{ display: 'flex', gap: 'var(--space-sm)', justifyContent: 'center', marginBottom: 'var(--space-lg)' }}>

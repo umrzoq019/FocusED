@@ -42,6 +42,7 @@ function harness({classroom=false,props={},actor='teacher-a',role='teacher'}={})
         if(name.endsWith('/exam-transcription-copy.mjs'))return{examTranscriptionCopy};
         if(name.endsWith('/ExamTranscriptionReview'))return{__esModule:true,default:'review-panel',ExamTranscriptionEvidence:'readback-evidence'};
         if(name.endsWith('.module.css'))return{__esModule:true,default:{}};
+        if(name.endsWith('/AICost'))return{__esModule:true,default:'ai-cost'};
         throw Error('Unexpected dependency '+name);
     }});
     const render=()=>{if(dead)return;index=0;tree=module.exports.default({...props,onConfirm:value=>confirmed.push(value)});for(const effect of effects.splice(0))effect();};render();

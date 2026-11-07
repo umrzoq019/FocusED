@@ -1,3 +1,4 @@
+import * as examLayout from '../app/lib/ielts-exam-layout.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -65,7 +66,7 @@ test('Late answer callbacks cannot extend an expired attempt while its old UI is
     assert.equal(helpers.updateListeningAnswer(previous, 'date', '18', { ...staleReview, mode: 'study', phase: 'ready' }).date, '18');
     assert.equal(helpers.updateListeningAnswer(previous, 'date', '18', { ...staleReview, mode: 'study', phase: 'finished' }), previous);
     const ui = readFileSync(new URL('../app/components/IeltsListeningPractice.js', import.meta.url), 'utf8');
-    assert.equal((ui.match(/onChange=\{event => changeAnswer\(question.key, event.target.value\)\}/g) || []).length, 3);
+    assert.equal((ui.match(/onChange=\{event => changeAnswer\(item.key, event.target.value\)\}/g) || []).length, 3);
     assert.ok(ui.includes("onClick={finish}") && ui.includes('updateListeningAnswer(previous, key, value, attemptContext())'));
 });
 
@@ -87,10 +88,10 @@ test('Listening UI starts with explicit scope, a native player and no visible an
     const require = createRequire(import.meta.url), swc = require('next/dist/build/swc'); await swc.loadBindings();
     const { code } = await swc.transform(readFileSync(new URL('../app/components/IeltsListeningPractice.js', import.meta.url), 'utf8'), { filename: 'IeltsListeningPractice.js', jsc: { parser: { syntax: 'ecmascript', jsx: true }, transform: { react: { runtime: 'automatic' } } }, module: { type: 'commonjs' } });
     const module = { exports: {} };
-    vm.runInNewContext(code, { module, exports: module.exports, require: name => name.endsWith('supabase') ? { supabase: {} } : name.endsWith('ielts-listening-practice.mjs') ? content : name.endsWith('ielts-listening.mjs') ? helpers : name.endsWith('.module.css') ? { __esModule: true, default: new Proxy({}, { get: (_, key) => String(key) }) } : require(name) });
+    vm.runInNewContext(code, { module, exports: module.exports, require: name => name.endsWith('useExamRoom') ? { __esModule: true, default: () => {} } : name.endsWith('ielts-exam-layout.mjs') ? examLayout : name.endsWith('supabase') ? { supabase: {} } : name.endsWith('ielts-listening-practice.mjs') ? content : name.endsWith('ielts-listening.mjs') ? helpers : name.endsWith('.module.css') ? { __esModule: true, default: new Proxy({}, { get: (_, key) => String(key) }) } : require(name) });
     const React = require('react'), { renderToStaticMarkup } = require('react-dom/server');
     const html = renderToStaticMarkup(React.createElement(module.exports.default, { actor: 'test-actor' }));
     assert.ok(html.includes('<audio') && html.includes('preload="metadata"') && html.includes('visitor-booking.mp3'));
-    assert.ok(html.includes('not a complete 40-question') && html.includes('Once-only timed practice'));
+    assert.ok(html.includes('do not form a full IELTS Listening paper') && html.includes('Once-only timed practice'));
     assert.ok(!html.includes('Accepted answer:') && !html.includes('band 9'));
 });

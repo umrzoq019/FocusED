@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import * as identifiers from '../app/lib/login-identifier.mjs';
+import * as teacherSchool from '../app/lib/teacher-school.mjs';
 
 // Exercise the actual helpers and HTTP routes with controlled service/Auth
 // boundaries. These tests never create, modify, sign into or delete a real user.
@@ -22,6 +23,7 @@ async function load(filename, imports = {}) {
             if (id === 'next/server') return { NextResponse };
             if (id.includes('serverAuth')) return authHelpers;
             if (id.includes('login-identifier')) return identifiers;
+            if (id.includes('teacher-school')) return teacherSchool;
             if (id.includes('security')) return security;
             if (id.includes('rate-limit')) return { createLimiter: () => () => ({ ok: true }) };
             throw new Error('Unexpected test import: ' + id);
@@ -75,6 +77,32 @@ await test('Registration normalizes email and refuses malformed identities or el
     const valid = registration.registrationValues({ ...account, email: ' Student@Example.Test ', firstName: '<Test>' });
     assert.equal(valid.email, account.email); assert.equal(valid.firstName, 'Test');
     for (const bad of [null, [], {}, { ...account, email: 'a@-bad.test' }, { ...account, email: 'a@bad-.test' }, { ...account, email: 'a@bad..test' }, { ...account, email: 'not an email' }, { ...account, email: 'a'.repeat(255) + '@example.test' }, { ...account, password: 'weak' }, { ...account, username: 'a%' }, { ...account, firstName: 42 }, { ...account, surname: '1234' }, { ...account, role: 'admin' }, { ...account, role: {} }]) assert.throws(() => registration.registrationValues(bad), error => error.status === 400);
+});
+await test('Teacher registration requires a real school name and preserves international names without a fixed directory', () => {
+    for (const schoolName of [undefined, null, {}, '', '   ', 'A', '!!!', 'x'.repeat(161), '<School>', 'School\u0000Name']) {
+        assert.throws(() => registration.registrationValues({ ...account, role: 'teacher', schoolName }), error => error.status === 400 && /school/i.test(error.message));
+    }
+    for (const schoolName of ["Toshkent shahridagi 12-maktab", 'Школа № 12', '서울고등학교', '北京中学', "King’s College School"]) {
+        assert.equal(registration.registrationValues({ ...account, role: 'teacher', schoolName }).schoolName, schoolName);
+    }
+    assert.equal(registration.registrationValues({ ...account, role: 'teacher', schoolName: '  School  No.  12  ' }).schoolName, 'School No. 12');
+    assert.equal(registration.registrationValues({ ...account, schoolName: 'Unrelated school' }).schoolName, undefined);
+});
+await test('A teacher school is persisted with native account creation and verified before success', async () => {
+    const schoolName = 'Toshkent 12-maktab';
+    const input = registration.registrationValues({ ...account, role: 'teacher', schoolName });
+    const h = registrationHarness({ profile: { id: 'new-profile', auth_user_id: 'new-native', email: account.email, role: 'teacher' }, createResult: { data: { user: { id: 'new-native', user_metadata: { school_name: schoolName } } }, error: null } });
+    assert.equal((await registration.createEmailAccount(h.admin, input)).success, true);
+    const created = h.calls.find(call => call.operation === 'createUser').payload;
+    assert.equal(created.user_metadata.school_name, schoolName);
+    assert.equal(created.user_metadata.role, undefined);
+    assert.equal(h.calls.find(call => call.table === 'auth_account_links' && call.operation === 'insert').payload.approved_role, 'teacher');
+    const invalid = registrationHarness();
+    await fails(() => registration.createEmailAccount(invalid.admin, { ...account, role: 'teacher' }), 400, /school/i);
+    assert.equal(invalid.calls.length, 0);
+    const lost = registrationHarness();
+    await fails(() => registration.createEmailAccount(lost.admin, input), 503, /school details could not be verified/i);
+    assert.equal(lost.calls.some(call => call.operation === 'delete'), false);
 });
 await test('User-supplied role claims and existing account IDs never reach native registration', async () => {
     const h = registrationHarness();
@@ -280,6 +308,23 @@ await test('The account route requires authentication and ignores client-supplie
     const response = await route.DELETE(request(JSON.stringify({ password: account.password, confirmation: 'DELETE', targetId: 'victim', auth_user_id: 'victim-native' })));
     assert.equal(response.status, 200); assert.equal(response.headers.get('cache-control'), 'no-store');
     assert.equal(calls.length, 1); assert.equal(calls[0].auth, ownerAuth); assert.equal(calls[0].password, account.password); assert.equal(calls[0].confirmation, 'DELETE');
+});
+
+await test('School profile updates validate the authenticated teacher and never accept client role claims', async () => {
+    const calls = [];
+    const teacher = { profile: { id: 'teacher-owner', role: 'teacher' }, user: { id: 'teacher-native' }, supabase: { auth: { updateUser: async value => { calls.push(plain(value)); return { error: null }; } } } };
+    const routeFor = auth => load('app/api/auth/profile/route.js', { '../../../lib/serverAuth': { ...authHelpers, requireAuth: async () => auth } });
+    const route = await routeFor(teacher);
+    const request = value => new Request('http://localhost/api/auth/profile', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) });
+    for (const schoolName of ['', {}, 'x'.repeat(161)]) assert.equal((await route.PATCH(request({ schoolName }))).status, 400);
+    assert.equal(calls.length, 0);
+    assert.equal((await route.PATCH(request({ schoolName: '  School  №  12  ', targetId: 'someone-else' }))).status, 200);
+    assert.deepEqual(calls, [{ data: { school_name: 'School № 12' } }]);
+    const student = await routeFor({ ...teacher, profile: { id: 'student-owner', role: 'student' } });
+    assert.equal((await student.PATCH(request({ schoolName: 'Some school', role: 'teacher' }))).status, 400);
+    const failed = await routeFor({ ...teacher, supabase: { auth: { updateUser: async () => ({ error: { message: 'offline' } }) } } });
+    const response = await failed.PATCH(request({ schoolName: 'Some school' }));
+    assert.equal(response.status, 503); assert.match((await response.json()).error, /school name could not be saved/i);
 });
 
 console.log(`\n${passed} account lifecycle checks passed. No live accounts, files or sessions were changed.`);

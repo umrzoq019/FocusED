@@ -7,8 +7,9 @@ import { normalizePhone, safeAuthDestination } from '../lib/provider-auth.mjs';
 import styles from './provider-sign-in.module.css';
 import { useLanguage } from '../contexts/LanguageContext';
 import { authCopy } from '../locales/auth.mjs';
+import { normalizeSchoolName, teacherSchoolCopy, validSchoolName } from '../lib/teacher-school.mjs';
 
-export default function ProviderSignIn({ mode = 'login', role = 'student' }) {
+export default function ProviderSignIn({ mode = 'login', role = 'student', schoolName = '' }) {
     const { refreshUser } = useAuth();
     const router = useRouter();
     const { language, ui } = useLanguage();
@@ -17,6 +18,10 @@ export default function ProviderSignIn({ mode = 'login', role = 'student' }) {
     const [error, setError] = useState(''), [notice, setNotice] = useState(''), [phone, setPhone] = useState(''), [code, setCode] = useState(''), [sentPhone, setSentPhone] = useState('');
     const [retry, setRetry] = useState(0), [resendAt, setResendAt] = useState(0), [clock, setClock] = useState(Date.now());
     const generation = useRef(0);
+    useEffect(() => {
+        generation.current++;
+        setSentPhone(''); setCode(''); setNotice(''); setError(''); setBusy(false);
+    }, [mode, role, schoolName]);
     useEffect(() => {
         const controller = new AbortController();
         setLoading(true);
@@ -44,7 +49,8 @@ export default function ProviderSignIn({ mode = 'login', role = 'student' }) {
         setBusy(true); setError(''); setNotice('');
         try {
             const normalized = normalizePhone(phone);
-            const { error: failure } = await supabase.auth.signInWithOtp({ phone: normalized, options: { shouldCreateUser: mode === 'signup', data: { requested_role: ['student', 'teacher', 'parent'].includes(role) ? role : 'student' } } });
+            if (mode === 'signup' && role === 'teacher' && !validSchoolName(schoolName)) throw new Error((teacherSchoolCopy[language] || teacherSchoolCopy.en).error);
+            const { error: failure } = await supabase.auth.signInWithOtp({ phone: normalized, options: { shouldCreateUser: mode === 'signup', data: { requested_role: ['student', 'teacher', 'parent'].includes(role) ? role : 'student', ...(mode === 'signup' && role === 'teacher' ? { school_name: normalizeSchoolName(schoolName) } : {}) } } });
             if (expected !== generation.current) return;
             if (failure) throw failure;
             setSentPhone(normalized); setResendAt(Date.now() + 60_000); setNotice('Verification code requested. Enter the SMS code below.');

@@ -199,6 +199,7 @@ function journeyHarness({ initialJourney = baseJourney(), onSave = async draft =
             if (name.endsWith('/supabase')) return { supabase: { auth: { getSession: async () => ({ data: { session: null } }) } } };
             if (name.endsWith('/api-client')) return { authFetch: async (url, options) => { requests.push({ url, body: JSON.parse(options.body) }); if (!onRecommend) throw new Error('Unexpected AI request'); return onRecommend(url, options); } };
             if (name.endsWith('/AppIcons')) return { ProductIcon: 'svg-icon' };
+            if(name.endsWith('/AICost'))return{__esModule:true,default:'ai-cost'};
             throw new Error('Unexpected journey dependency: ' + name);
         },
     });

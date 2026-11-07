@@ -46,6 +46,7 @@ function harness({ page = 'tutor', telegram = false, membership = true, manualSt
             if (name.endsWith('/api-client')) return { apiRequest };
             if (name.endsWith('/monetization.mjs')) return plans;
             if (name.endsWith('.module.css')) return { __esModule: true, default: new Proxy({}, { get: (_, key) => key }) };
+            if (name.endsWith('/AICost')) return { __esModule: true, default: 'ai-cost' };
             throw new Error('Unexpected UI import ' + name);
         },
     });

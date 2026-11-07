@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import * as primaryAdmin from '../app/lib/primary-admin.mjs';
+import * as teacherSchool from '../app/lib/teacher-school.mjs';
 
 // Run the actual provider and access component with controlled service boundaries.
 // These checks never connect to Auth, send email or change a member account.
@@ -32,10 +33,10 @@ function renderer() {
 }
 const actor = { id: 'admin-profile', auth_user_id: 'native-admin', first_name: 'Administrator', role: 'admin', admin_permissions: null, disabled_at: null };
 const member = { id: 'member-profile', auth_user_id: 'native-member', first_name: 'Member', role: 'student', disabled_at: '2026-10-09T10:00:00Z' };
-function providerHarness(profile = actor) {
+function providerHarness(profile = actor, metadata = {}) {
     const r = renderer(), calls = [], listeners = new Map();
     let directoryError = false, nextProfileError = false, apiResponse = { ok: true, data: { success: true, accountStatus: 'disabled' } };
-    const session = { access_token: 'controlled-token', user: { id: profile.auth_user_id } };
+    const session = { access_token: 'controlled-token', user: { id: profile.auth_user_id, user_metadata: metadata } };
     class Query {
         constructor(table) { this.table = table; this.filters = {}; }
         select(columns) { this.columns = columns; return this; } order() { return this; }
@@ -64,7 +65,7 @@ function providerHarness(profile = actor) {
         module, exports: module.exports, setTimeout, clearTimeout, queueMicrotask,
         localStorage: { removeItem() {} }, window: { addEventListener: (name, fn) => listeners.set(name, fn), removeEventListener: name => listeners.delete(name) }, document: { visibilityState: 'visible', addEventListener() {}, removeEventListener() {} },
         fetch: async (url, options) => { calls.push({ kind: 'api', url, method: options.method, body: JSON.parse(options.body) }); return { ok: apiResponse.ok, json: async () => apiResponse.data }; },
-        require: name => name === 'react' ? r.react : name === 'react/jsx-runtime' ? r.jsx : name.endsWith('/supabase') ? { supabase, authVerification: { auth: { getUser: async () => ({ data: { user: session.user }, error: null }) } } } : name.endsWith('/security') ? { sanitize: value => value, validatePassword: () => true, validateEmail: () => true, validateUsername: () => true } : require(name),
+        require: name => name === 'react' ? r.react : name === 'react/jsx-runtime' ? r.jsx : name.endsWith('/supabase') ? { supabase, authVerification: { auth: { getUser: async () => ({ data: { user: session.user }, error: null }) } } } : name.includes('teacher-school') ? teacherSchool : name.endsWith('/security') ? { sanitize: value => value, validatePassword: () => true, validateEmail: () => true, validateUsername: () => true } : require(name),
     });
     r.mount(module.exports.AuthProvider, { children: null });
     return { get value() { return r.output.props.value; }, calls, failDirectory() { directoryError = true; }, failNextProfile() { nextProfileError = true; }, response(next) { apiResponse = next; }, destroy: () => r.destroy() };
@@ -91,6 +92,14 @@ await test('Unpermitted admins and learners retain their own profile without dow
     for (const profile of [{ ...actor, admin_permissions: {} }, { ...actor, role: 'student', admin_permissions: null }]) {
         const h = providerHarness(profile); try { await flush(); assert.equal(h.calls.some(call => call.kind === 'rpc' && call.name === 'user_directory'), false); assert.equal(h.calls.some(call => call.kind === 'users'), false); assert.equal(h.value.users.length, 1); assert.equal(h.value.users[0].id, profile.id); assert.equal(h.value.users.some(row => row.id === member.id), false); } finally { h.destroy(); }
     }
+});
+await test('Verified teacher school metadata is retained on profile load without granting a role or affiliation', async () => {
+    const teacher = providerHarness({ ...member, role: 'teacher', disabled_at: null }, { school_name: '  School  №  12  ', role: 'admin' });
+    try { await flush(); assert.equal(teacher.value.user.schoolName, 'School № 12'); assert.equal(teacher.value.user.role, 'teacher'); }
+    finally { teacher.destroy(); }
+    const student = providerHarness({ ...member, disabled_at: null }, { school_name: 'Another school', role: 'teacher' });
+    try { await flush(); assert.equal(student.value.user.schoolName, ''); assert.equal(student.value.user.role, 'student'); }
+    finally { student.destroy(); }
 });
 await test('A disabled signed-in profile cannot populate the authenticated workspace', async () => {
     const h = providerHarness({ ...actor, disabled_at: member.disabled_at }); try { await flush(); assert.equal(h.value.user, null); assert.equal(h.value.users.length, 0); assert.match(h.value.authError, /profile is unavailable/i); } finally { h.destroy(); }
