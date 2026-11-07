@@ -10,15 +10,17 @@ import { ProductIcon } from '../components/AppIcons';
 import { useLanguage } from '../contexts/LanguageContext';
 import { authCopy, signupEmailNotice } from '../locales/auth.mjs';
 import { safeAuthDestination } from '../lib/provider-auth.mjs';
+import { SCHOOL_NAME_MAX_LENGTH, teacherSchoolCopy, validSchoolName } from '../lib/teacher-school.mjs';
 
 export default function RegisterPage() {
   const { register, isAuthenticated } = useAuth();
   const router = useRouter();
   const { ui, language } = useLanguage();
   const copy = authCopy[language] || authCopy.en;
+  const schoolCopy = teacherSchoolCopy[language] || teacherSchoolCopy.en;
   const [step, setStep] = useState(1);
   const [role, setRole] = useState('');
-  const [form, setForm] = useState({ firstName: '', surname: '', username: '', email: '', password: '', confirmPassword: '' });
+  const [form, setForm] = useState({ firstName: '', surname: '', username: '', email: '', password: '', confirmPassword: '', schoolName: '' });
   const [errors, setErrors] = useState({});
   const [globalError, setGlobalError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -47,6 +49,7 @@ export default function RegisterPage() {
     if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs.email = 'Enter a valid email';
     if (!/^(?=.*[A-Z])(?=.*\d).{8,128}$/.test(form.password)) errs.password = 'Use 8–128 characters, one uppercase letter and one number';
     if (form.password !== form.confirmPassword) errs.confirmPassword = 'Passwords do not match';
+    if (role === 'teacher' && !validSchoolName(form.schoolName)) errs.schoolName = schoolCopy.error;
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -140,6 +143,13 @@ export default function RegisterPage() {
               </div>
             </div>
 
+            {role === 'teacher' && <div className="form-group">
+              <label className="form-label" htmlFor="register-school-name">{schoolCopy.label} <span aria-hidden="true">*</span></label>
+              <input id="register-school-name" name="schoolName" autoComplete="organization" className={`form-input ${errors.schoolName ? 'error' : ''}`} value={form.schoolName} maxLength={SCHOOL_NAME_MAX_LENGTH} required aria-invalid={errors.schoolName ? 'true' : undefined} aria-describedby={`register-school-help${errors.schoolName ? ' register-school-error' : ''}`} onChange={e => { setForm({ ...form, schoolName: e.target.value }); setErrors(previous => ({ ...previous, schoolName: '' })); }} />
+              <small id="register-school-help" style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>{schoolCopy.help}</small>
+              {errors.schoolName && <span id="register-school-error" className="form-error" role="alert"><ProductIcon name="warning" size={14} /> {errors.schoolName}</span>}
+            </div>}
+
             <div className="form-group">
               <label className="form-label" htmlFor="register-username">{ui.auth.username}</label>
               <input id="register-username" autoComplete="username" className={`form-input ${errors.username ? 'error' : ''}`} value={form.username} onChange={e => setForm({ ...form, username: e.target.value })} />
@@ -172,7 +182,7 @@ export default function RegisterPage() {
             </p>
           </form>
         )}
-        {step === 2 && <ProviderSignIn mode="signup" role={role} />}
+        {step === 2 && <ProviderSignIn mode="signup" role={role} schoolName={form.schoolName} />}
         <AppearanceControls showLabels />
       </div>
       <style jsx>{`

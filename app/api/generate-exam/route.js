@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { aiCost } from '../../lib/ai-costs.mjs';
 import { requireAuth, authErrorResponse, consumeAICredit, assertAICredits, requireFeature } from '../../lib/serverAuth';
 import { examLimiter } from '../../lib/rate-limit';
 import { generateExamJSON } from '../../lib/exam-ai';
@@ -43,10 +44,10 @@ Return ONLY a JSON object with title, questions and markScheme. A short-answer s
 Each question has positive integer marks and a matching mark scheme. Structured part marks must sum to the question marks. MCQs must have one unambiguous correct option specified in answers. Use unique sequential IDs 1 through ${numQuestions}.
 Before returning, verify every markScheme.questionId equals its question.id and every markScheme.totalMarks equals that question.marks. Include an expected answer and explicit mark allocation for every question.`;
         const request = { task: `Create exactly ${numQuestions} questions`, curriculum, questionType, subject, teacherBrief: context, requestedTotalMarks: blueprint.totalMarks, selectedChapterSources: scope };
-        await assertAICredits(auth, difficulty === 'hard' ? 5 : difficulty === 'medium' ? 3 : 1);
+        await assertAICredits(auth, aiCost('exam', difficulty));
         quotaReceipt = await reserveAssessment(auth, 'creator');
         const { exam, model, quality, automaticCorrections } = await generateReviewedExam({ generate: generateExamJSON, system, request, files, count: numQuestions, questionType, blueprint, scope, deadline });
-        await consumeAICredit(auth, difficulty === 'hard' ? 5 : difficulty === 'medium' ? 3 : 1);
+        await consumeAICredit(auth, aiCost('exam', difficulty));
         await finishAssessment(auth, quotaReceipt, true);
         return NextResponse.json({ ...exam, metadata: { curriculum, subject, difficulty, language, generatedAt: new Date().toISOString(), aiModel: model, quotaReceipt, automaticCorrections, requestedTotalMarks: blueprint.totalMarks, courseId: scope?.courseId || null, courseName: scope?.courseName || null, selectedChapters: scope?.chapters || [], ...quality } });
     } catch (error) {

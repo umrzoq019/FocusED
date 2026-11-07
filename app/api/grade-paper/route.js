@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { AI_COSTS } from '../../lib/ai-costs.mjs';
 import { requireAuth, authErrorResponse, consumeAICredit, assertAICredits, requireFeature } from '../../lib/serverAuth';
 import { gradeLimiter } from '../../lib/rate-limit';
 import { generateExamJSON } from '../../lib/exam-ai';
@@ -82,7 +83,7 @@ export async function POST(req) {
         quotaReceipt = await reserveAssessment(auth, 'checker');
         let creditsChecked = false;
         if (paperFiles.length) {
-            await assertAICredits(auth, 2); creditsChecked = true;
+            await assertAICredits(auth, AI_COSTS.grade); creditsChecked = true;
             // Read only student work here. The answer key is deliberately absent
             // so expected answers cannot be substituted for visible writing.
             const extraction = await generateExamJSON({
@@ -120,7 +121,7 @@ For questions with criteria, return criteriaResults containing EVERY supplied cr
 Return ONLY JSON: {"results":[{"questionId":1,"marksAwarded":2,"marksAvailable":3,"feedback":"Explain points earned and missed"}],"overallFeedback":"Actionable feedback"}. Do not assign a letter grade or official certificate band. All listed question allocations must sum to ${plan ? plan.pendingTotal : Number(totalMarks)}.`;
         let grade = plan && !plan.pendingQuestions.length ? normalizePlannedGrade(null, plan) : null;
         if (!grade) {
-            if (!creditsChecked) await assertAICredits(auth, 2);
+            if (!creditsChecked) await assertAICredits(auth, AI_COSTS.grade);
             const request = { system, prompt, files: schemeFiles, temperature: 0.1, schema: gradingOutputSchema(plan?.pendingQuestions || null), deadline };
             const { data } = await generateExamJSON(request);
             const validateGrade = output => {
@@ -139,7 +140,7 @@ Return ONLY JSON: {"results":[{"questionId":1,"marksAwarded":2,"marksAvailable":
                 });
                 grade = validateGrade(corrected.data);
             }
-            await consumeAICredit(auth, 2);
+            await consumeAICredit(auth, AI_COSTS.grade);
         }
         if (transcription) grade = { ...grade, transcriptions: transcription.transcriptions, evidenceSource: 'provisional-transcription' };
         if (confirmedTranscription) {

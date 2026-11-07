@@ -6,6 +6,8 @@ import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import AppearanceControls from './AppearanceControls';
 import Logo from './Logo';
+import TokenBalance from './TokenBalance';
+import tokenStyles from './ai-tokens.module.css';
 import styles from './public-shell.module.css';
 import { homeDiscoveryCopy } from '../lib/home-discovery-copy.mjs';
 import { practiceEntryCopy } from '../lib/practice-entry-copy.mjs';
@@ -55,6 +57,7 @@ export default function Navbar() {
             </nav>
             <div className={styles.navActions}>
                 <AppearanceControls className={styles.desktopAppearance} />
+                {isAuthenticated && <TokenBalance compact className={tokenStyles.publicBalance} />}
                 {isAuthenticated ? <>
                     <Link href="/dashboard" className={styles.primaryButton}>{copy.workspace}</Link>
                     <Link href="/profile" className={styles.profileButton} aria-label={copy.profile}>{(user?.firstName?.[0] || 'F') + (user?.surname?.[0] || '')}</Link>

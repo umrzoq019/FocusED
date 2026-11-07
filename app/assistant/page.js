@@ -1,4 +1,5 @@
 'use client';
+import AICost from '../components/AICost';
 
 import { useRef, useEffect, useState } from 'react';
 import { useTutor } from '../lib/useTutor';
@@ -166,6 +167,7 @@ export default function AssistantPage() {
                         </svg>
                     </button>
                 </form>
+                <div style={{ marginTop: 8 }}><AICost feature="chat" /> <span style={{fontSize:12,color:'var(--text-secondary)'}}>per message</span></div>
                 <div style={{ textAlign: 'center', marginTop: '12px', fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>
                     AI may provide inaccurate info. Always verify important study facts.
                 </div>

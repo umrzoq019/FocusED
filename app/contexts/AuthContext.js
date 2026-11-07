@@ -2,6 +2,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { sanitize, validatePassword, validateEmail, validateUsername } from '../lib/security';
 import { supabase, authVerification } from '../lib/supabase';
+import { normalizeSchoolName, profileSchoolName, validSchoolName } from '../lib/teacher-school.mjs';
 
 const AuthContext = createContext(null);
 const PROFILE_COLUMNS = 'id,auth_user_id,first_name,surname,username,email,role,badges,streak,last_login_date,avatar,is_premium,language,vision_mode,created_at,telegram_id,admin_permissions,xp,level,study_plans,bio,disabled_at,is_primary_admin';
@@ -65,7 +66,7 @@ export function AuthProvider({ children }) {
     const { data, error } = await supabase.from('users').select(PROFILE_COLUMNS).eq('auth_user_id', authUser.id).single();
     requireCurrentAuth(generation, authUser.id);
     if (error || !data || data.disabled_at) throw new Error('Your account profile is unavailable. Please contact an administrator.');
-    const profile = normaliseUser(data);
+    const profile = { ...normaliseUser(data), schoolName: data.role === 'teacher' ? profileSchoolName(authUser) : '' };
     if (mounted.current) { userRef.current = profile; setUser(profile); setAuthError(''); }
     await fetchAllUsers(profile, generation);
     requireCurrentAuth(generation, authUser.id);
@@ -181,12 +182,13 @@ export function AuthProvider({ children }) {
     } catch { return { success: false, error: 'Cannot connect to the server. Please try again.' }; }
   };
 
-  const register = async ({ firstName, surname, username, password, email, role = 'student', adminPermissions }) => {
-    const values = { firstName: sanitize(firstName), surname: sanitize(surname), username: sanitize(username), email: sanitize(email)?.toLowerCase(), role, password, adminPermissions };
+  const register = async ({ firstName, surname, username, password, email, role = 'student', adminPermissions, schoolName }) => {
+    const values = { firstName: sanitize(firstName), surname: sanitize(surname), username: sanitize(username), email: sanitize(email)?.toLowerCase(), role, password, adminPermissions, ...(role === 'teacher' ? { schoolName: normalizeSchoolName(schoolName) } : {}) };
     if (!values.firstName || !values.surname) return { success: false, error: 'First name and surname are required.' };
     if (!validateEmail(values.email)) return { success: false, error: 'Enter a valid email address.' };
     if (!validateUsername(values.username)) return { success: false, error: 'Username must be 3–20 letters, numbers or underscores.' };
     if (!validatePassword(password)) return { success: false, error: 'Password must have 8–128 characters, one uppercase letter and one number.' };
+    if (role === 'teacher' && userRef.current?.role !== 'admin' && !validSchoolName(schoolName)) return { success: false, error: 'Enter your school or teaching institution name using 2–160 characters.' };
     if (userRef.current?.role === 'admin') {
       const result = await authorizedRequest('/api/admin/users', { method: 'POST', body: JSON.stringify(values) });
       if (result.success) await fetchAllUsers();

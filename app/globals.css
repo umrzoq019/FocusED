@@ -3303,3 +3303,8 @@ html[data-telegram="true"] body {
   body:has([data-study-resource]) .main-content,
   body:has([data-study-resource]) .public-content { margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: none !important; min-height: 0 !important; background: #fff !important; }
 }
+
+/* Keep the exam room as the sole visible and keyboard-accessible workspace. */
+body[data-focused-exam-room] :is([data-public-navigation], [data-public-footer], [data-ai-token-balance], #workspace-sidebar, .workspace-menu, .sidebar-scrim, .chatbot-container, [data-exam-outer-chrome]) {
+   display: none !important;
+}

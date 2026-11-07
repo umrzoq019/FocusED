@@ -1,0 +1,27 @@
+// FocusED credits are the platform's AI tokens, not a model's input/output tokens.
+// Both the server debit and the price shown beside an action use this policy.
+export const AI_COSTS = Object.freeze({ chat: 1, objective: 0, grade: 2, writing: 2, plan: 1, university: 1 });
+export const AI_CREDIT_MONTHLY_ALLOWANCE = 30;
+export const AI_CREDIT_CHANGED = 'focused:ai-credits-changed';
+export const AI_CREDIT_ENDPOINTS = new Set(['/api/chat', '/api/generate-exam', '/api/grade-paper', '/api/ielts-writing-feedback', '/api/generate-plan', '/api/university-recommend', '/api/redeem-promo']);
+
+export function aiCost(feature, difficulty = 'medium') {
+    if (feature === 'exam') return difficulty === 'hard' ? 5 : difficulty === 'medium' ? 3 : 1;
+    if (!Object.hasOwn(AI_COSTS, feature)) throw new Error('Unknown AI feature');
+    return AI_COSTS[feature];
+}
+
+export function effectiveAICredits(profile, row, now = new Date()) {
+    if (profile?.role === 'admin' || profile?.is_premium) return { balance: null, unlimited: true };
+    const monthStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1);
+    const reset = row?.last_reset_date ? new Date(row.last_reset_date).getTime() : null;
+    if (!row || reset !== null && Number.isFinite(reset) && reset < monthStart) return { balance: AI_CREDIT_MONTHLY_ALLOWANCE, unlimited: false };
+    const balance = Number(row.credits);
+    if (!Number.isSafeInteger(balance) || balance < 0 || row.credits === null || row.credits === undefined) throw new Error('Invalid AI credit balance');
+    return { balance, unlimited: false };
+}
+
+export function isAICreditRequest(url) {
+    try { return AI_CREDIT_ENDPOINTS.has(new URL(url, 'https://focused.invalid').pathname); }
+    catch { return false; }
+}

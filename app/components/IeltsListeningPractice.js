@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import useExamRoom from '../lib/useExamRoom';
+import { inlineAnswerParts } from '../lib/ielts-exam-layout.mjs';
 import { IELTS_LISTENING_SETS } from '../../content/ielts-listening-practice.mjs';
 import { loadListeningBank, scoreListening, listeningRemaining, listeningClock, listeningActionAllowed, listeningDeadlineExpired, updateListeningAnswer } from '../lib/ielts-listening.mjs';
 import styles from './ielts-listening-practice.module.css';
@@ -26,6 +28,9 @@ function ListeningSession() {
     const [setKey, setSetKey] = useState(IELTS_LISTENING_SETS[0].key), [mode, setMode] = useState('study');
     const [phase, setPhase] = useState('ready'), [questions, setQuestions] = useState([]), [loadError, setLoadError] = useState(''), [retry, setRetry] = useState(0);
     const [answers, setAnswers] = useState({}), [flags, setFlags] = useState({}), [index, setIndex] = useState(0);
+    const [focusMode, setFocusMode] = useState(false);
+    const roomRef = useRef(null), questionRefs = useRef({});
+    useExamRoom(focusMode, 'ielts');
     const [audioError, setAudioError] = useState(''), [remaining, setRemaining] = useState(120), [elapsed, setElapsed] = useState(0);
     const audioRef = useRef(null), headingRef = useRef(null), phaseRef = useRef('ready'), modeRef = useRef('study'), deadlineRef = useRef(0), startedAtRef = useRef(0), attemptRef = useRef(0), mountedRef = useRef(true);
     const set = IELTS_LISTENING_SETS.find(item => item.key === setKey), question = questions[index];
@@ -47,7 +52,24 @@ function ListeningSession() {
         const tick = () => { const left = listeningRemaining(deadlineRef.current); setRemaining(left); if (!left) transition('finished'); };
         tick(); const timer = setInterval(tick, 250); return () => clearInterval(timer);
     }, [phase]);
-    const reset = () => { attemptRef.current += 1; transition('ready'); audioRef.current?.pause(); if (audioRef.current) audioRef.current.currentTime = 0; setAnswers({}); setFlags({}); setIndex(0); setElapsed(0); setRemaining(120); setAudioError(''); deadlineRef.current = 0; startedAtRef.current = 0; };
+    useEffect(() => {
+        if (!focusMode) return;
+        const previous = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        const keydown = event => {
+            if (event.key === 'Escape') { event.preventDefault(); setFocusMode(false); return; }
+            if (event.key !== 'Tab' || !roomRef.current) return;
+            const nodes = [...roomRef.current.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),summary')].filter(node => node.getClientRects().length);
+            const first = nodes[0], last = nodes.at(-1);
+            if (!first) return;
+            if (!roomRef.current.contains(document.activeElement)) { event.preventDefault(); first.focus(); }
+            else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        };
+        document.addEventListener('keydown', keydown);
+        return () => { document.body.style.overflow = previous; document.removeEventListener('keydown', keydown); };
+    }, [focusMode]);
+    const reset = () => { setFocusMode(false); attemptRef.current += 1; transition('ready'); audioRef.current?.pause(); if (audioRef.current) audioRef.current.currentTime = 0; setAnswers({}); setFlags({}); setIndex(0); setElapsed(0); setRemaining(120); setAudioError(''); deadlineRef.current = 0; startedAtRef.current = 0; };
     const changeAnswer = (key, value) => {
         const generation = attemptRef.current, context = attemptContext();
         if (listeningDeadlineExpired(context)) { closeAttempt(); return; }
@@ -58,11 +80,11 @@ function ListeningSession() {
         const context = attemptContext();
         if (listeningDeadlineExpired(context) || listeningActionAllowed(context, 'finish')) closeAttempt();
     };
-    const jump = next => { setIndex(next); requestAnimationFrame(() => { headingRef.current?.focus(); headingRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }); };
+    const jump = next => { setIndex(next); requestAnimationFrame(() => { questionRefs.current[next]?.focus({ preventScroll: true }); questionRefs.current[next]?.scrollIntoView({ block: 'nearest', behavior: 'auto' }); }); };
     const start = async () => {
         if (!audioRef.current || questions.length !== set.questions.length || modeRef.current !== 'exam' || phaseRef.current !== 'ready') return;
         const audio = audioRef.current, generation = attemptRef.current;
-        setAudioError(''); transition('starting');
+        setAudioError(''); setFocusMode(true); transition('starting');
         try {
             audio.currentTime = 0; audio.playbackRate = 1; await audio.play();
             if (!mountedRef.current || generation !== attemptRef.current || audioRef.current !== audio || phaseRef.current !== 'starting') { audio.pause(); return; }
@@ -80,44 +102,35 @@ function ListeningSession() {
     const results = finished ? scoreListening(questions, answers) : [];
     const total = results.filter(row => row.correct).length;
 
-    return <section className={styles.workspace} aria-labelledby="ielts-listening-heading">
-        <header className={styles.header}><div><p className={styles.eyebrow}>Listening lab · original audio</p><h2 id="ielts-listening-heading">Listen for meaning, then check the evidence</h2><p>Three short practices, six questions each. These are skill drills, not a complete 40-question IELTS mock or an official band prediction.</p></div></header>
-        <div className={styles.controls}>
-            <label>Practice recording<select value={setKey} disabled={activeExam} onChange={event => { reset(); setSetKey(event.target.value); }}>{IELTS_LISTENING_SETS.map(item => <option key={item.key} value={item.key}>{item.title}</option>)}</select></label>
-            <label>Mode<select value={mode} disabled={activeExam} onChange={event => { reset(); modeRef.current = event.target.value; setMode(event.target.value); }}><option value="study">Study · replay and transcript</option><option value="exam">Once-only timed practice</option></select></label>
-        </div>
-        <p className={styles.instructions}>{set.instructions}</p>
-        <p className={styles.level}>{set.level} · {set.type === 'completion' ? 'Note completion' : set.type === 'map' ? 'Map matching' : 'Multiple choice'} · synthetic British English voice</p>
+    const writable = !finished && (mode === 'study' || ['playing', 'review'].includes(phase));
+    return <section ref={roomRef} className={styles.workspace} data-focus-mode={focusMode} data-ielts-exam="listening-drill" role={focusMode ? 'dialog' : undefined} aria-modal={focusMode || undefined} aria-labelledby="ielts-listening-heading">
+        <header className={styles.header}><div><p className={styles.eyebrow}>FocusED · IELTS Listening</p><h2 id="ielts-listening-heading">Listening skill practice</h2></div><button type="button" className="btn btn-secondary" aria-pressed={focusMode} onClick={() => setFocusMode(value => !value)}>{focusMode ? 'Exit exam view' : 'Exam view'}</button></header>
+        <div className={styles.controls}><label>Practice recording<select value={setKey} disabled={activeExam} onChange={event => { reset(); setSetKey(event.target.value); }}>{IELTS_LISTENING_SETS.map(item => <option key={item.key} value={item.key}>{item.title}</option>)}</select></label><label>Mode<select value={mode} disabled={activeExam} onChange={event => { reset(); modeRef.current = event.target.value; setMode(event.target.value); }}><option value="study">Study · replay and transcript</option><option value="exam">Once-only timed practice</option></select></label></div>
         <div className={styles.audioPanel}>
             <audio key={set.key} ref={audioRef} preload="metadata" controls={mode === 'study' && !finished} onEnded={ended} onTimeUpdate={event => setElapsed(Math.floor(event.currentTarget.currentTime))} onPause={event => { if (modeRef.current === 'exam' && phaseRef.current === 'playing' && !event.currentTarget.ended) { transition('interrupted'); setAudioError('Playback was paused outside the practice controls. Your answers are retained; restart for a complete once-only attempt.'); } }} onError={() => { if (mountedRef.current) { setAudioError('The recording could not be loaded. Your answers are retained. Retry the connection or restart this practice.'); if (modeRef.current === 'exam' && ['starting', 'playing', 'review'].includes(phaseRef.current)) transition('interrupted'); } }}><source src={set.audio} type="audio/mpeg"/>Your browser does not support audio. Use the transcript below in Study mode.</audio>
             {mode === 'exam' && <div className={styles.examControls}>
-                {phase === 'ready' && <><p>Read the questions first. Start plays the recording once at normal speed, followed by <strong>2 minutes</strong> to check your answers. No replay, seeking or transcript is offered during this short practice. Refreshing or changing accounts discards the attempt.</p><button type="button" className="btn btn-primary" disabled={!questions.length} onClick={start}>Start once-only practice</button></>}
-                {phase === 'starting' && <p role="status">Starting audio…</p>}
-                {phase === 'playing' && <p>Audio playing · {listeningClock(elapsed)} elapsed</p>}
-                {phase === 'review' && <p role="timer" aria-label={`${remaining} seconds left to check answers`}>Check your answers · <strong>{listeningClock(remaining)}</strong> remaining</p>}
-                {phase === 'interrupted' && <p>The attempt was interrupted by an audio error. Restart to hear the complete recording; no result has been issued.</p>}
-            </div>}
-            {audioError && <p role="alert" className={styles.error}>{audioError}</p>}
+                {phase === 'ready' && <><p>Read all six questions, then start. The recording plays once at normal speed, followed by two minutes to check. Refreshing discards this short attempt.</p><button type="button" className="btn btn-primary" disabled={!questions.length} onClick={start}>Start once-only practice</button></>}
+                {phase === 'starting' && <p role="status">Starting audio…</p>}{phase === 'playing' && <p>Audio playing · {listeningClock(elapsed)} elapsed</p>}{phase === 'review' && <p role="timer" aria-label={`${remaining} seconds left to check answers`}>Check your answers · <strong>{listeningClock(remaining)}</strong> remaining</p>}{phase === 'interrupted' && <p>The recording was interrupted. Responses are retained; restart for a complete once-only attempt.</p>}
+            </div>}{audioError && <p role="alert" className={styles.error}>{audioError}</p>}
         </div>
+        <div className={styles.paper}>
         {loadError ? <div role="alert"><p>{loadError}</p><button type="button" className="btn btn-secondary" onClick={() => setRetry(value => value + 1)}>Retry questions</button></div> : !question ? <p role="status">Loading six published questions…</p> : <>
-            <nav className={styles.navigator} aria-label="Listening questions">{questions.map((item, questionIndex) => <button type="button" key={item.key} aria-current={index === questionIndex ? 'step' : undefined} data-answered={Boolean(answers[item.key])} onClick={() => jump(questionIndex)} aria-label={`Question ${questionIndex + 1}${answers[item.key] ? ', answered' : ', unanswered'}${flags[item.key] ? ', flagged' : ''}`}>{questionIndex + 1}{flags[item.key] && <span aria-hidden="true"> ·</span>}</button>)}</nav>
-            <div className={set.locations ? styles.split : ''}>{set.locations && <CampusMap locations={set.locations}/>}<div className={styles.question}>
-                <div className={styles.questionTop}><p>Question {index + 1} of {questions.length}</p><button type="button" className="btn btn-secondary" aria-pressed={Boolean(flags[question.key])} onClick={() => setFlags(previous => ({ ...previous, [question.key]: !previous[question.key] }))}>{flags[question.key] ? 'Unflag' : 'Flag for review'}</button></div>
-                <h3 tabIndex={-1} ref={headingRef}>{question.prompt}</h3>
-                {question.options ? <fieldset disabled={finished || mode === 'exam' && !activeExam}><legend>Choose one answer</legend>{question.options.map((option, optionIndex) => { const letter = String.fromCharCode(97 + optionIndex); return <label className={styles.option} key={letter}><input type="radio" name={`listening-${set.key}-${question.key}`} value={letter} checked={answers[question.key] === letter} onChange={event => changeAnswer(question.key, event.target.value)}/><span><strong>{letter.toUpperCase()}.</strong> {option}</span></label>; })}</fieldset>
-                    : <label>Your answer{set.type === 'map' ? <select disabled={finished || mode === 'exam' && !activeExam} value={answers[question.key] || ''} onChange={event => changeAnswer(question.key, event.target.value)}><option value="">Choose a letter</option>{set.locations.map(location => <option key={location.letter} value={location.letter.toLowerCase()}>{location.letter}</option>)}</select> : <input type="text" autoComplete="off" spellCheck="false" maxLength={80} disabled={finished || mode === 'exam' && !activeExam} value={answers[question.key] || ''} onChange={event => changeAnswer(question.key, event.target.value)}/>}</label>}
-                {finished && <div className={styles.feedback} data-correct={results[index].correct}><strong>{results[index].correct ? 'Correct' : answers[question.key] ? 'Review this answer' : 'Unanswered'}</strong><p>Accepted answer: {question.answers.join(' / ')}</p><p>{question.explanation}</p></div>}
-                <div className={styles.questionActions}><button type="button" className="btn btn-secondary" disabled={index === 0} onClick={() => jump(index - 1)}>Previous</button><button type="button" className="btn btn-secondary" disabled={index === questions.length - 1} onClick={() => jump(index + 1)}>Next question</button></div>
-            </div></div>
-            <div className={styles.finish}>
-                <p>{questions.filter(item => answers[item.key]).length} of {questions.length} answered · {Object.values(flags).filter(Boolean).length} flagged</p>
-                {!finished && (mode === 'study' || phase === 'review') && <button type="button" className="btn btn-primary" onClick={finish}>Finish and review answers</button>}
-                {(finished || phase === 'interrupted') && <button type="button" className="btn btn-secondary" onClick={reset}>Start a new attempt</button>}
-            </div>
+            <div className={set.locations ? styles.split : styles.singlePaper}>{set.locations && <CampusMap locations={set.locations}/>}<div className={styles.questionDocument}><header className={styles.paperHeader}><h3>Questions 1–{questions.length}</h3><p className={styles.instructions}>{set.instructions}</p></header>{questions.map((item, questionIndex) => {
+                const parts = inlineAnswerParts(item.prompt);
+                return <section className={styles.question} key={item.key} data-current={index === questionIndex} aria-label={'Question ' + (questionIndex + 1)} onFocusCapture={() => setIndex(questionIndex)}>
+                  <h4 className={styles.visuallyHidden} tabIndex={-1} ref={node => { questionRefs.current[questionIndex] = node; }}>Question {questionIndex + 1}</h4>
+                  <div className={styles.questionLine}><strong className={styles.questionNumber} aria-hidden="true">{questionIndex + 1}</strong><div className={styles.questionContent}>
+                    {item.options ? <><p className={styles.prompt}>{item.prompt}</p><fieldset disabled={!writable}><legend className={styles.visuallyHidden}>Choose one answer for question {questionIndex + 1}</legend>{item.options.map((option, optionIndex) => { const letter = String.fromCharCode(97 + optionIndex); return <label className={styles.option} key={letter}><input type="radio" name={`listening-${set.key}-${item.key}`} value={letter} checked={answers[item.key] === letter} onChange={event => changeAnswer(item.key, event.target.value)}/><span>{letter.toUpperCase()}. {option}</span></label>; })}</fieldset></> : set.type === 'map' ? <label className={styles.inlineSentence} htmlFor={'drill-answer-' + item.key}>{item.prompt} <select id={'drill-answer-' + item.key} aria-label={'Question ' + (questionIndex + 1) + ' answer'} disabled={!writable} value={answers[item.key] || ''} onChange={event => changeAnswer(item.key, event.target.value)}><option value="">Select area</option>{set.locations.map(location => <option key={location.letter} value={location.letter.toLowerCase()}>{location.letter}</option>)}</select></label> : <label className={styles.inlineSentence} htmlFor={'drill-answer-' + item.key}>{parts.before}{!parts.hasBlank && ' '}<input id={'drill-answer-' + item.key} aria-label={'Question ' + (questionIndex + 1) + ' answer'} type="text" autoComplete="off" spellCheck={false} maxLength={80} disabled={!writable} value={answers[item.key] || ''} onChange={event => changeAnswer(item.key, event.target.value)}/>{parts.after}</label>}
+                  </div><button type="button" className={styles.flagQuestion} disabled={!writable} aria-label={'Mark question ' + (questionIndex + 1) + ' for review'} aria-pressed={Boolean(flags[item.key])} onClick={() => setFlags(previous => ({ ...previous, [item.key]: !previous[item.key] }))}><span aria-hidden="true">⚑</span></button></div>
+                  {finished && <div className={styles.feedback} data-correct={results[questionIndex].correct}><strong>{results[questionIndex].correct ? 'Correct' : answers[item.key] ? 'Review this answer' : 'Unanswered'}</strong><p>Accepted answer: {item.answers.join(' / ')}</p><p>{item.explanation}</p></div>}
+                </section>;
+            })}</div></div>
+            {finished && <div className={styles.result} role="status"><h3>{total} / {questions.length} correct</h3><p>Raw practice result. A six-question drill cannot estimate an IELTS band. Review the explanations, then listen again in Study mode.</p></div>}
         </>}
-        {finished && <div className={styles.result} role="status"><h3>{total} / {questions.length} correct</h3><p>Raw practice result. A six-question drill cannot estimate an IELTS band. Review the explanation for each missed answer, then listen again in Study mode.</p></div>}
         {(mode === 'study' || finished) && <details className={styles.transcript}><summary>Transcript and evidence review</summary>{set.transcript.split('\n\n').map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)}</details>}
-        <p className={styles.scope}>Official IELTS Listening has four parts and 40 questions, with recordings heard once. This shorter practice deliberately offers a separate study mode and is not a secure test or official test simulation. <a href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-listening" target="_blank" rel="noreferrer">Official format</a> · <a href="/audio/ielts-listening/credits.txt" target="_blank" rel="noreferrer">Audio credits</a></p>
+        <p className={styles.scope}>Short original skill drill · {set.level} · synthetic British English voice. These recordings contain six questions each and do not form a full IELTS Listening paper. <a href="/mock-exams/listening-full">Open the full 40-question Listening practice</a> · <a href="/audio/ielts-listening/credits.txt" target="_blank" rel="noreferrer">Audio credits</a></p>
+        </div>
+        {questions.length > 0 && <footer className={styles.dock}><nav className={styles.navigator} aria-label="Listening questions">{questions.map((item, questionIndex) => <button type="button" key={item.key} aria-current={index === questionIndex ? 'step' : undefined} data-answered={Boolean(answers[item.key])} onClick={() => jump(questionIndex)} aria-label={`Question ${questionIndex + 1}${answers[item.key] ? ', answered' : ', unanswered'}${flags[item.key] ? ', flagged' : ''}`}>{questionIndex + 1}{flags[item.key] && <span aria-hidden="true"> ·</span>}</button>)}</nav><div className={styles.finish}><p>{questions.filter(item => answers[item.key]).length} of {questions.length} answered</p>{!finished && (mode === 'study' || phase === 'review') && <button type="button" className="btn btn-primary" onClick={finish}>Finish and review</button>}{(finished || phase === 'interrupted') && <button type="button" className="btn btn-secondary" onClick={reset}>Start a new attempt</button>}</div></footer>}
     </section>;
 }
 

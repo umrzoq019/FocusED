@@ -9,6 +9,7 @@ import { homeDiscoveryCopy } from '../lib/home-discovery-copy.mjs';
 export default function PublicFooter({ compact = false }) {
     const { ui, language } = useLanguage();
     const installLabel = { en: 'Get the app', uz: 'Ilovani o‘rnatish', ru: 'Установить приложение', ko: '앱 설치', zh: '安装应用' }[language] || 'Get the app';
+    const enterpriseLabel = { en: 'Schools & enterprises', uz: 'Maktablar va tashkilotlar', ru: 'Школам и организациям', ko: '학교 및 기업', zh: '学校与企业' }[language] || 'Schools & enterprises';
     const updatesLabel = { en: 'Platform updates', uz: 'Platforma yangiliklari', ru: 'Обновления платформы', ko: '플랫폼 소식', zh: '平台更新' }[language] || 'Platform updates';
     const resourcesLabel = { en: 'Free resources', uz: 'Bepul materiallar', ru: 'Бесплатные материалы', ko: '무료 학습 자료', zh: '免费学习资料' }[language] || 'Free resources';
     const legal = {
@@ -22,7 +23,7 @@ export default function PublicFooter({ compact = false }) {
         {!compact && <div className={styles.footerInner}>
             <div className={styles.footerBrand}><Link href="/" aria-label={'FocusED · ' + ui.nav.home}><Logo size={36} /></Link><p>{ui.footer.summary}</p></div>
             <nav aria-label={ui.footer.explore} className={styles.footerColumn}><h2>{ui.footer.explore}</h2><Link href="/learn">{(homeDiscoveryCopy[language] || homeDiscoveryCopy.en).learn}</Link><Link href="/exam-prep">{ui.nav.prepare}</Link><Link href="/university">{ui.nav.university}</Link><Link href="/community">{ui.nav.community}</Link></nav>
-            <nav aria-label={ui.footer.support} className={styles.footerColumn}><h2>{ui.footer.support}</h2><Link href="/notices">{ui.nav.notices}</Link><Link href="/updates">{updatesLabel}</Link><Link href="/contact">{ui.nav.contact}</Link><Link href="/install">{installLabel}</Link><Link href="/login">{ui.nav.signIn}</Link></nav>
+            <nav aria-label={ui.footer.support} className={styles.footerColumn}><h2>{ui.footer.support}</h2><Link href="/notices">{ui.nav.notices}</Link><Link href="/updates">{updatesLabel}</Link><Link href="/contact">{ui.nav.contact}</Link><Link href="/contact#enterprise">{enterpriseLabel}</Link><Link href="/install">{installLabel}</Link><Link href="/login">{ui.nav.signIn}</Link></nav>
         </div>}
         <div className={styles.footerBase}>
             <div style={{ flexBasis: '100%' }}><SocialLinks /></div>

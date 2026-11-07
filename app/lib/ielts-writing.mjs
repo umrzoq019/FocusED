@@ -1,3 +1,4 @@
+import { AI_COSTS } from './ai-costs.mjs';
 import { findWritingMock, writingRubric } from '../../content/ielts-writing-mocks.mjs';
 
 export class WritingError extends Error { constructor(message, status = 400) { super(message); this.name = 'WritingError'; this.status = status; } }
@@ -82,7 +83,7 @@ export function normalizeWritingFeedback(data, answers) {
 export function readWritingFeedbackResponse(data, mock, answers) {
     if (!data || data.provisional !== true || data.setId !== mock.id) throw new WritingError('The feedback did not match this paper. Your responses are preserved.', 502);
     const result = normalizeWritingFeedback({ assessable: true, tasks: data.tasks, overallFeedback: data.overallFeedback }, answers);
-    return { ...result, setId: mock.id, creditCost: 2, allowance: 'checker', ...(boundedText(data.allowanceWarning, 500) ? { allowanceWarning: data.allowanceWarning } : {}) };
+    return { ...result, setId: mock.id, creditCost: AI_COSTS.writing, allowance: 'checker', ...(boundedText(data.allowanceWarning, 500) ? { allowanceWarning: data.allowanceWarning } : {}) };
 }
 
 // Paid feedback is recoverable only for the same paper revision and exact

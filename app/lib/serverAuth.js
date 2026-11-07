@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
+import { effectiveAICredits } from './ai-costs.mjs';
 
 export const PROFILE_COLUMNS = 'id,auth_user_id,first_name,surname,username,email,role,is_primary_admin,badges,streak,last_login_date,avatar,is_premium,language,vision_mode,created_at,telegram_id,admin_permissions,xp,level,study_plans,bio,disabled_at';
 
@@ -73,10 +74,8 @@ export async function assertAICredits(auth, cost = 1) {
   if (auth.profile.role === 'admin' || auth.profile.is_premium) return;
   const { data, error } = await auth.admin.from('user_credits').select('credits,last_reset_date').eq('user_id', auth.profile.id).maybeSingle();
   if (error) throw new AuthError('AI credits could not be verified.', 503);
-  const reset = data?.last_reset_date ? new Date(data.last_reset_date) : null;
-  const current = new Date();
-  const monthStart = Date.UTC(current.getUTCFullYear(), current.getUTCMonth(), 1);
-  const available = !data || reset && reset.getTime() < monthStart ? 30 : Number(data.credits);
-  if (!Number.isFinite(available)) throw new AuthError('AI credits could not be verified.', 503);
-  if (available < cost) throw new AuthError('You have insufficient AI credits. Monthly assessment allowances and AI credits are separate.', 402);
+  let summary;
+  try { summary = effectiveAICredits(auth.profile, data); }
+  catch { throw new AuthError('AI credits could not be verified.', 503); }
+  if (summary.balance < cost) throw new AuthError('You have insufficient AI credits. Monthly assessment allowances and AI credits are separate.', 402);
 }

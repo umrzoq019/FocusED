@@ -8,6 +8,8 @@ import { useAuth } from '../contexts/AuthContext';
 import { useData } from '../contexts/DataContext';
 import { canAccess } from '../lib/features';
 import Logo from './Logo';
+import TokenBalance from './TokenBalance';
+import tokenStyles from './ai-tokens.module.css';
 import AppearanceControls from './AppearanceControls';
 import AssessmentViewSync from './AssessmentViewSync';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -132,6 +134,7 @@ export default function Sidebar() {
     return (
         <>
         <AssessmentViewSync onChange={setCheckerSelected} />
+        <TokenBalance compact className={tokenStyles.mobile} />
         <button ref={menuRef} className="workspace-menu" onClick={() => { setIsOpen(true); setMobileOpen(!mobileOpen); }} aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={mobileOpen} aria-controls="workspace-sidebar"><ProductIcon name="menu" size={20} /> <span>FocusED</span></button>
         {mobileOpen && <button className="sidebar-scrim" onClick={() => setMobileOpen(false)} aria-label="Close navigation" />}
         <aside ref={asideRef} id="workspace-sidebar" aria-label="Workspace navigation" role={mobileOpen ? 'dialog' : undefined} aria-modal={mobileOpen || undefined} className={`sidebar ${isOpen ? 'open' : 'closed'} ${mobileOpen ? 'mobile-open' : ''}`}>
@@ -148,6 +151,7 @@ export default function Sidebar() {
                 </button>
             </div>
 
+            <TokenBalance compact={!isOpen} className={tokenStyles.sidebarBalance} />
             {user.role !== 'parent' && <div className={focusStyles.focus}>
                 <label htmlFor="workspace-focus" className={isOpen ? focusStyles.label : focusStyles.hidden}>{focusCopy.label}</label>
                 <div className={focusStyles.selector}>

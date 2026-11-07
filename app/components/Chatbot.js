@@ -1,4 +1,5 @@
 'use client';
+import AICost from './AICost';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 
@@ -80,6 +81,7 @@ export default function Chatbot() {
                         <button className="close-btn" aria-label="Close AI tutor" onClick={() => setIsOpen(false)}>×</button>
                     </div>
 
+                    <div style={{padding:'5px 12px'}}><AICost feature="chat" /> <span style={{fontSize:11,color:'var(--text-secondary)'}}>per message</span></div>
                     <div className="chat-messages" ref={scrollRef}>
                         {messages.length === 0 && (
                             <div className="chat-bubble-wrapper assistant">

@@ -1,3 +1,4 @@
+import * as aiCosts from '../app/lib/ai-costs.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -21,6 +22,7 @@ async function load(file, imports = {}, globals = {}) {
     const module = { exports: {} };
     vm.runInNewContext(compiled.get(file), { module, exports: module.exports, Date, URL, AbortSignal, console: { error() {} }, process: { env: { NEXT_PUBLIC_SUPABASE_URL: 'https://controlled.invalid', NEXT_PUBLIC_SUPABASE_ANON_KEY: 'controlled-anon', SUPABASE_SERVICE_ROLE_KEY: 'controlled-service' } }, require: name => {
         if (Object.hasOwn(imports, name)) return imports[name];
+        if (name.endsWith('/ai-costs.mjs')) return aiCosts;
         if (name === 'next/server') return { NextResponse };
         if (name.endsWith('/monetization.mjs')) return plans;
         throw new Error('Unexpected test import: ' + name);

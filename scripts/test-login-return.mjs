@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
+import * as teacherSchool from '../app/lib/teacher-school.mjs';
 import { safeAuthDestination } from '../app/lib/provider-auth.mjs';
 import { authCopy, signupEmailNotice } from '../app/locales/auth.mjs';
 
@@ -99,6 +100,7 @@ function harness({ authenticated = false, destination, screen = 'login' } = {}) 
                 signIn: 'Sign in', password: 'Password', working: 'Signing in…', forgot: 'Forgot password?', newAccount: 'New here?', signUp: 'Sign up',
                 title: 'Create your account', firstName: 'First name', surname: 'Surname', username: 'Username', email: 'Email', haveAccount: 'Already registered?',
             } } }) };
+            if (name.endsWith('/teacher-school.mjs')) return teacherSchool;
             if (name.endsWith('/provider-auth.mjs')) return { safeAuthDestination };
             if (name.endsWith('/auth.mjs')) return { authCopy, signupEmailNotice };
             if (name.endsWith('/ProviderSignIn')) return boundary('provider-options');
