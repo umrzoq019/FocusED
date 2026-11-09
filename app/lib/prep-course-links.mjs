@@ -1,5 +1,5 @@
 // Stable metadata only; no teaching bodies or browser crypto.
-// Rechecked against the native curriculum importers in test-prep-navigation.mjs.
+// Rechecked against the native curriculum importer in test-prep-navigation.mjs.
 export const COURSE_PREP_LINKS = Object.freeze({
   "555ab8da-f8fd-8fcc-8372-78d899aa537d": {
     "type": "sat",
@@ -84,13 +84,13 @@ export const COURSE_PREP_LINKS = Object.freeze({
     "type": "a-level",
     "subjectId": "focused-international-v1-subject-cambridge-9231-further-mathematics",
     "units": {
+      "bbddc6f5-c3c7-8b7c-8b95-951e1cd77fed": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp1-matrices",
+      "8745ae39-b123-8f47-945b-0b4a92963b5c": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp1-summation",
+      "39b16c81-2fa4-82be-8ef8-4b6b1ec24a75": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp1-induction",
       "9b0b0b75-db45-89c4-bba7-729bf5dadf60": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp1-polynomial-roots",
       "9fa1d124-321c-84c3-8f75-68454796c048": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp1-rational-graphs",
-      "8745ae39-b123-8f47-945b-0b4a92963b5c": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp1-summation",
-      "bbddc6f5-c3c7-8b7c-8b95-951e1cd77fed": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp1-matrices",
       "fbf14582-f383-81cc-8f88-46d173ac8b1e": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp1-polar",
       "e903338d-7d8d-8f4e-b28f-ad762f8fe572": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp1-vectors",
-      "39b16c81-2fa4-82be-8ef8-4b6b1ec24a75": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp1-induction",
       "689e7643-5159-8648-a9fe-da21465d0a86": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp2-hyperbolic",
       "3b3cae3b-719b-8897-8838-e2a662c2940f": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp2-eigenvalues",
       "6a47e9aa-1f8d-8b8d-9700-ca0037e24efd": "focused-international-v1-unit-cambridge-9231-further-mathematics-fp2-differentiation",
@@ -286,6 +286,36 @@ export const COURSE_PREP_LINKS = Object.freeze({
       "a67c5cd9-377d-8813-81de-7da63bb6f60c": "focused-national-foundations-v1-unit-multilevel-reading-evidence",
       "0c946b7f-47ce-8183-a5ba-a7921a85726b": "focused-national-foundations-v1-unit-multilevel-email-register",
       "015d4a30-ec9b-8a08-9b70-b2cdb8a44e21": "focused-national-foundations-v1-unit-multilevel-online-argument"
+    }
+  },
+  "f94f8348-791e-4898-aaf2-3ebb0c0d9e42": {
+    "type": "a-level",
+    "subjectId": "sub_alevel_chem",
+    "units": {
+      "42a49ccb-2837-465d-a36d-cf4fa4b8bd0e": "unit_alc_atomic",
+      "39fbc657-2220-4f55-ad8a-86124a8f3269": "unit_alc_bonding",
+      "ed05eb79-3cb4-41d8-a8e8-6d4c425ba0e0": "unit_alc_states",
+      "af85bc5c-74fb-4659-a895-fadb3912925d": "unit_alc_energetics",
+      "c2f23637-8373-4444-a741-08f530fe4e41": "unit_alc_electrochem",
+      "3e09c0ca-3c02-4c48-ab00-efc0c183c075": "unit_alc_equilibria",
+      "2b02b737-3222-41a6-a409-378117fe9366": "unit_alc_kinetics",
+      "1a48ae5e-d1fd-4966-a8c9-53d913c71a58": "unit_alc_periodicity",
+      "ac35a358-3f99-451a-a125-73edb2bf6369": "unit_alc_organic"
+    }
+  },
+  "0a63f241-66fc-44cf-a689-0dcc87f42b22": {
+    "type": "a-level",
+    "subjectId": "sub_alevel_phys",
+    "units": {
+      "bc5c9a51-1419-4215-a378-76b1ad5494af": "unit_alp_quantities",
+      "ec0dbe01-ecdf-42f3-af0e-e53a4a4a27af": "unit_alp_kinematics",
+      "6fa4fcab-e47d-407c-a798-83e2db103a0a": "unit_alp_dynamics",
+      "ebeba2cd-36f4-4aed-a07f-cdc49003d4f9": "unit_alp_energy",
+      "f546143f-048a-4d68-adcc-e283f436ecd0": "unit_alp_deformation",
+      "aadac734-08ec-4520-aa4d-0e1d3a3e16a3": "unit_alp_waves",
+      "49a952bf-970c-4d6c-a23a-90724d3a5717": "unit_alp_electricity",
+      "9ac21959-7e33-4406-a8c4-13db8a2c80bd": "unit_alp_circuits",
+      "05cc6ba4-bcf0-4943-a8b6-eed25db338c2": "unit_alp_particles"
     }
   }
 });

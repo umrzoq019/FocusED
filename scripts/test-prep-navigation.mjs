@@ -1,5 +1,7 @@
 import { buildCourseContinuationLinks } from './lib/course-continuation-import.mjs';
 import { buildNationalFoundationLinks } from './lib/national-course-import.mjs';
+import { buildSeededAlevelCoursePrepRows, buildSeededAlevelPrepLinks } from './lib/seeded-alevel-prep-links.mjs';
+import { focusCourses } from '../app/lib/workspace-focus.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { prepHref, parsePrepLocation, resolvePrepLocation, coursePrepHref, courseStudyProgress } from '../app/lib/prep-navigation.mjs';
@@ -65,7 +67,33 @@ test('All 16 native courses and 132 unit links match real stable preparation ide
     }
     for(const [id,link] of Object.entries(buildCourseContinuationLinks())) assert.deepEqual(COURSE_PREP_LINKS[id],link);
     for(const [id,link] of Object.entries(buildNationalFoundationLinks())) assert.deepEqual(COURSE_PREP_LINKS[id],link);
-    assert.equal(Object.keys(COURSE_PREP_LINKS).length,16+Object.keys(buildCourseContinuationLinks()).length+Object.keys(buildNationalFoundationLinks()).length);assert.equal(total,132);
+    assert.equal(Object.keys(COURSE_PREP_LINKS).length,16+Object.keys(buildCourseContinuationLinks()).length+Object.keys(buildNationalFoundationLinks()).length+Object.keys(buildSeededAlevelPrepLinks()).length);assert.equal(total,132);
+});
+
+test('Seeded Cambridge Chemistry and Physics lessons stay connected to their existing topic banks',()=>{
+    const seeded=buildSeededAlevelPrepLinks();
+    assert.deepEqual(Object.keys(seeded).sort(),['f94f8348-791e-4898-aaf2-3ebb0c0d9e42','0a63f241-66fc-44cf-a689-0dcc87f42b22'].sort());
+    assert.deepEqual(buildSeededAlevelCoursePrepRows(),[
+        {course_id:'f94f8348-791e-4898-aaf2-3ebb0c0d9e42',subject_id:'sub_alevel_chem'},
+        {course_id:'0a63f241-66fc-44cf-a689-0dcc87f42b22',subject_id:'sub_alevel_phys'},
+    ]);
+    const courses=Object.keys(seeded).map(id=>({id}));
+    const subjects=[{id:'sub_alevel_chem',examType:'A-level'},{id:'sub_alevel_phys',examType:'A-level'}];
+    const catalogLinks=buildSeededAlevelCoursePrepRows().map(row=>({courseId:row.course_id,subjectId:row.subject_id}));
+    assert.deepEqual(focusCourses('a-level',courses,subjects,catalogLinks).map(row=>row.id).sort(),Object.keys(seeded).sort());
+    for(const [courseId,link] of Object.entries(seeded)){
+        assert.equal(link.type,'a-level');
+        assert.ok(link.subjectId==='sub_alevel_chem'||link.subjectId==='sub_alevel_phys');
+        assert.deepEqual(COURSE_PREP_LINKS[courseId],link);
+        for(const [subtopicId,unitId] of Object.entries(link.units)){
+            const href=coursePrepHref(courseId,subtopicId),url=new URL(href,'https://focused.example');
+            assert.equal(url.pathname,'/exam-prep/a-level');
+            const request=parsePrepLocation(url.search);
+            assert.deepEqual(request,{subjectId:link.subjectId,unitId,view:'practice'});
+        }
+    }
+    assert.equal(Object.keys(seeded['f94f8348-791e-4898-aaf2-3ebb0c0d9e42'].units).length,9);
+    assert.equal(Object.keys(seeded['0a63f241-66fc-44cf-a689-0dcc87f42b22'].units).length,9);
 });
 
 test('The final 9618 chapter opens its exact practice route and preserves lesson sequence after reload',()=>{

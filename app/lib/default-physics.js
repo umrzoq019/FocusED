@@ -1,60 +1,60 @@
 // ============================================================================
-// FocusED: Complete A-Level Physics (CIE 9702 / AQA) Educational Content
+// FocusED: selected Cambridge International 9702 teaching and exam-prep content.
 // Provides out-of-the-box educational content for Courses and Exam Prep
 // ============================================================================
 
 import physicsQA from './physics-qa.json';
 
 export const DEFAULT_PREP_SUBJECTS = [
-    { id: 'sub_alevel_phys', examType: 'A-level', name: 'Physics (9702 / 7408)' }
+    { id: 'sub_alevel_phys', examType: 'A-level', name: 'Physics (9702)' }
 ];
 
 export const DEFAULT_PREP_UNITS = [
-    { id: 'unit_alp_quantities', subjectId: 'sub_alevel_phys', name: '1. Physical Quantities & Units' },
-    { id: 'unit_alp_kinematics', subjectId: 'sub_alevel_phys', name: '2. Kinematics & Motion Graphs' },
-    { id: 'unit_alp_dynamics',   subjectId: 'sub_alevel_phys', name: '3. Dynamics & Momentum' },
-    { id: 'unit_alp_forces',     subjectId: 'sub_alevel_phys', name: '4. Forces, Density & Pressure' },
-    { id: 'unit_alp_energy',     subjectId: 'sub_alevel_phys', name: '5. Work, Energy & Power' },
-    { id: 'unit_alp_deformation',subjectId: 'sub_alevel_phys', name: '6. Deformation of Solids' },
-    { id: 'unit_alp_waves',      subjectId: 'sub_alevel_phys', name: '7. Waves & Polarisation' },
-    { id: 'unit_alp_superposition', subjectId: 'sub_alevel_phys', name: '8. Superposition & Interference' },
-    { id: 'unit_alp_electricity',subjectId: 'sub_alevel_phys', name: '9. Electricity & Resistivity' },
-    { id: 'unit_alp_circuits',   subjectId: 'sub_alevel_phys', name: "10. D.C. Circuits & Kirchhoff's Laws" },
-    { id: 'unit_alp_particles',  subjectId: 'sub_alevel_phys', name: '11. Particle & Nuclear Physics' },
+    { id: 'unit_alp_quantities', subjectId: 'sub_alevel_phys', name: '1. Physical quantities and units', ord: 1 },
+    { id: 'unit_alp_kinematics', subjectId: 'sub_alevel_phys', name: '2. Kinematics', ord: 2 },
+    { id: 'unit_alp_dynamics',   subjectId: 'sub_alevel_phys', name: '3. Dynamics', ord: 3 },
+    { id: 'unit_alp_forces',     subjectId: 'sub_alevel_phys', name: '4. Forces, density and pressure', ord: 4 },
+    { id: 'unit_alp_energy',     subjectId: 'sub_alevel_phys', name: '5. Work, energy and power', ord: 5 },
+    { id: 'unit_alp_deformation',subjectId: 'sub_alevel_phys', name: '6. Deformation of solids', ord: 6 },
+    { id: 'unit_alp_waves',      subjectId: 'sub_alevel_phys', name: '7. Waves', ord: 7 },
+    { id: 'unit_alp_superposition', subjectId: 'sub_alevel_phys', name: '8. Superposition', ord: 8 },
+    { id: 'unit_alp_electricity',subjectId: 'sub_alevel_phys', name: '9. Electricity', ord: 9 },
+    { id: 'unit_alp_circuits',   subjectId: 'sub_alevel_phys', name: '10. D.C. circuits', ord: 10 },
+    { id: 'unit_alp_particles',  subjectId: 'sub_alevel_phys', name: '11. Particle physics (AS) and selected 23. Nuclear physics (A Level)', ord: 11 },
 ];
 
 export const DEFAULT_PREP_MATERIALS = [
-    { id: 'mat_alp_01', unitId: 'unit_alp_quantities', title: 'SI Units & Uncertainty Formula Sheet', type: 'Formula Sheet', url: 'https://www.cambridgeinternational.org/' },
-    { id: 'mat_alp_02', unitId: 'unit_alp_kinematics', title: 'SUVAT Derivations & Projectiles Guide', type: 'Revision Notes', url: 'https://cognitoedu.org/' },
-    { id: 'mat_alp_03', unitId: 'unit_alp_dynamics',   title: "Newton's Laws & Momentum Summary Sheet", type: 'Study Sheet', url: 'https://khanacademy.org/' },
-    { id: 'mat_alp_04', unitId: 'unit_alp_forces',     title: "Turning Effects & Archimedes' Principle", type: 'Study Sheet', url: 'https://savemyexams.com/' },
-    { id: 'mat_alp_05', unitId: 'unit_alp_energy',     title: 'Work-Energy Theorem & Power Guide', type: 'Summary Notes', url: 'https://physicsandmathstutor.com/' },
-    { id: 'mat_alp_06', unitId: 'unit_alp_deformation',title: "Stress-Strain & Hooke's Law Lab Guide", type: 'Lab Summary', url: 'https://cognitoedu.org/' },
-    { id: 'mat_alp_07', unitId: 'unit_alp_waves',      title: 'Doppler Shift & Wave Optics Guide', type: 'Formula Sheet', url: 'https://khanacademy.org/' },
-    { id: 'mat_alp_08', unitId: 'unit_alp_superposition', title: "Young's Slits & Gratings Masterclass", type: 'Revision Notes', url: 'https://savemyexams.com/' },
-    { id: 'mat_alp_09', unitId: 'unit_alp_electricity',title: 'Drift Velocity & I-V Graphs Sheet', type: 'Formula Sheet', url: 'https://physicsandmathstutor.com/' },
-    { id: 'mat_alp_10', unitId: 'unit_alp_circuits',   title: 'Kirchhoff & Potential Divider Toolkit', type: 'Study Sheet', url: 'https://cognitoedu.org/' },
-    { id: 'mat_alp_11', unitId: 'unit_alp_particles',  title: 'Standard Model & Nuclear Binding Energy Sheet', type: 'Summary Notes', url: 'https://khanacademy.org/' },
+    { id: 'mat_alp_01', unitId: 'unit_alp_quantities', title: 'Cambridge International homepage · general link, not a topic page', type: 'External homepage', url: 'https://www.cambridgeinternational.org/' },
+    { id: 'mat_alp_02', unitId: 'unit_alp_kinematics', title: 'Cognito homepage · general link, not a topic page', type: 'External homepage', url: 'https://cognitoedu.org/' },
+    { id: 'mat_alp_03', unitId: 'unit_alp_dynamics',   title: 'Khan Academy homepage · general link, not a topic page', type: 'External homepage', url: 'https://khanacademy.org/' },
+    { id: 'mat_alp_04', unitId: 'unit_alp_forces',     title: 'SaveMyExams homepage · general link, not a topic page', type: 'External homepage', url: 'https://savemyexams.com/' },
+    { id: 'mat_alp_05', unitId: 'unit_alp_energy',     title: 'Physics & Maths Tutor homepage · general link, not a topic page', type: 'External homepage', url: 'https://physicsandmathstutor.com/' },
+    { id: 'mat_alp_06', unitId: 'unit_alp_deformation',title: 'Cognito homepage · general link, not a topic page', type: 'External homepage', url: 'https://cognitoedu.org/' },
+    { id: 'mat_alp_07', unitId: 'unit_alp_waves',      title: 'Khan Academy homepage · general link, not a topic page', type: 'External homepage', url: 'https://khanacademy.org/' },
+    { id: 'mat_alp_08', unitId: 'unit_alp_superposition', title: 'SaveMyExams homepage · general link, not a topic page', type: 'External homepage', url: 'https://savemyexams.com/' },
+    { id: 'mat_alp_09', unitId: 'unit_alp_electricity',title: 'Physics & Maths Tutor homepage · general link, not a topic page', type: 'External homepage', url: 'https://physicsandmathstutor.com/' },
+    { id: 'mat_alp_10', unitId: 'unit_alp_circuits',   title: 'Cognito homepage · general link, not a topic page', type: 'External homepage', url: 'https://cognitoedu.org/' },
+    { id: 'mat_alp_11', unitId: 'unit_alp_particles',  title: 'Khan Academy homepage · general link, not a topic page', type: 'External homepage', url: 'https://khanacademy.org/' },
 ];
 
 export const DEFAULT_COURSES = [
     {
         id: 'course_alp_9702',
-        title: 'Cambridge & AQA A-Level Physics Masterclass',
-        description: 'Complete comprehensive mastery course covering Mechanics, Waves, Electricity, Thermal Physics, and Quantum & Nuclear phenomena with Cognito & Khan Academy guided pedagogy.'
+        title: 'Cambridge International Physics 9702 · Selected Units',
+        description: 'Selected original teaching and practice from Cambridge International AS & A Level Physics 9702. Nine course units do not cover all 11 AS and 14 A Level syllabus topics or the required practical skills; use the syllabus-linked topic labels to identify the included sections.'
     }
 ];
 
 export const DEFAULT_COURSE_SUBTOPICS = [
-    { id: 'csub_alp_01', courseId: 'course_alp_9702', title: 'Module 1: Physical Quantities, Units & Measurement', ord: 1 },
-    { id: 'csub_alp_02', courseId: 'course_alp_9702', title: 'Module 2: Kinematics & 2D Motion', ord: 2 },
-    { id: 'csub_alp_03', courseId: 'course_alp_9702', title: 'Module 3: Dynamics, Forces & Momentum', ord: 3 },
-    { id: 'csub_alp_04', courseId: 'course_alp_9702', title: 'Module 4: Work, Energy, Power & Efficiency', ord: 4 },
-    { id: 'csub_alp_05', courseId: 'course_alp_9702', title: "Module 5: Materials, Stress & Young's Modulus", ord: 5 },
-    { id: 'csub_alp_06', courseId: 'course_alp_9702', title: 'Module 6: Waves, Superposition & Interference', ord: 6 },
-    { id: 'csub_alp_07', courseId: 'course_alp_9702', title: 'Module 7: Electric Current, Potential & Resistance', ord: 7 },
-    { id: 'csub_alp_08', courseId: 'course_alp_9702', title: 'Module 8: D.C. Circuits, EMF & Potential Dividers', ord: 8 },
-    { id: 'csub_alp_09', courseId: 'course_alp_9702', title: 'Module 9: Quantum Phenomena & Particle Physics', ord: 9 },
+    { id: 'csub_alp_01', courseId: 'course_alp_9702', title: 'Selected CIE topic 1 · Physical quantities and units', ord: 1 },
+    { id: 'csub_alp_02', courseId: 'course_alp_9702', title: 'Selected CIE topic 2 · Kinematics', ord: 2 },
+    { id: 'csub_alp_03', courseId: 'course_alp_9702', title: 'Selected CIE topic 3 · Dynamics', ord: 3 },
+    { id: 'csub_alp_04', courseId: 'course_alp_9702', title: 'Selected CIE topic 5 · Work, energy, power and efficiency', ord: 4 },
+    { id: 'csub_alp_05', courseId: 'course_alp_9702', title: 'Selected CIE topic 6 · Deformation of solids', ord: 5 },
+    { id: 'csub_alp_06', courseId: 'course_alp_9702', title: 'Selected CIE topics 7–8 · Waves and superposition', ord: 6 },
+    { id: 'csub_alp_07', courseId: 'course_alp_9702', title: 'Selected CIE topic 9 · Electricity', ord: 7 },
+    { id: 'csub_alp_08', courseId: 'course_alp_9702', title: 'Selected CIE topic 10 · D.C. circuits', ord: 8 },
+    { id: 'csub_alp_09', courseId: 'course_alp_9702', title: 'Selected CIE AS topic 11 and A Level topic 23 · Particle and nuclear physics', ord: 9 },
 ];
 
 export const DEFAULT_COURSE_LECTURES = [
@@ -153,7 +153,7 @@ In an **inelastic collision**, kinetic energy is converted into other forms (hea
     {
         id: 'lec_alp_04_1',
         subtopicId: 'csub_alp_04',
-        title: '4.1 Work, Gravitational PE, Kinetic Energy & Power',
+        title: '5.1 Work, Gravitational PE, Kinetic Energy & Power',
         videoUrl: 'https://www.youtube.com/watch?v=w4QFJb9a8vo',
         content: `### Work and Energy Principles
 - **Work Done**: $W = F s \\cos\\theta$. Area under force-displacement graph.
@@ -166,7 +166,7 @@ In an **inelastic collision**, kinetic energy is converted into other forms (hea
     {
         id: 'lec_alp_05_1',
         subtopicId: 'csub_alp_05',
-        title: "5.1 Hooke's Law, Stress, Strain & Young's Modulus",
+        title: "6.1 Hooke's Law, Stress, Strain & Young's Modulus",
         videoUrl: 'https://www.youtube.com/watch?v=4b7x7_Z18Yw',
         content: `### Deformation of Solids
 - **Hooke's Law**: $F = kx$ (where $k$ is stiffness / spring constant).
@@ -180,7 +180,7 @@ $$E = \\frac{\\sigma}{\\varepsilon} = \\frac{F L}{A \\Delta L}$$
     {
         id: 'lec_alp_06_1',
         subtopicId: 'csub_alp_06',
-        title: '6.1 Wave Characteristics, Doppler Effect & Polarisation',
+        title: '7.1 Wave Characteristics, Doppler Effect & Polarisation',
         videoUrl: 'https://www.youtube.com/watch?v=TdQz38Du5j0',
         content: `### Progressive Waves
 - Wave equation: $v = f\\lambda$
@@ -195,7 +195,7 @@ $$I = I_0 \\cos^2\\theta$$`,
     {
         id: 'lec_alp_06_2',
         subtopicId: 'csub_alp_06',
-        title: "6.2 Young's Double Slit & Diffraction Gratings",
+        title: "8.1 Young's Double Slit & Diffraction Gratings",
         videoUrl: 'https://www.youtube.com/watch?v=Iuv6hY6zEY0',
         content: `### Superposition and Interference
 - **Principle of Superposition**: When waves meet, resultant displacement is the vector sum of individual displacements.
@@ -210,7 +210,7 @@ where $d = 1/N$ is grating spacing and $n$ is order of diffraction.`,
     {
         id: 'lec_alp_07_1',
         subtopicId: 'csub_alp_07',
-        title: '7.1 Electric Current, Drift Velocity & Resistivity',
+        title: '9.1 Electric Current, Drift Velocity & Resistivity',
         videoUrl: 'https://www.youtube.com/watch?v=3o8_EARoNd8',
         content: `### Electric Current and Conduction
 - Current: $I = \\frac{\\Delta Q}{\\Delta t}$
@@ -225,7 +225,7 @@ Measured in $\\Omega\\text{ m}$. Resistivity increases with temperature for meta
     {
         id: 'lec_alp_08_1',
         subtopicId: 'csub_alp_08',
-        title: "8.1 Kirchhoff's Laws, Internal Resistance & Potential Dividers",
+        title: "10.1 Kirchhoff's Laws, Internal Resistance & Potential Dividers",
         videoUrl: 'https://www.youtube.com/watch?v=Z3kPcvQ63r8',
         content: `### Direct Current Circuits
 - **Kirchhoff's 1st Law**: $\\sum I_{\\text{in}} = \\sum I_{\\text{out}}$ (Conservation of Charge)
@@ -240,7 +240,7 @@ $$V_{\\text{out}} = V_{\\text{in}} \\left( \\frac{R_2}{R_1 + R_2} \\right)$$`,
     {
         id: 'lec_alp_09_1',
         subtopicId: 'csub_alp_09',
-        title: '9.1 The Standard Model, Quarks & Radioactive Decay',
+        title: 'Selected CIE topics 11 and 23 · Quarks, the Standard Model & Nuclear Decay',
         videoUrl: 'https://www.youtube.com/watch?v=mYcLuWHzfmE',
         content: `### Particle and Nuclear Physics
 - **Hadrons**: Subject to Strong Nuclear Force.

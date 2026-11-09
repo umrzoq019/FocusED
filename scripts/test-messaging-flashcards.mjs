@@ -10,6 +10,7 @@ import { COURSE_PREP_LINKS } from '../app/lib/prep-course-links.mjs';
 import { exactMessageUsername, visibleConversations, messageAttachmentName } from '../app/lib/message-conversations.mjs';
 import { loginIdentifier } from '../app/lib/login-identifier.mjs';
 import { furtherMathMapping, furtherMathMappingSql, planFurtherMathMapping } from './release-further-math-flashcard-mapping.mjs';
+import { buildSeededAlevelCoursePrepRows } from './lib/seeded-alevel-prep-links.mjs';
 
 test('A student without enrollment sees only personal cards; course and topic filters keep unrelated decks out', () => {
     const [courseA, courseB] = Object.entries(COURSE_PREP_LINKS).slice(0, 2);
@@ -43,7 +44,7 @@ test('The historical enrollment SQL plus guarded Further Mathematics and continu
     assert.ok(mappings.every(([id, subjectId]) => COURSE_PREP_LINKS[id]?.subjectId === subjectId));
     assert.equal(new Set(mappings.map(([id]) => id)).size, mappings.length);
     assert.equal(mappings.some(([id]) => id === further.courseId), false);
-    assert.deepEqual([...mappings, [further.courseId, further.subjectId], ...buildCourseContinuationTables().course_prep_subjects.map(row=>[row.course_id,row.subject_id]), ...buildNationalFoundationTables().course_prep_subjects.map(row=>[row.course_id,row.subject_id])].sort(), Object.entries(COURSE_PREP_LINKS).map(([id, link]) => [id, link.subjectId]).sort());
+    assert.deepEqual([...mappings, [further.courseId, further.subjectId], ...buildSeededAlevelCoursePrepRows().map(row=>[row.course_id,row.subject_id]), ...buildCourseContinuationTables().course_prep_subjects.map(row=>[row.course_id,row.subject_id]), ...buildNationalFoundationTables().course_prep_subjects.map(row=>[row.course_id,row.subject_id])].sort(), Object.entries(COURSE_PREP_LINKS).map(([id, link]) => [id, link.subjectId]).sort());
     assert.match(sql, /enrollment\.user_id=\(select private\.current_user_id\(\)\)/);
     assert.match(sql, /link\.course_id=enrollment\.course_id/);
     assert.match(sql, /split_part\(coalesce\(item->>'path',''\),'\/',1\) is distinct from owner_profile/);

@@ -1,6 +1,5 @@
 // ============================================================================
-// FocusED: Complete A-Level Chemistry (CIE 9701) Educational Content
-// Provides out-of-the-box educational content for Courses and Exam Prep
+// FocusED: selected Cambridge International 9701 teaching and exam-prep content.
 // ============================================================================
 
 import chemistryQA from './chemistry-qa.json';
@@ -10,52 +9,52 @@ export const CHEM_PREP_SUBJECTS = [
 ];
 
 export const CHEM_PREP_UNITS = [
-    { id: 'unit_alc_atomic',           subjectId: 'sub_alevel_chem', name: '1. Atomic Structure' },
-    { id: 'unit_alc_bonding',          subjectId: 'sub_alevel_chem', name: '2. Chemical Bonding' },
-    { id: 'unit_alc_states',           subjectId: 'sub_alevel_chem', name: '3. States of Matter' },
-    { id: 'unit_alc_energetics',       subjectId: 'sub_alevel_chem', name: '4. Chemical Energetics' },
-    { id: 'unit_alc_electrochem',      subjectId: 'sub_alevel_chem', name: '5. Electrochemistry' },
-    { id: 'unit_alc_equilibria',       subjectId: 'sub_alevel_chem', name: '6. Equilibria' },
-    { id: 'unit_alc_kinetics',         subjectId: 'sub_alevel_chem', name: '7. Reaction Kinetics' },
-    { id: 'unit_alc_periodicity',      subjectId: 'sub_alevel_chem', name: '8. Periodicity & Group Chemistry' },
-    { id: 'unit_alc_organic',          subjectId: 'sub_alevel_chem', name: '9. Organic Chemistry Fundamentals' },
-    { id: 'unit_alc_halogen_hydroxy',  subjectId: 'sub_alevel_chem', name: '10. Halogen & Hydroxy Compounds' },
-    { id: 'unit_alc_carbonyl_nitrogen',subjectId: 'sub_alevel_chem', name: '11. Carbonyl, Carboxylic Acids & Nitrogen Compounds' },
+    { id: 'unit_alc_atomic',           subjectId: 'sub_alevel_chem', name: '1. Atomic structure', ord: 1 },
+    { id: 'unit_alc_bonding',          subjectId: 'sub_alevel_chem', name: '3. Chemical bonding', ord: 3 },
+    { id: 'unit_alc_states',           subjectId: 'sub_alevel_chem', name: '4. States of matter', ord: 4 },
+    { id: 'unit_alc_energetics',       subjectId: 'sub_alevel_chem', name: '5. Chemical energetics (selected A Level topic 23)', ord: 5 },
+    { id: 'unit_alc_electrochem',      subjectId: 'sub_alevel_chem', name: '6. Electrochemistry (selected A Level topic 24)', ord: 6 },
+    { id: 'unit_alc_equilibria',       subjectId: 'sub_alevel_chem', name: '7. Equilibria (selected A Level topic 25)', ord: 7 },
+    { id: 'unit_alc_kinetics',         subjectId: 'sub_alevel_chem', name: '8. Reaction kinetics (selected A Level topic 26)', ord: 8 },
+    { id: 'unit_alc_periodicity',      subjectId: 'sub_alevel_chem', name: '9–12. Periodicity, Groups 2 and 17, nitrogen and sulfur (selected A Level topic 27)', ord: 9 },
+    { id: 'unit_alc_organic',          subjectId: 'sub_alevel_chem', name: '13–14. Organic foundations and hydrocarbons (selected A Level topics 29–30)', ord: 13 },
+    { id: 'unit_alc_halogen_hydroxy',  subjectId: 'sub_alevel_chem', name: '15–16. Halogen and hydroxy compounds (selected A Level topics 31–32)', ord: 15 },
+    { id: 'unit_alc_carbonyl_nitrogen',subjectId: 'sub_alevel_chem', name: '17–19. Carbonyl, carboxylic acid and nitrogen compounds (selected A Level topics 33–34)', ord: 17 },
 ];
 
 export const CHEM_PREP_MATERIALS = [
-    { id: 'mat_alc_01', unitId: 'unit_alc_atomic',           title: 'Electron Configuration & Ionisation Energy Guide', type: 'Revision Notes', url: 'https://www.savemyexams.com/' },
-    { id: 'mat_alc_02', unitId: 'unit_alc_bonding',          title: 'VSEPR Shapes & Intermolecular Forces Summary', type: 'Formula Sheet', url: 'https://www.physicsandmathstutor.com/' },
-    { id: 'mat_alc_03', unitId: 'unit_alc_states',           title: 'Ideal Gas Law & Lattice Structures Notes', type: 'Study Sheet', url: 'https://cognitoedu.org/' },
-    { id: 'mat_alc_04', unitId: 'unit_alc_energetics',       title: "Hess's Law & Born-Haber Cycles Toolkit", type: 'Formula Sheet', url: 'https://khanacademy.org/' },
-    { id: 'mat_alc_05', unitId: 'unit_alc_electrochem',      title: 'Electrode Potentials & Cell Diagrams Guide', type: 'Summary Notes', url: 'https://www.savemyexams.com/' },
-    { id: 'mat_alc_06', unitId: 'unit_alc_equilibria',       title: "Le Chatelier's & Equilibrium Constants Workbook", type: 'Revision Notes', url: 'https://www.physicsandmathstutor.com/' },
-    { id: 'mat_alc_07', unitId: 'unit_alc_kinetics',         title: 'Rate Equations & Arrhenius Masterclass', type: 'Study Sheet', url: 'https://cognitoedu.org/' },
-    { id: 'mat_alc_08', unitId: 'unit_alc_periodicity',      title: 'Periodic Trends & Group 2/17 Summary', type: 'Summary Notes', url: 'https://khanacademy.org/' },
-    { id: 'mat_alc_09', unitId: 'unit_alc_organic',          title: 'Organic Nomenclature & Isomerism Chart', type: 'Formula Sheet', url: 'https://www.savemyexams.com/' },
-    { id: 'mat_alc_10', unitId: 'unit_alc_halogen_hydroxy',  title: 'SN1/SN2 Mechanisms & Alcohol Reactions Guide', type: 'Lab Summary', url: 'https://www.physicsandmathstutor.com/' },
-    { id: 'mat_alc_11', unitId: 'unit_alc_carbonyl_nitrogen',title: 'Carbonyl Tests & Condensation Polymers Notes', type: 'Revision Notes', url: 'https://cognitoedu.org/' },
+    { id: 'mat_alc_01', unitId: 'unit_alc_atomic',           title: 'SaveMyExams homepage · general link, not a topic page', type: 'External homepage', url: 'https://www.savemyexams.com/' },
+    { id: 'mat_alc_02', unitId: 'unit_alc_bonding',          title: 'Physics & Maths Tutor homepage · general link, not a topic page', type: 'External homepage', url: 'https://www.physicsandmathstutor.com/' },
+    { id: 'mat_alc_03', unitId: 'unit_alc_states',           title: 'Cognito homepage · general link, not a topic page', type: 'External homepage', url: 'https://cognitoedu.org/' },
+    { id: 'mat_alc_04', unitId: 'unit_alc_energetics',       title: 'Khan Academy homepage · general link, not a topic page', type: 'External homepage', url: 'https://khanacademy.org/' },
+    { id: 'mat_alc_05', unitId: 'unit_alc_electrochem',      title: 'SaveMyExams homepage · general link, not a topic page', type: 'External homepage', url: 'https://www.savemyexams.com/' },
+    { id: 'mat_alc_06', unitId: 'unit_alc_equilibria',       title: 'Physics & Maths Tutor homepage · general link, not a topic page', type: 'External homepage', url: 'https://www.physicsandmathstutor.com/' },
+    { id: 'mat_alc_07', unitId: 'unit_alc_kinetics',         title: 'Cognito homepage · general link, not a topic page', type: 'External homepage', url: 'https://cognitoedu.org/' },
+    { id: 'mat_alc_08', unitId: 'unit_alc_periodicity',      title: 'Khan Academy homepage · general link, not a topic page', type: 'External homepage', url: 'https://khanacademy.org/' },
+    { id: 'mat_alc_09', unitId: 'unit_alc_organic',          title: 'SaveMyExams homepage · general link, not a topic page', type: 'External homepage', url: 'https://www.savemyexams.com/' },
+    { id: 'mat_alc_10', unitId: 'unit_alc_halogen_hydroxy',  title: 'Physics & Maths Tutor homepage · general link, not a topic page', type: 'External homepage', url: 'https://www.physicsandmathstutor.com/' },
+    { id: 'mat_alc_11', unitId: 'unit_alc_carbonyl_nitrogen',title: 'Cognito homepage · general link, not a topic page', type: 'External homepage', url: 'https://cognitoedu.org/' },
 ];
 
 export const CHEM_COURSES = [
     {
         id: 'course_alc_9701',
-        title: 'Cambridge A-Level Chemistry Masterclass',
-        description: 'Complete mastery course covering Physical, Inorganic and Organic Chemistry with structured exam preparation for CIE 9701. Builds from atomic theory through chemical bonding, energetics, kinetics, and organic synthesis.'
+        title: 'Cambridge International Chemistry 9701 · Selected Units',
+        description: 'Selected original teaching and practice from Cambridge International AS & A Level Chemistry 9701. Ten course units do not cover all 22 AS and 15 A Level syllabus topics or the required practical skills; use the syllabus-linked topic labels to identify the included sections.'
     }
 ];
 
 export const CHEM_COURSE_SUBTOPICS = [
-    { id: 'csub_alc_01', courseId: 'course_alc_9701', title: 'Module 1: Atomic Structure & Mass Spectrometry', ord: 1 },
-    { id: 'csub_alc_02', courseId: 'course_alc_9701', title: 'Module 2: Chemical Bonding & Molecular Shape', ord: 2 },
-    { id: 'csub_alc_03', courseId: 'course_alc_9701', title: 'Module 3: States of Matter & Gas Laws', ord: 3 },
-    { id: 'csub_alc_04', courseId: 'course_alc_9701', title: 'Module 4: Energetics, Hess\'s Law & Born-Haber Cycles', ord: 4 },
-    { id: 'csub_alc_05', courseId: 'course_alc_9701', title: 'Module 5: Electrochemistry & Electrode Potentials', ord: 5 },
-    { id: 'csub_alc_06', courseId: 'course_alc_9701', title: 'Module 6: Equilibria & Le Chatelier\'s Principle', ord: 6 },
-    { id: 'csub_alc_07', courseId: 'course_alc_9701', title: 'Module 7: Reaction Kinetics & Rate Laws', ord: 7 },
-    { id: 'csub_alc_08', courseId: 'course_alc_9701', title: 'Module 8: The Periodic Table & Group Chemistry', ord: 8 },
-    { id: 'csub_alc_09', courseId: 'course_alc_9701', title: 'Module 9: Organic Chemistry & Reaction Mechanisms', ord: 9 },
-    { id: 'csub_alc_10', courseId: 'course_alc_9701', title: 'Module 10: Synthesis, Polymers & Analytical Techniques', ord: 10 },
+    { id: 'csub_alc_01', courseId: 'course_alc_9701', title: 'Selected CIE topic 1 · Atomic structure', ord: 1 },
+    { id: 'csub_alc_02', courseId: 'course_alc_9701', title: 'Selected CIE topic 3 · Chemical bonding and molecular shape', ord: 2 },
+    { id: 'csub_alc_03', courseId: 'course_alc_9701', title: 'Selected CIE topic 4 · States of matter and gas laws', ord: 3 },
+    { id: 'csub_alc_04', courseId: 'course_alc_9701', title: 'Selected CIE topics 5 and 23 · Chemical energetics', ord: 4 },
+    { id: 'csub_alc_05', courseId: 'course_alc_9701', title: 'Selected CIE topics 6 and 24 · Electrochemistry', ord: 5 },
+    { id: 'csub_alc_06', courseId: 'course_alc_9701', title: 'Selected CIE AS topic 7 · Chemical equilibria', ord: 6 },
+    { id: 'csub_alc_07', courseId: 'course_alc_9701', title: 'Selected CIE topics 8 and 26 · Reaction kinetics', ord: 7 },
+    { id: 'csub_alc_08', courseId: 'course_alc_9701', title: 'Selected CIE topics 9–11 · Periodicity and Groups 2/17', ord: 8 },
+    { id: 'csub_alc_09', courseId: 'course_alc_9701', title: 'Selected sections from CIE AS topics 13–19 and A Level topics 29–34 · Organic chemistry', ord: 9 },
+    { id: 'csub_alc_10', courseId: 'course_alc_9701', title: 'Selected sections from CIE topics 20–22 and 35–37 · Synthesis, polymers and analytical techniques', ord: 10 },
 ];
 
 export const CHEM_COURSE_LECTURES = [
@@ -91,7 +90,7 @@ Example: Iron (Fe, Z=26): $1s^2\\, 2s^2\\, 2p^6\\, 3s^2\\, 3p^6\\, 3d^6\\, 4s^2$
     {
         id: 'lec_alc_02_1',
         subtopicId: 'csub_alc_02',
-        title: '2.1 Ionic, Covalent & Metallic Bonding; VSEPR Theory',
+        title: '3.1 Chemical Bonding: Ionic, Covalent & Metallic; Molecular Shape',
         videoUrl: 'https://www.youtube.com/watch?v=V93xhKDkqyc',
         content: `### Chemical Bonding
 
@@ -121,7 +120,7 @@ Example: Iron (Fe, Z=26): $1s^2\\, 2s^2\\, 2p^6\\, 3s^2\\, 3p^6\\, 3d^6\\, 4s^2$
     {
         id: 'lec_alc_03_1',
         subtopicId: 'csub_alc_03',
-        title: '3.1 Ideal Gas Equation, Lattice Structures & Properties',
+        title: '4.1 States of Matter: Ideal Gas Equation and Gas Laws',
         videoUrl: 'https://www.youtube.com/watch?v=BxUS1K7xu30',
         content: `### States of Matter
 
@@ -148,7 +147,7 @@ Real gases deviate at high pressure (volume not negligible) and low temperature 
     {
         id: 'lec_alc_04_1',
         subtopicId: 'csub_alc_04',
-        title: "4.1 Enthalpy Changes, Hess's Law & Born-Haber Cycles",
+        title: "5.1 / 23.1 Chemical Energetics: Enthalpy, Hess's Law & Born-Haber Cycles",
         videoUrl: 'https://www.youtube.com/watch?v=SV7U4yAXL5I',
         content: `### Chemical Energetics
 
@@ -180,7 +179,7 @@ Sum of all steps = $\\Delta H_f^\\circ$(NaCl)`,
     {
         id: 'lec_alc_05_1',
         subtopicId: 'csub_alc_05',
-        title: '5.1 Electrolysis, Electrode Potentials & Electrochemical Cells',
+        title: 'Selected CIE topics 6 and 24 · Electrolysis, Electrode Potentials & Cells',
         videoUrl: 'https://www.youtube.com/watch?v=Ql6AKPUCEgY',
         content: `### Electrochemistry
 
@@ -205,7 +204,7 @@ where $Q$ = charge (C), $I$ = current (A), $t$ = time (s), $z$ = electrons trans
     {
         id: 'lec_alc_06_1',
         subtopicId: 'csub_alc_06',
-        title: "6.1 Chemical Equilibria, Kc, Kp & Le Chatelier's Principle",
+        title: "7.1 Chemical Equilibria, Kc, Kp & Le Chatelier's Principle (AS topic 7)",
         videoUrl: 'https://www.youtube.com/watch?v=g5wNg_dKsYY',
         content: `### Equilibria
 
@@ -236,7 +235,7 @@ If a system at equilibrium is disturbed, the position shifts to counteract the c
     {
         id: 'lec_alc_07_1',
         subtopicId: 'csub_alc_07',
-        title: '7.1 Rate Equations, Orders, Arrhenius & Catalysis',
+        title: '8.1 / 26.1 Reaction Kinetics: Rate Equations, Orders, Arrhenius & Catalysis',
         videoUrl: 'https://www.youtube.com/watch?v=OttRV5ykP7A',
         content: `### Reaction Kinetics
 
@@ -267,7 +266,7 @@ Plot $\\ln k$ vs $1/T$: gradient = $-E_a/R$.
     {
         id: 'lec_alc_08_1',
         subtopicId: 'csub_alc_08',
-        title: '8.1 Periodic Trends, Group 2 & Group 17 Chemistry',
+        title: '9.1 Selected Periodicity and Group 2 / Group 17 Chemistry (topics 9–11)',
         videoUrl: 'https://www.youtube.com/watch?v=XLFJRcWFtgs',
         content: `### The Periodic Table & Group Chemistry
 
@@ -295,7 +294,7 @@ Plot $\\ln k$ vs $1/T$: gradient = $-E_a/R$.
     {
         id: 'lec_alc_09_1',
         subtopicId: 'csub_alc_09',
-        title: '9.1 Organic Fundamentals: Nomenclature, Isomerism & Key Reactions',
+        title: '13.1 Selected Organic Foundations: Nomenclature, Isomerism & Key Reactions',
         videoUrl: 'https://www.youtube.com/watch?v=K9fAIFpbyKY',
         content: `### Organic Chemistry
 
@@ -326,7 +325,7 @@ Plot $\\ln k$ vs $1/T$: gradient = $-E_a/R$.
     {
         id: 'lec_alc_10_1',
         subtopicId: 'csub_alc_10',
-        title: '10.1 Organic Synthesis Routes, Polymers & Spectroscopy',
+        title: 'Selected Organic Synthesis, Polymerisation & Analytical Techniques (topics 20–22, 35–37)',
         videoUrl: 'https://www.youtube.com/watch?v=2k1yv-r_H1w',
         content: `### Synthesis, Polymers & Analytical Techniques
 
