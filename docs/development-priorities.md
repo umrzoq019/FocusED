@@ -1,5 +1,13 @@
 # Current FocusED development priorities
 
+## 9 November — recover A-level courses hidden from the course picker
+
+GitHub main merged exam rooms, classroom schools and AI-token balances at `34875157282f289277a44249a80fdeece86348b1`; verification run `42362407888` passed. Vercel’s ready production build `dpl_EAoecoettpiBvh2cfZrGh9fANn8H` uses the same final source tree, and `focused-edu.vercel.app` served its assets.
+
+The course picker was hiding existing Cambridge Chemistry 9701 and Physics 9702/7408 course material because each was missing its explicit `course_prep_subjects` connection. The two additive cloud links are now verified. Static course-to-topic practice routes and the idempotent seed path are also fixed. Focused navigation checks pass 13/13. See [the A-level visibility audit](alevel-course-visibility-fix-20261109.md).
+
+Next, release this small repair through GitHub CI and Vercel, then resume the unfinished printable PDF exam export. Keep the known curriculum coverage limits explicit; do not create empty syllabus topics or claim every A-level subject is complete.
+
 ## 5 November — exam comfort, speed and classroom teaching
 
 The user's current priority is interface quality, loading speed, SAT/IELTS exam-style comfort and a useful classroom facilitation tool. The prior verified production release is source `294ade4def1c808cb37da65f710171f2ed99a9f0`, deployment `dpl_7AKUwKMCtYsPdoEaNdmSMdo3UobS`, with merged code and successful CI on `f2a9c429b93a0010e6ac8a4589d71fa89c09c009`. All 161 canonical lessons were unchanged, and eight additive science/IB foundations were published; one old Biology PDF remains unavailable.

@@ -8,6 +8,7 @@ import { FOCUSED_MASTERY_WORKSHOPS, FOCUSED_MASTERY_VERSION } from '../content/f
 import { curriculumUUID, validateInternationalSubjects, buildInternationalTables } from './lib/international-prep-import.mjs';
 import { buildCourseContinuationLinks } from './lib/course-continuation-import.mjs';
 import { buildNationalFoundationLinks } from './lib/national-course-import.mjs';
+import { buildSeededAlevelPrepLinks } from './lib/seeded-alevel-prep-links.mjs';
 const subjects = [...SAT_IELTS_SUBJECTS, ...CAMBRIDGE_SUBJECTS, ...AP_SUBJECTS];
 validateInternationalSubjects(subjects);
 const types = { SAT: 'sat', IELTS: 'ielts', 'A-level': 'a-level', IGCSE: 'igcse', AP: 'ap' };
@@ -17,6 +18,7 @@ const links = Object.fromEntries(subjects.map(subject => [curriculumUUID('course
 }]));
 Object.assign(links, buildCourseContinuationLinks());
 Object.assign(links, buildNationalFoundationLinks());
+Object.assign(links, buildSeededAlevelPrepLinks());
 writeFileSync('app/lib/prep-course-links.mjs', '// Stable metadata only; no teaching bodies or browser crypto.\n// Rechecked against the native curriculum importer in test-prep-navigation.mjs.\nexport const COURSE_PREP_LINKS = Object.freeze(' + JSON.stringify(links, null, 2) + ');\n');
 const orders = {}, positions = new Map();
 for (const row of buildInternationalTables(subjects).prep_materials) {
