@@ -21,7 +21,7 @@ const merged=Object.fromEntries(Object.keys(physics).map(key=>[key,[...physics[k
 const uuid=id=>{const hex=createHash('sha256').update('focused-curriculum:'+id).digest('hex').slice(0,32);return hex.slice(0,8)+'-'+hex.slice(8,12)+'-4'+hex.slice(13,16)+'-a'+hex.slice(17,20)+'-'+hex.slice(20);};
 const tables=[
  ['prep_subjects',merged.PREP_SUBJECTS.map(row=>({id:row.id,exam_type:row.examType,name:row.name}))],
- ['prep_units',merged.PREP_UNITS.map(row=>({id:row.id,subject_id:row.subjectId,name:row.name}))],
+ ['prep_units',merged.PREP_UNITS.map(row=>({id:row.id,subject_id:row.subjectId,name:row.name,ord:row.ord||0}))],
  ['prep_materials',merged.PREP_MATERIALS.map(row=>({id:row.id,unit_id:row.unitId,title:row.title,type:row.type,url:row.url||''}))],
  ['prep_questions',merged.PREP_QUESTIONS.map(row=>({id:row.id,unit_id:row.unitId,question:row.question,answer:row.answer}))],
  ['prep_flashcards',merged.PREP_FLASHCARDS.map(row=>({id:row.id,unit_id:row.unitId,subject_id:row.subjectId,front:row.front,back:row.back}))],
