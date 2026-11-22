@@ -2,6 +2,8 @@
 
 FocusED brings university preparation, international qualification preparation, structured courses, online classrooms, practice-paper generation and grading into one educational workspace.
 
+New to FocusED? The [user guide](docs/user-guide.md) explains the sidebar, each role's workflow and the platform's limits in plain language.
+
 The application includes a shared workspace, learner/teacher/parent dashboards, local fonts, five-language navigation, approved public groups and notices, profile tags, private admissions records, sourced university facts and a contact inbox. The lesson reader separates teaching, worked examples and recall practice, with mathematical typesetting. Dated coverage and remaining content targets are recorded in the [development priorities](docs/development-priorities.md), [content provenance](docs/focused-depth-content.md) and [published unit/topic map](docs/international-curriculum.md); an available outline is not a claim that a complete official mock library exists.
 
 The live University Hub now includes 1,960 institution/campus profiles, with 102 QS-ranked universities and 15 separately sourced THE 2027 ranks. The [paginated catalog](docs/university-current-data.md) and [refreshed logo](docs/brand-refresh.md) are published at the existing website address. Source release dates and measurement periods remain distinct. Google/phone activation and automatic contact-email delivery remain deferred.
