@@ -3308,3 +3308,8 @@ html[data-telegram="true"] body {
 body[data-focused-exam-room] :is([data-public-navigation], [data-public-footer], [data-ai-token-balance], #workspace-sidebar, .workspace-menu, .sidebar-scrim, .chatbot-container, [data-exam-outer-chrome]) {
    display: none !important;
 }
+
+/* Touch targets: footer and top-navigation text links reach at least 44px on touch screens. */
+@media (pointer: coarse) {
+  [data-public-footer] a, [data-public-navigation] a { display: inline-flex; align-items: center; min-height: 44px; }
+}

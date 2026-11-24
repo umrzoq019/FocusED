@@ -8,7 +8,7 @@ export function validateMockExam(exam) {
   const hasText = value => typeof value === 'string' && value.trim().length > 0;
   if (!exam || typeof exam !== 'object') return ['An exam object is required.'];
   for (const field of ['slug', 'title', 'qualification', 'description', 'scope']) if (!hasText(exam[field])) errors.push(`Missing ${field}.`);
-  if (!['math', 'reading', 'topic'].includes(exam.kind)) errors.push('Unsupported exam kind.');
+  if (!['math', 'reading', 'rw', 'topic'].includes(exam.kind)) errors.push('Unsupported exam kind.');
   if (!Number.isFinite(exam.minutes) || exam.minutes <= 0 || exam.minutes > 600) errors.push('Duration must be between 0 and 600 minutes.');
   if (!Array.isArray(exam.instructions) || !exam.instructions.length || !exam.instructions.every(hasText)) errors.push('Instructions must contain text.');
   const passages = Array.isArray(exam.passages) ? exam.passages : [];

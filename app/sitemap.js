@@ -1,6 +1,7 @@
 import { mockExams } from '../content/mock-exams.mjs';
 import { publicStudyGuides } from '../content/public-study-guides.mjs';
 import { ieltsWritingMocks } from '../content/ielts-writing-mocks.mjs';
+import { ieltsSpeakingMocks } from '../content/ielts-speaking-mocks.mjs';
 import { SITE_ORIGIN as origin } from './lib/public-site.mjs';
 
 export default function sitemap() {
@@ -12,6 +13,8 @@ export default function sitemap() {
         ...publicPaths.map(path => ({ url: origin + path })),
         ...mockExams.map(exam => ({ url: origin + '/mock-exams/' + exam.slug })),
         ...ieltsWritingMocks.map(exam => ({ url: origin + '/mock-exams/writing/' + exam.id })),
+        ...ieltsSpeakingMocks.map(test => ({ url: origin + '/mock-exams/speaking/' + test.id })),
+        { url: origin + '/mock-exams/speaking' },
         ...publicStudyGuides.map(guide => ({ url: origin + '/learn/' + guide.slug, lastModified: guide.updatedAt })),
         { url: origin + '/updates/focused-learning-workspace', lastModified: '2026-10-15' },
         { url: origin + '/updates/computer-science-and-telegram', lastModified: '2026-10-20' },

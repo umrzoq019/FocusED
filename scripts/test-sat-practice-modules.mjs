@@ -1,0 +1,146 @@
+// Regression guard for the original SAT Math, SAT Reading and Writing, and IELTS Speaking practice content.
+// Every Math answer is recomputed here independently of the stored key.
+import assert from 'node:assert/strict';
+import { satMathModules } from '../content/sat-math-modules.mjs';
+import { satRwModule2Questions } from '../content/sat-rw-module-2.mjs';
+import { satRwModule3Questions } from '../content/sat-rw-module-3.mjs';
+import { ieltsSpeakingMocks } from '../content/ielts-speaking-mocks.mjs';
+
+const value = text => {
+  const t = String(text).replace('−', '-').replace('π', '').trim();
+  const fraction = t.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
+  return fraction ? Number(fraction[1]) / Number(fraction[2]) : Number(t);
+};
+const close = (a, b) => Math.abs(a - b) < 1e-9;
+
+// id -> independently computed result. For multiple choice this is the number the keyed option must equal.
+const sqrt = Math.sqrt;
+const computed = {
+  'sm3-01': (36 - 15) / 3,
+  'sm3-02': (215 - 40) / 12.5,
+  'sm3-03': (7 + 9) / 2 + (7 - 9) / 2,
+  'sm3-04': 2 * 2,
+  'sm3-05': Math.floor((60 - 12) / 7.5),
+  'sm3-06': 8 + (-1 / ((8 - 0) / (3 - -1))) * (0 - 3),
+  'sm3-07': (12 - 3 * (4 * 3 - 5)) / 3,
+  'sm3-09': 40 * 3 ** (15 / 5),
+  'sm3-10': 2 * 3 ** 2 - 12 * 3 + 5,
+  'sm3-12': -(8 - 16 + 6) / 2,
+  'sm3-13': -2 * -3 + 4,
+  'sm3-14': ((-8) ** 2) / 4 - 7,
+  'sm3-15': (1.8 * 25 * 60) / 1000,
+  'sm3-16': 54 / 1.2,
+  'sm3-18': (0.5 * 160) / (0.5 * 160 + 0.25 * 80),
+  'sm3-19': (14 * sqrt(2)) / sqrt(2),
+  'sm3-20': sqrt(-18 + 9 + 25),
+  'sm3-21': (150 / 360) * 2 * 12,
+  'sm3-22': 0.5 * (34 * 8 / 17) * sqrt(34 ** 2 - (34 * 8 / 17) ** 2),
+  'sm4-01': (-15 - 13) / -7,
+  'sm4-02': (30 - 18) / (2.5 - 2),
+  'sm4-05': 3 - -4 + 1,
+  'sm4-06': (400 - 150) / (13 + (400 - 304) / 8),
+  'sm4-07': (60 + 10) / 5,
+  'sm4-09': (2 * 9 - 9 + 1) - (2 + 3 + 1),
+  'sm4-10': 20 + 16,
+  'sm4-11': (4 + sqrt(16 + 48)) / 2,
+  'sm4-13': 2 * 11 + 1,
+  'sm4-14': 14 / 2,
+  'sm4-15': (3 / 8) * 2.4,
+  'sm4-17': (6 / 10) * (5 / 9),
+  'sm4-18': 8 * 25 - 7 * 22,
+  'sm4-19': 4 ** 2 * 9,
+  'sm4-20': 48 * (3 / 2) ** 3,
+  'sm4-21': 2 * (9 * sqrt(3)) / sqrt(3),
+  'sm4-22': 90 / 6,
+};
+// Items whose key is not a single number are verified by evaluating the stated condition directly.
+const slope = (23 - 11) / (6 - 2);
+const special = {
+  'sm3-08': { key: '(x − 8)(x + 3)', ok: -8 * 3 === -24 && -8 + 3 === -5 },
+  'sm3-11': { key: '9√2', ok: close(sqrt(72) + sqrt(18), 9 * sqrt(2)) },
+  'sm3-17': { key: 'The two classes have the same mean, and Class P has the greater standard deviation.', ok: (() => {
+    const mean = a => a.reduce((x, y) => x + y) / a.length, sd = a => sqrt(a.reduce((s, x) => s + (x - mean(a)) ** 2, 0) / a.length);
+    const p = [60, 70, 80, 90, 100], q = [78, 79, 80, 81, 82];
+    return mean(p) === mean(q) && sd(p) > sd(q); })() },
+  'sm4-03': { key: 'y = 3x + 5', ok: slope === 3 && 3 * 2 + 5 === 11 && 3 * 6 + 5 === 23 },
+  'sm4-04': { key: '(1, 4)', ok: (() => {
+    const pairs = [[1, 4], [0, 7], [3, 2], [4, -1]];
+    const satisfying = pairs.filter(([x, y]) => y > 2 * x - 3 && y <= -x + 6);
+    return satisfying.length === 1 && satisfying[0][0] === 1; })() },
+  'sm4-08': { key: 'M(t) = 640(1/2)^(t/12)', ok: 640 * 0.5 ** (12 / 12) === 320 && 640 * 0.5 ** (24 / 12) === 160 },
+  'sm4-12': { key: '(x + 3)/(x − 2)', ok: [3, 5, -4].every(x => close((x * x + 5 * x + 6) / (x * x - 4), (x + 3) / (x - 2))) },
+  'sm4-16': { key: 'It is plausible that the percent of all residents who support the library is as low as 49%.', ok: 54 - 5 === 49 && 49 < 50 },
+};
+
+let checked = 0;
+const ids = new Set();
+for (const mod of satMathModules) {
+  assert.equal(mod.questions.length, 22, `${mod.slug} should have 22 questions`);
+  for (const q of mod.questions) {
+    assert(!ids.has(q.id), `duplicate id ${q.id}`); ids.add(q.id);
+    assert(q.explanation && q.explanation.length > 40, `${q.id} needs a real explanation`);
+    if (q.type === 'choice') {
+      assert.equal(q.options.length, 4, `${q.id} needs four options`);
+      assert.equal(new Set(q.options).size, 4, `${q.id} has duplicate options`);
+      assert(q.options.includes(q.answers[0]), `${q.id} key is not one of its options`);
+    }
+    if (special[q.id]) {
+      assert.equal(q.answers[0], special[q.id].key, `${q.id} key differs from the verified statement`);
+      assert(special[q.id].ok, `${q.id} failed its direct check`);
+    } else {
+      assert(q.id in computed, `${q.id} has no independent check`);
+      const expected = computed[q.id];
+      if (q.type === 'numeric') assert(close(value(q.answers[0]), expected), `${q.id}: stored ${q.answers[0]}, recomputed ${expected}`);
+      else {
+        const matches = q.options.filter(option => close(value(option), expected));
+        assert.equal(matches.length, 1, `${q.id}: exactly one option must equal ${expected}, found ${matches.length}`);
+        assert.equal(matches[0], q.answers[0], `${q.id}: recomputed ${expected} points at ${matches[0]}, key says ${q.answers[0]}`);
+      }
+    }
+    checked++;
+  }
+}
+assert.equal(checked, 44);
+
+// Reading and Writing: structure, balance and answer spread.
+for (const [name, set] of [['rw2', satRwModule2Questions], ['rw3', satRwModule3Questions]]) {
+  assert.equal(set.length, 27, `${name} should have 27 questions`);
+  const domains = {}, positions = [0, 0, 0, 0];
+  for (const q of set) {
+    domains[q.domain] = (domains[q.domain] || 0) + 1;
+    assert.equal(q.options.length, 4, `${q.id} needs four options`);
+    assert.equal(new Set(q.options).size, 4, `${q.id} has duplicate options`);
+    const index = q.options.indexOf(q.answer);
+    assert(index >= 0, `${q.id} key is not an option`); positions[index]++;
+    for (const field of ['text', 'prompt', 'explanation', 'skill']) assert(q[field] && q[field].length > 8, `${q.id} missing ${field}`);
+    assert(['easy', 'medium', 'hard'].includes(q.difficulty), `${q.id} difficulty`);
+  }
+  assert.deepEqual(domains, { 'Craft and structure': 7, 'Information and ideas': 7, 'Standard English conventions': 7, 'Expression of ideas': 6 }, `${name} domain balance`);
+  assert(Math.max(...positions) - Math.min(...positions) <= 2, `${name} answer positions are lopsided: ${positions}`);
+}
+assert.equal(new Set([...satRwModule2Questions, ...satRwModule3Questions].map(q => q.id)).size, 54, 'RW ids must be unique across modules');
+
+// IELTS Speaking.
+assert.equal(ieltsSpeakingMocks.length, 6);
+const prompts = new Set();
+for (const test of ieltsSpeakingMocks) {
+  assert.equal(test.part1.topics.length, 3, `${test.id} part 1 topics`);
+  for (const topic of test.part1.topics) assert.equal(topic.questions.length, 4, `${test.id}/${topic.title} part 1 questions`);
+  assert.equal(test.part2.bullets.length, 4, `${test.id} cue-card bullets`);
+  assert(test.part2.ideas.length >= 4, `${test.id} planning ideas`);
+  assert.equal(test.part3.questions.length, 6, `${test.id} part 3 questions`);
+  for (const q of test.part3.questions) assert(q.text && q.angle, `${test.id} part 3 item`);
+  assert(!prompts.has(test.part2.prompt), `${test.id} duplicate cue card`); prompts.add(test.part2.prompt);
+}
+console.log('SAT practice modules verified: 44 math answers recomputed, 54 Reading and Writing items structured, 6 Speaking tests complete');
+
+// The playable exam objects must pass the same validator the exam room uses.
+import { validateMockExam } from '../app/lib/mock-exam.mjs';
+import { mockExams } from '../content/mock-exams.mjs';
+for (const slug of ['sat-math-module-3', 'sat-math-module-4', 'sat-rw-module-2', 'sat-rw-module-3']) {
+  const exam = mockExams.find(item => item.slug === slug);
+  assert(exam, `${slug} is registered in mockExams`);
+  assert.deepEqual(validateMockExam(exam), [], `${slug} passes the exam-room validator`);
+}
+assert.equal(new Set(mockExams.map(exam => exam.slug)).size, mockExams.length, 'mock exam slugs are unique');
+console.log('Playable SAT modules validated');
