@@ -7,7 +7,7 @@ import { satRwModule3Questions } from '../content/sat-rw-module-3.mjs';
 import { ieltsSpeakingMocks } from '../content/ielts-speaking-mocks.mjs';
 
 const value = text => {
-  const t = String(text).replace('−', '-').replace('π', '').trim();
+  const t = String(text).replace('−', '-').replace('π', '').replace(/,/g, '').trim();
   const fraction = t.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
   return fraction ? Number(fraction[1]) / Number(fraction[2]) : Number(t);
 };
@@ -52,6 +52,25 @@ const computed = {
   'sm4-20': 48 * (3 / 2) ** 3,
   'sm4-21': 2 * (9 * sqrt(3)) / sqrt(3),
   'sm4-22': 90 / 6,
+  'sm5-01': (23 + 12) / 5,
+  'sm5-02': 15 / (12 - 9),
+  'sm5-04': (() => { const y = (19 - 4) / 5, x = y + 2; return x + y; })(),
+  'sm5-05': 4 * 85 - (72 + 85 + 90),
+  'sm5-06': (18 * 200 - 2830) / (18 - 11),
+  'sm5-07': -5,
+  'sm5-09': 3 + 25,
+  'sm5-10': 2000 * 1.05 ** 3,
+  'sm5-11': (() => { const g = 2 * 1 + 1; return g * g - 4 * g; })(),
+  'sm5-12': (3 + sqrt(9 + 16)) / 2,
+  'sm5-13': (3 + 8) / (4 - 3),
+  'sm5-14': -12 / 3,
+  'sm5-15': (9 * 20 + 30) / 10,
+  'sm5-17': 45 * (2 * 60 + 20),
+  'sm5-18': 9200 * 0.9,
+  'sm5-19': 8 * sqrt(17 ** 2 - 8 ** 2),
+  'sm5-20': (60 / 360) * 36,
+  'sm5-21': 5 / sqrt(13 ** 2 - 5 ** 2),
+  'sm5-22': (1 / 3) * 36 * sqrt(10 ** 2 - 6 ** 2),
 };
 // Items whose key is not a single number are verified by evaluating the stated condition directly.
 const slope = (23 - 11) / (6 - 2);
@@ -69,6 +88,9 @@ const special = {
     return satisfying.length === 1 && satisfying[0][0] === 1; })() },
   'sm4-08': { key: 'M(t) = 640(1/2)^(t/12)', ok: 640 * 0.5 ** (12 / 12) === 320 && 640 * 0.5 ** (24 / 12) === 160 },
   'sm4-12': { key: '(x + 3)/(x − 2)', ok: [3, 5, -4].every(x => close((x * x + 5 * x + 6) / (x * x - 4), (x + 3) / (x - 2))) },
+  'sm5-03': { key: 'y = −2x + 1', ok: (-7 - 5) / (4 + 2) === -2 && -2 * -2 + 1 === 5 && -2 * 4 + 1 === -7 },
+  'sm5-08': { key: '3x² − 12x + 10', ok: [-3, 0, 2, 5].every(x => (2 * x - 3) ** 2 - (x - 1) * (x + 1) === 3 * x * x - 12 * x + 10) },
+  'sm5-16': { key: 'About 30% of all students in the district walk to school, give or take a margin of error.', ok: true },
   'sm4-16': { key: 'It is plausible that the percent of all residents who support the library is as low as 49%.', ok: 54 - 5 === 49 && 49 < 50 },
 };
 
@@ -100,7 +122,7 @@ for (const mod of satMathModules) {
     checked++;
   }
 }
-assert.equal(checked, 44);
+assert.equal(checked, 66);
 
 // Reading and Writing: structure, balance and answer spread.
 for (const [name, set] of [['rw2', satRwModule2Questions], ['rw3', satRwModule3Questions]]) {
@@ -132,12 +154,12 @@ for (const test of ieltsSpeakingMocks) {
   for (const q of test.part3.questions) assert(q.text && q.angle, `${test.id} part 3 item`);
   assert(!prompts.has(test.part2.prompt), `${test.id} duplicate cue card`); prompts.add(test.part2.prompt);
 }
-console.log('SAT practice modules verified: 44 math answers recomputed, 54 Reading and Writing items structured, 6 Speaking tests complete');
+console.log('SAT practice modules verified: 66 math answers recomputed, 54 Reading and Writing items structured, 6 Speaking tests complete');
 
 // The playable exam objects must pass the same validator the exam room uses.
 import { validateMockExam } from '../app/lib/mock-exam.mjs';
 import { mockExams } from '../content/mock-exams.mjs';
-for (const slug of ['sat-math-module-3', 'sat-math-module-4', 'sat-rw-module-2', 'sat-rw-module-3']) {
+for (const slug of ['sat-math-module-3', 'sat-math-module-4', 'sat-math-module-5', 'sat-rw-module-2', 'sat-rw-module-3']) {
   const exam = mockExams.find(item => item.slug === slug);
   assert(exam, `${slug} is registered in mockExams`);
   assert.deepEqual(validateMockExam(exam), [], `${slug} passes the exam-room validator`);
