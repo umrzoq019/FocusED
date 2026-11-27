@@ -2,6 +2,7 @@ import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { generateText, Output, jsonSchema, NoObjectGeneratedError } from 'ai';
 import { getAISettings, AuthError } from './serverAuth';
 import { describeAIError } from './ai-errors.mjs';
+import { withRateLimitRecovery } from './ai-recovery.mjs';
 import OpenAI from 'openai';
 
 // OpenAI strict output requires closed objects and every property required.
@@ -56,9 +57,9 @@ export async function generateTutorText({system, messages, prompt, json = false,
         else if (file.type.startsWith('image/')) content.push({ type: 'image', image: file.base64, mediaType: file.type });
         else content.push({ type: 'file', data: file.base64, mediaType: file.type, filename: file.name });
     }
-    const result = await generateText({model:google(settings.model), system, messages: files.length ? [...conversation, { role: 'user', content }] : conversation,
-        maxOutputTokens, maxRetries:1, abortSignal, temperature,
-        ...(json ? { output: schema ? Output.object({ schema: jsonSchema(schema) }) : Output.json() } : {})});
+    const result = await withRateLimitRecovery(model => generateText({model:google(model), system, messages: files.length ? [...conversation, { role: 'user', content }] : conversation,
+        maxOutputTokens, maxRetries:0, abortSignal, temperature,
+        ...(json ? { output: schema ? Output.object({ schema: jsonSchema(schema) }) : Output.json() } : {})}), { model: settings.model, signal: abortSignal });
     if (!result.text) throw new AuthError('The configured AI model returned no text. Try another model in Settings.', 502);
     return result.text;
     } catch (error) {

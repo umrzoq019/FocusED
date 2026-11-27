@@ -55,7 +55,7 @@ export default function AiSettings() {
         } catch (failure) { setError(failure.message || 'AI settings could not be saved.'); }
         finally { setBusy(false); }
     };
-    return <section className={styles.panel} aria-labelledby="admin-ai-settings-title"><h3 id="admin-ai-settings-title">Google AI configuration</h3><p>Configure the model used by FocusED. Credentials are stored securely on the server.</p>
+    return <section className={styles.panel} aria-labelledby="admin-ai-settings-title"><h3 id="admin-ai-settings-title">Google AI configuration</h3><p>Configure the model used by FocusED. Credentials are stored securely on the server.</p><p><strong>Request limits.</strong> Google applies per-minute and per-day limits to the whole API key, so every user shares them. A free key allows only a handful of requests a minute, and a Pro model allows fewer than a Flash model. If people see “quota or rate limit” messages, enable billing on the Google project or choose a Flash model. A paper draft can use two or three requests. The server waits out short delays on its own and can try the model named in the <code>AI_FALLBACK_MODEL</code> environment variable.</p>
         {error && <div className={styles.error} role="alert">{error}<button type="button" className={styles.textButton} onClick={load} disabled={busy}>Retry</button></div>}
         {notice && <div className={styles.notice} role="status">{notice}</div>}
         <form onSubmit={save}><div className={styles.formGrid}>

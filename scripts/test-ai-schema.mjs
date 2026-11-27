@@ -22,6 +22,7 @@ function openAIHarness(failure = null) {
         if (name === 'openai') return { __esModule: true, default: OpenAI };
         if (name.endsWith('/serverAuth')) return { AuthError, getAISettings: () => { throw new Error('No settings/cloud calls in this test.'); } };
         if (name.endsWith('/ai-errors.mjs')) return { describeAIError };
+        if (name.endsWith('/ai-recovery.mjs')) return { withRateLimitRecovery: (run, options) => run(options?.model) };
         if (name === '@ai-sdk/google') return { createGoogleGenerativeAI: () => { throw new Error('No provider calls in this test.'); } };
         if (name === 'ai') return {};
         throw new Error('Unexpected transport dependency.');
@@ -94,6 +95,7 @@ test('only a known SDK structured-output failure is classified as a repairable m
         if (name === 'openai') return {};
         if (name.endsWith('/serverAuth')) return { AuthError };
         if (name.endsWith('/ai-errors.mjs')) return { describeAIError };
+        if (name.endsWith('/ai-recovery.mjs')) return { withRateLimitRecovery: (run, options) => run(options?.model) };
         if (name === '@ai-sdk/google') return { createGoogleGenerativeAI: () => () => ({}) };
         if (name === 'ai') return { generateText: async () => { throw failure; }, Output:{ object: value => value }, jsonSchema: value => value, NoObjectGeneratedError };
         throw new Error('Unexpected transport dependency.');
@@ -137,6 +139,7 @@ function timeoutHarness(provider, behavior = {}) {
             if (name === 'openai') return { __esModule: true, default: OpenAI };
             if (name.endsWith('/serverAuth')) return { AuthError, getAISettings: async options => { state.settings.push(options.signal); if (behavior.settings) await behavior.settings(controller); return settings; } };
             if (name.endsWith('/ai-errors.mjs')) return { describeAIError };
+            if (name.endsWith('/ai-recovery.mjs')) return { withRateLimitRecovery: (run, options) => run(options?.model) };
             if (name === '@ai-sdk/google') return { createGoogleGenerativeAI: () => () => ({}) };
             if (name === 'ai') return { generateText: async options => { state.providers.push(options.abortSignal); if (behavior.provider) return behavior.provider(controller); return { text: '{}' }; } };
             throw Error('Unexpected transport dependency.');
