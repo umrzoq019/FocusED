@@ -13,11 +13,12 @@ const plain = value => JSON.parse(JSON.stringify(value));
 const flush = async () => { for (let i = 0; i < 5; i++) await new Promise(resolve => setTimeout(resolve, 0)); };
 const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; };
 
-function balanceRoute({ profile = { id: 'me', role: 'student' }, row = { credits: 12, last_reset_date: new Date().toISOString() }, fail = false, authError = false } = {}) {
+function balanceRoute({ profile = { id: 'me', role: 'student' }, row = { credits: 12, last_reset_date: new Date().toISOString() }, fail = false, authError = false, monthly = 30 } = {}) {
     const calls = [], module = { exports: {} };
     class AuthError extends Error { constructor(message, status = 401) { super(message); this.status = status; } }
-    const admin = { from(table) { const call = {table}; calls.push(call); return { select(columns) {call.columns=columns;return this;}, eq(key,value) {call.filter=[key,value];return this;}, async maybeSingle() {return {data:row,error:fail?Error('controlled outage'):null};} }; } };
-    vm.runInNewContext(balanceCode, { module, exports:module.exports, require:name=>name==='next/server'?{NextResponse}:name.endsWith('/ai-costs.mjs')?policy:{AuthError,requireAuth:async()=>{if(authError)throw new AuthError('Sign in');return{profile,admin};},authErrorResponse:error=>NextResponse.json({success:false,error:error.message},{status:error.status||500})} });
+    const admin = { from(table) { const call = {table}; calls.push(call); return { select(columns) {call.columns=columns;return this;}, eq(key,value) {call.filter=[key,value];return this;}, async maybeSingle() {return table==='premium_plan_config'?{data:{settings:{ai_credits_monthly:monthly}},error:null}:{data:row,error:fail?Error('controlled outage'):null};} }; } };
+    const monthlyAICredits = async auth => { const { data } = await auth.admin.from('premium_plan_config').select('settings').eq('id', true).maybeSingle(); return data.settings.ai_credits_monthly; };
+    vm.runInNewContext(balanceCode, { module, exports:module.exports, require:name=>name==='next/server'?{NextResponse}:name.endsWith('/ai-costs.mjs')?policy:{AuthError,monthlyAICredits,requireAuth:async()=>{if(authError)throw new AuthError('Sign in');return{profile,admin};},authErrorResponse:error=>NextResponse.json({success:false,error:error.message},{status:error.status||500})} });
     return { calls, get:()=>module.exports.GET({url:'https://focused.invalid/api/ai-credits?user_id=another-person'}) };
 }
 
@@ -38,13 +39,19 @@ test('Balances retain zero and actual allocations, using only the existing month
 test('Balance endpoint scopes to the authenticated profile and never caches account information', async () => {
     const h=balanceRoute({row:{credits:0,last_reset_date:new Date().toISOString()}}),response=await h.get();
     assert.equal(response.status,200);assert.deepEqual(await response.json(),{balance:0,unlimited:false});
-    assert.deepEqual(h.calls[0].filter,['user_id','me']);assert.equal(response.headers.get('cache-control'),'no-store');
-    assert.equal(h.calls[0].table,'user_credits');
+    const read=h.calls.find(call=>call.table==='user_credits');assert.deepEqual(read.filter,['user_id','me']);assert.equal(response.headers.get('cache-control'),'no-store');
 });
 test('Balance read failures stay unavailable instead of inventing an allowance; unlimited users need no balance query',async()=>{
     for(const option of [{fail:true},{row:{credits:null,last_reset_date:new Date().toISOString()}}]){const response=await balanceRoute(option).get();assert.equal(response.status,503);assert.equal(response.headers.get('cache-control'),'no-store');assert.equal((await response.json()).balance,undefined);}
     const h=balanceRoute({profile:{id:'admin',role:'admin'}}),response=await h.get();assert.deepEqual(await response.json(),{balance:null,unlimited:true});assert.equal(h.calls.length,0);
     assert.equal((await balanceRoute({authError:true}).get()).status,401);
+});
+test('A monthly allowance of -1 reports unlimited without reading any balance; positive amounts reset to the configured value',async()=>{
+    const h=balanceRoute({monthly:-1,row:{credits:0,last_reset_date:new Date().toISOString()}}),response=await h.get();
+    assert.deepEqual(await response.json(),{balance:null,unlimited:true});assert.equal(h.calls.some(call=>call.table==='user_credits'),false);
+    const stale=balanceRoute({monthly:75,row:{credits:1,last_reset_date:'2020-01-01T00:00:00Z'}});assert.deepEqual(await (await stale.get()).json(),{balance:75,unlimited:false});
+    assert.deepEqual(policy.effectiveAICredits({},null,new Date(),-1),{balance:null,unlimited:true});
+    assert.equal(policy.effectiveAICredits({},null,new Date(),12).balance,12);
 });
 test('Authenticated AI requests refresh balances after success, refusal and uncertain network outcomes, without refreshing normal reads',async()=>{
     const events=[],module={exports:{}},response={ok:true};let fail=false;

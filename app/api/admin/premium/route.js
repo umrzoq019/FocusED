@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAuth,authErrorResponse,AuthError } from '../../../lib/serverAuth';
-import { planConfig,DEFAULT_PLAN,normalizePromo } from '../../../lib/monetization.mjs';
+import { planConfig,DEFAULT_PLAN,normalizePromo,UNLIMITED,UNLIMITED_KEYS } from '../../../lib/monetization.mjs';
 export async function POST(req) {
     try {
         const auth=await requireAuth(req,{permission:'can_manage_settings'}),body=await req.json().catch(()=>null);
@@ -11,7 +11,7 @@ export async function POST(req) {
             return NextResponse.json({config:planConfig(results[0].data.settings),promos:results[1].data,orders:results[2].data});
         }
         if(body.action==='config') {
-            if(!body.config || Object.keys(DEFAULT_PLAN).some(key=>!Number.isInteger(Number(body.config[key])) || Number(body.config[key])<0 || Number(body.config[key])>(key.endsWith('_uzs')?100000000:1000))) throw new AuthError('Enter nonnegative whole-number prices and allowances within the supported range.',400);
+            if(!body.config || Object.keys(DEFAULT_PLAN).some(key=>!Number.isInteger(Number(body.config[key])) || Number(body.config[key])<(UNLIMITED_KEYS.includes(key)?UNLIMITED:0) || body.config[key]===null || body.config[key]==='' || Number(body.config[key])>(key.endsWith('_uzs')?100000000:1000))) throw new AuthError('Enter whole-number prices and allowances within the supported range (use -1 for unlimited allowances).',400);
             const {error}=await auth.admin.from('premium_plan_config').update({settings:planConfig(body.config),updated_at:new Date().toISOString()}).eq('id',true);
             if(error) throw new AuthError('Plan settings could not be saved.',503);
         } else if(body.action==='promo') {
