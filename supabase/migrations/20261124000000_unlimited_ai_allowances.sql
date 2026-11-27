@@ -61,9 +61,10 @@ end; $$;
 revoke all on function public.focused_membership_status(text),public.focused_reserve_assessment(text,text),public.consume_ai_credit(text,integer) from public,anon,authenticated;
 grant execute on function public.focused_membership_status(text),public.focused_reserve_assessment(text,text),public.consume_ai_credit(text,integer) to service_role;
 
--- Switch every AI-related allowance to unlimited. Administrators can restore a cap at any time
+-- Switch the monthly paper-creation and paper-check allowances to unlimited. The 30 AI credits a month
+-- (ai_credits_monthly) are deliberately left as they are. Administrators can restore a cap at any time
 -- from the Premium panel (enter a positive number); prices and free course enrollments are untouched.
 update public.premium_plan_config
-   set settings = coalesce(settings,'{}'::jsonb) || '{"free_creator":-1,"free_checker":-1,"premium_creator":-1,"premium_checker":-1,"ai_credits_monthly":-1}'::jsonb,
+   set settings = coalesce(settings,'{}'::jsonb) || '{"free_creator":-1,"free_checker":-1,"premium_creator":-1,"premium_checker":-1}'::jsonb,
        updated_at = now()
  where id = true;
