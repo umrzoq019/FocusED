@@ -1,5 +1,5 @@
 // Original FocusED teaching for two Cambridge A Level topics that the 9 November curriculum audit lists as lacking a lesson.
-// Scope: AS Physics 9702 topic 4 and AS Chemistry 9701 topic 2. Not past papers, not complete topic coverage.
+// Scope: Physics 9702 topics 4 and 12, Chemistry 9701 topic 2 and Biology 9700 topic 4. Not past papers, not complete topic coverage.
 export const scienceStudyGuides = [
   {
     slug: 'forces-density-pressure',
@@ -164,5 +164,169 @@ export const scienceStudyGuides = [
       ] },
     ],
     next: { label: 'Continue with the A-level Chemistry practice course', href: '/exam-prep/a-level?subject=sub_alevel_chem&unit=unit_alc_atomic&view=study' },
+  },
+  {
+    slug: 'membranes-and-transport',
+    title: 'How substances cross a cell membrane',
+    shortTitle: 'Membranes and transport',
+    subject: 'Cambridge A Level Biology 9700',
+    category: 'Science',
+    minutes: 18,
+    updatedAt: '2026-11-28',
+    summary: 'Link membrane structure to diffusion, osmosis and active transport, and use water potential to predict which way water moves.',
+    prerequisites: 'Cell structure and the idea that molecules are always moving.',
+    outcomes: ['Explain which substances cross a phospholipid bilayer directly and which need a protein.', 'Predict the direction of water movement using water potential, including in plant cells.', 'Distinguish diffusion, facilitated diffusion, osmosis, active transport and bulk transport.'],
+    introduction: 'A cell must take in nutrients and oxygen, remove waste and keep its internal conditions steady, all while separated from its surroundings by a membrane only a few molecules thick. Which substances can cross, and in which direction, follows from the structure of the membrane and from the energy available. When you answer a transport question, ask three things: what is the substance, which way does it need to go compared with its gradient, and is energy used?',
+    sections: [
+      {
+        id: 'membrane-structure', title: '1. A membrane is selective because of its structure',
+        paragraphs: [
+          'The fluid mosaic model describes a membrane as a double layer of phospholipids with proteins embedded in it or attached to its surface. Each phospholipid has a hydrophilic head that faces the watery surroundings and two hydrophobic tails that face inward. The layer is fluid because the molecules can move sideways. Cholesterol sits between the phospholipids and helps to keep this fluidity within a useful range as the temperature changes.',
+          'The hydrophobic centre lets small, uncharged molecules such as oxygen and carbon dioxide pass straight through. Charged particles such as sodium ions, and larger polar molecules such as glucose, cannot dissolve in the centre and cross only through channel proteins or carrier proteins. Each of these proteins is specific to the substance it moves, which is how the cell controls what enters and leaves.',
+          'Glycoproteins and glycolipids have carbohydrate chains on the outer surface. They act in cell recognition and as receptors, so the same membrane both controls transport and receives signals.',
+        ],
+        takeaway: 'Small non-polar molecules cross the lipid bilayer directly. Ions and polar molecules need specific proteins.',
+      },
+      {
+        id: 'down-gradient', title: '2. Moving down a gradient needs no energy from the cell',
+        paragraphs: [
+          'Diffusion is the net movement of particles from a region of higher concentration to a region of lower concentration, caused by their random movement. It is faster when the gradient is steeper, the distance is shorter and the surface area is larger. Facilitated diffusion is diffusion through a channel or carrier protein. It also follows the gradient and uses no metabolic energy, but its rate levels off when every protein is working at full capacity.',
+          'Osmosis is the net movement of water molecules across a partially permeable membrane from a region of higher water potential to a region of lower water potential. Water potential, written ψ and measured in kPa, is the tendency of water to move. Pure water at standard pressure has ψ = 0, and dissolving a solute lowers it, so solutions have negative values. Water moves towards the more negative value.',
+          'A plant cell has a wall, so it also has a pressure potential ψp, which is positive when the cell is turgid. Its water potential is ψ = ψs + ψp, where ψs is the solute potential, a negative number. In a solution with a more negative water potential than the cell, water leaves, the cell becomes flaccid and eventually the membrane pulls away from the wall in plasmolysis. In a solution with a less negative value, water enters and the wall limits the swelling.',
+        ],
+        takeaway: 'Water moves to the more negative water potential. For a plant cell, ψ = ψs + ψp.',
+      },
+      {
+        id: 'against-gradient', title: '3. Against a gradient, or in bulk, the cell must work',
+        paragraphs: [
+          'Active transport moves a substance against its concentration gradient, from lower to higher concentration. It needs a carrier protein and energy from ATP, which is why it stops if respiration is inhibited. The sodium–potassium pump and the uptake of mineral ions by root hair cells are examples. A cell that must build up a high concentration of a substance, or keep one out, uses it.',
+          'Large particles and volumes of liquid move in vesicles. In endocytosis the membrane folds inwards and pinches off a vesicle that carries material into the cell. In exocytosis a vesicle fuses with the membrane and releases its contents outside. Both processes use ATP and change the area of the membrane, which is later recovered.',
+          'To compare mechanisms quickly, check the direction relative to the gradient, whether a protein is needed, and whether ATP is used. Simple diffusion needs no protein and no ATP, facilitated diffusion needs a protein but no ATP, and active transport needs both.',
+        ],
+        takeaway: 'Active transport needs a carrier and ATP and goes against the gradient. Bulk transport uses vesicles.',
+      },
+    ],
+    examples: [
+      {
+        title: 'Which way does the water go?',
+        prompt: 'A plant cell has a solute potential of −700 kPa and a pressure potential of +300 kPa. It is placed in a solution with a water potential of −200 kPa. Describe the movement of water and the result for the cell.',
+        steps: ['Water potential of the cell: ψ = ψs + ψp = −700 + 300 = −400 kPa.', 'Compare with the solution: −200 kPa is less negative than −400 kPa, so the solution has the higher water potential.', 'Water moves by osmosis from the solution into the cell, down the water potential gradient.', 'The cell swells and ψp rises until the wall pressure balances the gradient, so the cell becomes more turgid.'],
+        answer: 'Water enters the cell, which becomes more turgid.',
+        reflection: 'The pressure potential made the cell’s water potential less negative than its solute potential alone. Using −700 kPa would still give the right direction here, but it would give wrong answers when comparing cells with different pressures.',
+      },
+      {
+        title: 'Finding the concentration where there is no net change',
+        prompt: 'Potato cylinders are weighed before and after 30 minutes in sucrose solutions. In 0.10 mol dm⁻³ sucrose the mass increases by 8.0%, and in 0.30 mol dm⁻³ it decreases by 4.0%. A cylinder of initial mass 2.50 g has a final mass of 2.20 g in a third solution. Calculate its percentage change, and estimate the concentration at which the mass would not change.',
+        steps: ['Percentage change = (final − initial) ÷ initial × 100 = (2.20 − 2.50) ÷ 2.50 × 100 = −12.0%.', 'Between the two solutions the change goes from +8.0% to −4.0%, a fall of 12.0 percentage points over 0.20 mol dm⁻³.', 'Assuming a straight line, the zero point is 8.0 ÷ 12.0 of the way along: 0.10 + 0.20 × (8.0 ÷ 12.0) = 0.233 mol dm⁻³.', 'At that concentration the water potential of the solution equals that of the potato cells, so there is no net osmosis.'],
+        answer: 'The third cylinder lost 12.0% of its mass, and the estimated concentration with no net change is about 0.23 mol dm⁻³.',
+        reflection: 'Always divide by the starting mass, because percentage change allows cylinders of different sizes to be compared. The estimate assumes the relationship is linear between the two points, so a further measurement near 0.23 mol dm⁻³ would improve it.',
+      },
+    ],
+    misconception: { claim: '“Water moves from the more concentrated solution to the less concentrated one.”', correction: 'Water moves from higher to lower water potential. This is usually from the more dilute solution, which has more water per unit volume, towards the more concentrated solution. Describing it with “concentration” without saying which substance often reverses the direction.' },
+    questions: [
+      { id: 'direct-crossing', prompt: 'Which substance can cross the phospholipid bilayer by simple diffusion without a membrane protein?', hint: 'Think about size, polarity and charge.', answer: 'b', choices: [
+        { id: 'a', text: 'Sodium ions', feedback: 'Ions are charged and cannot pass through the hydrophobic centre. They need channel or carrier proteins.' },
+        { id: 'b', text: 'Oxygen', feedback: 'Oxygen is small and non-polar, so it dissolves in the hydrophobic centre of the bilayer and diffuses directly.' },
+        { id: 'c', text: 'Glucose', feedback: 'Glucose is large and polar. It crosses by facilitated diffusion through carrier proteins.' },
+      ] },
+      { id: 'water-direction', prompt: 'Cell X has a water potential of −250 kPa and cell Y has −400 kPa. They are in contact. What is the net movement of water?', hint: 'Water moves towards the more negative water potential.', answer: 'b', choices: [
+        { id: 'a', text: 'From Y to X', feedback: 'Y has the lower water potential, so water moves towards Y. Compare −250 with −400: −250 is higher.' },
+        { id: 'b', text: 'From X to Y', feedback: 'X has the higher water potential (−250 kPa) and Y the lower (−400 kPa), so water moves from X to Y.' },
+        { id: 'c', text: 'There is no net movement because both values are negative', feedback: 'A negative value does not mean equal potential. The difference of 150 kPa drives net movement.' },
+      ] },
+      { id: 'plant-potential', prompt: 'A plant cell has a solute potential of −600 kPa and a pressure potential of +250 kPa. What is its water potential?', hint: 'Use ψ = ψs + ψp and keep the signs.', answer: 'c', choices: [
+        { id: 'a', text: '−850 kPa', feedback: 'This subtracts the pressure potential. It is added, and its positive sign raises the water potential.' },
+        { id: 'b', text: '+350 kPa', feedback: 'The solute potential is −600 kPa, so the total cannot be positive once +250 kPa is added.' },
+        { id: 'c', text: '−350 kPa', feedback: 'ψ = −600 + 250 = −350 kPa. The turgor pressure raises the water potential above the solute potential.' },
+      ] },
+      { id: 'active', prompt: 'Which description identifies active transport?', hint: 'Check the direction against the gradient and whether ATP is used.', answer: 'a', choices: [
+        { id: 'a', text: 'A carrier protein uses ATP to move a substance against its concentration gradient.', feedback: 'This is active transport. Movement against the gradient needs a carrier and energy from ATP.' },
+        { id: 'b', text: 'A channel protein lets a substance move down its concentration gradient.', feedback: 'This is facilitated diffusion. It follows the gradient and needs no ATP.' },
+        { id: 'c', text: 'Water moves across a partially permeable membrane to a lower water potential.', feedback: 'This is osmosis, a passive process that needs no ATP.' },
+      ] },
+    ],
+    next: { label: 'Continue with AS Biology foundations', href: '/exam-prep/a-level?subject=sub_1772034524775pfum2i&unit=unit_1772083178851osdqvm&view=study' },
+  },
+  {
+    slug: 'motion-in-a-circle',
+    title: 'Why circular motion needs a force',
+    shortTitle: 'Motion in a circle',
+    subject: 'Cambridge A Level Physics 9702',
+    category: 'Science',
+    minutes: 18,
+    updatedAt: '2026-11-28',
+    summary: 'Describe circular motion with angular speed, find the centripetal acceleration and force, and identify what supplies it.',
+    prerequisites: 'Newton’s laws, vectors, and radians as a measure of angle.',
+    outcomes: ['Convert between frequency, period, angular speed and linear speed.', 'Use a = v²/r = rω² and F = mv²/r = mrω² to find the centripetal acceleration and force.', 'Identify the real force that provides the centripetal force in a given situation.'],
+    introduction: 'An object moving round a circle at a steady speed is still accelerating, because its velocity changes direction all the time. Newton’s second law then requires a resultant force, pointing towards the centre of the circle. In this guide you describe the motion with angular quantities and then find which force plays that role. Work in radians and SI units throughout.',
+    sections: [
+      {
+        id: 'describing', title: '1. Describe the motion with angles',
+        paragraphs: [
+          'An angle in radians is the arc length divided by the radius, θ = s/r, so a full turn is 2π rad. The angular speed ω is the angle turned per unit time. For one revolution in period T, ω = 2π/T, and with frequency f this is ω = 2πf. Its unit is rad s⁻¹. If a rotation rate is given in revolutions per minute, change it to revolutions per second first, then multiply by 2π.',
+          'A point at radius r moves along an arc of length rθ, so its linear speed is v = rω. The speed has a constant size, but its direction is along the tangent and keeps changing. Points further from the centre move faster even though every point on a rigid wheel has the same ω.',
+          'A common slip is to treat ω and v as interchangeable. Write the unit each time. Radians per second describe how fast the angle changes, and metres per second describe how fast the object moves along its path.',
+        ],
+        takeaway: 'ω = 2π/T = 2πf, and v = rω. Convert revolutions to radians.',
+      },
+      {
+        id: 'centripetal', title: '2. A change of direction means a force',
+        paragraphs: [
+          'Because the velocity changes direction, there is an acceleration. Over a short interval the change in velocity points towards the centre, so the acceleration does too. Its size is a = v²/r, which can also be written a = rω². The resultant force needed is F = ma = mv²/r = mrω², directed towards the centre.',
+          'Notice how the force depends on the quantities. At a fixed radius, doubling the speed makes the required force four times larger, because v is squared. Halving the radius at the same speed doubles it. These relationships are often tested in the form of proportional reasoning.',
+          'The centripetal force is perpendicular to the velocity at every instant. A force perpendicular to the motion does no work, so the kinetic energy and speed stay constant, and only the direction changes. This is why a satellite in a circular orbit keeps a constant speed.',
+        ],
+        takeaway: 'F = mv²/r = mrω², towards the centre. It changes direction, not speed.',
+      },
+      {
+        id: 'which-force', title: '3. Name the real force that supplies it',
+        paragraphs: [
+          'Centripetal force is not a new kind of force. It is the name for the resultant of the real forces in the direction of the centre. For a mass on a string in a horizontal circle it is the tension, or its horizontal component. For a car on a flat bend it is the sideways friction between tyres and road. For a planet or satellite it is the gravitational force.',
+          'When you draw a free-body diagram, show only real forces such as weight, tension, friction and the normal contact force. Do not add a force labelled “centripetal” as well. Then write that the component or resultant towards the centre equals mv²/r.',
+          'If the supply is not large enough, the object cannot follow the circle. If the friction on a bend is less than the required mv²/r, the car continues in a wider path. The maximum speed is found by setting the largest available force equal to mv²/r.',
+        ],
+        takeaway: 'Draw real forces only, then set the resultant towards the centre equal to mv²/r.',
+      },
+    ],
+    examples: [
+      {
+        title: 'A mass on a string',
+        prompt: 'A 0.20 kg mass moves in a horizontal circle of radius 0.80 m at a steady speed, with a period of 0.50 s. Find the angular speed, the linear speed and the centripetal force.',
+        steps: ['Angular speed: ω = 2π/T = 2π ÷ 0.50 = 12.6 rad s⁻¹.', 'Linear speed: v = rω = 0.80 × 12.57 = 10.1 m s⁻¹.', 'Force: F = mrω² = 0.20 × 0.80 × (12.57)² = 0.16 × 157.9 = 25.3 N.', 'Check with F = mv²/r = 0.20 × (10.05)² ÷ 0.80 = 25.3 N, the same result.'],
+        answer: 'ω = 12.6 rad s⁻¹, v = 10.1 m s⁻¹ and the force is about 25 N, supplied by the tension.',
+        reflection: 'Using the two formulae for the force is a good check, because they come from different given quantities and should agree.',
+      },
+      {
+        title: 'A car on a flat bend',
+        prompt: 'A car of mass 1200 kg travels at 15 m s⁻¹ round a flat bend of radius 50 m. What sideways force is needed? The largest friction force the road can provide is 7200 N. What is the greatest speed the car can keep on the bend?',
+        steps: ['Required force: F = mv²/r = 1200 × 15² ÷ 50 = 1200 × 225 ÷ 50 = 5400 N.', 'This is provided by friction between the tyres and the road, which is less than the 7200 N available.', 'At the limit, 7200 = 1200v²/50, so v² = 7200 × 50 ÷ 1200 = 300.', 'v = √300 = 17.3 m s⁻¹.'],
+        answer: 'The car needs 5400 N, and the greatest speed is about 17 m s⁻¹.',
+        reflection: 'At 15 m s⁻¹ only 75% of the available friction is used. The force grows with v², so a speed of 17.3 m s⁻¹ uses all of it.',
+      },
+    ],
+    misconception: { claim: '“Centripetal force is an extra force pushing the object towards the centre, and an equal force pushes it outwards.”', correction: 'Centripetal force is the resultant of real forces towards the centre, such as tension, friction or gravity. There is no separate outward force acting on the object. The sensation of being pushed outward in a turning car is the passenger’s body tending to continue in a straight line.' },
+    questions: [
+      { id: 'angular-speed', prompt: 'A wheel turns at 120 revolutions per minute. What is its angular speed?', hint: 'Convert to revolutions per second, then multiply by 2π.', answer: 'b', choices: [
+        { id: 'a', text: '2.0 rad s⁻¹', feedback: 'This is the frequency in revolutions per second. Multiply by 2π to convert revolutions to radians.' },
+        { id: 'b', text: '12.6 rad s⁻¹', feedback: '120 rev min⁻¹ is 2.0 rev s⁻¹, and ω = 2π × 2.0 = 12.6 rad s⁻¹.' },
+        { id: 'c', text: '754 rad s⁻¹', feedback: 'This multiplies by 2π but does not convert minutes to seconds. Divide 120 by 60 first.' },
+      ] },
+      { id: 'linear-speed', prompt: 'A point on a turntable is 0.30 m from the axis, and the turntable has an angular speed of 8.0 rad s⁻¹. What is the speed of the point?', hint: 'Use v = rω.', answer: 'a', choices: [
+        { id: 'a', text: '2.4 m s⁻¹', feedback: 'v = rω = 0.30 × 8.0 = 2.4 m s⁻¹. Radius times angular speed gives the speed along the circle.' },
+        { id: 'b', text: '27 m s⁻¹', feedback: 'This divides ω by r. The linear speed is the product of radius and angular speed.' },
+        { id: 'c', text: '0.038 m s⁻¹', feedback: 'This divides r by ω. Multiply them to get the speed along the circle.' },
+      ] },
+      { id: 'speed-doubles', prompt: 'A car goes round a bend of fixed radius. By what factor does the required centripetal force change if its speed doubles?', hint: 'The force is proportional to v².', answer: 'c', choices: [
+        { id: 'a', text: 'It doubles', feedback: 'The force depends on v², not v. Doubling the speed multiplies the force by 2², which is more than a doubling.' },
+        { id: 'b', text: 'It stays the same', feedback: 'A faster car has a larger change of velocity per second, so it needs a greater force.' },
+        { id: 'c', text: 'It increases by a factor of 4', feedback: 'F = mv²/r, so replacing v with 2v gives 4 times the force.' },
+      ] },
+      { id: 'orbit', prompt: 'A satellite moves at constant speed in a circular orbit. Which statement is correct?', hint: 'Think about the direction of the gravitational force compared with the velocity.', answer: 'b', choices: [
+        { id: 'a', text: 'The gravitational force increases its speed.', feedback: 'The force would only change the speed if it had a component along the velocity. It does not.' },
+        { id: 'b', text: 'The force is perpendicular to its velocity, so it does no work and the speed does not change.', feedback: 'A force perpendicular to the motion changes the direction of the velocity, not its magnitude, so no work is done.' },
+        { id: 'c', text: 'An outward centrifugal force balances gravity.', feedback: 'If the forces balanced, there would be no resultant and the satellite would move in a straight line. The resultant gravitational force is the centripetal force.' },
+      ] },
+    ],
+    next: { label: 'Continue with AS Physics dynamics', href: '/exam-prep/a-level?subject=sub_alevel_phys&unit=unit_alp_dynamics&view=study' },
   },
 ];
