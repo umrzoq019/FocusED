@@ -1,6 +1,8 @@
 // Original FocusED sample lessons within existing published curriculum topics.
 // These public guides do not change course, unit or cloud-content counts.
-export const publicStudyGuides = [
+import { scienceStudyGuides } from './public-study-guides-sciences.mjs';
+
+const originalGuides = [
   {
     slug: 'linear-equations',
     title: 'Make linear equations make sense',
@@ -253,6 +255,8 @@ export const publicStudyGuides = [
     next: { label: 'Continue with AP derivative foundations', href: '/exam-prep/ap?subject=focused-international-v1-subject-calculus-ab&unit=focused-international-v1-unit-calculus-ab-derivative-foundations&view=study' },
   },
 ];
+
+export const publicStudyGuides = [...originalGuides, ...scienceStudyGuides];
 
 export function getPublicStudyGuide(slug) {
   return publicStudyGuides.find(guide => guide.slug === slug) || null;

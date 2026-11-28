@@ -58,8 +58,8 @@ function practice(guide) {
 }
 
 test('Every public guide deepens a real existing unit and has complete original teaching and answer feedback', () => {
-  assert.equal(guides.publicStudyGuides.length, 3);
-  assert.equal(new Set(guides.publicStudyGuides.map(guide => guide.slug)).size, 3);
+  assert.equal(guides.publicStudyGuides.length, 5);
+  assert.equal(new Set(guides.publicStudyGuides.map(guide => guide.slug)).size, 5);
   for (const guide of guides.publicStudyGuides) {
     assert.equal(guides.getPublicStudyGuide(guide.slug), guide);
     assert.equal(guide.sections.length, 3);
@@ -146,7 +146,7 @@ test('Skipping questions preserves drafts and returns to the first unchecked que
   assert.match(h.text, /Question 2 of 4/);
 });
 
-test('All three question sequences can be completed, reviewed and reset with accurate latest-check counts', () => {
+test('All five question sequences can be completed, reviewed and reset with accurate latest-check counts', () => {
   for (const guide of guides.publicStudyGuides) {
     const h = practice(guide);
     guide.questions.forEach((question, index) => {
@@ -187,7 +187,30 @@ test('Independent arithmetic verifies the authored equations, rates, estimate an
   assert.equal(5 + 3 * 0.1, 5.3);
   assert.equal((900 - 750) / 750, 0.2);
   assert.equal(45 / 60, 3 / 4);
-  const expected = { 'linear-equations': ['c', 'b', 'a', 'c'], 'reading-evidence': ['false', 'true', 'not-given', 'not-given'], 'rates-of-change': ['b', 'a', 'c', 'b'] };
+  // Physics 9702 topic 4 and Chemistry 9701 topic 2 guides: every stored number recomputed independently.
+  const g = 9.81, close = (a, b, tolerance = 1e-9) => Math.abs(a - b) <= tolerance * Math.max(1, Math.abs(b));
+  assert.equal(300 * 1.5, 450 * 1.0);                                  // seesaw moments
+  assert.equal(300 + 450 + 200, 950);                                  // pivot force
+  const blockVolume = 0.20 * 0.10 * 0.050;
+  assert.ok(close(blockVolume, 1.0e-3, 1e-9));
+  assert.ok(close(1000 * g * blockVolume, 9.81));                      // upthrust on the block
+  assert.ok(close(2.4 * g, 23.544) && Math.abs(2.4 * g - 23.5) < 0.05); // weight
+  assert.ok(Math.abs(2.4 * g - 1000 * g * blockVolume - 13.7) < 0.05);  // apparent weight
+  assert.ok(2.4 / blockVolume > 1000);                                 // denser than water, so it sinks
+  assert.ok(close(1.2 * 0.20 / 0.30, 0.80));                           // rule balanced on the 30 cm mark
+  assert.ok(close(1.2 * 0.30 / 0.20, 1.8) && close(1.2 * 0.50 / 0.30, 2.0)); // the two distractors
+  assert.ok(close(600 / 0.0030, 2.0e5) && close(600 * 0.0030, 1.8) && close(600 / 0.30, 2.0e3));
+  assert.ok(Math.abs(1.03e3 * g * 5.0 - 5.05e4) < 100 && close(1.03e3 * 5.0, 5150));
+  assert.ok(Math.abs(1000 * g * 2.0e-4 - 1.96) < 0.005 && close(1000 * 2.0e-4, 0.20));
+  assert.ok(Math.abs(2.50 / 100.1 * 24 - 0.599) < 0.0005);             // CO2 from 2.50 g CaCO3
+  assert.ok(Math.abs(40.1 + 12.0 + 3 * 16.0 - 100.1) < 1e-9 && Math.abs(40.08 + 12.01 + 48.0 - 100.1) < 0.05);
+  assert.ok(close(4.40 / 44.0, 0.100) && close(0.200 * 0.0250, 5.00e-3) && close(0.200 * 25.0, 5.0) && close(25.0 / 0.200, 125));
+  assert.ok(close(0.486 / 24.3, 0.0200) && close(0.500 * 0.0500, 0.0250));
+  assert.ok(0.0250 / 2 < 0.0200 / 1);                                  // HCl is limiting
+  assert.ok(close(0.0250 / 2 * 24, 0.300) && close(270 / 300 * 100, 90));
+  assert.ok(close(4.0 / 2.0 * 18.0, 36) && close(6.0 / 8.0 * 100, 75) && close(8.0 / 6.0 * 100, 133.333333333, 1e-6));
+  assert.ok(close(1 * 100.1, 100.1) && close(2 * 36.5, 73));          // misconception: 1 mol CaCO3 with 2 mol HCl
+  const expected = { 'linear-equations': ['c', 'b', 'a', 'c'], 'reading-evidence': ['false', 'true', 'not-given', 'not-given'], 'rates-of-change': ['b', 'a', 'c', 'b'], 'forces-density-pressure': ['b', 'c', 'a', 'b'], 'moles-and-equations': ['a', 'c', 'b', 'a'] };
   for (const guide of guides.publicStudyGuides) assert.deepEqual(guide.questions.map(question => question.answer), expected[guide.slug]);
   const reading = guides.getPublicStudyGuide('reading-evidence');
   assert.match(reading.practiceContext, /weekdays only/);
