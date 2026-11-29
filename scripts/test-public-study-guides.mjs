@@ -58,8 +58,8 @@ function practice(guide) {
 }
 
 test('Every public guide deepens a real existing unit and has complete original teaching and answer feedback', () => {
-  assert.equal(guides.publicStudyGuides.length, 5);
-  assert.equal(new Set(guides.publicStudyGuides.map(guide => guide.slug)).size, 5);
+  assert.equal(guides.publicStudyGuides.length, 7);
+  assert.equal(new Set(guides.publicStudyGuides.map(guide => guide.slug)).size, 7);
   for (const guide of guides.publicStudyGuides) {
     assert.equal(guides.getPublicStudyGuide(guide.slug), guide);
     assert.equal(guide.sections.length, 3);
@@ -146,7 +146,7 @@ test('Skipping questions preserves drafts and returns to the first unchecked que
   assert.match(h.text, /Question 2 of 4/);
 });
 
-test('All five question sequences can be completed, reviewed and reset with accurate latest-check counts', () => {
+test('All seven question sequences can be completed, reviewed and reset with accurate latest-check counts', () => {
   for (const guide of guides.publicStudyGuides) {
     const h = practice(guide);
     guide.questions.forEach((question, index) => {
@@ -210,7 +210,21 @@ test('Independent arithmetic verifies the authored equations, rates, estimate an
   assert.ok(close(0.0250 / 2 * 24, 0.300) && close(270 / 300 * 100, 90));
   assert.ok(close(4.0 / 2.0 * 18.0, 36) && close(6.0 / 8.0 * 100, 75) && close(8.0 / 6.0 * 100, 133.333333333, 1e-6));
   assert.ok(close(1 * 100.1, 100.1) && close(2 * 36.5, 73));          // misconception: 1 mol CaCO3 with 2 mol HCl
-  const expected = { 'linear-equations': ['c', 'b', 'a', 'c'], 'reading-evidence': ['false', 'true', 'not-given', 'not-given'], 'rates-of-change': ['b', 'a', 'c', 'b'], 'forces-density-pressure': ['b', 'c', 'a', 'b'], 'moles-and-equations': ['a', 'c', 'b', 'a'] };
+  // Biology 9700 topic 4 and Physics 9702 topic 12 guides.
+  assert.equal(-700 + 300, -400); assert.ok(-200 > -400);              // plant cell versus solution
+  assert.equal(-600 + 250, -350); assert.equal(-600 - 250, -850);
+  assert.ok(-250 > -400 && -400 - -250 === -150);
+  assert.ok(Math.abs((2.20 - 2.50) / 2.50 * 100 + 12.0) < 1e-9);
+  assert.ok(Math.abs(0.10 + 0.20 * (8.0 / 12.0) - 0.2333) < 1e-3 && 8.0 - -4.0 === 12.0);
+  const omega = 2 * Math.PI / 0.50, speed = 0.80 * omega;
+  assert.ok(Math.abs(omega - 12.566) < 1e-3 && Math.abs(speed - 10.053) < 1e-3);
+  assert.ok(Math.abs(0.20 * 0.80 * omega ** 2 - 25.27) < 0.01 && Math.abs(0.20 * speed ** 2 / 0.80 - 0.20 * 0.80 * omega ** 2) < 1e-9);
+  assert.equal(1200 * 15 ** 2 / 50, 5400); assert.ok(5400 / 7200 === 0.75);
+  assert.ok(Math.abs(Math.sqrt(7200 * 50 / 1200) - 17.32) < 0.01 && 7200 * 50 / 1200 === 300);
+  assert.ok(Math.abs(120 / 60 * 2 * Math.PI - 12.566) < 1e-3 && 120 / 60 === 2.0 && Math.abs(120 * 2 * Math.PI - 754) < 0.5);
+  assert.ok(Math.abs(0.30 * 8.0 - 2.4) < 1e-9 && Math.abs(8.0 / 0.30 - 26.67) < 0.01 && Math.abs(0.30 / 8.0 - 0.0375) < 1e-9);
+  assert.equal((2 * 1) ** 2, 4);
+  const expected = { 'linear-equations': ['c', 'b', 'a', 'c'], 'reading-evidence': ['false', 'true', 'not-given', 'not-given'], 'rates-of-change': ['b', 'a', 'c', 'b'], 'forces-density-pressure': ['b', 'c', 'a', 'b'], 'moles-and-equations': ['a', 'c', 'b', 'a'], 'membranes-and-transport': ['b', 'b', 'c', 'a'], 'motion-in-a-circle': ['b', 'a', 'c', 'b'] };
   for (const guide of guides.publicStudyGuides) assert.deepEqual(guide.questions.map(question => question.answer), expected[guide.slug]);
   const reading = guides.getPublicStudyGuide('reading-evidence');
   assert.match(reading.practiceContext, /weekdays only/);
