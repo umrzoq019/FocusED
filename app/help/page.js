@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { helpRoles, helpQuestions, helpSections, helpUpdated } from '../../content/help-guide.mjs';
 import styles from './help.module.css';
 
-export const metadata = { title: 'Help | FocusED', description: 'How to find your way around FocusED: quick starts for learners, teachers and parents, the sidebar, lessons, exam rooms and answers to common questions.', alternates: { canonical: '/help' } };
+export const metadata = { title: 'Help', description: 'How to find your way around FocusED: quick starts for learners, teachers and parents, the sidebar, lessons, exam rooms and answers to common questions.', alternates: { canonical: '/help' } };
 
 // Inline markup: **bold** and [label](href). Only site paths and https links become links.
 function Inline({ text }) {
