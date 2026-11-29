@@ -1,6 +1,17 @@
-export const DEFAULT_PLAN = Object.freeze({ monthly_uzs:100000, annual_uzs:1000000, free_creator:5, free_checker:5, premium_creator:30, premium_checker:50, free_courses:2 });
+// An allowance of -1 means unlimited. Prices and course counts can never be unlimited.
+// Defaults keep the original limits, so a missing or invalid setting never removes a cap by accident.
+export const UNLIMITED = -1;
+export const DEFAULT_PLAN = Object.freeze({ monthly_uzs:100000, annual_uzs:1000000, free_creator:5, free_checker:5, premium_creator:30, premium_checker:50, free_courses:2, ai_credits_monthly:30 });
+export const UNLIMITED_KEYS = Object.freeze(['free_creator','free_checker','premium_creator','premium_checker','ai_credits_monthly']);
+export const isUnlimited = value => Number(value) < 0;
 export function planConfig(value = {}) {
-    return Object.fromEntries(Object.entries(DEFAULT_PLAN).map(([key,fallback]) => [key, Number.isInteger(Number(value[key])) && Number(value[key]) >= 0 && Number(value[key]) <= (key.endsWith('_uzs') ? 100000000 : 1000) ? Number(value[key]) : fallback]));
+    return Object.fromEntries(Object.entries(DEFAULT_PLAN).map(([key,fallback]) => {
+        const raw = value?.[key], number = Number(raw);
+        const floor = UNLIMITED_KEYS.includes(key) ? UNLIMITED : 0;
+        const ceiling = key.endsWith('_uzs') ? 100000000 : 1000;
+        const valid = raw !== null && raw !== '' && raw !== undefined && Number.isInteger(number) && number >= floor && number <= ceiling;
+        return [key, valid ? number : fallback];
+    }));
 }
 export function normalizePromo(input) {
     const code = String(input.code || '').trim().toUpperCase();

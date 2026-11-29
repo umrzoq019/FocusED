@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 import { effectiveAICredits } from './ai-costs.mjs';
+import { planConfig } from './monetization.mjs';
 
 export const PROFILE_COLUMNS = 'id,auth_user_id,first_name,surname,username,email,role,is_primary_admin,badges,streak,last_login_date,avatar,is_premium,language,vision_mode,created_at,telegram_id,admin_permissions,xp,level,study_plans,bio,disabled_at';
 
@@ -68,14 +69,23 @@ export async function consumeAICredit(auth, cost = 1) {
   return data;
 }
 
+// The monthly AI credit amount is an administrator setting (-1 means unlimited).
+export async function monthlyAICredits(auth) {
+  const { data, error } = await auth.admin.from('premium_plan_config').select('settings').eq('id', true).maybeSingle();
+  if (error) throw new AuthError('AI credits could not be verified.', 503);
+  return planConfig(data?.settings).ai_credits_monthly;
+}
+
 // The atomic debit after success remains authoritative. This cheap check avoids
 // known-exhausted provider calls; it is not a credit reservation.
 export async function assertAICredits(auth, cost = 1) {
   if (auth.profile.role === 'admin' || auth.profile.is_premium) return;
+  const monthly = await monthlyAICredits(auth);
+  if (monthly < 0) return;
   const { data, error } = await auth.admin.from('user_credits').select('credits,last_reset_date').eq('user_id', auth.profile.id).maybeSingle();
   if (error) throw new AuthError('AI credits could not be verified.', 503);
   let summary;
-  try { summary = effectiveAICredits(auth.profile, data); }
+  try { summary = effectiveAICredits(auth.profile, data, new Date(), monthly); }
   catch { throw new AuthError('AI credits could not be verified.', 503); }
   if (summary.balance < cost) throw new AuthError('You have insufficient AI credits. Monthly assessment allowances and AI credits are separate.', 402);
 }

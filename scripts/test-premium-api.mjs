@@ -86,7 +86,12 @@ async function route(file, { profile = { id: 'owner', role: 'student', is_premiu
 
 test('Plans preserve zero allowances and validate dates, caps, scopes and all discount types', () => {
     assert.equal(plans.planConfig({ free_creator: 0 }).free_creator, 0);
-    assert.equal(plans.planConfig({ premium_checker: -1 }).premium_checker, 50);
+    assert.equal(plans.planConfig({ premium_checker: -1 }).premium_checker, -1, '-1 now means unlimited');
+    assert.equal(plans.planConfig({ ai_credits_monthly: -1 }).ai_credits_monthly, -1);
+    assert.equal(plans.planConfig({ premium_checker: -2 }).premium_checker, 50, 'other negatives fall back to the default cap');
+    for (const key of ['monthly_uzs', 'annual_uzs', 'free_courses']) assert.equal(plans.planConfig({ [key]: -1 })[key], plans.DEFAULT_PLAN[key], key + ' can never be unlimited');
+    for (const key of plans.UNLIMITED_KEYS) assert.equal(plans.planConfig({ [key]: null })[key], plans.DEFAULT_PLAN[key], 'a missing value never removes a cap');
+    assert.equal(plans.isUnlimited(-1), true); assert.equal(plans.isUnlimited(0), false); assert.equal(plans.allowanceLabel === undefined || plans.allowanceLabel(-1) === 'Unlimited', true);
     const code = plans.normalizePromo({ code: ' welcome ', kind: 'percent', amount: 25, max_uses: 10, starts_at: '2026-01-01', ends_at: '2027-01-01', plan_scope: 'both' });
     assert.equal(code.code, 'WELCOME'); assert.equal(plans.discountedPrice(100000, code), 75000);
     assert.equal(plans.discountedPrice(100000, { kind: 'fixed', amount: 200000 }), 0);
@@ -142,6 +147,9 @@ test('Admin Premium actions fail closed for learners and restricted admins; vali
     assert.equal((await h.post({ action: 'config', config: { ...plans.DEFAULT_PLAN, monthly_uzs: -1 } })).status, 400); assert.equal(memory.calls.length, 0);
     assert.equal((await h.post({ action: 'config', config: { ...plans.DEFAULT_PLAN, free_creator: 0, unknown: 'ignored' } })).status, 200);
     assert.equal(memory.tables.premium_plan_config[0].settings.free_creator, 0); assert.equal(memory.tables.premium_plan_config[0].settings.unknown, undefined);
+    const unlimited = await h.post({ action: 'config', config: { ...plans.DEFAULT_PLAN, free_creator: -1, free_checker: -1, premium_creator: -1, premium_checker: -1, ai_credits_monthly: -1 } });
+    assert.equal(unlimited.status, 200); assert.equal(memory.tables.premium_plan_config[0].settings.ai_credits_monthly, -1); assert.equal(memory.tables.premium_plan_config[0].settings.free_creator, -1);
+    for (const bad of [{ free_creator: -2 }, { ai_credits_monthly: null }, { ai_credits_monthly: '' }, { free_courses: -1 }, { monthly_uzs: -1 }]) assert.equal((await h.post({ action: 'config', config: { ...plans.DEFAULT_PLAN, ...bad } })).status, 400, JSON.stringify(bad));
     assert.deepEqual(memory.calls[0].filters, [['id', true]]);
 });
 test('Admin promotion edits cannot lower a cap below reservations and order decisions use authenticated actor', async () => {
@@ -326,6 +334,17 @@ test('Credit preflight uses the existing balance/reset rules and exempts only le
         else await authHelpers.assertAICredits(auth, 1);
         assert.equal(memory.calls.some(call => call.operation !== 'select'), false);
     }
+});
+test('Credit preflight follows the configured monthly AI allowance, including unlimited', async () => {
+    const exhausted = { credits: 0, last_reset_date: new Date().toISOString() };
+    const run = async (settings, row = exhausted) => {
+        const memory = database({ premium_plan_config: settings ? [{ id: true, settings }] : [], user_credits: [{ user_id: 'owner', ...row }] });
+        return authHelpers.assertAICredits({ profile: { id: 'owner', role: 'student' }, admin: memory.db }, 2);
+    };
+    await run({ ai_credits_monthly: -1 });
+    await assert.rejects(() => run({ ai_credits_monthly: 30 }), error => error.status === 402);
+    await assert.rejects(() => run(null), error => error.status === 402);
+    await run({ ai_credits_monthly: 30 }, { credits: 0, last_reset_date: '2020-01-01T00:00:00Z' });
 });
 test('Server authentication rejects missing/invalid sessions and disabled profiles; settings fetch only AI keys', async () => {
     const memory = database({ users: [{ id: 'owner', auth_user_id: 'native', role: 'student', disabled_at: '2026-01-01' }], system_settings: [{ key: 'ai_provider', value: 'google' }, { key: 'api_google_gemini', value: 'controlled-test-only' }, { key: 'unrelated_private_setting', value: 'never read' }] });
