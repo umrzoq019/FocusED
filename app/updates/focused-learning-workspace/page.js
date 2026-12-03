@@ -7,7 +7,7 @@ const title = 'Meet FocusED: a clearer way to study and plan your next step';
 const description = 'A practical tour of the FocusED study reader, original A-level, IELTS and AP Calculus practice, assessments, university planning and community.';
 const articleURL = 'https://focused-edu.vercel.app/updates/focused-learning-workspace';
 export const metadata = {
-    title: `${title} | FocusED`,
+    title,
     description,
     alternates: { canonical: articleURL },
     openGraph: { title, description, type: 'article', url: articleURL, publishedTime: '2026-10-15', authors: ['FocusED'], images: [{ url: '/updates/opengraph-image', width: 1200, height: 630, alt: 'FocusED: a clearer way to study, practise and plan your next step' }] },

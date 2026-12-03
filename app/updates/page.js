@@ -4,7 +4,7 @@ import { ProductIcon } from '../components/AppIcons';
 import styles from './updates.module.css';
 
 export const metadata = {
-    title: 'Platform updates | FocusED',
+    title: 'Platform updates',
     description: 'See what is new in FocusED: clearer study lessons, original topic practice, connected assessments, university planning and community.',
     alternates: { canonical: '/updates' },
     openGraph: { title: 'A clearer way to study | FocusED', description: 'Explore the latest FocusED learning workspace.', url: '/updates', type: 'website', images: [{ url: '/updates/opengraph-image', width: 1200, height: 630, alt: 'FocusED: a clearer way to study, practise and plan your next step' }] },
