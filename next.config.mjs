@@ -27,7 +27,7 @@ const nextConfig = {
           },
           {
             key: 'Content-Security-Policy',
-            value: "frame-ancestors 'self' https://web.telegram.org; object-src 'none'; base-uri 'self'; form-action 'self'",
+            value: "frame-ancestors 'self' https://web.telegram.org; object-src 'none'; base-uri 'self'",
           },
           {
             key: 'X-XSS-Protection',

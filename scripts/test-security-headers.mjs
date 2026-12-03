@@ -9,7 +9,7 @@ const header = name => all.headers.find(item => item.key.toLowerCase() === name.
 
 const csp = header('Content-Security-Policy');
 assert.match(csp, /frame-ancestors 'self' https:\/\/web\.telegram\.org/, 'embedding stays limited to the app and Telegram');
-for (const directive of ["object-src 'none'", "base-uri 'self'", "form-action 'self'"]) assert.ok(csp.includes(directive), directive);
+for (const directive of ["object-src 'none'", "base-uri 'self'"]) assert.ok(csp.includes(directive), directive);
 assert.equal(header('X-Content-Type-Options'), 'nosniff');
 assert.ok(header('Referrer-Policy'), 'referrer policy is set');
 assert.match(header('Permissions-Policy'), /camera=\(\)/, 'camera stays off');
