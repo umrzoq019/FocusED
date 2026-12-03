@@ -48,6 +48,7 @@ test('Actual bridge avoids normal-page SDK loads, keeps native back navigation a
 test('Telegram web framing is narrowly allowed while arbitrary origins remain excluded',async()=>{
     const config=(await import('../next.config.mjs')).default;
     const headers=(await config.headers()).find(rule=>rule.source==='/(.*)').headers;
-    assert.equal(headers.find(row=>row.key==='Content-Security-Policy').value,"frame-ancestors 'self' https://web.telegram.org");
+    const policy=headers.find(row=>row.key==='Content-Security-Policy').value;
+    assert.equal(policy.split(';').map(part=>part.trim()).find(part=>part.startsWith('frame-ancestors')),"frame-ancestors 'self' https://web.telegram.org");
     assert.ok(!headers.some(row=>row.key==='X-Frame-Options'));
 });

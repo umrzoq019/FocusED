@@ -17,6 +17,11 @@ export function createLimiter(maxCalls, windowMs) {
             || 'anonymous';
 
         const now = Date.now();
+        // Entries were only pruned when the same caller came back, so a stream of
+        // distinct callers grew the map for the life of the instance.
+        if (stores.size > 5000) {
+            for (const [key, value] of stores) if (now - value.windowStart >= windowMs) stores.delete(key);
+        }
         const rec = stores.get(ip);
 
         // Prune stale entries (older than windowMs + safety margin)
@@ -45,3 +50,4 @@ export const chatLimiter      = createLimiter(20, 60_000);      // 20 req / min
 export const examLimiter      = createLimiter(10, 60_000);      // 10 req / min
 export const gradeLimiter     = createLimiter(10, 60_000);      // 10 req / min
 export const uniRecommendLimiter = createLimiter(5, 60_000);   // 5 req / min
+export const promoLimiter     = createLimiter(8, 10 * 60_000); // 8 code attempts / 10 min / account
