@@ -58,8 +58,8 @@ function practice(guide) {
 }
 
 test('Every public guide deepens a real existing unit and has complete original teaching and answer feedback', () => {
-  assert.equal(guides.publicStudyGuides.length, 7);
-  assert.equal(new Set(guides.publicStudyGuides.map(guide => guide.slug)).size, 7);
+  assert.equal(guides.publicStudyGuides.length, 9);
+  assert.equal(new Set(guides.publicStudyGuides.map(guide => guide.slug)).size, 9);
   for (const guide of guides.publicStudyGuides) {
     assert.equal(guides.getPublicStudyGuide(guide.slug), guide);
     assert.equal(guide.sections.length, 3);
@@ -146,7 +146,7 @@ test('Skipping questions preserves drafts and returns to the first unchecked que
   assert.match(h.text, /Question 2 of 4/);
 });
 
-test('All seven question sequences can be completed, reviewed and reset with accurate latest-check counts', () => {
+test('All nine question sequences can be completed, reviewed and reset with accurate latest-check counts', () => {
   for (const guide of guides.publicStudyGuides) {
     const h = practice(guide);
     guide.questions.forEach((question, index) => {
@@ -224,7 +224,14 @@ test('Independent arithmetic verifies the authored equations, rates, estimate an
   assert.ok(Math.abs(120 / 60 * 2 * Math.PI - 12.566) < 1e-3 && 120 / 60 === 2.0 && Math.abs(120 * 2 * Math.PI - 754) < 0.5);
   assert.ok(Math.abs(0.30 * 8.0 - 2.4) < 1e-9 && Math.abs(8.0 / 0.30 - 26.67) < 0.01 && Math.abs(0.30 / 8.0 - 0.0375) < 1e-9);
   assert.equal((2 * 1) ** 2, 4);
-  const expected = { 'linear-equations': ['c', 'b', 'a', 'c'], 'reading-evidence': ['false', 'true', 'not-given', 'not-given'], 'rates-of-change': ['b', 'a', 'c', 'b'], 'forces-density-pressure': ['b', 'c', 'a', 'b'], 'moles-and-equations': ['a', 'c', 'b', 'a'], 'membranes-and-transport': ['b', 'b', 'c', 'a'], 'motion-in-a-circle': ['b', 'a', 'c', 'b'] };
+  // Chemistry 9701 equilibria and Biology 9700 enzymes guides.
+  assert.ok(close(0.160 ** 2 / (0.020 * 0.020), 64, 1e-9));            // Kc for HI
+  assert.ok(close(0.40 - 0.20 / 2, 0.30) && close(0.30 / 2.0, 0.15) && close(0.20 / 2.0, 0.10));
+  assert.ok(Math.abs(0.10 ** 2 / 0.15 - 0.0667) < 1e-4);              // Kc for N2O4 / NO2
+  assert.ok(Math.abs((0.20 ** 2 / 0.30) - 0.1333) < 1e-3 && 0.10 ** 2 / 0.15 !== 0.20 ** 2 / 0.30); // moles used instead of concentrations
+  assert.ok(close((6.0 - 0) / 10, 0.60) && close((12.8 - 12.0) / 10, 0.080) && close(0.60 / 0.080, 7.5));
+  assert.ok(close(15 / 40, 0.375) && close(96 / 100, 0.96) && close(24 / 40, 0.60) && close(60 / 100, 0.60));
+  const expected = { 'linear-equations': ['c', 'b', 'a', 'c'], 'reading-evidence': ['false', 'true', 'not-given', 'not-given'], 'rates-of-change': ['b', 'a', 'c', 'b'], 'forces-density-pressure': ['b', 'c', 'a', 'b'], 'moles-and-equations': ['a', 'c', 'b', 'a'], 'membranes-and-transport': ['b', 'b', 'c', 'a'], 'motion-in-a-circle': ['b', 'a', 'c', 'b'], 'equilibrium-constant-kc': ['b', 'c', 'a', 'b'], 'enzymes-and-reaction-rate': ['c', 'a', 'b', 'a'] };
   for (const guide of guides.publicStudyGuides) assert.deepEqual(guide.questions.map(question => question.answer), expected[guide.slug]);
   const reading = guides.getPublicStudyGuide('reading-evidence');
   assert.match(reading.practiceContext, /weekdays only/);
