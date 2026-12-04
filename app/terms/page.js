@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import PolicyPage from './PolicyPage';
 
-export const metadata = { title: 'Terms | FocusED', description: 'Responsible use of FocusED learning, classrooms, community and AI features.', alternates: { canonical: '/terms' } };
+export const metadata = { title: 'Terms', description: 'Responsible use of FocusED learning, classrooms, community and AI features.', alternates: { canonical: '/terms' } };
 
 export default function TermsPage() {
     return <PolicyPage title="Terms of use" summary="Use FocusED to learn, practise and plan your next steps. These are the expectations for using the platform and sharing work with others.">

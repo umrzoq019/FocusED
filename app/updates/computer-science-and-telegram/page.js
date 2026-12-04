@@ -7,7 +7,7 @@ const title = 'Computer Science, clearer study tools, and FocusED in Telegram';
 const description = 'Explore the Cambridge 9618 study route, visual explanations, course-by-course flashcards, paper checking and the FocusED Telegram workspace.';
 const url = 'https://focused-edu.vercel.app/updates/computer-science-and-telegram';
 const course = '/exam-prep/a-level?subject=focused-international-v1-subject-cambridge-9618-information-representation';
-export const metadata = {title:`${title} | FocusED`,description,alternates:{canonical:url},openGraph:{title,description,url,type:'article',publishedTime:'2026-10-20',images:['/updates/opengraph-image']},twitter:{card:'summary_large_image',title,description,images:['/updates/opengraph-image']}};
+export const metadata = {title,description,alternates:{canonical:url},openGraph:{title,description,url,type:'article',publishedTime:'2026-10-20',images:['/updates/opengraph-image']},twitter:{card:'summary_large_image',title,description,images:['/updates/opengraph-image']}};
 const article = {'@context':'https://schema.org','@type':'Article',headline:title,description,datePublished:'2026-10-20',mainEntityOfPage:url,author:{'@type':'Organization',name:'FocusED'},publisher:{'@type':'Organization',name:'FocusED',url:'https://focused-edu.vercel.app/'}};
 
 export default function ComputingAndTelegramUpdate() {

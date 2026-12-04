@@ -3312,4 +3312,6 @@ body[data-focused-exam-room] :is([data-public-navigation], [data-public-footer],
 /* Touch targets: footer and top-navigation text links reach at least 44px on touch screens. */
 @media (pointer: coarse) {
   [data-public-footer] a, [data-public-navigation] a { display: inline-flex; align-items: center; min-height: 44px; }
+  /* Card-title links and in-page contents links were 18-25px tall on phones. */
+  main :is(h2, h3) > a:only-child, main nav:not([data-public-navigation]) a { display: inline-flex; align-items: center; min-height: 40px; }
 }

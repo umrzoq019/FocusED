@@ -4,7 +4,7 @@ import styles from './guide.module.css';
 
 export const dynamic='force-static';
 export const metadata={
-    title:GUIDE_TITLE+' | FocusED',description:GUIDE_DESCRIPTION,alternates:{canonical:GUIDE_URL},
+    title:GUIDE_TITLE,description:GUIDE_DESCRIPTION,alternates:{canonical:GUIDE_URL},
     openGraph:{title:GUIDE_TITLE,description:GUIDE_DESCRIPTION,url:GUIDE_URL,type:'article',siteName:'FocusED',locale:'en_US',images:[{url:'/resources/opengraph-image',width:1200,height:630,alt:'FocusED free study resources'}]},
     twitter:{card:'summary_large_image',title:GUIDE_TITLE,description:GUIDE_DESCRIPTION,images:['/resources/opengraph-image']},robots:{index:true,follow:true},
 };
