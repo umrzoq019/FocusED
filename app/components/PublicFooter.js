@@ -5,6 +5,7 @@ import Logo from './Logo';
 import SocialLinks from './SocialLinks';
 import styles from './public-shell.module.css';
 import { homeDiscoveryCopy } from '../lib/home-discovery-copy.mjs';
+import { practiceEntryCopy } from '../lib/practice-entry-copy.mjs';
 
 export default function PublicFooter({ compact = false }) {
     const { ui, language } = useLanguage();
@@ -23,7 +24,7 @@ export default function PublicFooter({ compact = false }) {
     return <footer className={[styles.footer, compact && styles.compactFooter].filter(Boolean).join(' ')} data-public-footer>
         {!compact && <div className={styles.footerInner}>
             <div className={styles.footerBrand}><Link href="/" aria-label={'FocusED · ' + ui.nav.home}><Logo size={36} /></Link><p>{ui.footer.summary}</p></div>
-            <nav aria-label={ui.footer.explore} className={styles.footerColumn}><h2>{ui.footer.explore}</h2><Link href="/learn">{(homeDiscoveryCopy[language] || homeDiscoveryCopy.en).learn}</Link><Link href="/exam-prep">{ui.nav.prepare}</Link><Link href="/university">{ui.nav.university}</Link><Link href="/community">{ui.nav.community}</Link></nav>
+            <nav aria-label={ui.footer.explore} className={styles.footerColumn}><h2>{ui.footer.explore}</h2><Link href="/learn">{(homeDiscoveryCopy[language] || homeDiscoveryCopy.en).learn}</Link><Link href="/exam-prep">{ui.nav.prepare}</Link><Link href="/mock-exams">{(practiceEntryCopy[language] || practiceEntryCopy.en).nav}</Link><Link href="/university">{ui.nav.university}</Link><Link href="/community">{ui.nav.community}</Link></nav>
             <nav aria-label={ui.footer.support} className={styles.footerColumn}><h2>{ui.footer.support}</h2><Link href="/notices">{ui.nav.notices}</Link><Link href="/updates">{updatesLabel}</Link><Link href="/help">{helpLabel}</Link><Link href="/contact">{ui.nav.contact}</Link><Link href="/contact#enterprise">{enterpriseLabel}</Link><Link href="/install">{installLabel}</Link><Link href="/login">{ui.nav.signIn}</Link></nav>
         </div>}
         <div className={styles.footerBase}>

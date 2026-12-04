@@ -80,7 +80,7 @@ test('Every supported language has explicit practice labels, scope limits and ti
             assert.ok(text(h.tree).includes(tool.title)); assert.ok(text(h.tree).includes(tool.scope));
             assert.ok(text(h.tree).includes(copy.running)); assert.ok(text(h.tree).includes(copy.hide));
             const hub = nodes(h.tree).find(node => node.type === 'link');
-            assert.equal(hub.props.href, examType === 'sat' ? '/mock-exams#sat' : '/mock-exams/ielts');
+            assert.equal(hub.props.href, examType === 'sat' ? '/mock-exams/sat' : '/mock-exams/ielts');
             assert.ok(text(hub).includes(practiceEntryCopy[language].all));
         }
     }
