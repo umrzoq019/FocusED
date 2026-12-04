@@ -1,6 +1,7 @@
 // Original FocusED sample lessons within existing published curriculum topics.
 // These public guides do not change course, unit or cloud-content counts.
 import { scienceStudyGuides } from './public-study-guides-sciences.mjs';
+import { scienceStudyGuides2 } from './public-study-guides-sciences-2.mjs';
 
 const originalGuides = [
   {
@@ -256,7 +257,7 @@ const originalGuides = [
   },
 ];
 
-export const publicStudyGuides = [...originalGuides, ...scienceStudyGuides];
+export const publicStudyGuides = [...originalGuides, ...scienceStudyGuides, ...scienceStudyGuides2];
 
 export function getPublicStudyGuide(slug) {
   return publicStudyGuides.find(guide => guide.slug === slug) || null;

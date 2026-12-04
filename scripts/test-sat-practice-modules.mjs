@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { satMathModules } from '../content/sat-math-modules.mjs';
 import { satRwModule2Questions } from '../content/sat-rw-module-2.mjs';
 import { satRwModule3Questions } from '../content/sat-rw-module-3.mjs';
+import { satRwModule4Questions } from '../content/sat-rw-module-4.mjs';
 import { ieltsSpeakingMocks } from '../content/ielts-speaking-mocks.mjs';
 
 const value = text => {
@@ -125,7 +126,7 @@ for (const mod of satMathModules) {
 assert.equal(checked, 66);
 
 // Reading and Writing: structure, balance and answer spread.
-for (const [name, set] of [['rw2', satRwModule2Questions], ['rw3', satRwModule3Questions]]) {
+for (const [name, set] of [['rw2', satRwModule2Questions], ['rw3', satRwModule3Questions], ['rw4', satRwModule4Questions]]) {
   assert.equal(set.length, 27, `${name} should have 27 questions`);
   const domains = {}, positions = [0, 0, 0, 0];
   for (const q of set) {
@@ -140,7 +141,7 @@ for (const [name, set] of [['rw2', satRwModule2Questions], ['rw3', satRwModule3Q
   assert.deepEqual(domains, { 'Craft and structure': 7, 'Information and ideas': 7, 'Standard English conventions': 7, 'Expression of ideas': 6 }, `${name} domain balance`);
   assert(Math.max(...positions) - Math.min(...positions) <= 2, `${name} answer positions are lopsided: ${positions}`);
 }
-assert.equal(new Set([...satRwModule2Questions, ...satRwModule3Questions].map(q => q.id)).size, 54, 'RW ids must be unique across modules');
+assert.equal(new Set([...satRwModule2Questions, ...satRwModule3Questions, ...satRwModule4Questions].map(q => q.id)).size, 81, 'RW ids must be unique across modules');
 
 // IELTS Speaking.
 assert.equal(ieltsSpeakingMocks.length, 6);
@@ -154,12 +155,12 @@ for (const test of ieltsSpeakingMocks) {
   for (const q of test.part3.questions) assert(q.text && q.angle, `${test.id} part 3 item`);
   assert(!prompts.has(test.part2.prompt), `${test.id} duplicate cue card`); prompts.add(test.part2.prompt);
 }
-console.log('SAT practice modules verified: 66 math answers recomputed, 54 Reading and Writing items structured, 6 Speaking tests complete');
+console.log('SAT practice modules verified: 66 math answers recomputed, 81 Reading and Writing items structured, 6 Speaking tests complete');
 
 // The playable exam objects must pass the same validator the exam room uses.
 import { validateMockExam } from '../app/lib/mock-exam.mjs';
 import { mockExams } from '../content/mock-exams.mjs';
-for (const slug of ['sat-math-module-3', 'sat-math-module-4', 'sat-math-module-5', 'sat-rw-module-2', 'sat-rw-module-3']) {
+for (const slug of ['sat-math-module-3', 'sat-math-module-4', 'sat-math-module-5', 'sat-rw-module-2', 'sat-rw-module-3', 'sat-rw-module-4']) {
   const exam = mockExams.find(item => item.slug === slug);
   assert(exam, `${slug} is registered in mockExams`);
   assert.deepEqual(validateMockExam(exam), [], `${slug} passes the exam-room validator`);

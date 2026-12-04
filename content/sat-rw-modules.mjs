@@ -3,6 +3,7 @@
 // left and the answer choices on the right, like the digital SAT layout.
 import { satRwModule2Questions } from './sat-rw-module-2.mjs';
 import { satRwModule3Questions } from './sat-rw-module-3.mjs';
+import { satRwModule4Questions } from './sat-rw-module-4.mjs';
 
 const instructions = [
   'Each question has a short text and four answer choices. Choose the best answer; only one is correct.',
@@ -27,4 +28,4 @@ function build(number, bank) {
   };
 }
 
-export const satRwModules = [build(2, satRwModule2Questions), build(3, satRwModule3Questions)];
+export const satRwModules = [build(2, satRwModule2Questions), build(3, satRwModule3Questions), build(4, satRwModule4Questions)];
