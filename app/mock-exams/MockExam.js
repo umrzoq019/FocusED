@@ -12,6 +12,7 @@ import { createMockAttempt, changeMockAttempt, finishMockAttempt, mockAttemptExp
 import { mockExamRevision, mockAttemptStorageKey, serializeMockAttempt, restoreMockAttempt, mockHighlightTexts, mergeMockHighlight, mockTextSegments } from '../lib/mock-attempt-storage.mjs';
 import styles from './mock-exams.module.css';
 import StudyNext from './StudyNext';
+import { saveResult } from '../lib/practice-history.mjs';
 import { satStudyHref } from '../lib/sat-study-links.mjs';
 
 const clock = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
@@ -61,6 +62,14 @@ function ExamSession({ exam, actor, revision }) {
   const question = exam.questions[attempt?.index || 0];
   const passage = exam.passages?.find(item => item.id === question.passageId);
   const results = useMemo(() => attempt ? mockResults(exam, attempt) : null, [exam, attempt]);
+  const previousStatus = useRef(null);
+  useEffect(() => {
+    const status = attempt?.status ?? null;
+    if (previousStatus.current === 'active' && status === 'review' && results && results.scoredTotal > 0 && actor) {
+      try { saveResult(localStorage, actor, exam.slug, { correct: results.correct, total: results.scoredTotal, mode: attempt.mode }); } catch { /* storage unavailable */ }
+    }
+    previousStatus.current = status;
+  }, [attempt?.status]);
   const remaining = attempt ? mockSecondsRemaining(attempt, now) : null;
   const storageKey = mockAttemptStorageKey(actor, exam);
   const highlightTexts = useMemo(() => mockHighlightTexts(exam), [exam]);
