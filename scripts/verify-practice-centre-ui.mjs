@@ -27,10 +27,15 @@ try {
     };
     const check = name => results.push(name);
     await visit('/mock-exams');
-    await page.getByRole('navigation', { name: 'Choose practice format' }).waitFor();
-    for (const href of ['/mock-exams/sat-modules?section=reading-writing', '/mock-exams/sat-modules?section=math', '/mock-exams/ielts-listening', '/mock-exams/ielts-academic-reading-full-1']) assert.ok(await page.locator(`a[href="${href}"]`).count());
+    await page.getByRole('heading', { name: 'SAT practice centre' }).waitFor();
+    for (const href of ['/mock-exams/sat', '/mock-exams/ielts', '/mock-exams/sat#reading-writing', '/mock-exams/sat#math', '/mock-exams/ielts#listening', '/mock-exams/ielts#reading']) assert.ok(await page.locator(`a[href="${href}"]`).count(), href);
+    await visit('/mock-exams/sat');
+    for (const href of ['/mock-exams/sat-modules?section=reading-writing', '/mock-exams/sat-modules?section=math', '/mock-exams/sat-rw-module-2', '/mock-exams/sat-math-module-2']) assert.ok(await page.locator(`a[href="${href}"]`).count(), href);
+    await visit('/mock-exams/ielts');
+    for (const href of ['/mock-exams/ielts-listening', '/mock-exams/ielts-academic-reading-full-1']) assert.ok(await page.locator(`a[href="${href}"]`).count(), href);
+    await visit('/mock-exams');
     for (const width of [320, 390]) { await page.setViewportSize({ width, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); }
-    await page.screenshot({ path: output + '/hub-mobile.png', fullPage: true }); check('One hub links native SAT, listening, full Reading and course topics; 320/390px containment.');
+    await page.screenshot({ path: output + '/hub-mobile.png', fullPage: true }); check('The hub chooses between the SAT and IELTS centres, which link every module, listening and full Reading; 320/390px containment.');
     await page.setViewportSize({ width: 1440, height: 1000 });
     await visit('/mock-exams/sat-modules?section=reading-writing');
     await page.getByRole('button', { name: 'Start 32-minute module', exact: true }).click();
@@ -61,8 +66,8 @@ try {
     await page.screenshot({ path: output + '/listening-mobile.png' }); check('Listening room loads actual audio and all three recordings; once-only mode hides playback controls and transcript.');
     await visit('/');
     await page.getByRole('button', { name: 'Open menu', exact: true }).click();
-    const practice = page.getByRole('link', { name: 'Exam-style practice', exact: true });
-    assert.ok(await practice.count() >= 1); await page.locator('#public-navigation').getByRole('link', { name: 'Exam-style practice', exact: true }).click();
+    const practice = page.getByRole('link', { name: 'Practice', exact: true });
+    assert.ok(await practice.count() >= 1); await page.locator('#public-navigation').getByRole('link', { name: 'Practice', exact: true }).click();
     await page.waitForURL(origin + '/mock-exams'); check('Mobile navigation reaches the exam centre directly.');
     assert.deepEqual(errors, []); assert.deepEqual(blockedWrites, []);
     writeFileSync(output + '/results.json', JSON.stringify({ checkedAt: new Date().toISOString(), origin, deployment, results, errors, blockedWrites }, null, 2));

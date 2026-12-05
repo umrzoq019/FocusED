@@ -267,3 +267,15 @@
 @media(max-width:700px) { .workspace:is([data-exam-kind='math'],[data-exam-kind='rw']) .toolbar { grid-template-columns: minmax(0,1fr) 100px; padding: 10px 16px; min-height: 115px; gap: 5px 12px; }.workspace:is([data-exam-kind='math'],[data-exam-kind='rw']) .tools { grid-column: 1 / -1; justify-content: flex-end; gap: 25px; }.satToolButton { flex-direction: row; gap: 6px; font-size: 11px; }.satToolButton>span { font-size: 21px; }.satMore summary { padding: 4px; }.satMore>div { top: 28px; }.workspace[data-focus-mode='true']:is([data-exam-kind='math'],[data-exam-kind='rw']) .examLayout { padding: 22px 6px; }.workspace:is([data-exam-kind='math'],[data-exam-kind='rw']) .questionTop { margin: 0 16px; }.workspace[data-exam-kind='math'] .prompt { padding: 20px 16px 8px; }.workspace[data-exam-kind='math'] .answerPanel { padding: 8px 16px 25px; }.workspace[data-focus-mode='true']:is([data-exam-kind='math'],[data-exam-kind='rw']) .questionFooter { padding: 12px; min-height: 70px; gap: 8px; }.workspace:is([data-exam-kind='math'],[data-exam-kind='rw']) .questionFooter .button,.workspace:is([data-exam-kind='math'],[data-exam-kind='rw']) .questionFooter .primary { min-width: 60px; padding: 9px 12px; font-size: 12px; }.workspace:is([data-exam-kind='math'],[data-exam-kind='rw']) .navigatorToggle { font-size: 11px; padding: 10px; }.workspace:is([data-exam-kind='math'],[data-exam-kind='rw']) .palette { bottom: 84px; }.workspace:is([data-exam-kind='math'],[data-exam-kind='rw']) .option { font-size: calc(16px * var(--exam-text-scale,1)); padding: 12px; }.workspace:is([data-exam-kind='math'],[data-exam-kind='rw']) .toolbar h1 { font-size: 18px; } }
 
 .groupTitle { font-size: 17px; letter-spacing: -.01em; margin: 32px 0 16px; color: var(--text-secondary); font-weight: 650; }
+
+/* Practice hub: choose an exam, then open its centre. */
+.chooser { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.chooseCard { display: flex; flex-direction: column; padding: 32px; border: 1px solid var(--border-default); background: var(--bg-card); border-radius: 16px; scroll-margin-top: 100px; }
+.chooseCard h2 { font-size: 28px; line-height: 1.25; margin: 4px 0 14px; }
+.chooseCard > p:not(.eyebrow) { color: var(--text-secondary); font-size: 15px; line-height: 1.8; margin: 0 0 22px; }
+.parts { list-style: none; margin: 0 0 26px; padding: 0; }
+.parts li { display: flex; justify-content: space-between; align-items: center; gap: 4px 16px; flex-wrap: wrap; min-height: 52px; padding: 6px 0; border-top: 1px solid var(--border-default); scroll-margin-top: 100px; }
+.parts a { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 650; }
+.parts span { color: var(--text-secondary); font-size: 13px; }
+.chooseCard .primary { align-self: flex-start; margin-top: auto; }
+@media (max-width: 900px) { .chooser { grid-template-columns: 1fr; } .chooseCard { padding: 24px; } }

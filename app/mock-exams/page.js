@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { mockExams } from '../../content/mock-exams.mjs';
+import { ieltsWritingMocks } from '../../content/ielts-writing-mocks.mjs';
+import { ieltsSpeakingMocks } from '../../content/ielts-speaking-mocks.mjs';
 import { publicPageMetadata } from '../lib/public-site.mjs';
 import styles from './mock-exams.module.css';
 
@@ -9,37 +11,45 @@ export const metadata = publicPageMetadata({
   path: '/mock-exams',
 });
 
-const fullMocks = mockExams.filter(exam => exam.kind === 'reading' && exam.questions.length === 40 && exam.minutes === 60);
-const satMath = mockExams.filter(exam => exam.kind === 'math');
-const satReadingWriting = mockExams.filter(exam => exam.kind === 'rw');
-const shortReading = mockExams.filter(exam => exam.kind === 'reading' && !fullMocks.includes(exam));
-function Cards({ exams, lead }) { return <div className={styles.cards}>{lead}{exams.map(exam => <article className={styles.card} key={exam.slug}>
-    <p className={styles.eyebrow}>{exam.qualification}</p><h3><Link href={'/mock-exams/' + exam.slug}>{exam.title}</Link></h3>
-    <p>{exam.description}</p><p className={styles.scope}>{exam.scope}</p>
-    <div className={styles.cardBottom}><span>{exam.questions.length} questions · {exam.minutes} minutes</span><Link className={styles.primary} href={'/mock-exams/' + exam.slug}>Open practice <span aria-hidden="true">→</span></Link></div>
-</article>)}</div>; }
+// Module 1 of each SAT section comes from the published course bank and is not in the static list.
+const satReadingWriting = mockExams.filter(exam => exam.kind === 'rw').length + 1;
+const satMath = mockExams.filter(exam => exam.kind === 'math').length + 1;
+const fullReading = mockExams.filter(exam => exam.kind === 'reading' && exam.questions.length === 40 && exam.minutes === 60).length;
+const shortReading = mockExams.filter(exam => exam.kind === 'reading' && !(exam.questions.length === 40 && exam.minutes === 60)).length;
+const plural = (count, word) => count + ' ' + word + (count === 1 ? '' : 's');
 
 export default function MockExamsPage() {
   return <div className={styles.page} lang="en">
     <header className={styles.hero}>
       <p className={styles.eyebrow}>THE FOCUSED PRACTICE ROOM</p>
       <h1>SAT and IELTS practice.<br />One clear place to start.</h1>
-      <p className={styles.lead}>Build a skill, rehearse a SAT module or sit a full IELTS skill paper. Work with the clock, highlight the evidence and use the review to decide what to study next. Practice is available without an account.</p>
-      <div className={styles.facts}><span>Timed or untimed</span><span>SAT · IELTS Reading, Listening, Writing, Speaking</span><span>Explanations and self-review</span></div>
-      <p><Link className={styles.primary} href="/mock-exams/ielts">Open the IELTS Academic centre →</Link></p>
-      <nav className={styles.jumpNav} aria-label="Choose practice format"><a href="#full-reading">Full Reading mocks ↓</a><a href="#sat">SAT modules ↓</a><a href="#ielts-listening">IELTS listening ↓</a><a href="#ielts-speaking">IELTS speaking ↓</a><a href="#topic-practice">Course topics ↓</a></nav>
+      <p className={styles.lead}>Pick your exam, then a section. Work with the clock or without it, highlight the evidence and use the review to decide what to study next. Practice is available without an account.</p>
+      <div className={styles.facts}><span>Timed or untimed</span><span>Explanations on every question</span><span>Lesson links from your results</span></div>
     </header>
-    <section id="full-reading" aria-labelledby="mock-choice-heading"><h2 id="mock-choice-heading">Full IELTS Reading mocks</h2><Cards exams={fullMocks}/></section>
-    <section id="sat" aria-labelledby="sat-choice-heading"><h2 id="sat-choice-heading">SAT module practice</h2><h3 className={styles.groupTitle}>Reading and Writing · {satReadingWriting.length + 1} modules</h3><Cards exams={satReadingWriting} lead={<>
-      <article className={styles.card}><p className={styles.eyebrow}>DIGITAL SAT · PUBLISHED COURSE BANK</p><h3><Link href="/mock-exams/sat-modules?section=reading-writing">Reading and Writing · Practice module 1</Link></h3><p>One question at a time, a passage highlighter, review flags and a question menu. After review, go straight to the question’s study topic.</p><p className={styles.scope}>One fixed original module. No adaptive routing or scaled-score prediction.</p><div className={styles.cardBottom}><span>27 questions · 32 minutes</span><Link className={styles.primary} href="/mock-exams/sat-modules?section=reading-writing">Open Reading and Writing →</Link></div></article>
-    </>}/>
-    <h3 className={styles.groupTitle}>Math · {satMath.length + 1} modules</h3><Cards exams={satMath} lead={<>
-      <article className={styles.card}><p className={styles.eyebrow}>DIGITAL SAT · PUBLISHED COURSE BANK</p><h3><Link href="/mock-exams/sat-modules?section=math">Math · Practice module 1</Link></h3><p>Multiple-choice and numeric questions, continuous timing and the official Desmos testing calculator inside your practice screen.</p><p className={styles.scope}>One fixed original module. Your course administrators maintain the published questions.</p><div className={styles.cardBottom}><span>22 questions · 35 minutes</span><Link className={styles.primary} href="/mock-exams/sat-modules?section=math">Open Math →</Link></div></article>
-    </>}/></section>
-    <section aria-labelledby="short-reading-heading"><h2 id="short-reading-heading">Short IELTS Reading practice</h2><Cards exams={shortReading}/></section>
-    <section id="ielts-listening" className={styles.about}><h2>Full IELTS Listening, with complete audio</h2><p>Four parts and 40 questions with a continuous original recording, preparation pauses and two minutes to check your answers. Practise once-only playback, or use study mode to replay and inspect transcript evidence. The recording uses two synthetic British voices.</p><Link className={styles.primary} href="/mock-exams/listening-full">Open full Listening →</Link><p><Link href="/mock-exams/ielts-listening">Build a skill with the three shorter listening drills →</Link></p></section>
-    <section className={styles.about}><h2>IELTS Academic Writing</h2><p>Choose an original Task 1 visual and Task 2 essay pair. Use the writing panes, word counts, continuous timer and self-check rubric. Signed-in learners can request provisional feedback against the four IELTS criteria using existing credits and assessment allowances.</p><Link className={styles.primary} href="/mock-exams/writing">Choose a Writing paper →</Link></section>
-    <section id="ielts-speaking" className={styles.about}><h2>IELTS Academic Speaking</h2><p>Six original tests that follow the real three-part shape: an interview, a long turn with one minute to plan and two minutes to speak, and a discussion. Optionally record yourself and listen back, then check your answers against fluency, vocabulary, grammar and pronunciation. Nothing is uploaded and no account is needed.</p><Link className={styles.primary} href="/mock-exams/speaking">Choose a Speaking test →</Link></section>
+    <div className={styles.chooser}>
+      <section id="sat" className={styles.chooseCard} aria-labelledby="sat-choice-heading">
+        <p className={styles.eyebrow}>DIGITAL SAT</p>
+        <h2 id="sat-choice-heading">SAT practice centre</h2>
+        <p>Fixed modules with a question menu, a text highlighter, answer elimination and the Desmos calculator for Math. After each module your results point to the lesson for the domain you need most.</p>
+        <ul className={styles.parts}>
+          <li><Link href="/mock-exams/sat#reading-writing">Reading and Writing</Link><span>{plural(satReadingWriting, 'module')} · 27 questions · 32 min</span></li>
+          <li><Link href="/mock-exams/sat#math">Math</Link><span>{plural(satMath, 'module')} · 22 questions · 35 min</span></li>
+        </ul>
+        <Link className={styles.primary} href="/mock-exams/sat">Open the SAT centre <span aria-hidden="true">→</span></Link>
+      </section>
+      <section id="ielts" className={styles.chooseCard} aria-labelledby="ielts-choice-heading">
+        <p className={styles.eyebrow}>IELTS ACADEMIC</p>
+        <h2 id="ielts-choice-heading">IELTS Academic centre</h2>
+        <p>One practice place for all four skills, with full papers and shorter drills. Reading and Listening show correct-answer counts, Writing can be checked against the four criteria, and Speaking is self-assessed.</p>
+        <ul className={styles.parts}>
+          <li id="full-reading"><Link href="/mock-exams/ielts#reading">Reading</Link><span>{plural(fullReading, 'full paper')} · {plural(shortReading, 'short set')}</span></li>
+          <li id="ielts-listening"><Link href="/mock-exams/ielts#listening">Listening</Link><span>Full paper with audio · 3 short drills</span></li>
+          <li><Link href="/mock-exams/ielts#writing">Writing</Link><span>{plural(ieltsWritingMocks.length, 'paper')} · optional feedback</span></li>
+          <li id="ielts-speaking"><Link href="/mock-exams/ielts#speaking">Speaking</Link><span>{plural(ieltsSpeakingMocks.length, 'test')} · private recording</span></li>
+        </ul>
+        <Link className={styles.primary} href="/mock-exams/ielts">Open the IELTS centre <span aria-hidden="true">→</span></Link>
+      </section>
+    </div>
     <section id="topic-practice" className={styles.about}><h2>Practise a course topic</h2><p>Open a unit in your course and choose timed topic practice. It uses the current questions added by your course administrators, with written self-review after submission.</p><Link href="/exam-prep">Choose a course topic →</Link></section>
     <section className={styles.about}><h2>A useful rehearsal, with clear limits</h2><p>These are original FocusED materials. SAT modules are fixed sections and show raw marks. Full IELTS papers rehearse individual skills; Reading and Listening show correct-answer counts. Writing feedback is a provisional learning estimate and can differ from an examiner’s mark. Speaking is self-assessed because there is no examiner.</p><p>Each practice screen explains its timing and saving behavior. Browser zoom and keyboard navigation remain available.</p><Link href="/exam-prep">Explore the subject library →</Link></section>
   </div>;

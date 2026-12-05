@@ -33,7 +33,7 @@ export default function PreparationPracticeTools({ examType, actor, language = '
                 <span id={`${panelId}-label`} className={styles.label}><ProductIcon name={listening ? 'headphones' : 'document'} size={18}/>{copy.label}</span>
                 <h2 id={`${panelId}-title`}>{tool.title}</h2>
                 <p>{tool.summary}</p>
-                <Link href={listening ? '/mock-exams/ielts' : '/mock-exams#sat'} className={styles.hubLink}>{entry.all} →</Link>
+                <Link href={listening ? '/mock-exams/ielts' : '/mock-exams/sat'} className={styles.hubLink}>{entry.all} →</Link>
             </div>
             <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={panelId} onClick={() => { setLoaded(true); setOpen(value => !value); }}>
                 {open ? copy.hide : tool.action}<span aria-hidden="true">{open ? '−' : '→'}</span>

@@ -35,3 +35,5 @@
 .page :is(a,button):focus-visible { outline: 3px solid var(--brand-primary); outline-offset: 4px; }
 @media (max-width: 950px) { .skills { grid-template-columns: repeat(2,minmax(0,1fr)); }.cards { grid-template-columns: repeat(2,minmax(0,1fr)); }.sectionHeading { align-items: flex-start; flex-direction: column; gap: 10px; }.speaking { align-items: flex-start; flex-direction: column; gap: 20px; } }
 @media (max-width: 600px) { .page { padding: 18px 16px 42px; }.header { margin-top: 22px; }.header > p:last-child { font-size: .92rem; }.skills { gap: 10px; margin-bottom: 32px; }.skills a { grid-template-columns: 1fr; padding: 16px 14px; }.skillIcon { grid-row: auto; margin-bottom: 5px; }.skills strong { font-size: .94rem; }.cards, .listeningGrid { grid-template-columns: 1fr; }.card { padding: 22px; }.section { margin-top: 32px; }.feedbackNote { padding: 18px; }.speaking { padding: 22px; } }
+.subheading { margin: 36px 0 16px; font-size: 1.1rem; letter-spacing: -.01em; }
+@media (pointer: coarse) { .card h3 a { display: inline-flex; align-items: center; min-height: 44px; } }
