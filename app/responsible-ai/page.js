@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import PolicyPage from '../terms/PolicyPage';
 
-export const metadata = { title: 'Responsible AI | FocusED', description: 'How to use FocusED AI assistance thoughtfully, protect your data and review generated results.', alternates: { canonical: '/responsible-ai' } };
+export const metadata = { title: 'Responsible AI', description: 'How to use FocusED AI assistance thoughtfully, protect your data and review generated results.', alternates: { canonical: '/responsible-ai' } };
 
 export default function ResponsibleAIPage() {
     return <PolicyPage title="Responsible AI" summary="AI can support learning, drafting and feedback. Your own reasoning, a teacher’s judgment and verified sources remain essential.">

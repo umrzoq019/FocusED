@@ -5,7 +5,7 @@ import styles from './binary-worksheet.module.css';
 import { BINARY_WORKSHEET as worksheet, BINARY_WORKED_EXAMPLES, BINARY_METHOD_DIAGRAM, BINARY_QUESTIONS, BINARY_LEARNING_RESOURCE } from './binary-worksheet.mjs';
 
 export const metadata = {
-    title:'Binary & Two’s Complement Worksheet: 12 Questions | FocusED',
+    title:'Binary & Two’s Complement Worksheet: 12 Questions',
     description:worksheet.description,
     alternates:{canonical:worksheet.url},
     openGraph:{title:worksheet.title,description:worksheet.description,url:worksheet.url,type:'website',images:['/resources/opengraph-image']},
