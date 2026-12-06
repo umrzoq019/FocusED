@@ -69,6 +69,7 @@ function routeExists(href) {
   let match;
   if ((match = /^\/mock-exams\/writing\/([^/]+)$/.exec(path))) return ieltsWritingMocks.some(item => item.id === match[1]);
   if ((match = /^\/mock-exams\/speaking\/([^/]+)$/.exec(path))) return ieltsSpeakingMocks.some(item => item.id === match[1]);
+  if (path === '/mock-exams/report') return existsSync('app/mock-exams/report/page.js');
   if ((match = /^\/mock-exams\/([^/]+)$/.exec(path))) return Boolean(findMockExam(match[1]));
   if ((match = /^\/learn\/([^/]+)$/.exec(path))) return publicStudyGuides.some(guide => guide.slug === match[1]);
   if ((match = /^\/exam-prep\/([a-z-]+)$/.exec(path))) return existsSync('app/exam-prep/[type]/page.js');
@@ -93,7 +94,7 @@ test('Practice is reachable from the desktop navigation, the mobile menu and the
 });
 
 test('The hub, SAT centre and IELTS centre have one heading, resolvable anchors and only working links', async () => {
-  for (const [file, expectedIds] of [['app/mock-exams/page.js', ['sat', 'ielts', 'full-reading', 'ielts-listening', 'ielts-speaking', 'topic-practice']], ['app/mock-exams/sat/page.js', ['reading-writing', 'math']], ['app/mock-exams/ielts/page.js', ['reading', 'listening', 'writing', 'speaking']]]) {
+  for (const [file, expectedIds] of [['app/mock-exams/page.js', ['sat', 'ielts', 'full-reading', 'ielts-listening', 'ielts-speaking', 'topic-practice', 'centres']], ['app/mock-exams/sat/page.js', ['reading-writing', 'math']], ['app/mock-exams/ielts/page.js', ['reading', 'listening', 'writing', 'speaking']]]) {
     const tree = nodes(load(await compile(file)).default({}));
     assert.equal(tree.filter(node => node.type === 'h1').length, 1, file + ': one h1');
     assert.equal(tree.filter(node => node.type === 'main').length, 0, file + ': the shell owns main');
