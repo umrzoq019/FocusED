@@ -39,6 +39,7 @@ function load(code, extra = {}) {
       if (name.endsWith('sat-study-links.mjs')) return satLinks;
       if (name.endsWith('home-discovery-copy.mjs')) return homeCopy;
       if (name.endsWith('practice-entry-copy.mjs')) return practiceCopy;
+      if (name.endsWith('PracticeResult')) return { LastResult: 'last-result', ClearResults: 'clear-results' };
       if (name.endsWith('public-site.mjs')) return { publicPageMetadata: value => value };
       throw new Error('Unexpected dependency: ' + name);
     },

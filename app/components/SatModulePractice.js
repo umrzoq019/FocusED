@@ -6,6 +6,7 @@ import useExamRoom from '../lib/useExamRoom';
 import { supabase } from '../lib/supabase';
 import { prepHref } from '../lib/prep-navigation.mjs';
 import { SAT_SECTIONS, SAT_CALCULATOR_URL, loadSatModule, satAttemptKey, createSatAttempt, restoreSatAttempt, satSecondsRemaining, satAttemptExpired, closeSatAttempt, satResult, satAnswerCorrect, satNumericValue, satPromptBlocks, satReadingParts, toggleSatElimination } from '../lib/sat-module.mjs';
+import { saveResult } from '../lib/practice-history.mjs';
 import styles from './sat-module.module.css';
 
 const StudyMath = dynamic(() => import('./StudyMath'));
@@ -53,6 +54,15 @@ function Module({ actor, section, memory }) {
     },[attempt?.startedAt,attempt?.status,attempt?.mode]);
     useEffect(() => { setSelection(''); setPopupSelection(null); heading.current?.focus(); },[attempt?.index,attempt?.startedAt]);
     useEffect(() => { if(finish)finishHeading.current?.focus(); },[finish]);
+    const previousStatus = useRef(null);
+    useEffect(() => {
+        const status = attempt?.status ?? null;
+        if (previousStatus.current === 'active' && status && status !== 'active' && questions?.length) {
+            const outcome = satResult(questions, attempt);
+            try { saveResult(localStorage, actor || 'guest', 'sat-bank-' + section, { correct: outcome.correct, total: outcome.total, mode: attempt.mode }); } catch { /* storage unavailable */ }
+        }
+        previousStatus.current = status;
+    }, [attempt?.status]);
     const active=attempt?.status === 'active', question=questions[attempt?.index || 0];
     useExamRoom(Boolean(active && immersive), 'sat');
     useEffect(() => {

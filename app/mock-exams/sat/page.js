@@ -3,6 +3,7 @@ import { mockExams } from '../../../content/mock-exams.mjs';
 import { SAT_MODULE_MANIFEST } from '../../../content/sat-module-manifest.mjs';
 import { SAT_DOMAINS, SAT_SECTION_LABEL, satDomainCounts, satSectionParam, satStudyHref } from '../../lib/sat-study-links.mjs';
 import { publicPageMetadata } from '../../lib/public-site.mjs';
+import { ClearResults, LastResult } from '../PracticeResult';
 import styles from './sat-centre.module.css';
 
 export const metadata = publicPageMetadata({
@@ -23,8 +24,8 @@ const bankDomains = kind => satDomainCounts(kind, SAT_MODULE_MANIFEST.filter(ite
 const moduleNumber = exam => Number(/module (\d+)/i.exec(exam.title)?.[1]) || 0;
 
 function modulesFor(section) {
-    const bank = { number: 1, href: '/mock-exams/sat-modules?section=' + satSectionParam(section.kind), questions: section.questions, minutes: section.minutes, domains: bankDomains(section.kind), bank: true };
-    const fixed = mockExams.filter(exam => exam.kind === section.kind).map(exam => ({ number: moduleNumber(exam), href: '/mock-exams/' + exam.slug, questions: exam.questions.length, minutes: exam.minutes, domains: satDomainCounts(section.kind, exam.questions) }));
+    const bank = { id: 'sat-bank-' + satSectionParam(section.kind), number: 1, href: '/mock-exams/sat-modules?section=' + satSectionParam(section.kind), questions: section.questions, minutes: section.minutes, domains: bankDomains(section.kind), bank: true };
+    const fixed = mockExams.filter(exam => exam.kind === section.kind).map(exam => ({ id: exam.slug, number: moduleNumber(exam), href: '/mock-exams/' + exam.slug, questions: exam.questions.length, minutes: exam.minutes, domains: satDomainCounts(section.kind, exam.questions) }));
     return [bank, ...fixed].sort((a, b) => a.number - b.number);
 }
 
@@ -45,7 +46,7 @@ export default function SatCentrePage() {
         {sections.map(section => <section id={section.id} className={styles.section} aria-labelledby={section.id + '-heading'} key={section.id}>
             <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>{section.eyebrow}</p><h2 id={section.id + '-heading'}>{section.heading}</h2><p>{section.intro}</p></div></div>
             <div className={styles.cards}>{section.modules.map(module => <article className={styles.card} key={module.number}>
-                <span className={styles.tag}>{SAT_SECTION_LABEL[section.kind].toUpperCase()} · MODULE {module.number}</span>
+                <span className={styles.tag}>{SAT_SECTION_LABEL[section.kind].toUpperCase()} · MODULE {module.number}</span><LastResult id={module.id} />
                 <h3><Link href={module.href}>Module {module.number}</Link></h3>
                 <ul className={styles.domains} aria-label="Questions by domain">{module.domains.map(item => <li key={item.domain}><span>{item.domain}</span><span>{item.count}</span></li>)}</ul>
                 <div className={styles.cardBottom}><span>{module.questions} questions · {module.minutes} minutes</span><Link className={styles.primary} href={module.href}>Open module {module.number} →</Link></div>
@@ -53,6 +54,6 @@ export default function SatCentrePage() {
         </section>)}
         <section className={styles.section} aria-labelledby="study-heading"><div className={styles.sectionHeading}><div><p className={styles.eyebrow}>NOT SURE WHERE TO START?</p><h2 id="study-heading">Study a domain first</h2><p>Each domain has its own lesson path. Open one now, or finish a module and let your review point you to it.</p></div><Link href="/exam-prep/sat">All SAT lessons →</Link></div>
             <div className={styles.studyGrid}>{['rw', 'math'].map(kind => <div key={kind}><h3>{SAT_SECTION_LABEL[kind]}</h3><ul className={styles.studyList}>{SAT_DOMAINS[kind].map(item => <li key={item.domain}><Link href={satStudyHref(kind, item.domain)}>{item.domain}<span aria-hidden="true">→</span></Link></li>)}</ul></div>)}</div></section>
-        <footer className={styles.scope}><p>These are original FocusED practice modules. Each one is a fixed set of questions, not an adaptive test, and results are raw marks rather than a predicted SAT score. FocusED is independent of the College Board.</p><a href="https://satsuite.collegeboard.org/practice/practice-tests/bluebook" target="_blank" rel="noopener noreferrer">Official full-length SAT practice in Bluebook ↗</a></footer>
+        <footer className={styles.scope}><ClearResults /><p>These are original FocusED practice modules. Each one is a fixed set of questions, not an adaptive test, and results are raw marks rather than a predicted SAT score. FocusED is independent of the College Board.</p><a href="https://satsuite.collegeboard.org/practice/practice-tests/bluebook" target="_blank" rel="noopener noreferrer">Official full-length SAT practice in Bluebook ↗</a></footer>
     </div>;
 }
