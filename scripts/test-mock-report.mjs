@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  SAMPLE_KEY, SAMPLE_RESPONSES, focusTopics, gradeClass, parentLink, parentMessage, parseAnswerKey, parseResponses, parseTable,
+  reportCopy, skillInsights, SAMPLE_KEY, SAMPLE_RESPONSES, focusTopics, gradeClass, parentLink, parentMessage, parseAnswerKey, parseResponses, parseTable,
   resultsCsv, studyLinkForTopic, studyLinksFor, summariseClass, telegramShareHref,
 } from '../app/lib/mock-report.mjs';
 
@@ -134,9 +134,9 @@ test('the results export quotes cells and neutralises spreadsheet formulas', () 
   const key = parseAnswerKey('1,A,Topic one\n2,B,Topic two');
   const graded = gradeClass(key, [{ name: '=HYPERLINK("x")', answers: ['A', 'C'] }, { name: 'Lee, Ann', answers: ['A', 'B'] }]);
   const lines = resultsCsv(graded, key).trimEnd().split('\r\n');
-  assert.equal(lines[0], 'Name,Correct,Total,Percent,Work on next,1,2');
-  assert.equal(lines[1], '"\'=HYPERLINK(""x"")",1,2,50,Topic two,1,0');
-  assert.equal(lines[2], '"Lee, Ann",2,2,100,,1,1');
+  assert.equal(lines[0], 'Name,Correct,Total,Percent,Rank,Knowledge %,Application %,Reasoning %,Work on next,1,2');
+  assert.equal(lines[1], '"\'=HYPERLINK(""x"")",1,2,50,2,,,,Topic two,1,0');
+  assert.equal(lines[2], '"Lee, Ann",2,2,100,1,,,,,1,1');
 });
 
 test('oversized input is refused instead of freezing the page', () => {
@@ -145,4 +145,67 @@ test('oversized input is refused instead of freezing the page', () => {
   assert.match(parseResponses('x'.repeat(400_001), key).errors[0], /too large/);
   const many = parseAnswerKey(Array.from({ length: 201 }, (_, index) => `${index + 1},A`).join('\n'));
   assert.match(many.errors[0], /limit is 200/);
+});
+
+test('the key can name a subtopic and a skill, and unknown skills are flagged', () => {
+  assert.equal(parseAnswerKey('1,A,Algebra,Linear equations,Recall').questions[0].skill, 'knowledge');
+  assert.equal(parseAnswerKey('1,A,Algebra,,Apply').questions[0].skill, 'application');
+  assert.equal(parseAnswerKey('1,A,Algebra,,Analysis').questions[0].skill, 'reasoning');
+  assert.equal(parseAnswerKey('1,A,Algebra,,знание').questions[0].skill, 'knowledge');
+  const odd = parseAnswerKey('1,A,Algebra,Sub,Magic');
+  assert.equal(odd.questions[0].skill, null);
+  assert.match(odd.warnings[0], /not recognised/);
+  assert.equal(odd.hasSubtopics, true);
+  assert.equal(odd.hasSkills, false);
+  assert.equal(parseAnswerKey('1,A').hasSubtopics, false);
+});
+
+test('subtopics are graded under their topic, weakest first, with the class figure beside them', () => {
+  const { byName } = sample();
+  const bek = byName.Bekzod;
+  assert.deepEqual(bek.subtopics.map(row => [row.topic, row.subtopic, row.correct, row.total]).slice(0, 3), [
+    ['Geometry and trigonometry', 'Circles', 0, 1], ['Advanced math', 'Quadratics', 1, 2], ['Problem-solving and data analysis', 'Percentages', 1, 2]]);
+  assert.equal(bek.subtopics.every(row => typeof row.classPercent === 'number'), true);
+  assert.equal(bek.topics.find(row => row.topic === 'Algebra').classPercent, 75);
+  assert.deepEqual(byName.Aziza.subtopics.every(row => row.percent === 100), true);
+});
+
+test('knowledge, application and reasoning are scored separately and explained in words', () => {
+  const { byName } = sample();
+  assert.deepEqual(byName.Bekzod.skills.map(row => [row.skill, row.correct, row.total]), [['knowledge', 4, 5], ['application', 3, 5], ['reasoning', 2, 2]]);
+  assert.deepEqual(byName.Bekzod.insights.map(item => item.code), ['knowsNotApplies']);
+  assert.deepEqual(byName.Nigora.insights.map(item => item.code), ['appliesNotKnows', 'reasoningLow']);
+  assert.deepEqual(byName.Aziza.insights.map(item => item.code), ['balanced']);
+  assert.match(reportCopy('en').insight.knowsNotApplies(byName.Bekzod.insights[0]), /Knows the content \(80%\) but finds it harder to apply it \(60%\)/);
+  assert.match(reportCopy('ru').insight.reasoningLow({ reasoning: 0, base: 30 }), /Многошаговые/);
+  assert.deepEqual(skillInsights([{ skill: 'knowledge', total: 1, percent: 100 }, { skill: 'application', total: 1, percent: 0 }]), [], 'one question per skill is too little to judge');
+  const none = gradeClass(parseAnswerKey('1,A\n2,B'), [{ name: 'X', answers: ['A', 'B'] }])[0];
+  assert.deepEqual(none.skills, []);
+  assert.deepEqual(none.insights, []);
+});
+
+test('class rank shares a place on equal scores and skips the next one', () => {
+  const { graded, byName, key } = sample();
+  assert.deepEqual(Object.fromEntries(graded.map(student => [student.name, student.rank])), { Aziza: 1, Madina: 2, Sardor: 3, Bekzod: 4, Javlon: 5, Timur: 5, Dilnoza: 7, Nigora: 8 });
+  assert.equal(byName.Javlon.tied, true);
+  assert.equal(byName.Aziza.tied, false);
+  assert.equal(byName.Madina.ahead, 6);
+  assert.equal(byName.Aziza.classSize, 8);
+  assert.equal(byName.Aziza.classAverage, 71);
+  const summary = summariseClass(graded, key);
+  assert.deepEqual(summary.ranking.map(student => student.name), ['Aziza', 'Madina', 'Sardor', 'Bekzod', 'Javlon', 'Timur', 'Dilnoza', 'Nigora']);
+  assert.deepEqual(summary.skills.map(row => row.skill), ['knowledge', 'application', 'reasoning']);
+  assert.equal(reportCopy('en').rankOf(5, 8, true), 'Joint 5 of 8');
+  assert.equal(reportCopy('uz').rankOf(1, 8, false), '8 tadan 1-o‘rin');
+  assert.equal(gradeClass(key, [{ name: 'Solo', answers: Array(12).fill('') }])[0].rank, 1);
+});
+
+test('the parent message can include the class rank and the CSV carries rank and skills', () => {
+  const { byName, graded, key } = sample();
+  const text = parentMessage(byName.Javlon, { includeRank: true, includeLink: false });
+  assert.match(text, /Class rank: joint 5 of 8\./);
+  assert.equal(parentMessage(byName.Javlon, { includeLink: false }).includes('Class rank'), false, 'rank is left out unless asked for');
+  assert.match(parentMessage(byName.Aziza, { includeRank: true, language: 'ru', includeLink: false }), /Место в классе: 1 из 8\./);
+  const lines = resultsCsv(graded, key).trimEnd().split('\r\n');
+  assert.equal(lines.find(line => line.startsWith('Bekzod')).startsWith('Bekzod,9,12,75,4,80,60,100,'), true);
 });

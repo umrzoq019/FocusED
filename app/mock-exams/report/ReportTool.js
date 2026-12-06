@@ -4,6 +4,7 @@ import {
     MAX_INPUT_CHARS, REPORT_LANGUAGES, SAMPLE_CENTRE, SAMPLE_KEY, SAMPLE_RESPONSES, SAMPLE_TEST, focusTopics, gradeClass, parentLink, parentMessage,
     parseAnswerKey, parseResponses, reportCopy, resultsCsv, studyLinksFor, summariseClass, telegramShareHref,
 } from '../../lib/mock-report.mjs';
+import AiAnswerKey from './AiAnswerKey';
 import styles from './report.module.css';
 
 const LANGUAGE_NAMES = { en: 'English', uz: 'Oʻzbekcha', ru: 'Русский' };
@@ -16,13 +17,42 @@ const formatDate = (value, language) => {
     try { return date.toLocaleDateString(LOCALES[language] || 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); } catch { return value; }
 };
 
-function TopicRows({ rows, copy }) {
+function Bar({ percent }) {
+    return <span className={styles.barCell}><span className={styles.bar} aria-hidden="true"><span style={{ width: percent + '%' }} /></span><span>{percent}%</span></span>;
+}
+
+function TopicRows({ rows, copy, showClass = false }) {
     return <table className={styles.topicTable}>
-        <thead><tr><th scope="col">{copy.topic}</th><th scope="col">{copy.correct}</th><th scope="col">{copy.share}</th></tr></thead>
+        <thead><tr><th scope="col">{copy.topic}</th><th scope="col">{copy.correct}</th><th scope="col">{copy.share}</th>{showClass && <th scope="col">{copy.cls}</th>}</tr></thead>
         <tbody>{rows.map(row => <tr key={row.topic}>
             <th scope="row">{row.topic}</th>
             <td>{row.correct}/{row.total}</td>
-            <td><span className={styles.barCell}><span className={styles.bar} aria-hidden="true"><span style={{ width: row.percent + '%' }} /></span><span>{row.percent}%</span></span></td>
+            <td><Bar percent={row.percent} /></td>
+            {showClass && <td>{row.classPercent}%</td>}
+        </tr>)}</tbody>
+    </table>;
+}
+
+function SubtopicRows({ rows, copy }) {
+    return <table className={styles.topicTable}>
+        <thead><tr><th scope="col">{copy.subtopics}</th><th scope="col">{copy.correct}</th><th scope="col">{copy.share}</th><th scope="col">{copy.cls}</th></tr></thead>
+        <tbody>{rows.map(row => <tr key={row.topic + row.subtopic}>
+            <th scope="row">{row.subtopic}<small className={styles.parentTopic}>{row.topic}</small></th>
+            <td>{row.correct}/{row.total}</td>
+            <td><Bar percent={row.percent} /></td>
+            <td>{row.classPercent}%</td>
+        </tr>)}</tbody>
+    </table>;
+}
+
+function SkillRows({ rows, copy, showClass = true }) {
+    return <table className={styles.topicTable}>
+        <thead><tr><th scope="col">{copy.skills}</th><th scope="col">{copy.correct}</th><th scope="col">{copy.share}</th>{showClass && <th scope="col">{copy.cls}</th>}</tr></thead>
+        <tbody>{rows.map(row => <tr key={row.skill}>
+            <th scope="row">{copy.skillNames[row.skill]}</th>
+            <td>{row.correct}/{row.total}</td>
+            <td><Bar percent={row.percent} /></td>
+            {showClass && <td>{row.classPercent}%</td>}
         </tr>)}</tbody>
     </table>;
 }
@@ -32,6 +62,7 @@ export default function ReportTool() {
     const [test, setTest] = useState('');
     const [date, setDate] = useState('');
     const [language, setLanguage] = useState('en');
+    const [showRank, setShowRank] = useState(true);
     const [keyText, setKeyText] = useState('');
     const [responsesText, setResponsesText] = useState('');
     const [threshold, setThreshold] = useState(50);
@@ -77,7 +108,7 @@ export default function ReportTool() {
         if (file.size > MAX_INPUT_CHARS) { setStatus('That file is too large. Keep it under 400 KB.'); return; }
         try { setter(await file.text()); setStatus('Loaded ' + file.name + '.'); } catch { setStatus('That file could not be read. Try copying and pasting the cells instead.'); }
     };
-    const message = student => parentMessage(student, { language, centre, test, date: dateLabel, includeLink: true });
+    const message = student => parentMessage(student, { language, centre, test, date: dateLabel, includeLink: true, includeRank: showRank });
     const copyMessage = async student => {
         try { await navigator.clipboard.writeText(message(student)); setStatus('Message for ' + student.name + ' copied.'); } catch { setStatus('Copying was blocked. Open "Message for the parent" and select the text.'); }
     };
@@ -105,9 +136,11 @@ export default function ReportTool() {
                 <label>Test date (optional)<input type="date" value={date} onChange={event => setDate(event.target.value)} /></label>
                 <label>Report and message language<select value={language} onChange={event => setLanguage(event.target.value)}>{REPORT_LANGUAGES.map(code => <option key={code} value={code}>{LANGUAGE_NAMES[code]}</option>)}</select></label>
             </div>
+            <label className={styles.check}><input type="checkbox" checked={showRank} onChange={event => setShowRank(event.target.checked)} /> Show each student's class rank in their report and parent message</label>
+            <AiAnswerKey onUse={csv => { setKeyText(csv); setStatus('AI answer key loaded below. Check it and edit any row, then paste the students’ answers.'); }} />
             <div className={styles.boxes}>
-                <div><label htmlFor="key-text">Answer key</label><p className={styles.hint}>Question, answer, topic. Use | between accepted answers. <a href="#format">See the format</a></p>
-                    <textarea id="key-text" value={keyText} onChange={event => setKeyText(event.target.value)} spellCheck="false" rows={9} placeholder={'Question,Answer,Topic\n1,B,Algebra\n2,12,Algebra\n3,0.5|1/2,Geometry'} />
+                <div><label htmlFor="key-text">Answer key</label><p className={styles.hint}>Question, answer, topic, subtopic, skill (the last three are optional). Use | between accepted answers. <a href="#format">See the format</a></p>
+                    <textarea id="key-text" value={keyText} onChange={event => setKeyText(event.target.value)} spellCheck="false" rows={9} placeholder={'Question,Answer,Topic,Subtopic,Skill\n1,B,Algebra,Linear equations,Knowledge\n2,12,Algebra,Linear equations,Application\n3,0.5|1/2,Geometry,Circles,Reasoning'} />
                     <label className={styles.file}>Upload a CSV or text file<input type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" onChange={event => { readFile(event.target.files?.[0], setKeyText); event.target.value = ''; }} /></label></div>
                 <div><label htmlFor="answers-text">Student answers</label><p className={styles.hint}>Name first, then one answer per question. Copy the cells straight from Excel or Google Sheets.</p>
                     <textarea id="answers-text" value={responsesText} onChange={event => setResponsesText(event.target.value)} spellCheck="false" rows={9} placeholder={'Name,1,2,3\nAziza,B,12,0.5\nBekzod,A,12,1/2'} />
@@ -130,6 +163,12 @@ export default function ReportTool() {
                         <div><h4>Topics, weakest first</h4><TopicRows rows={summary.topics} copy={copy} /></div>
                         <div><h4>Hardest questions</h4><ol className={styles.hardest}>{summary.hardest.map(item => <li key={item.label}><span>Question {item.label} <small>{item.topic}</small></span><strong>{item.correct}/{item.total} right</strong></li>)}</ol></div>
                     </div>
+                    {summary.skills.length > 0 && <div className={styles.skillsBlock}><h4>{copy.skills}</h4><SkillRows rows={summary.skills.map(row => ({ ...row, classPercent: row.percent }))} copy={copy} showClass={false} /></div>}
+                    <div className={styles.rankBlock}>
+                        <h4>{copy.rank}</h4>
+                        <table className={styles.topicTable}><thead><tr><th scope="col">#</th><th scope="col">Student</th><th scope="col">{copy.correct}</th><th scope="col">{copy.share}</th></tr></thead>
+                            <tbody>{summary.ranking.map(student => <tr key={student.name}><td>{student.tied ? '=' : ''}{student.rank}</td><th scope="row">{student.name}</th><td>{student.correct}/{student.total}</td><td><Bar percent={student.percent} /></td></tr>)}</tbody></table>
+                    </div>
                     <div className={styles.attention}>
                         <h4>Needs support</h4>
                         <p className={styles.screenOnly}><label>Show students scoring below <input type="number" min="0" max="100" value={threshold} onChange={event => setThreshold(Math.min(100, Math.max(0, Number(event.target.value) || 0)))} className={styles.number} /> %</label></p>
@@ -147,8 +186,11 @@ export default function ReportTool() {
                     return <article key={student.name} className={styles.report + ' ' + styles.printable} data-selected={printTarget === 'all' || printTarget === 'student-' + index} aria-label={copy.title + ': ' + student.name}>
                         <header className={styles.reportHead}>{heading.length > 0 && <p>{heading.join(' · ')}</p>}<p className={styles.kind}>{copy.title}</p><h3>{student.name}</h3></header>
                         <div className={styles.score}><strong>{student.percent}%</strong><span>{copy.correctOf(student.correct, student.total)}</span>{student.unanswered > 0 && <small>{copy.unanswered}: {student.unanswered}</small>}</div>
+                        {showRank && student.classSize > 1 && <p className={styles.rankLine}><strong>{copy.rank}: {copy.rankOf(student.rank, student.classSize, student.tied)}</strong><span>{copy.ahead(student.ahead, student.classSize)} · {copy.classAvg}: {student.classAverage}%</span></p>}
                         <h4>{copy.topics}</h4>
-                        <TopicRows rows={student.topics} copy={copy} />
+                        <TopicRows rows={student.topics} copy={copy} showClass />
+                        {student.skills.length > 0 && <><h4>{copy.skills}</h4><SkillRows rows={student.skills} copy={copy} />{student.insights.length > 0 && <ul className={styles.insights}>{student.insights.map(item => <li key={item.code}>{copy.insight[item.code](item)}</li>)}</ul>}</>}
+                        {student.subtopics.some(row => row.percent < 100) && <><h4>{copy.subtopics}</h4><SubtopicRows rows={student.subtopics.filter(row => row.percent < 100).slice(0, 6)} copy={copy} /></>}
                         <h4>{copy.focus}</h4>
                         {weak.length ? <ul className={styles.focus}>{weak.map(row => <li key={row.topic}><strong>{row.topic}</strong><span>{row.correct}/{row.total}</span></li>)}</ul> : <p>{copy.none}</p>}
                         {student.missed.length > 0 && <p className={styles.review}><strong>{copy.review}:</strong> {student.missed.join(', ')}</p>}
@@ -158,7 +200,7 @@ export default function ReportTool() {
                             <details className={styles.message}><summary>Message for the parent</summary><textarea readOnly value={text} rows={5} aria-label={'Message for ' + student.name} /></details>
                             <div className={styles.row}>
                                 <button type="button" className={styles.secondary} onClick={() => copyMessage(student)}>Copy message</button>
-                                <a className={styles.secondary} href={telegramShareHref(parentMessage(student, { language, centre, test, date: dateLabel, includeLink: false }), parentLink(student))} target="_blank" rel="noopener noreferrer">Send on Telegram ↗</a>
+                                <a className={styles.secondary} href={telegramShareHref(parentMessage(student, { language, centre, test, date: dateLabel, includeLink: false, includeRank: showRank }), parentLink(student))} target="_blank" rel="noopener noreferrer">Send on Telegram ↗</a>
                                 <button type="button" className={styles.ghost} onClick={() => setPrintTarget('student-' + index)}>Print this report</button>
                             </div>
                         </div>
