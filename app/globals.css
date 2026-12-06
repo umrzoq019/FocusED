@@ -3315,3 +3315,8 @@ body[data-focused-exam-room] :is([data-public-navigation], [data-public-footer],
   /* Card-title links and in-page contents links were 18-25px tall on phones. */
   main :is(h2, h3) > a:only-child, main nav:not([data-public-navigation]) a { display: inline-flex; align-items: center; min-height: 40px; }
 }
+
+/* Printing the mock-report tool: the tool marks every element outside the chosen reports before printing. */
+@media print {
+  [data-print-hidden] { display: none !important; }
+}

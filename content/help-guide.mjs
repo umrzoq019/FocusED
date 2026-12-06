@@ -1,6 +1,6 @@
 // Help centre content. Text is plain data so it can be tested; [label](href) marks a link.
 // Keep statements to what the platform does today (see docs/user-guide.md).
-export const helpUpdated = '27 November 2026';
+export const helpUpdated = '6 December 2026';
 
 export const helpRoles = [
     { id: 'learner', title: 'Learner', steps: [
@@ -59,6 +59,7 @@ export const helpSections = [
             ['Lessons', 'Each lesson separates teaching, worked examples and recall practice. Guided mode walks through a lesson in parts and lets you check answers as you go. Try each example before opening its steps.'],
             ['Exam preparation', 'Choose a qualification, then a subject and unit. Each topic offers Study, Practise and Create worksheet. Official past papers are links to publisher sites, labelled separately from FocusED’s own practice; FocusED does not host them and does not provide every paper.'],
             ['SAT and IELTS rooms', 'SAT practice is fixed module practice with raw marks, not an adaptive score. IELTS includes Reading practice, short Listening drills, Task 1 charts and tables, and Writing models. None of these predicts a band or score. A draft you are working on is recovered in the same tab for up to 24 hours.'],
+            ['Mock report generator', 'For teachers and learning centres. Open [Mock exam report generator](/mock-exams/report), paste an answer key and your students’ answers, and get marks, weak topics and a one-page report for each student, plus a short message for parents in English, Uzbek or Russian. It runs in your browser, uploads nothing and keeps nothing after you close the page. Results are raw marks from one test, not a predicted score.'],
             ['Study plans', 'The AI Study Planner suggests a plan. Treat it as a starting point and check it against your own deadlines.'],
             ['Flashcards', 'Cards from the courses you are enrolled in. Unenrolling removes access to those cards.'],
             ['Study room', 'A focused timer with editable durations. Settings are remembered per account and browser.'],

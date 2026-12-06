@@ -57,6 +57,8 @@ On a phone, open the menu with the menu button; keyboard focus stays inside the 
 
 **SAT and IELTS rooms.** SAT practice is fixed module practice with raw marks, not an adaptive score. IELTS includes Reading practice, short Listening drills, Task 1 charts and tables, and Writing models. None of these predicts a band or score. A draft you are working on is recovered in the same tab for up to 24 hours.
 
+**Mock report generator.** Teachers and learning centres can open [Mock exam report generator](/mock-exams/report), paste an answer key and their students' answers, and get marks, weak topics and a one-page report for each student, plus a short message for parents in English, Uzbek or Russian. It runs in the browser, uploads nothing and keeps nothing after the page is closed. Results are raw marks from one test, not a predicted score.
+
 **Study plans.** The AI Study Planner suggests a study plan for you. Treat it as a starting point and check it against your own deadlines.
 
 **Flashcards.** Cards from the courses you are enrolled in. Unenrolling removes access to those cards.

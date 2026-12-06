@@ -50,6 +50,11 @@ export default function MockExamsPage() {
         <Link className={styles.primary} href="/mock-exams/ielts">Open the IELTS centre <span aria-hidden="true">→</span></Link>
       </section>
     </div>
+    <section id="centres" className={styles.centres} aria-labelledby="centres-heading">
+      <div><p className={styles.eyebrow}>FOR TEACHERS AND LEARNING CENTRES</p><h2 id="centres-heading">Running your own mock test?</h2>
+        <p>Paste the answer key and your students' answers to get marks, weak topics and a one-page report for every student, with a ready Telegram message for parents in English, Uzbek or Russian. It runs in your browser and nothing is uploaded.</p></div>
+      <Link className={styles.primary} href="/mock-exams/report">Open the report generator <span aria-hidden="true">→</span></Link>
+    </section>
     <section id="topic-practice" className={styles.about}><h2>Practise a course topic</h2><p>Open a unit in your course and choose timed topic practice. It uses the current questions added by your course administrators, with written self-review after submission.</p><Link href="/exam-prep">Choose a course topic →</Link></section>
     <section className={styles.about}><h2>A useful rehearsal, with clear limits</h2><p>These are original FocusED materials. SAT modules are fixed sections and show raw marks. Full IELTS papers rehearse individual skills; Reading and Listening show correct-answer counts. Writing feedback is a provisional learning estimate and can differ from an examiner’s mark. Speaking is self-assessed because there is no examiner.</p><p>Each practice screen explains its timing and saving behavior. Browser zoom and keyboard navigation remain available.</p><Link href="/exam-prep">Explore the subject library →</Link></section>
   </div>;
