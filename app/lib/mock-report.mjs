@@ -10,6 +10,19 @@ export const MAX_INPUT_CHARS = 400_000;
 export const DEFAULT_TOPIC = 'General';
 export const REPORT_LANGUAGES = Object.freeze(['en', 'uz', 'ru']);
 
+export const SKILLS = Object.freeze(['knowledge', 'application', 'reasoning']);
+const SKILL_WORDS = {
+  knowledge: ['knowledge', 'know', 'knowing', 'recall', 'remember', 'remembering', 'fact', 'facts', 'definition', 'understanding', 'bilim', 'знание', 'знания'],
+  application: ['application', 'apply', 'applying', 'use', 'using', 'qo\u2018llash', 'qollash', 'применение', 'применять'],
+  reasoning: ['reasoning', 'reason', 'analysis', 'analyse', 'analyze', 'analysing', 'analyzing', 'evaluation', 'evaluate', 'problem solving', 'problem-solving', 'mulohaza', 'рассуждение', 'анализ'],
+};
+/** Map free text such as "Recall" or "Apply" to knowledge, application or reasoning. Returns null when blank or unknown. */
+export function normaliseSkill(value) {
+  const word = String(value ?? '').trim().toLowerCase();
+  if (!word) return null;
+  return SKILLS.find(skill => SKILL_WORDS[skill].includes(word)) || null;
+}
+
 const KEY_HEADERS = new Set(['answer', 'answers', 'key', 'correct', 'javob', 'javoblar', 'ответ', 'ответы']);
 const LABEL_HEADERS = new Set(['question', 'questions', 'q', 'no', 'no.', '#', 'savol', 'вопрос', '№']);
 
@@ -44,7 +57,7 @@ export function parseTable(text) {
 
 const normLabel = value => String(value ?? '').toLowerCase().replace(/^(question|savol|вопрос|q|№|#)\s*/, '').trim();
 
-/** Answer key rows: question, answer (use | between accepted answers), optional topic. A header row is optional. */
+/** Answer key rows: question, answer (use | between accepted answers), then optional topic, subtopic and skill. A header row is optional. */
 export function parseAnswerKey(text) {
   const result = { questions: [], errors: [], warnings: [] };
   if (String(text ?? '').length > MAX_INPUT_CHARS) return { ...result, errors: ['The answer key is too large. Keep it under 400,000 characters.'] };
@@ -63,8 +76,13 @@ export function parseAnswerKey(text) {
     if (seen.has(id)) { result.errors.push(`Key row ${line}: question ${label} appears twice.`); return; }
     seen.add(id);
     const type = answers.every(answer => mockNumericValue(answer) !== null) ? 'numeric' : 'text';
-    result.questions.push({ label, id, answers, type, topic: (row[2] ?? '').trim() || DEFAULT_TOPIC });
+    const skillText = (row[4] ?? '').trim();
+    const skill = normaliseSkill(skillText);
+    if (skillText && !skill) result.warnings.push(`Question ${label}: the skill "${skillText.slice(0, 30)}" is not recognised. Use Knowledge, Application or Reasoning. It was left blank.`);
+    result.questions.push({ label, id, answers, type, topic: (row[2] ?? '').trim() || DEFAULT_TOPIC, subtopic: (row[3] ?? '').trim(), skill });
   });
+  result.hasSubtopics = result.questions.some(question => question.subtopic);
+  result.hasSkills = result.questions.some(question => question.skill);
   if (result.questions.length > MAX_QUESTIONS) result.errors.push(`The key has ${result.questions.length} questions. The limit is ${MAX_QUESTIONS}.`);
   return result;
 }
@@ -112,25 +130,69 @@ const percentOf = (correct, total) => (total ? Math.round((correct / total) * 10
 // Weakest first. More missed questions come first on a tie, then the order topics appear in the key.
 const byNeed = order => (a, b) => (a.percent - b.percent) || ((b.total - b.correct) - (a.total - a.correct)) || (order.get(a.topic) - order.get(b.topic));
 
+const aggregate = (rows, keyOf, make) => {
+  const map = new Map();
+  for (const row of rows) {
+    const key = keyOf(row);
+    if (key === null) continue;
+    const entry = map.get(key) || make(row);
+    entry.total += 1;
+    if (row.correct) entry.correct += 1;
+    map.set(key, entry);
+  }
+  return [...map.values()].map(entry => ({ ...entry, percent: percentOf(entry.correct, entry.total) }));
+};
+const SKILL_ORDER = new Map(SKILLS.map((skill, index) => [skill, index]));
+
+/** Short written findings about how knowledge, application and reasoning compare. Needs at least two questions per skill. */
+export function skillInsights(skills) {
+  const find = name => skills.find(row => row.skill === name && row.total >= 2);
+  const knowledge = find('knowledge'), application = find('application'), reasoning = find('reasoning');
+  const insights = [];
+  if (knowledge && application) {
+    const gap = knowledge.percent - application.percent;
+    insights.push({ code: gap >= 20 ? 'knowsNotApplies' : gap <= -20 ? 'appliesNotKnows' : 'balanced', knowledge: knowledge.percent, application: application.percent });
+  }
+  const others = [knowledge, application].filter(Boolean);
+  if (reasoning && others.length) {
+    const base = Math.round(others.reduce((sum, row) => sum + row.percent, 0) / others.length);
+    if (base - reasoning.percent >= 20) insights.push({ code: 'reasoningLow', reasoning: reasoning.percent, base });
+  }
+  return insights;
+}
+
 export function gradeClass(key, students) {
   const order = new Map();
   key.questions.forEach(question => { if (!order.has(question.topic)) order.set(question.topic, order.size); });
-  return students.map(student => {
+  const graded = students.map(student => {
     const results = key.questions.map((question, index) => {
       const given = student.answers[index] ?? '';
-      return { label: question.label, topic: question.topic, given, answered: given.trim() !== '', correct: mockAnswerCorrect(question, given) === true };
+      return { label: question.label, topic: question.topic, subtopic: question.subtopic || '', skill: question.skill || null, given, answered: given.trim() !== '', correct: mockAnswerCorrect(question, given) === true };
     });
-    const topicMap = new Map();
-    for (const item of results) {
-      const row = topicMap.get(item.topic) || { topic: item.topic, correct: 0, total: 0 };
-      row.total += 1;
-      if (item.correct) row.correct += 1;
-      topicMap.set(item.topic, row);
-    }
-    const topics = [...topicMap.values()].map(row => ({ ...row, percent: percentOf(row.correct, row.total) })).sort(byNeed(order));
+    const topics = aggregate(results, item => item.topic, item => ({ topic: item.topic, correct: 0, total: 0 })).sort(byNeed(order));
+    const subtopics = aggregate(results, item => (item.subtopic ? item.topic + '\u0000' + item.subtopic : null), item => ({ topic: item.topic, subtopic: item.subtopic, correct: 0, total: 0 }));
+    const skills = aggregate(results, item => item.skill, item => ({ skill: item.skill, correct: 0, total: 0 })).sort((a, b) => SKILL_ORDER.get(a.skill) - SKILL_ORDER.get(b.skill));
     const correct = results.filter(item => item.correct).length;
-    return { name: student.name, correct, total: results.length, percent: percentOf(correct, results.length), unanswered: results.filter(item => !item.answered).length, results, topics, missed: results.filter(item => !item.correct).map(item => item.label) };
+    return { name: student.name, correct, total: results.length, percent: percentOf(correct, results.length), unanswered: results.filter(item => !item.answered).length, results, topics, subtopics, skills, insights: skillInsights(skills), missed: results.filter(item => !item.correct).map(item => item.label) };
   });
+  // Class figures let each report show how the student compares with the class.
+  const classTopics = new Map(aggregate(graded.flatMap(student => student.results), item => item.topic, item => ({ topic: item.topic, correct: 0, total: 0 })).map(row => [row.topic, row.percent]));
+  const classSubtopics = new Map(aggregate(graded.flatMap(student => student.results), item => (item.subtopic ? item.topic + '\u0000' + item.subtopic : null), item => ({ topic: item.topic, subtopic: item.subtopic, correct: 0, total: 0 })).map(row => [row.topic + '\u0000' + row.subtopic, row.percent]));
+  const classSkills = new Map(aggregate(graded.flatMap(student => student.results), item => item.skill, item => ({ skill: item.skill, correct: 0, total: 0 })).map(row => [row.skill, row.percent]));
+  const classAverage = graded.length ? Math.round(graded.reduce((sum, student) => sum + (student.total ? student.correct / student.total : 0), 0) / graded.length * 100) : 0;
+  for (const student of graded) {
+    for (const row of student.topics) row.classPercent = classTopics.get(row.topic);
+    for (const row of student.subtopics) row.classPercent = classSubtopics.get(row.topic + '\u0000' + row.subtopic);
+    for (const row of student.skills) row.classPercent = classSkills.get(row.skill);
+    student.subtopics.sort(byNeed(order));
+    // Competition ranking: equal scores share a rank and the next rank is skipped (1, 2, 2, 4).
+    student.rank = 1 + graded.filter(other => other.correct > student.correct).length;
+    student.ahead = graded.filter(other => other.correct < student.correct).length;
+    student.tied = graded.some(other => other !== student && other.correct === student.correct);
+    student.classSize = graded.length;
+    student.classAverage = classAverage;
+  }
+  return graded;
 }
 
 export function summariseClass(graded, key, { threshold = 50 } = {}) {
@@ -154,6 +216,8 @@ export function summariseClass(graded, key, { threshold = 50 } = {}) {
     count: graded.length, average,
     highest: Math.max(...graded.map(student => student.percent)), lowest: Math.min(...graded.map(student => student.percent)),
     topics, hardest,
+    skills: aggregate(graded.flatMap(student => student.results), item => item.skill, item => ({ skill: item.skill, correct: 0, total: 0 })).sort((a, b) => SKILL_ORDER.get(a.skill) - SKILL_ORDER.get(b.skill)),
+    ranking: [...graded].sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name)),
     attention: graded.filter(student => student.percent < limit).sort((a, b) => a.percent - b.percent || a.name.localeCompare(b.name)),
   };
 }
@@ -179,16 +243,28 @@ export function studyLinksFor(student, limit = 3) {
 
 export const REPORT_COPY = Object.freeze({
   en: {
+    rank: 'Class rank', rankOf: (r, n, tied) => `${tied ? 'Joint ' : ''}${r} of ${n}`, ahead: (a, n) => `Ahead of ${a} of ${n - 1} classmates`, classAvg: 'Class average', you: 'Student', cls: 'Class',
+    subtopics: 'Subtopics to review', skills: 'Knowledge and application', skillNames: { knowledge: 'Knowledge', application: 'Application', reasoning: 'Reasoning' },
+    insight: { knowsNotApplies: i => `Knows the content (${i.knowledge}%) but finds it harder to apply it (${i.application}%). Practise using each rule on new problems, not only recalling it.`, appliesNotKnows: i => `Applies ideas well (${i.application}%) but has gaps in the basics (${i.knowledge}%). Review definitions and key facts first.`, balanced: i => `Knowledge (${i.knowledge}%) and application (${i.application}%) are at a similar level.`, reasoningLow: i => `Multi-step reasoning (${i.reasoning}%) is behind the rest of the paper (${i.base}%). Practise explaining each step and checking the answer.` },
+    rankLine: (r, n, tied) => `Class rank: ${tied ? 'joint ' : ''}${r} of ${n}.`,
     title: 'Mock exam report', score: 'Score', correctOf: (c, t) => `${c} of ${t} correct`, topics: 'Topic breakdown', topic: 'Topic', correct: 'Correct', share: 'Share',
     focus: 'Work on next', none: 'No questions missed. Well done.', review: 'Questions to review', unanswered: 'Left blank', study: 'Free lessons', note: 'Raw marks from one practice test, not a predicted exam score.', prepared: 'Prepared with FocusED',
     line: (name, c, t, p) => `${name}: ${c} of ${t} correct (${p}%).`, need: topics => `Needs most work: ${topics}.`, perfect: 'No questions missed. Well done!', practice: 'Free practice and lessons:',
   },
   uz: {
+    rank: 'Sinfdagi o‘rni', rankOf: (r, n, tied) => `${n} tadan ${r}-o‘rin${tied ? ' (teng)' : ''}`, ahead: (a, n) => `${n - 1} ta sinfdoshdan ${a} tasidan yuqori`, classAvg: 'Sinf o‘rtachasi', you: 'O‘quvchi', cls: 'Sinf',
+    subtopics: 'Qayta ko‘rib chiqiladigan kichik mavzular', skills: 'Bilim va qo‘llash', skillNames: { knowledge: 'Bilim', application: 'Qo‘llash', reasoning: 'Mulohaza' },
+    insight: { knowsNotApplies: i => `Mavzuni biladi (${i.knowledge}%), lekin uni amalda qo‘llash qiyinroq (${i.application}%). Qoidani eslab qolishdan tashqari, yangi masalalarda ishlatib ko‘ring.`, appliesNotKnows: i => `Bilimni yaxshi qo‘llaydi (${i.application}%), lekin asosiy tushunchalarda bo‘shliqlar bor (${i.knowledge}%). Avval ta’riflar va asosiy faktlarni takrorlang.`, balanced: i => `Bilim (${i.knowledge}%) va qo‘llash (${i.application}%) deyarli bir xil darajada.`, reasoningLow: i => `Ko‘p bosqichli mulohaza (${i.reasoning}%) qolgan savollardan (${i.base}%) past. Har bir qadamni tushuntirib, javobni tekshirib mashq qiling.` },
+    rankLine: (r, n, tied) => `Sinfdagi o‘rni: ${n} tadan ${r}-o‘rin${tied ? ' (teng)' : ''}.`,
     title: 'Mock imtihon hisoboti', score: 'Natija', correctOf: (c, t) => `${t} tadan ${c} ta to‘g‘ri`, topics: 'Mavzular bo‘yicha natija', topic: 'Mavzu', correct: 'To‘g‘ri', share: 'Ulush',
     focus: 'Keyingi qadam', none: 'Barcha savollarga to‘g‘ri javob berilgan. Barakalla!', review: 'Qayta ko‘rib chiqiladigan savollar', unanswered: 'Javobsiz', study: 'Bepul darslar', note: 'Bu bitta mashq testining xom natijasi, rasmiy imtihon balining bashorati emas.', prepared: 'FocusED yordamida tayyorlandi',
     line: (name, c, t, p) => `${name}: ${t} tadan ${c} ta to‘g‘ri (${p}%).`, need: topics => `Ko‘proq e’tibor kerak: ${topics}.`, perfect: 'Barcha savollarga to‘g‘ri javob berilgan. Barakalla!', practice: 'Bepul mashqlar va darslar:',
   },
   ru: {
+    rank: 'Место в классе', rankOf: (r, n, tied) => `${tied ? 'Разделённое ' : ''}${r} из ${n}`, ahead: (a, n) => `Впереди ${a} из ${n - 1} одноклассников`, classAvg: 'Среднее по классу', you: 'Ученик', cls: 'Класс',
+    subtopics: 'Подтемы для повторения', skills: 'Знание и применение', skillNames: { knowledge: 'Знание', application: 'Применение', reasoning: 'Рассуждение' },
+    insight: { knowsNotApplies: i => `Знает материал (${i.knowledge}%), но хуже применяет его (${i.application}%). Тренируйте применение правил в новых задачах, а не только их повторение.`, appliesNotKnows: i => `Хорошо применяет идеи (${i.application}%), но есть пробелы в основах (${i.knowledge}%). Сначала повторите определения и ключевые факты.`, balanced: i => `Знание (${i.knowledge}%) и применение (${i.application}%) на близком уровне.`, reasoningLow: i => `Многошаговые рассуждения (${i.reasoning}%) слабее остальной работы (${i.base}%). Тренируйтесь объяснять каждый шаг и проверять ответ.` },
+    rankLine: (r, n, tied) => `Место в классе: ${tied ? 'разделённое ' : ''}${r} из ${n}.`,
     title: 'Отчёт по пробному экзамену', score: 'Результат', correctOf: (c, t) => `${c} из ${t} верно`, topics: 'Результаты по темам', topic: 'Тема', correct: 'Верно', share: 'Доля',
     focus: 'Над чем работать', none: 'Все вопросы решены верно. Отлично!', review: 'Вопросы для повторения', unanswered: 'Без ответа', study: 'Бесплатные уроки', note: 'Это необработанный результат одного тренировочного теста, а не прогноз официального балла.', prepared: 'Подготовлено в FocusED',
     line: (name, c, t, p) => `${name}: ${c} из ${t} верно (${p}%).`, need: topics => `Нужно подтянуть: ${topics}.`, perfect: 'Все вопросы решены верно. Отлично!', practice: 'Бесплатные задания и уроки:',
@@ -203,7 +279,7 @@ export function parentLink(student) {
 }
 
 /** Text a teacher can paste into Telegram. The link is left out when it is passed separately to the share URL. */
-export function parentMessage(student, { language = 'en', centre = '', test = '', date = '', includeLink = true } = {}) {
+export function parentMessage(student, { language = 'en', centre = '', test = '', date = '', includeLink = true, includeRank = false } = {}) {
   const copy = reportCopy(language);
   const lines = [];
   const heading = [centre, test, date].map(value => String(value ?? '').trim()).filter(Boolean).join(' · ');
@@ -211,6 +287,7 @@ export function parentMessage(student, { language = 'en', centre = '', test = ''
   lines.push(copy.line(student.name, student.correct, student.total, student.percent));
   const weak = focusTopics(student, 2);
   lines.push(weak.length ? copy.need(weak.map(row => row.topic).join(', ')) : copy.perfect);
+  if (includeRank && student.classSize > 1) lines.push(copy.rankLine(student.rank, student.classSize, student.tied));
   if (includeLink) lines.push(`${copy.practice} ${parentLink(student)}`);
   return lines.join('\n');
 }
@@ -225,12 +302,13 @@ const csvCell = value => {
 
 /** One row per student with a 1 or 0 for every question, ready to chart in a spreadsheet. */
 export function resultsCsv(graded, key) {
-  const header = ['Name', 'Correct', 'Total', 'Percent', 'Work on next', ...key.questions.map(question => question.label)];
-  const rows = graded.map(student => [student.name, student.correct, student.total, student.percent, focusTopics(student, 3).map(row => row.topic).join('; '), ...student.results.map(item => (item.correct ? 1 : 0))]);
+  const skillCells = student => SKILLS.map(skill => student.skills.find(row => row.skill === skill)?.percent ?? '');
+  const header = ['Name', 'Correct', 'Total', 'Percent', 'Rank', 'Knowledge %', 'Application %', 'Reasoning %', 'Work on next', ...key.questions.map(question => question.label)];
+  const rows = graded.map(student => [student.name, student.correct, student.total, student.percent, student.rank, ...skillCells(student), focusTopics(student, 3).map(row => row.topic).join('; '), ...student.results.map(item => (item.correct ? 1 : 0))]);
   return [header, ...rows].map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
 
 export const SAMPLE_CENTRE = 'Sample learning centre';
 export const SAMPLE_TEST = 'Friday SAT Math mock (sample data)';
-export const SAMPLE_KEY = ['Question,Answer,Topic', '1,B,Algebra', '2,12,Algebra', '3,C,Algebra', '4,0.5|1/2,Algebra', '5,A,Advanced math', '6,D,Advanced math', '7,3,Advanced math', '8,B,Problem-solving and data analysis', '9,25,Problem-solving and data analysis', '10,C,Problem-solving and data analysis', '11,A,Geometry and trigonometry', '12,60,Geometry and trigonometry'].join('\n');
+export const SAMPLE_KEY = ['Question,Answer,Topic,Subtopic,Skill', '1,B,Algebra,Linear equations,Knowledge', '2,12,Algebra,Linear equations,Application', '3,C,Algebra,Systems of equations,Application', '4,0.5|1/2,Algebra,Linear functions,Knowledge', '5,A,Advanced math,Quadratics,Knowledge', '6,D,Advanced math,Quadratics,Application', '7,3,Advanced math,Exponentials,Reasoning', '8,B,Problem-solving and data analysis,Percentages,Knowledge', '9,25,Problem-solving and data analysis,Percentages,Application', '10,C,Problem-solving and data analysis,Statistics,Reasoning', '11,A,Geometry and trigonometry,Circles,Knowledge', '12,60,Geometry and trigonometry,Triangles,Application'].join('\n');
 export const SAMPLE_RESPONSES = ['Name,1,2,3,4,5,6,7,8,9,10,11,12', 'Aziza,B,12,C,1/2,A,D,3,B,25,C,A,60', 'Bekzod,B,12,C,0.5,A,B,3,B,20,C,D,60', 'Dilnoza,B,10,A,1/2,C,D,3,A,25,C,A,45', 'Javlon,A,12,C,2,A,D,7,B,25,B,A,60', 'Madina,B,12,C,1/2,A,D,3,B,25,C,A,45', 'Nigora,B,8,A,3,B,D,2,C,25,A,B,30', 'Sardor,B,12,C,1/2,C,D,3,B,25,A,A,60', 'Timur,B,12,A,0.5,A,A,,B,25,C,B,60'].join('\n');
