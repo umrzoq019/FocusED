@@ -7,6 +7,7 @@ import { supabase } from '../lib/supabase';
 import { prepHref } from '../lib/prep-navigation.mjs';
 import { SAT_SECTIONS, SAT_CALCULATOR_URL, loadSatModule, satAttemptKey, createSatAttempt, restoreSatAttempt, satSecondsRemaining, satAttemptExpired, closeSatAttempt, satResult, satAnswerCorrect, satNumericValue, satPromptBlocks, satReadingParts, toggleSatElimination } from '../lib/sat-module.mjs';
 import { saveResult } from '../lib/practice-history.mjs';
+import { recordSkills } from '../lib/skill-progress.mjs';
 import styles from './sat-module.module.css';
 
 const StudyMath = dynamic(() => import('./StudyMath'));
@@ -60,6 +61,7 @@ function Module({ actor, section, memory }) {
         if (previousStatus.current === 'active' && status && status !== 'active' && questions?.length) {
             const outcome = satResult(questions, attempt);
             try { saveResult(localStorage, actor || 'guest', 'sat-bank-' + section, { correct: outcome.correct, total: outcome.total, mode: attempt.mode }); } catch { /* storage unavailable */ }
+            try { recordSkills(localStorage, actor || 'guest', section === 'math' ? 'math' : 'rw', outcome.byDomain); } catch { /* storage unavailable */ }
         }
         previousStatus.current = status;
     }, [attempt?.status]);
@@ -141,7 +143,7 @@ function Module({ actor, section, memory }) {
                 <div className={styles.moreWrap}><button type="button" className={styles.moreButton} aria-label="More exam options" aria-expanded={moreOpen} onClick={()=>setMoreOpen(value=>!value)}>•••</button>{moreOpen && <div className={styles.moreMenu}><button type="button" onClick={()=>{setImmersive(value=>!value);setMoreOpen(false);}}>{immersive ? 'Leave exam view' : 'Enter exam view'}</button><button type="button" onClick={()=>{if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});else room.current?.requestFullscreen?.().catch(()=>{});setMoreOpen(false);}}>Toggle full screen</button><button type="button" onClick={()=>{setReset(true);setMoreOpen(false);}}>Start over</button></div>}</div>
             </div>
         </header>
-        {!active && <div className={styles.results} role="status"><h3>{results.correct} / {results.total} correct</h3><p>{results.answered} answered · {results.unanswered} unanswered. {attempt.mode === 'timed' && attempt.endedAt >= attempt.deadline ? 'Time expired; your answers were submitted automatically. ' : ''}Raw practice marks, not a scaled SAT score.</p><dl>{Object.entries(results.byDomain).map(([domain,value]) => <div key={domain}><dt>{domain.replaceAll('-',' ')}</dt><dd>{value.correct}/{value.total}</dd></div>)}</dl></div>}
+        {!active && <div className={styles.results} role="status"><h3>{results.correct} / {results.total} correct</h3><p>{results.answered} answered · {results.unanswered} unanswered. {attempt.mode === 'timed' && attempt.endedAt >= attempt.deadline ? 'Time expired; your answers were submitted automatically. ' : ''}Raw practice marks, not a scaled SAT score.</p><dl>{Object.entries(results.byDomain).map(([domain,value]) => <div key={domain}><dt>{domain.replaceAll('-',' ')}</dt><dd>{value.correct}/{value.total}</dd></div>)}</dl><p><a href="/mock-exams/sat#skills">See how this changes your skills map →</a></p></div>}
         {storageFailed && <p className={styles.storageWarning} role="status">Your browser could not save this attempt. Keep this tab open so your current answers remain available.</p>}
         <div className={styles.questionStage} data-reading={reading && Boolean(parts.passage)}>
             {reading && parts.passage && <section className={styles.passagePane} aria-label="Reading passage"><div ref={prompt} className={styles.prompt} onMouseUp={selectedText} onKeyUp={selectedText} tabIndex={0}>{renderPrompt(parts.passage)}</div></section>}
