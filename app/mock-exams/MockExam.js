@@ -13,6 +13,7 @@ import { mockExamRevision, mockAttemptStorageKey, serializeMockAttempt, restoreM
 import styles from './mock-exams.module.css';
 import StudyNext from './StudyNext';
 import { saveResult } from '../lib/practice-history.mjs';
+import { recordSkills } from '../lib/skill-progress.mjs';
 import { satStudyHref } from '../lib/sat-study-links.mjs';
 
 const clock = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
@@ -67,6 +68,7 @@ function ExamSession({ exam, actor, revision }) {
     const status = attempt?.status ?? null;
     if (previousStatus.current === 'active' && status === 'review' && results && results.scoredTotal > 0 && actor) {
       try { saveResult(localStorage, actor, exam.slug, { correct: results.correct, total: results.scoredTotal, mode: attempt.mode }); } catch { /* storage unavailable */ }
+      try { if (exam.kind === 'math' || exam.kind === 'rw') recordSkills(localStorage, actor, exam.kind, Object.fromEntries(Object.entries(results.byDomain).map(([domain, group]) => [domain, { correct: group.correct, total: group.scored }]))); } catch { /* storage unavailable */ }
     }
     previousStatus.current = status;
   }, [attempt?.status]);
