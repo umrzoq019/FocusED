@@ -59,6 +59,8 @@ On a phone, open the menu with the menu button; keyboard focus stays inside the 
 
 **Mock report generator.** Teachers and learning centres can open [Mock exam report generator](/mock-exams/report), paste an answer key and their students' answers, and get marks, weak topics and a one-page report for each student, plus a short message for parents in English, Uzbek or Russian. It runs in the browser, uploads nothing and keeps nothing after the page is closed. Results are raw marks from one test, not a predicted score.
 
+**Class report for an assigned summative.** Teachers can open any summative in their classroom and choose **Class report**. It uses the marks already saved there, including partial marks, so it works after the summative has been assigned, submitted and marked. It shows the class overview, each student's topic, subtopic and knowledge-versus-application results, their rank in the class, a printable page and a parent message in English, Uzbek or Russian. Provisional AI marks are included and labelled until the teacher confirms them. Students who have not submitted are listed separately and are not counted as zero. Newly generated exams tag every question with a subtopic and skill; for older exams, tags can be added on the report page and are kept on the teacher's device. Students never see the class report.
+
 **Study plans.** The AI Study Planner suggests a study plan for you. Treat it as a starting point and check it against your own deadlines.
 
 **Flashcards.** Cards from the courses you are enrolled in. Unenrolling removes access to those cards.

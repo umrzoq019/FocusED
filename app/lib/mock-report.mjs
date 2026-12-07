@@ -249,7 +249,7 @@ export const REPORT_COPY = Object.freeze({
     rankLine: (r, n, tied) => `Class rank: ${tied ? 'joint ' : ''}${r} of ${n}.`,
     title: 'Mock exam report', score: 'Score', correctOf: (c, t) => `${c} of ${t} correct`, topics: 'Topic breakdown', topic: 'Topic', correct: 'Correct', share: 'Share',
     focus: 'Work on next', none: 'No questions missed. Well done.', review: 'Questions to review', unanswered: 'Left blank', study: 'Free lessons', note: 'Raw marks from one practice test, not a predicted exam score.', prepared: 'Prepared with FocusED',
-    line: (name, c, t, p) => `${name}: ${c} of ${t} correct (${p}%).`, need: topics => `Needs most work: ${topics}.`, perfect: 'No questions missed. Well done!', practice: 'Free practice and lessons:',
+    line: (name, c, t, p) => `${name}: ${c} of ${t} correct (${p}%).`, marksLine: (name, c, t, p) => `${name}: ${c} of ${t} marks (${p}%).`, marksOf: (c, t) => `${c} of ${t} marks`, marksHeader: 'Marks', hardestMarks: p => `${p}% of marks`, noBreakdown: 'No question-by-question marks are saved for this paper, so the topic and skill breakdown is not available. The total mark is still ranked.', provisionalNote: 'Includes provisional marks that the teacher has not confirmed yet.', need: topics => `Needs most work: ${topics}.`, perfect: 'No questions missed. Well done!', practice: 'Free practice and lessons:',
   },
   uz: {
     rank: 'Sinfdagi o‘rni', rankOf: (r, n, tied) => `${n} tadan ${r}-o‘rin${tied ? ' (teng)' : ''}`, ahead: (a, n) => `${n - 1} ta sinfdoshdan ${a} tasidan yuqori`, classAvg: 'Sinf o‘rtachasi', you: 'O‘quvchi', cls: 'Sinf',
@@ -258,7 +258,7 @@ export const REPORT_COPY = Object.freeze({
     rankLine: (r, n, tied) => `Sinfdagi o‘rni: ${n} tadan ${r}-o‘rin${tied ? ' (teng)' : ''}.`,
     title: 'Mock imtihon hisoboti', score: 'Natija', correctOf: (c, t) => `${t} tadan ${c} ta to‘g‘ri`, topics: 'Mavzular bo‘yicha natija', topic: 'Mavzu', correct: 'To‘g‘ri', share: 'Ulush',
     focus: 'Keyingi qadam', none: 'Barcha savollarga to‘g‘ri javob berilgan. Barakalla!', review: 'Qayta ko‘rib chiqiladigan savollar', unanswered: 'Javobsiz', study: 'Bepul darslar', note: 'Bu bitta mashq testining xom natijasi, rasmiy imtihon balining bashorati emas.', prepared: 'FocusED yordamida tayyorlandi',
-    line: (name, c, t, p) => `${name}: ${t} tadan ${c} ta to‘g‘ri (${p}%).`, need: topics => `Ko‘proq e’tibor kerak: ${topics}.`, perfect: 'Barcha savollarga to‘g‘ri javob berilgan. Barakalla!', practice: 'Bepul mashqlar va darslar:',
+    line: (name, c, t, p) => `${name}: ${t} tadan ${c} ta to‘g‘ri (${p}%).`, marksLine: (name, c, t, p) => `${name}: ${t} balldan ${c} ball (${p}%).`, marksOf: (c, t) => `${t} balldan ${c} ball`, marksHeader: 'Ball', hardestMarks: p => `ballarning ${p}%`, noBreakdown: 'Bu ish uchun savollar bo‘yicha ballar saqlanmagan, shuning uchun mavzu va ko‘nikmalar bo‘yicha tahlil mavjud emas. Umumiy ball reytingda hisobga olinadi.', provisionalNote: 'O‘qituvchi hali tasdiqlamagan dastlabki ballar kiritilgan.', need: topics => `Ko‘proq e’tibor kerak: ${topics}.`, perfect: 'Barcha savollarga to‘g‘ri javob berilgan. Barakalla!', practice: 'Bepul mashqlar va darslar:',
   },
   ru: {
     rank: 'Место в классе', rankOf: (r, n, tied) => `${tied ? 'Разделённое ' : ''}${r} из ${n}`, ahead: (a, n) => `Впереди ${a} из ${n - 1} одноклассников`, classAvg: 'Среднее по классу', you: 'Ученик', cls: 'Класс',
@@ -267,7 +267,7 @@ export const REPORT_COPY = Object.freeze({
     rankLine: (r, n, tied) => `Место в классе: ${tied ? 'разделённое ' : ''}${r} из ${n}.`,
     title: 'Отчёт по пробному экзамену', score: 'Результат', correctOf: (c, t) => `${c} из ${t} верно`, topics: 'Результаты по темам', topic: 'Тема', correct: 'Верно', share: 'Доля',
     focus: 'Над чем работать', none: 'Все вопросы решены верно. Отлично!', review: 'Вопросы для повторения', unanswered: 'Без ответа', study: 'Бесплатные уроки', note: 'Это необработанный результат одного тренировочного теста, а не прогноз официального балла.', prepared: 'Подготовлено в FocusED',
-    line: (name, c, t, p) => `${name}: ${c} из ${t} верно (${p}%).`, need: topics => `Нужно подтянуть: ${topics}.`, perfect: 'Все вопросы решены верно. Отлично!', practice: 'Бесплатные задания и уроки:',
+    line: (name, c, t, p) => `${name}: ${c} из ${t} верно (${p}%).`, marksLine: (name, c, t, p) => `${name}: ${c} из ${t} баллов (${p}%).`, marksOf: (c, t) => `${c} из ${t} баллов`, marksHeader: 'Баллы', hardestMarks: p => `${p}% баллов`, noBreakdown: 'Для этой работы не сохранены баллы по вопросам, поэтому разбор по темам и навыкам недоступен. Итоговый балл учитывается в рейтинге.', provisionalNote: 'Учтены предварительные баллы, которые учитель ещё не подтвердил.', need: topics => `Нужно подтянуть: ${topics}.`, perfect: 'Все вопросы решены верно. Отлично!', practice: 'Бесплатные задания и уроки:',
   },
 });
 
@@ -284,7 +284,7 @@ export function parentMessage(student, { language = 'en', centre = '', test = ''
   const lines = [];
   const heading = [centre, test, date].map(value => String(value ?? '').trim()).filter(Boolean).join(' · ');
   if (heading) lines.push(heading);
-  lines.push(copy.line(student.name, student.correct, student.total, student.percent));
+  lines.push((student.unit === 'marks' ? copy.marksLine : copy.line)(student.name, student.correct, student.total, student.percent));
   const weak = focusTopics(student, 2);
   lines.push(weak.length ? copy.need(weak.map(row => row.topic).join(', ')) : copy.perfect);
   if (includeRank && student.classSize > 1) lines.push(copy.rankLine(student.rank, student.classSize, student.tied));
@@ -303,8 +303,14 @@ const csvCell = value => {
 /** One row per student with a 1 or 0 for every question, ready to chart in a spreadsheet. */
 export function resultsCsv(graded, key) {
   const skillCells = student => SKILLS.map(skill => student.skills.find(row => row.skill === skill)?.percent ?? '');
-  const header = ['Name', 'Correct', 'Total', 'Percent', 'Rank', 'Knowledge %', 'Application %', 'Reasoning %', 'Work on next', ...key.questions.map(question => question.label)];
-  const rows = graded.map(student => [student.name, student.correct, student.total, student.percent, student.rank, ...skillCells(student), focusTopics(student, 3).map(row => row.topic).join('; '), ...student.results.map(item => (item.correct ? 1 : 0))]);
+  const marks = graded.some(student => student.unit === 'marks');
+  const header = ['Name', marks ? 'Marks' : 'Correct', marks ? 'Out of' : 'Total', 'Percent', 'Rank', 'Knowledge %', 'Application %', 'Reasoning %', 'Work on next', ...key.questions.map(question => question.label)];
+  // Marks reports show the marks earned on each question, because answers can earn part marks.
+  const cells = student => key.questions.map((question, index) => {
+    if (student.unit === 'marks') return student.results.find(item => item.label === question.label)?.earned ?? '';
+    return student.results[index].correct ? 1 : 0;
+  });
+  const rows = graded.map(student => [student.name, student.correct, student.total, student.percent, student.rank, ...skillCells(student), focusTopics(student, 3).map(row => row.topic).join('; '), ...cells(student)]);
   return [header, ...rows].map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
 
