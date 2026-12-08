@@ -11,6 +11,7 @@ import { canManageClassroom, classroomMemberRole } from '../../lib/classroom-con
 
 const ClassroomSessions = dynamic(() => import('../../components/ClassroomSessions'), { loading: () => <p role="status">Loading live lessons…</p> });
 const ClassroomSettings = dynamic(() => import('../../components/ClassroomSettings'), { loading: () => <p role="status">Loading classroom settings…</p> });
+const ClassroomReports = dynamic(() => import('../../components/ClassroomReports'), { loading: () => <p role="status">Loading reports…</p> });
 const ClassroomLessonBoard = dynamic(() => import('../../components/ClassroomLessonBoard'), { loading: () => <p role="status">Loading lesson board…</p> });
 
 export default function ClassroomPage() {
@@ -97,6 +98,7 @@ export default function ClassroomPage() {
                     <button className={`tab ${activeTab === 'sessions' ? 'active' : ''}`} onClick={() => setActiveTab('sessions')}>Live lessons</button>
                     {isTeacherOwner && <button className={`tab ${activeTab === 'lesson-board' ? 'active' : ''}`} onClick={() => setActiveTab('lesson-board')}>Lesson board</button>}
                     <button className={`tab ${activeTab === 'summatives' ? 'active' : ''}`} onClick={() => setActiveTab('summatives')}>Summatives</button>
+                    {isTeacherOwner && <button className={`tab ${activeTab === 'reports' ? 'active' : ''}`} onClick={() => setActiveTab('reports')}>Reports</button>}
                     <button className={`tab ${activeTab === 'marks' ? 'active' : ''}`} onClick={() => setActiveTab('marks')}>Marks Table</button>
                     <button className={`tab ${activeTab === 'community' ? 'active' : ''}`} onClick={() => setActiveTab('community')}>Community</button>
                     <button className={`tab ${activeTab === 'settings' ? 'active' : ''}`} onClick={() => setActiveTab('settings')}>Settings</button>
@@ -224,6 +226,9 @@ export default function ClassroomPage() {
                         </div>
                     </div>
                 )}
+
+                {/* Reports Tab */}
+                {activeTab === 'reports' && isTeacherOwner && <ClassroomReports classId={cls.id} summatives={summatives} studentCount={students.length} onOpenSummatives={() => setActiveTab('summatives')} />}
 
                 {/* Marks Table Tab */}
                 {activeTab === 'marks' && (
