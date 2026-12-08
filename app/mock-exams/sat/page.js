@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { mockExams } from '../../../content/mock-exams.mjs';
 import { SAT_MODULE_MANIFEST } from '../../../content/sat-module-manifest.mjs';
 import { SAT_DOMAINS, SAT_SECTION_LABEL, satDomainCounts, satSectionParam, satStudyHref } from '../../lib/sat-study-links.mjs';
+import { drillSetCount } from '../../lib/sat-drill.mjs';
 import { publicPageMetadata } from '../../lib/public-site.mjs';
 import { ClearResults, LastResult } from '../PracticeResult';
 import SkillsMap from './SkillsMap';
@@ -38,7 +39,7 @@ export default function SatCentrePage() {
         <nav className={styles.skills} aria-label="Choose a SAT section">
             {sections.map(section => <a href={'#' + section.id} key={section.id}><span className={styles.skillIcon} aria-hidden="true">{section.kind === 'math' ? 'M' : 'RW'}</span><strong>{SAT_SECTION_LABEL[section.kind]}</strong><span>{section.questions} questions · {section.minutes} minutes</span><small>{section.modules.length} modules ↓</small></a>)}
         </nav>
-        <SkillsMap />
+        <SkillsMap drills={Object.fromEntries(['math', 'rw'].map(kind => [kind, Object.fromEntries(SAT_DOMAINS[kind].map(row => [row.unit, drillSetCount(mockExams, kind, row.domain)]))]))} />
         <section className={styles.section} aria-labelledby="how-heading"><div className={styles.sectionHeading}><div><p className={styles.eyebrow}>A SIMPLE ROUTINE</p><h2 id="how-heading">How to use a module</h2></div></div>
             <ol className={styles.steps}>
                 <li><h3>Try it untimed first</h3><p>Learn the tools and the question style without a deadline. The questions are the same in both modes.</p></li>
