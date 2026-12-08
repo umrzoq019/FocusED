@@ -20,8 +20,12 @@ import focusStyles from './sidebar-focus.module.css';
 import {
     IconDashboard, IconCreator, IconPrep, IconUni, IconMessages, IconClasses, IconAI,
     IconStudyRoom, IconFlashcards, IconNotes, IconMetrics, IconMistakeLog,
-    IconStudyArchive, IconStudyPlans, IconPremiumStar, IconCourses
+    IconStudyArchive, IconStudyPlans, IconPremiumStar, IconCourses,
+    IconPractice, IconSkills, IconReports, IconHelp
 } from './AppIcons';
+import { activeNavHref, practiceNavItems } from '../lib/sidebar-nav.mjs';
+
+const PRACTICE_ICONS = { practice: IconPractice, skills: IconSkills, reports: IconReports };
 
 const IconAdmin = ({ size = 22, color = "currentColor" }) => (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -49,6 +53,11 @@ export default function Sidebar() {
     const { focus: selectedFocus, selectFocus } = useWorkspaceFocus(user?.id);
     const focusCopy = focusLabels[language] || focusLabels.en;
     useEffect(() => { setMobileOpen(false); }, [pathname]);
+    // Keep the current page's link inside the scrolling list, even when it sits below the fold.
+    useEffect(() => {
+        const current = asideRef.current?.querySelector('.sidebar-nav a[aria-current="page"]');
+        current?.scrollIntoView?.({ block: 'nearest' });
+    }, [pathname, user?.role, selectedFocus.id, mobileOpen, isOpen]);
     useEffect(() => {
         if (!mobileOpen) return;
         const panel = asideRef.current;
@@ -68,6 +77,7 @@ export default function Sidebar() {
     if (!user) return null;
 
     const sections = [];
+    const practiceEntries = practiceNavItems(user.role, selectedFocus.id).map(entry => ({ icon: PRACTICE_ICONS[entry.key], label: entry.key, href: entry.href }));
     
     // Core Section
     sections.push({
@@ -90,9 +100,11 @@ export default function Sidebar() {
                 { icon: IconCreator, label: focusCopy.checker, href: '/exam-creator?view=checker', isChecker: true }] : []),
                 ...(user.role !== 'teacher' && focusHasCourses(selectedFocus.id) ? [
                     { icon: IconPrep, label: selectedFocus.id !== 'all' ? focusCopy.prepare : 'Exam Prep', href: selectedFocus.id !== 'all' && selectedFocus.id !== 'university' ? selectedFocus.href : '/exam-prep', focusPrep: true },
+                    ...practiceEntries,
                     { icon: IconStudyPlans, label: 'Study Plans', href: '/study-plans' },
                     { icon: IconFlashcards, label: 'Flashcards', href: '/flashcards' },
                 ] : []),
+                ...(user.role === 'teacher' || !focusHasCourses(selectedFocus.id) ? practiceEntries : []),
                 { icon: IconStudyRoom, label: 'Study Room', href: '/study-room' },
                 { icon: IconNotes, label: 'Notes', href: '/notes' },
                 { icon: IconAI, label: 'AI Assistant', href: '/assistant' },
@@ -123,14 +135,17 @@ export default function Sidebar() {
         label: 'SETTINGS',
         items: [
             { icon: IconNotes, label: ui.nav.contact, href: '/contact' },
+            { icon: IconHelp, label: 'Help', href: '/help', helpKey: true },
             { icon: IconPremiumStar, label: 'Premium', href: '/premium', isPremium: true },
         ]
     });
 
     if (user.role === 'parent') sections.push({ label: 'SOCIAL', items: [{ icon: IconMessages, label: ui.nav.community, href: '/community' }, { icon: IconNotes, label: ui.nav.notices, href: '/notices' }, { icon: IconMessages, label: labels.messages, href: '/messages' }] });
-    const routeLabels = { '/dashboard': labels.dashboard, '/parent': labels.parent, '/courses': labels.courses, '/classes': labels.classes, '/exam-creator': labels.creator, '/exam-prep': labels.prep, '/study-plans': labels.plans, '/flashcards': labels.cards, '/study-room': labels.study, '/notes': labels.notes, '/assistant': labels.assistant, '/messages': labels.messages, '/metrics': labels.metrics, '/study-archive': labels.archive, '/mistake-log': labels.mistakes, '/premium': labels.premium, '/admin': ui.nav.admin };
+    const routeLabels = { '/dashboard': labels.dashboard, '/parent': labels.parent, '/courses': labels.courses, '/classes': labels.classes, '/exam-creator': labels.creator, '/exam-prep': labels.prep, '/study-plans': labels.plans, '/flashcards': labels.cards, '/study-room': labels.study, '/notes': labels.notes, '/assistant': labels.assistant, '/messages': labels.messages, '/metrics': labels.metrics, '/study-archive': labels.archive, '/mistake-log': labels.mistakes, '/premium': labels.premium, '/admin': ui.nav.admin, '/mock-exams': labels.practice, '/mock-exams/sat': labels.skills, '/mock-exams/report': labels.reports, '/help': labels.help };
     const sectionLabels = { CORE: labels.core, LEARNING: labels.learning, TEACHING: labels.teaching, SOCIAL: labels.social, PROGRESS: labels.progress, SETTINGS: labels.settings };
     sections.forEach(section => { section.label = sectionLabels[section.label] || section.label; section.items.forEach(item => { item.label = routeLabels[item.href] || item.label; }); });
+    const visibleHrefs = sections.flatMap(section => section.items.filter(item => canAccess(user, rolePermissions, item.href)).map(item => item.href));
+    const currentHref = activeNavHref(pathname, visibleHrefs.filter(href => !href.includes('?')));
     return (
         <>
         <AssessmentViewSync onChange={setCheckerSelected} />
@@ -173,7 +188,7 @@ export default function Sidebar() {
                         )}
                         {!isOpen && si > 0 && <div className="sidebar-divider" />}
                         {section.items.filter(item => canAccess(user, rolePermissions, item.href)).map(item => {
-                            const isActive = item.isChecker ? pathname === '/exam-creator' && checkerSelected : !(item.href === '/exam-creator' && checkerSelected) && (pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href)));
+                            const isActive = item.isChecker ? pathname === '/exam-creator' && checkerSelected : !(item.href === '/exam-creator' && checkerSelected) && item.href === currentHref;
                             const Icon = item.icon;
                             return (
                                 <Link

@@ -3320,3 +3320,21 @@ body[data-focused-exam-room] :is([data-public-navigation], [data-public-footer],
 @media print {
   [data-print-hidden] { display: none !important; }
 }
+
+/* Sidebar: show that the list scrolls, and fit more links on short screens */
+.sidebar-nav {
+  background:
+    linear-gradient(var(--bg-sidebar) 30%, transparent) 0 0 / 100% 28px no-repeat local,
+    linear-gradient(transparent, var(--bg-sidebar) 70%) 0 100% / 100% 28px no-repeat local,
+    radial-gradient(farthest-side at 50% 0, rgba(15, 23, 42, 0.16), transparent) 0 0 / 100% 10px no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, rgba(15, 23, 42, 0.16), transparent) 0 100% / 100% 10px no-repeat scroll;
+}
+@media (max-height: 900px) {
+  .sidebar-nav .sidebar-section-label { padding-top: 8px; padding-bottom: 4px; }
+  .sidebar-nav .sidebar-section { margin-bottom: 2px; }
+  .sidebar-footer { margin-top: 6px; padding-top: 8px; }
+  .sidebar-footer .sidebar-connection { padding-bottom: 5px; }
+  .sidebar-footer .user-profile { padding: 7px 9px; margin-bottom: 6px; }
+  .sidebar-footer .sign-out-btn { min-height: 38px; padding-block: 6px; }
+  .sidebar-appearance { padding-top: 6px; }
+}
