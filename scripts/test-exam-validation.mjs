@@ -21,7 +21,7 @@ test('AI marks require teacher review before release and never enter confirmed a
 const markScheme = [{ questionId: 1, answers: 'B) 4', totalMarks: 1 }, { questionId: 2, answers: 'Glucose or oxygen. Chemical energy is transferred.', totalMarks: 3 }];
 test('generation schema separates question types and rejects incompatible substantive parts or options', () => {
     const schema = z.fromJSONSchema(examOutputSchema(1).properties.questions.items);
-    const base = { id: 1, text: 'A self-contained question.', marks: 1, topic: 'A topic' };
+    const base = { id: 1, text: 'A self-contained question.', marks: 1, topic: 'A topic', subtopic: 'A subtopic', skill: 'knowledge' };
     for (const type of ['mcq', 'short', 'structured', 'essay']) {
         const question = { ...base, type, parts: type === 'structured' ? [{ label: '(a)', text: 'A part.', marks: 1 }] : null, options: type === 'mcq' ? ['A) One', 'B) Two'] : null };
         assert.equal(schema.safeParse(question).success, true, type);

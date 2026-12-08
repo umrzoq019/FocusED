@@ -54,7 +54,7 @@ test('the installed Google transport preserves distinct type branches and null-o
         if (branch.properties.type.enum[0] !== 'structured') assert.equal(branch.properties.parts.type, 'null');
         if (branch.properties.type.enum[0] !== 'mcq') assert.equal(branch.properties.options.type, 'null');
     }
-    const short = { id: 1, type: 'short', text: 'A question.', marks: 1, topic: 'Topic', parts: null, options: null };
+    const short = { id: 1, type: 'short', text: 'A question.', marks: 1, topic: 'Topic', subtopic: 'Subtopic', skill: 'application', parts: null, options: null };
     const parser = z.fromJSONSchema(items);
     assert.equal(parser.safeParse(short).success, true);
     assert.equal(parser.safeParse({ ...short, parts: [{ label: '(a)', text: 'Contradictory part.', marks: 1 }] }).success, false);
