@@ -1,4 +1,5 @@
 import { mockExams } from '../content/mock-exams.mjs';
+import { allDrills, drillHref } from './lib/sat-drill.mjs';
 import { publicStudyGuides } from '../content/public-study-guides.mjs';
 import { ieltsWritingMocks } from '../content/ielts-writing-mocks.mjs';
 import { ieltsSpeakingMocks } from '../content/ielts-speaking-mocks.mjs';
@@ -12,6 +13,7 @@ export default function sitemap() {
     return [
         ...publicPaths.map(path => ({ url: origin + path })),
         ...mockExams.map(exam => ({ url: origin + '/mock-exams/' + exam.slug })),
+        ...allDrills(mockExams).map(({ kind, unit, set }) => ({ url: origin + drillHref(kind, unit, set) })),
         ...ieltsWritingMocks.map(exam => ({ url: origin + '/mock-exams/writing/' + exam.id })),
         ...ieltsSpeakingMocks.map(test => ({ url: origin + '/mock-exams/speaking/' + test.id })),
         { url: origin + '/mock-exams/speaking' },
