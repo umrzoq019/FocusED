@@ -61,6 +61,8 @@ On a phone, open the menu with the menu button; keyboard focus stays inside the 
 
 **Class report for an assigned summative.** Teachers can open any summative in their classroom and choose **Class report**. It uses the marks already saved there, including partial marks, so it works after the summative has been assigned, submitted and marked. It shows the class overview, each student's topic, subtopic and knowledge-versus-application results, their rank in the class, a printable page and a parent message in English, Uzbek or Russian. Provisional AI marks are included and labelled until the teacher confirms them. Students who have not submitted are listed separately and are not counted as zero. Newly generated exams tag every question with a subtopic and skill; for older exams, tags can be added on the report page and are kept on the teacher's device. Students never see the class report.
 
+**SAT skills map.** On the [SAT practice centre](/mock-exams/sat), each finished module updates a map of the eight official SAT domains. Every domain shows a level (Not started, Attempted, Familiar, Proficient or Mastered), how many answers it is based on, a link to the lesson and one suggested next step. Levels use the six most recent modules in each domain and count unanswered questions as incorrect. The map is saved in the browser only, for the account or as a guest, and "Clear saved results" removes it. It describes recent practice, not a predicted SAT score.
+
 **Study plans.** The AI Study Planner suggests a study plan for you. Treat it as a starting point and check it against your own deadlines.
 
 **Flashcards.** Cards from the courses you are enrolled in. Unenrolling removes access to those cards.
