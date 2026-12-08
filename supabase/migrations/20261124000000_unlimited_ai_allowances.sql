@@ -61,10 +61,14 @@ end; $$;
 revoke all on function public.focused_membership_status(text),public.focused_reserve_assessment(text,text),public.consume_ai_credit(text,integer) from public,anon,authenticated;
 grant execute on function public.focused_membership_status(text),public.focused_reserve_assessment(text,text),public.consume_ai_credit(text,integer) to service_role;
 
--- Switch the monthly paper-creation and paper-check allowances to unlimited. The 30 AI credits a month
--- (ai_credits_monthly) are deliberately left as they are. Administrators can restore a cap at any time
--- from the Premium panel (enter a positive number); prices and free course enrollments are untouched.
-update public.premium_plan_config
-   set settings = coalesce(settings,'{}'::jsonb) || '{"free_creator":-1,"free_checker":-1,"premium_creator":-1,"premium_checker":-1}'::jsonb,
-       updated_at = now()
- where id = true;
+-- This file used to end by setting paper creation and paper checks to unlimited for every plan.
+-- That statement was removed: unlimited AI is not wanted for everyone. The routines above only add the
+-- ability to use -1 (unlimited); no allowance changes until an administrator enters a value in the
+-- Premium panel, so applying this file leaves the current limits exactly as they are.
+--
+-- If an earlier copy of this file was already applied, the plan settings were switched to -1. To restore
+-- caps, either enter positive numbers in Admin, Premium, or run (these are the built-in defaults, adjust if needed):
+--   update public.premium_plan_config
+--      set settings = coalesce(settings,'{}'::jsonb) || '{"free_creator":5,"free_checker":5,"premium_creator":30,"premium_checker":50}'::jsonb,
+--          updated_at = now()
+--    where id = true;

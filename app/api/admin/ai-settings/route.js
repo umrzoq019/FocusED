@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireAuth, AuthError, authErrorResponse, getAISettings } from '../../../lib/serverAuth';
 import { listGoogleTextModels, validateGoogleTextModel } from '../../../lib/ai-models';
 import { generateTutorText } from '../../../lib/ai-text';
+import { DEFAULT_GOOGLE_MODEL } from '../../../lib/ai-model-defaults.mjs';
 import { createLimiter } from '../../../lib/rate-limit';
 
 export const maxDuration = 60;
@@ -13,7 +14,7 @@ async function readSettings(admin) {
   return Object.fromEntries((data || []).map(row => [row.key, row.value?.trim()]));
 }
 function publicConfiguration(settings) {
-  return { provider: settings.ai_provider || 'google', model: settings.ai_model || (settings.ai_provider === 'openai' ? 'gpt-4.1-mini' : 'gemini-flash-latest'), configured: {
+  return { provider: settings.ai_provider || 'google', model: settings.ai_model || (settings.ai_provider === 'openai' ? 'gpt-4.1-mini' : DEFAULT_GOOGLE_MODEL), configured: {
     google: !!(settings.api_google_gemini || process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GEMINI_API_KEY),
     openai: !!(settings.api_openai || process.env.OPENAI_API_KEY),
   } };

@@ -3,6 +3,7 @@ import { generateText, Output, jsonSchema, NoObjectGeneratedError } from 'ai';
 import { getAISettings, AuthError } from './serverAuth';
 import { describeAIError } from './ai-errors.mjs';
 import { withRateLimitRecovery } from './ai-recovery.mjs';
+import { googleFallbackModels } from './ai-model-defaults.mjs';
 import OpenAI from 'openai';
 
 // OpenAI strict output requires closed objects and every property required.
@@ -59,7 +60,7 @@ export async function generateTutorText({system, messages, prompt, json = false,
     }
     const result = await withRateLimitRecovery(model => generateText({model:google(model), system, messages: files.length ? [...conversation, { role: 'user', content }] : conversation,
         maxOutputTokens, maxRetries:0, abortSignal, temperature,
-        ...(json ? { output: schema ? Output.object({ schema: jsonSchema(schema) }) : Output.json() } : {})}), { model: settings.model, signal: abortSignal });
+        ...(json ? { output: schema ? Output.object({ schema: jsonSchema(schema) }) : Output.json() } : {})}), { model: settings.model, fallbackModels: googleFallbackModels(settings.model), signal: abortSignal, onFallback: ({ from, to, status }) => console.warn(`AI model ${from} was unavailable (${status}); answered with ${to}.`) });
     if (!result.text) throw new AuthError('The configured AI model returned no text. Try another model in Settings.', 502);
     return result.text;
     } catch (error) {
