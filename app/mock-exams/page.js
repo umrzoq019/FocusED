@@ -2,7 +2,11 @@ import Link from 'next/link';
 import { mockExams } from '../../content/mock-exams.mjs';
 import { ieltsWritingMocks } from '../../content/ielts-writing-mocks.mjs';
 import { ieltsSpeakingMocks } from '../../content/ielts-speaking-mocks.mjs';
+import { SAT_DOMAINS, satSectionParam } from '../lib/sat-study-links.mjs';
+import { drillSetCount } from '../lib/sat-drill.mjs';
+import { buildPracticeIndex } from '../lib/practice-search.mjs';
 import { publicPageMetadata } from '../lib/public-site.mjs';
+import PracticeSearch from './PracticeSearch';
 import styles from './mock-exams.module.css';
 
 export const metadata = publicPageMetadata({
@@ -16,6 +20,14 @@ const satReadingWriting = mockExams.filter(exam => exam.kind === 'rw').length + 
 const satMath = mockExams.filter(exam => exam.kind === 'math').length + 1;
 const fullReading = mockExams.filter(exam => exam.kind === 'reading' && exam.questions.length === 40 && exam.minutes === 60).length;
 const shortReading = mockExams.filter(exam => exam.kind === 'reading' && !(exam.questions.length === 40 && exam.minutes === 60)).length;
+const moduleNumber = exam => Number(/module (\d+)/i.exec(exam.title)?.[1]) || 0;
+const practiceIndex = buildPracticeIndex({
+  exams: mockExams,
+  drills: Object.fromEntries(['math', 'rw'].map(kind => [kind, Object.fromEntries(SAT_DOMAINS[kind].map(row => [row.unit, drillSetCount(mockExams, kind, row.domain)]))])),
+  moduleLinks: ['math', 'rw'].flatMap(kind => [{ kind, number: 1, href: '/mock-exams/sat-modules?section=' + satSectionParam(kind) }, ...mockExams.filter(exam => exam.kind === kind).map(exam => ({ kind, number: moduleNumber(exam), href: '/mock-exams/' + exam.slug }))]),
+  writing: ieltsWritingMocks,
+  speaking: ieltsSpeakingMocks,
+});
 const plural = (count, word) => count + ' ' + word + (count === 1 ? '' : 's');
 
 export default function MockExamsPage() {
@@ -26,6 +38,7 @@ export default function MockExamsPage() {
       <p className={styles.lead}>Pick your exam, then a section. Work with the clock or without it, highlight the evidence and use the review to decide what to study next. Practice is available without an account.</p>
       <div className={styles.facts}><span>Timed or untimed</span><span>Explanations on every question</span><span>Lesson links from your results</span></div>
     </header>
+    <PracticeSearch index={practiceIndex} />
     <div className={styles.chooser}>
       <section id="sat" className={styles.chooseCard} aria-labelledby="sat-choice-heading">
         <p className={styles.eyebrow}>DIGITAL SAT</p>
