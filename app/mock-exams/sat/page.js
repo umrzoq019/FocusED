@@ -6,6 +6,7 @@ import { drillSetCount } from '../../lib/sat-drill.mjs';
 import { publicPageMetadata } from '../../lib/public-site.mjs';
 import { ClearResults, LastResult } from '../PracticeResult';
 import SkillsMap from './SkillsMap';
+import StudyPlan from './StudyPlan';
 import styles from './sat-centre.module.css';
 
 export const metadata = publicPageMetadata({
@@ -32,6 +33,7 @@ function modulesFor(section) {
 }
 
 export default function SatCentrePage() {
+    const drillCounts = Object.fromEntries(['math', 'rw'].map(kind => [kind, Object.fromEntries(SAT_DOMAINS[kind].map(row => [row.unit, drillSetCount(mockExams, kind, row.domain)]))]));
     const sections = SECTIONS.map(section => ({ ...section, modules: modulesFor(section) }));
     return <div className={styles.page} lang="en">
         <nav className={styles.breadcrumbs} aria-label="SAT practice navigation"><Link href="/mock-exams">← All exam practice</Link><Link href="/exam-prep/sat">SAT lessons and topics →</Link></nav>
@@ -39,7 +41,8 @@ export default function SatCentrePage() {
         <nav className={styles.skills} aria-label="Choose a SAT section">
             {sections.map(section => <a href={'#' + section.id} key={section.id}><span className={styles.skillIcon} aria-hidden="true">{section.kind === 'math' ? 'M' : 'RW'}</span><strong>{SAT_SECTION_LABEL[section.kind]}</strong><span>{section.questions} questions · {section.minutes} minutes</span><small>{section.modules.length} modules ↓</small></a>)}
         </nav>
-        <SkillsMap drills={Object.fromEntries(['math', 'rw'].map(kind => [kind, Object.fromEntries(SAT_DOMAINS[kind].map(row => [row.unit, drillSetCount(mockExams, kind, row.domain)]))]))} />
+        <SkillsMap drills={drillCounts} />
+        <StudyPlan drills={drillCounts} modules={sections.flatMap(section => section.modules.map(module => ({ id: module.id, kind: section.kind, label: SAT_SECTION_LABEL[section.kind] + ' module ' + module.number, href: module.href })))} />
         <section className={styles.section} aria-labelledby="how-heading"><div className={styles.sectionHeading}><div><p className={styles.eyebrow}>A SIMPLE ROUTINE</p><h2 id="how-heading">How to use a module</h2></div></div>
             <ol className={styles.steps}>
                 <li><h3>Try it untimed first</h3><p>Learn the tools and the question style without a deadline. The questions are the same in both modes.</p></li>

@@ -42,6 +42,7 @@ function load(code, extra = {}) {
       if (name.endsWith('PracticeResult')) return { LastResult: 'last-result', ClearResults: 'clear-results' };
       if (name.endsWith('sat-drill.mjs')) return { drillSetCount: () => 2 };
       if (name.endsWith('SkillsMap')) return { __esModule: true, default: 'skills-map' };
+      if (name.endsWith('StudyPlan')) return { __esModule: true, default: 'study-plan' };
       if (name.endsWith('public-site.mjs')) return { publicPageMetadata: value => value };
       throw new Error('Unexpected dependency: ' + name);
     },

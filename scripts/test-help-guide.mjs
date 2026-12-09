@@ -18,6 +18,15 @@ test('Help sections have unique anchors, titles and content', () => {
     assert.ok(helpQuestions.length >= 5);
     assert.match(helpUpdated, /^\d{1,2} [A-Z][a-z]+ 20\d\d$/);
 });
+test('No definition list repeats a term, and no two entries have the same text', () => {
+    for (const section of helpSections) for (const block of section.blocks) {
+        if (block.type !== 'dl') continue;
+        const terms = block.items.map(item => item[0].trim().toLowerCase());
+        assert.equal(new Set(terms).size, terms.length, 'repeated term in "' + section.title + '": ' + terms.filter((term, index) => terms.indexOf(term) !== index).join(', '));
+        const bodies = block.items.map(item => item[1].trim());
+        assert.equal(new Set(bodies).size, bodies.length, 'repeated text in "' + section.title + '"');
+    }
+});
 test('Tables are rectangular and definition lists are term/text pairs', () => {
     for (const block of helpSections.flatMap(section => section.blocks)) {
         if (block.type === 'table') for (const row of block.rows) assert.equal(row.length, block.head.length);
