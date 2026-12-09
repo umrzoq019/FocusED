@@ -23,6 +23,7 @@ test('every result points at a page that exists', () => {
     for (const item of index) {
         const path = item.href.split(/[?#]/)[0];
         if (/^\/mock-exams\/drill\//.test(path)) continue; // generated for each set
+        if (/^\/mock-exams\/mistakes\/(math|reading-writing)$/.test(path)) { assert.ok(existsSync('app/mock-exams/mistakes/[section]/page.js'), item.href); continue; }
         const dynamic = /^\/mock-exams\/([^/]+)$/.exec(path);
         if (dynamic && existsSync('app/mock-exams/' + dynamic[1] + '/page.js')) continue;
         if (dynamic) { assert.ok(mockExams.some(exam => exam.slug === dynamic[1]), item.href); continue; }
@@ -70,4 +71,9 @@ test('IELTS reading sets are only found by question types they contain', () => {
     const found = searchPractice(index, 'matching headings', 20).filter(item => item.group === 'IELTS Reading').map(item => item.id);
     assert.ok(found.length > 0 && found.every(id => withHeadings.has(id)), 'only sets with heading questions');
     assert.ok(withHeadings.size < mockExams.filter(e => e.kind === 'reading').length, 'the fixture really mixes both kinds');
+});
+
+test('mistakes reviews can be found by what people type', () => {
+    assert.ok(searchPractice(index, 'mistakes').some(item => item.id === 'mistakes-math'));
+    assert.ok(searchPractice(index, 'wrong answers').some(item => item.id === 'mistakes-rw'));
 });
