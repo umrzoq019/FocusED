@@ -39,7 +39,7 @@ export default function SatCentrePage() {
     return <div className={styles.page} lang="en">
         <nav className={styles.breadcrumbs} aria-label="SAT practice navigation"><Link href="/mock-exams">← All exam practice</Link><Link href="/exam-prep/sat">SAT lessons and topics →</Link></nav>
         <header className={styles.header}><p className={styles.eyebrow}>DIGITAL SAT · MODULE PRACTICE</p><h1>Practise one module at a time.<br /><span>Learn from every answer.</span></h1><p>Pick a section, sit a module with the clock or without it, then use your review to choose what to study next. Practice is free and needs no account.</p></header>
-        <Link className={styles.primary} href="/mock-exams/skills-check/sat">Start the 8-question SAT skills check →</Link>
+        <div className={styles.practiceActions}><Link className={styles.primary} href="/mock-exams/sat/adaptive">Start the full adaptive mock →</Link><Link className={styles.primary} href="/mock-exams/skills-check/sat">Start the 8-question SAT skills check →</Link></div>
         <nav className={styles.skills} aria-label="Choose a SAT section">
             {sections.map(section => <a href={'#' + section.id} key={section.id}><span className={styles.skillIcon} aria-hidden="true">{section.kind === 'math' ? 'M' : 'RW'}</span><strong>{SAT_SECTION_LABEL[section.kind]}</strong><span>{section.questions} questions · {section.minutes} minutes</span><small>{section.modules.length} modules ↓</small></a>)}
         </nav>
@@ -63,6 +63,6 @@ export default function SatCentrePage() {
         </section>)}
         <section className={styles.section} aria-labelledby="study-heading"><div className={styles.sectionHeading}><div><p className={styles.eyebrow}>NOT SURE WHERE TO START?</p><h2 id="study-heading">Study a domain first</h2><p>Each domain has its own lesson path. Open one now, or finish a module and let your review point you to it.</p></div><Link href="/exam-prep/sat">All SAT lessons →</Link></div>
             <div className={styles.studyGrid}>{['rw', 'math'].map(kind => <div key={kind}><h3>{SAT_SECTION_LABEL[kind]}</h3><ul className={styles.studyList}>{SAT_DOMAINS[kind].map(item => <li key={item.domain}><Link href={satStudyHref(kind, item.domain)}>{item.domain}<span aria-hidden="true">→</span></Link></li>)}</ul></div>)}</div></section>
-        <footer className={styles.scope}><ClearResults /><p>These are original FocusED practice modules. Each one is a fixed set of questions, not an adaptive test, and results are raw marks rather than a predicted SAT score. FocusED is independent of the College Board.</p><a href="https://satsuite.collegeboard.org/practice/practice-tests/bluebook" target="_blank" rel="noopener noreferrer">Official full-length SAT practice in Bluebook ↗</a></footer>
+        <footer className={styles.scope}><ClearResults /><p>Individual modules show raw marks. The full adaptive mock gives a FocusED practice estimate. FocusED is independent of College Board.</p><a href="https://satsuite.collegeboard.org/practice/practice-tests/bluebook" target="_blank" rel="noopener noreferrer">Official full-length SAT practice in Bluebook ↗</a></footer>
     </div>;
 }

@@ -285,3 +285,7 @@
 .centres p:not(.eyebrow) { max-width: 62ch; color: var(--text-secondary); font-size: 15px; line-height: 1.8; margin: 0; }
 .centres .primary { flex-shrink: 0; }
 @media (max-width: 800px) { .centres { flex-direction: column; align-items: flex-start; padding: 22px; } }
+.passageText { position: relative; }
+.passageText[data-line-reader='true'] { overflow: hidden; }
+.lineReaderBand { position: absolute; inset-inline: 0; height: 1.65em; box-shadow: 0 0 0 1200px color-mix(in srgb, var(--bg-primary) 55%, transparent); border-block: 1px solid var(--brand-primary); pointer-events: none; }
+.lineReaderControls { display: flex; flex-wrap: wrap; gap: .45rem; margin-block: .75rem; }

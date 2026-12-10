@@ -45,3 +45,4 @@
 .studyList a:hover { color: var(--brand-primary); background: var(--bg-secondary); }
 @media (max-width: 950px) { .steps, .studyGrid { grid-template-columns: 1fr; } }
 @media (pointer: coarse) { .card h3 a { display: inline-flex; align-items: center; min-height: 44px; } }
+.practiceActions { display: flex; flex-wrap: wrap; gap: .75rem; }
