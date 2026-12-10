@@ -54,7 +54,7 @@ export default function PhysicsTopicals() {
             <nav aria-label="Practice navigation" className={styles.links}><Link href="/mock-exams">All exam practice</Link><Link href={PHYSICS_COURSE}>Cambridge AS Physics lessons</Link></nav>
             <header className={styles.header}>
                 <h1>Cambridge AS Physics topical practice</h1>
-                <p>9702 · Kinematics, dynamics and momentum. Choose Paper 1 for instant feedback or Paper 2 to mark your working.</p>
+                <p>9702 · {physicsTopics.length} AS Physics topics. Choose Paper 1 for instant feedback or Paper 2 to mark your working.</p>
             </header>
 
             <section className={styles.controls} aria-label="Find and print questions">

@@ -1,0 +1,8 @@
+.agenda { margin-bottom: var(--space-lg); padding: clamp(14px, 3vw, 22px); border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-card); }
+.agenda header, .agenda li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; }
+.agenda h2 { font-size: 1.15rem; }
+.agenda ul { margin: 14px 0 0; padding: 0; list-style: none; }
+.agenda li { padding: 10px 0; border-top: 1px solid var(--border-default); }
+.agenda li strong { overflow-wrap: anywhere; }
+.agenda p { margin-block: 4px; color: var(--text-secondary); font-size: .85rem; }
+.agenda li a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
