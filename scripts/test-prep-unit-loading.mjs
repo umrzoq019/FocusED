@@ -1,3 +1,4 @@
+import * as practiceRecall from '../app/lib/practice-recall.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
@@ -35,7 +36,7 @@ function harness({actor='guest',unitId='unit-a',includeFlashcards=true}={}){
         };
     }};
     const module={exports:{}};
-    vm.runInNewContext(code,{module,exports:module.exports,AbortController,require:name=>name.endsWith('study-materials.mjs')?studyMaterials:name==='react'?react:name==='./supabase'?{supabase}:name==='./study-materials.mjs'?studyMaterials:name==='../contexts/AuthContext'?{useAuth:()=>({user:currentActor==='guest'?null:{id:currentActor}})}:require(name)});
+    vm.runInNewContext(code,{module,exports:module.exports,AbortController,require:name=>name.endsWith('practice-recall.mjs')?practiceRecall:name.endsWith('study-materials.mjs')?studyMaterials:name==='react'?react:name==='./supabase'?{supabase}:name==='./study-materials.mjs'?studyMaterials:name==='../contexts/AuthContext'?{useAuth:()=>({user:currentActor==='guest'?null:{id:currentActor}})}:require(name)});
     function render(){if(dead)return;cursor=0;value=module.exports.usePrepUnit(currentUnit,{includeFlashcards:currentInclude});for(const effect of effects.splice(0))effect();}
     render();
     return{
@@ -133,7 +134,7 @@ await test('All five guest interfaces explain protected flashcards and offer a s
         const state=[null,null,'dashboard',0,false,'',null,''];let cursor=0,tree;
         const Link=()=>null,jsx=(type,props)=>({type,props});
         const module={exports:{}};
-        vm.runInNewContext(compiled.code,{module,exports:module.exports,require:name=>name.endsWith('study-materials.mjs')?studyMaterials:name==='react'?{
+        vm.runInNewContext(compiled.code,{module,exports:module.exports,require:name=>name.endsWith('practice-recall.mjs')?practiceRecall:name.endsWith('study-materials.mjs')?studyMaterials:name==='react'?{
             useState(initial){const at=cursor++;if(!(at in state))state[at]=initial;return[state[at],next=>{state[at]=typeof next==='function'?next(state[at]):next;render();}];},useEffect(){},useRef(){return{current:null};},
         }:name==='react/jsx-runtime'?{jsx,jsxs:jsx}:name==='next/navigation'?{useParams:()=>({type:'sat'}),useSearchParams:()=>new URLSearchParams()}:name==='next/link'?{__esModule:true,default:Link}:name.endsWith('.module.css')?{__esModule:true,default:{}}:name.includes('DataContext')?{useData:()=>({loading:false,dataReady:true,dataErrors:[],prepSubjects:[{id:'subject-a',examType:'SAT',name:'Existing SAT subject'}],prepUnits:[{id:'unit-a',subjectId:'subject-a',name:'Existing algebra unit',ord:1}]})}:name.includes('AuthContext')?{useAuth:()=>({user:null})}:name.includes('LanguageContext')?{useLanguage:()=>({language})}:name.includes('use-prep-unit')?{usePrepUnit:()=>({materials:[],questions:[{id:'q-a',question:'Existing question',answer:'Existing answer'}],flashcards:[],flashcardsRequireSignIn:true,loading:false,error:''})}:name.endsWith('/PrepLocationSync')?{__esModule:true,default:'prep-location-sync'}:name.includes('/components/')?{__esModule:true,default:'component',ProductIcon:'icon'}:name.includes('official-paper-catalog')?{officialPaperCatalog}:name.includes('official-papers.mjs')?officialPapers:name.includes('study-session.mjs')?studySession:name.includes('study-assessment-link.mjs')?studyAssessment:name.includes('prep-navigation.mjs')?prepNavigation:name.endsWith('practice-bank.mjs')?practiceBank:name.endsWith('prep-catalog.mjs')?prepCatalog:require(name)});
         function render(){cursor=0;tree=module.exports.default();const study=nodes(tree).find(node=>typeof node.type==='function'&&node.type.name==='StudyMaterials');if(study)study.props.children=study.type(study.props);}

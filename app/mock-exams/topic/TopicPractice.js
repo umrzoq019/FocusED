@@ -9,7 +9,7 @@ import { validateMockExam } from '../../lib/mock-exam.mjs';
 import MockExam from '../MockExam';
 import styles from '../mock-exams.module.css';
 
-export default function TopicPractice({ unitId }) {
+export default function TopicPractice({ unitId, shortDrill = false }) {
   const { user } = useAuth();
   const actor = user?.id || 'guest';
   const [retry, setRetry] = useState(0);
@@ -33,7 +33,7 @@ export default function TopicPractice({ unitId }) {
   }, [key, unitId, retry]);
   const current = meta.key === key ? meta : { unit: null, subject: null, loading: Boolean(unitId), error: '' };
   const content = usePrepUnit(current.unit?.id || null, { includeFlashcards: false });
-  const exam = buildTopicMock({ unit: current.unit, subject: current.subject, questions: content.questions });
+  const exam = buildTopicMock({ unit: current.unit, subject: current.subject, questions: content.questions, maxQuestions: shortDrill ? 5 : undefined, minutes: shortDrill ? 10 : 20 });
   const invalid = exam ? validateMockExam(exam) : [];
   if (!unitId) return <div className={styles.page}><h1>Choose a course topic first</h1><p className={styles.lead}>Open a topic in the preparation library, then choose timed topic practice. Topic practice uses the questions currently published by your course administrators.</p><Link className={styles.primary} href="/exam-prep">Choose a course topic</Link><p><Link href="/mock-exams">Browse structured module and reading practice →</Link></p></div>;
   if (current.loading || content.loading) return <div className={styles.page}><p role="status">Loading this topic’s current questions…</p></div>;

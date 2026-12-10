@@ -12,6 +12,7 @@ import { inlineAnswerParts, readingResponseKind, readingQuestionGroups } from '.
 import styles from './ielts-exam-room.module.css';
 import StudyNext from './StudyNext';
 import { saveResult } from '../lib/practice-history.mjs';
+import { recordPracticeRecall, wrongMockItems } from '../lib/practice-recall.mjs';
 
 const clock = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 const StudyMath = dynamic(() => import('../components/StudyMath'));
@@ -52,6 +53,7 @@ function ExamSession({ exam, actor, revision }) {
     const status = attempt?.status ?? null;
     if (previousStatus.current === 'active' && status === 'review' && results && results.scoredTotal > 0 && actor) {
       try { saveResult(localStorage, actor, exam.slug, { correct: results.correct, total: results.scoredTotal, mode: attempt.mode }); } catch { /* storage unavailable */ }
+      try { recordPracticeRecall(localStorage, actor, wrongMockItems(exam, attempt.answers), attempt.endedAt); } catch { /* storage unavailable */ }
     }
     previousStatus.current = status;
   }, [attempt?.status]);

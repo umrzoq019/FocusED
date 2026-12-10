@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import useExamRoom from '../lib/useExamRoom';
 import { inlineAnswerParts } from '../lib/ielts-exam-layout.mjs';
+import { recordPracticeRecall } from '../lib/practice-recall.mjs';
 import { IELTS_LISTENING_SETS } from '../../content/ielts-listening-practice.mjs';
 import { loadListeningBank, scoreListening, listeningRemaining, listeningClock, listeningActionAllowed, listeningDeadlineExpired, updateListeningAnswer } from '../lib/ielts-listening.mjs';
 import styles from './ielts-listening-practice.module.css';
@@ -24,7 +25,7 @@ function CampusMap({ locations }) {
     </figure>;
 }
 
-function ListeningSession() {
+function ListeningSession({ actor }) {
     const [setKey, setSetKey] = useState(IELTS_LISTENING_SETS[0].key), [mode, setMode] = useState('study');
     const [phase, setPhase] = useState('ready'), [questions, setQuestions] = useState([]), [loadError, setLoadError] = useState(''), [retry, setRetry] = useState(0);
     const [answers, setAnswers] = useState({}), [flags, setFlags] = useState({}), [index, setIndex] = useState(0);
@@ -100,6 +101,17 @@ function ListeningSession() {
         const left = listeningRemaining(deadlineRef.current); setRemaining(left); transition(left ? 'review' : 'finished');
     } };
     const results = finished ? scoreListening(questions, answers) : [];
+    useEffect(() => {
+        if (!finished) return;
+        try {
+            recordPracticeRecall(localStorage, actor, questions.flatMap((question, index) => {
+                if (!results[index]?.response || results[index].correct) return [];
+                return [{ kind: 'listening', questionId: setKey + ':' + question.key, domain: set.title,
+                    question: question.prompt, answer: results[index].response,
+                    solution: [question.answers[0], question.explanation || question.evidence].filter(Boolean).join('\n\n') }];
+            }));
+        } catch { /* storage unavailable */ }
+    }, [finished, actor]);
     const total = results.filter(row => row.correct).length;
 
     const writable = !finished && (mode === 'study' || ['playing', 'review'].includes(phase));
@@ -135,4 +147,4 @@ function ListeningSession() {
 }
 
 // A changed identity destroys the previous actor's memory-only answers and audio.
-export default function IeltsListeningPractice({ actor = 'guest' }) { return <ListeningSession key={String(actor || 'guest')}/>; }
+export default function IeltsListeningPractice({ actor = 'guest' }) { return <ListeningSession key={String(actor || 'guest')} actor={actor}/>; }

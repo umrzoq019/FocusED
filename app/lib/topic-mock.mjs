@@ -1,11 +1,14 @@
 // Native preparation questions currently have prose answers, not objective
 // grading metadata. Preserve their text and require self-review.
-export function buildTopicMock({ unit, subject, questions, minutes = 20 }) {
+export function buildTopicMock({ unit, subject, questions, minutes = 20, maxQuestions }) {
   if (!unit?.id || !Array.isArray(questions)) return null;
-  const available = questions.filter(question => question.unitId === unit.id && typeof question.question === 'string' && question.question.trim());
+  const published = questions.filter(question => question.unitId === unit.id && typeof question.question === 'string' && question.question.trim());
+  const available = maxQuestions ? published.slice(0, maxQuestions) : published;
   if (!available.length) return null;
   return {
-    slug: 'topic-' + unit.id, title: unit.name + ' · Topic practice', qualification: subject?.name || 'Course topic', kind: 'topic', minutes,
+    slug: 'topic-' + unit.id + (maxQuestions ? '-drill' : ''), unitId: unit.id,
+    title: unit.name + (maxQuestions ? ' · ' + available.length + '-question drill' : ' · Topic practice'),
+    qualification: subject?.name || 'Course topic', kind: 'topic', minutes,
     authorLabel: 'Published course questions',
     description: 'Practise the current questions from this course topic in a timed or untimed workspace.',
     scope: 'Topic practice from the live course library. This is not a structured full mock or an official examination. Written responses require self-review; no automatic score is assigned.',

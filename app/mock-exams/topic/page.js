@@ -6,5 +6,5 @@ export const metadata = publicPageMetadata({ title: 'Timed course topic practice
 export default async function TopicPracticePage({ searchParams }) {
   const query = await searchParams;
   const unitId = typeof query.unit === 'string' && query.unit.trim() && query.unit.length <= 300 ? query.unit : '';
-  return <TopicPractice key={unitId} unitId={unitId} />;
+  return <TopicPractice key={unitId + ':' + (query.drill === '5')} unitId={unitId} shortDrill={query.drill === '5'} />;
 }

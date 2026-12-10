@@ -1,3 +1,4 @@
+import * as practiceRecall from '../app/lib/practice-recall.mjs';
 import * as examLayout from '../app/lib/ielts-exam-layout.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -88,7 +89,7 @@ test('Listening UI starts with explicit scope, a native player and no visible an
     const require = createRequire(import.meta.url), swc = require('next/dist/build/swc'); await swc.loadBindings();
     const { code } = await swc.transform(readFileSync(new URL('../app/components/IeltsListeningPractice.js', import.meta.url), 'utf8'), { filename: 'IeltsListeningPractice.js', jsc: { parser: { syntax: 'ecmascript', jsx: true }, transform: { react: { runtime: 'automatic' } } }, module: { type: 'commonjs' } });
     const module = { exports: {} };
-    vm.runInNewContext(code, { module, exports: module.exports, require: name => name.endsWith('useExamRoom') ? { __esModule: true, default: () => {} } : name.endsWith('ielts-exam-layout.mjs') ? examLayout : name.endsWith('supabase') ? { supabase: {} } : name.endsWith('ielts-listening-practice.mjs') ? content : name.endsWith('ielts-listening.mjs') ? helpers : name.endsWith('.module.css') ? { __esModule: true, default: new Proxy({}, { get: (_, key) => String(key) }) } : require(name) });
+    vm.runInNewContext(code, { module, exports: module.exports, require: name => name.endsWith('practice-recall.mjs') ? practiceRecall : name.endsWith('useExamRoom') ? { __esModule: true, default: () => {} } : name.endsWith('ielts-exam-layout.mjs') ? examLayout : name.endsWith('supabase') ? { supabase: {} } : name.endsWith('ielts-listening-practice.mjs') ? content : name.endsWith('ielts-listening.mjs') ? helpers : name.endsWith('.module.css') ? { __esModule: true, default: new Proxy({}, { get: (_, key) => String(key) }) } : require(name) });
     const React = require('react'), { renderToStaticMarkup } = require('react-dom/server');
     const html = renderToStaticMarkup(React.createElement(module.exports.default, { actor: 'test-actor' }));
     assert.ok(html.includes('<audio') && html.includes('preload="metadata"') && html.includes('visitor-booking.mp3'));
