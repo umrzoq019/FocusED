@@ -170,3 +170,6 @@ details.practicePassage p { margin: 12px 0 0; line-height: 1.7; }
 .studyRecommendations li { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; padding: 8px 12px; border: 1px solid var(--border-default); border-radius: 8px; }
 .studyRecommendations li span { color: var(--text-secondary); font-size: .85rem; }
 .studyRecommendations a { display: inline-flex; align-items: center; min-height: 44px; }
+.lessonFigure { margin: 1.5rem 0; }
+.lessonFigure svg { display: block; max-width: 30rem; }
+.lessonFigure figcaption { margin-top: .5rem; color: var(--text-secondary); }

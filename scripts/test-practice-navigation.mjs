@@ -74,6 +74,10 @@ function routeExists(href) {
   const url = new URL(href, 'https://focused.test');
   const path = url.pathname;
   if (SAT_ROUTES.has(path)) return true;
+  if (path === '/exam-creator') return existsSync('app/exam-creator/page.js');
+  if (path === '/' && url.hash === '#checker-title') {
+    return readFileSync('app/HomePage.js', 'utf8').includes('id="checker-title"');
+  }
   let match;
   if ((match = /^\/mock-exams\/writing\/([^/]+)$/.exec(path))) return ieltsWritingMocks.some(item => item.id === match[1]);
   if ((match = /^\/mock-exams\/speaking\/([^/]+)$/.exec(path))) return ieltsSpeakingMocks.some(item => item.id === match[1]);
