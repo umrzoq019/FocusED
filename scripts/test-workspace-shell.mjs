@@ -42,6 +42,15 @@ test('Public information matching does not expose similarly named protected rout
 test('Protected routes keep the complete return link, query and fragment when authentication is required',()=>{
  const result=render('/courses',null);assert.equal(result.redirects[0],'/login?next='+encodeURIComponent('/courses?course=saved&lesson=next#reading'));assert.equal(result.nodes.some(row=>row.type==='content'),false);
 });
+test('Guests and non-admins cannot mount the admin panel',()=>{
+ for(const path of ['/admin','/admin/settings']){
+  const guest=render(path,null);assert.ok(guest.redirects[0].startsWith('/login?next='));
+  const student=render(path,{id:'member',role:'student'});assert.deepEqual(student.redirects,['/dashboard']);
+  assert.equal(guest.nodes.concat(student.nodes).some(row=>row.type==='content'),false);
+  assert.ok(render(path,{id:'staff',role:'admin'}).nodes.some(row=>row.type==='content'));
+ }
+ assert.ok(render('/exam-prep-admin',null).redirects[0].startsWith('/login?next='));
+});
 
 test('Telegram launch data never becomes part of the login URL or saved return destination',()=>{
  const result=render('/courses',null,{hash:'#tgWebAppData=user%3Dprivate-personal-data&tgWebAppVersion=9.0'});

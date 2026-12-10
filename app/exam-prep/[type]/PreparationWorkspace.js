@@ -322,9 +322,22 @@ export default function ExamTypePage() {
     const subjectCourseLinks = coursePrepSubjects.filter(link => link.subjectId === selectedSubjectId);
     const flashcardCourseId = (subjectCourseLinks.find(link => userCourses.some(enrollment => enrollment.courseId === link.courseId)) || subjectCourseLinks[0])?.courseId;
     const enrolledForSubject = Boolean(user && subjectCourseLinks.some(link => userCourses.some(enrollment => enrollment.courseId === link.courseId)));
-    const flashcardsRequireEnrollment = Boolean(user && !enrolledForSubject);
     const unitContent = usePrepUnit(selectedUnitId, { includeFlashcards: enrolledForSubject });
-    const { materials, questions, flashcards, flashcardsRequireSignIn } = unitContent;
+    const [sampleDeck, setSampleDeck] = useState(null);
+    const localTrack = examTypeKey === 'DTM' || examTypeKey === 'Presidential';
+    useEffect(() => {
+        if (!localTrack || !selectedUnitId) return;
+        let current = true;
+        import('../../lib/local-prep-flashcards.mjs').then(({ localPrepFlashcards }) => {
+            if (current) setSampleDeck({ unitId: selectedUnitId, cards: localPrepFlashcards(selectedUnitId) });
+        }).catch(() => {});
+        return () => { current = false; };
+    }, [localTrack, selectedUnitId]);
+    const sampleCards = localTrack && sampleDeck?.unitId === selectedUnitId ? sampleDeck.cards : [];
+    const { materials, questions, flashcards: enrolledCards } = unitContent;
+    const flashcards = enrolledCards.length ? enrolledCards : sampleCards;
+    const flashcardsRequireEnrollment = Boolean(user && !enrolledForSubject && !sampleCards.length);
+    const flashcardsRequireSignIn = unitContent.flashcardsRequireSignIn && !sampleCards.length;
     const flashcardAccessKey = JSON.stringify([userCourses.map(enrollment => enrollment.courseId).sort(), subjectCourseLinks.map(link => link.courseId).sort()]);
     const previousFlashcardAccess = useRef(null);
     useEffect(() => {

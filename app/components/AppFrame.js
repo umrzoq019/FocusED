@@ -6,7 +6,7 @@ import dynamic from 'next/dynamic';
 import { useAuth } from '../contexts/AuthContext';
 import { useData } from '../contexts/DataContext';
 import { canAccess } from '../lib/features';
-import { isAuthRoute, requiresWorkspaceAuth, usesWorkspaceShell } from '../lib/workspace-routes.mjs';
+import { isAdminRoute, isAuthRoute, isGuestPreparationRoute, requiresWorkspaceAuth, usesWorkspaceShell } from '../lib/workspace-routes.mjs';
 import { safeAuthDestination } from '../lib/provider-auth.mjs';
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
@@ -21,15 +21,19 @@ export default function AppFrame({ children }) {
     const { connectionStatus, dataErrors, refreshAll, rolePermissions, loading } = useData();
     const appPage = requiresWorkspaceAuth(pathname);
     const workspaceShell = usesWorkspaceShell(pathname, user);
-    const guestPage = pathname.startsWith('/exam-prep');
+    const mustSignIn = appPage && !isGuestPreparationRoute(pathname) && !user;
+    const adminDenied = isAdminRoute(pathname) && user && (user.role !== 'admin' || user.disabledAt);
     const pageHasFooter = pathname === '/' || pathname === '/updates' || pathname.startsWith('/updates/');
     useEffect(() => {
-        if (appPage && !guestPage && !authLoading && !user) {
+        if (authLoading) return;
+        if (mustSignIn) {
             const returnPath = safeAuthDestination(pathname + window.location.search + window.location.hash);
             router.replace('/login?next=' + encodeURIComponent(returnPath));
-        }
-    }, [appPage, guestPage, authLoading, user, pathname, router]);
-    if (appPage && !guestPage && (authLoading || !user)) return <main className="app-wait" aria-live="polite"><div className="spinner" /><p>Opening your workspace…</p></main>;
+        } else if (adminDenied) router.replace('/dashboard');
+    }, [mustSignIn, adminDenied, authLoading, pathname, router]);
+    if (mustSignIn || adminDenied || isAdminRoute(pathname) && authLoading) {
+        return <main className="app-wait" aria-live="polite"><div className="spinner" aria-hidden="true" /><p>Opening your workspace…</p></main>;
+    }
     const allowed = canAccess(user, rolePermissions, pathname);
     return <>
         {workspaceShell ? <div className="dashboard-layout">
@@ -47,6 +51,6 @@ export default function AppFrame({ children }) {
             <main className="public-content" id="main-content">{children}</main>
             {!pageHasFooter && <PublicFooter compact={isAuthRoute(pathname)} />}
         </>}
-        {user && allowed && canAccess(user, rolePermissions, '/assistant') && !['/watch', '/mock-exams', '/learn', '/national-library', '/messages', '/community', '/assistant', '/admin', '/contact', '/courses', '/exam-prep', '/classes', '/notices', '/flashcards', '/exam-creator', '/resources'].some(route => pathname.startsWith(route)) && !/^\/classroom\/.*\/summative\//.test(pathname) && <Chatbot />}
+        {user && allowed && canAccess(user, rolePermissions, '/assistant') && !['/watch', '/mock-exams', '/learn', '/national-library', '/messages', '/community', '/assistant', '/admin', '/contact', '/courses', '/exam-prep', '/classes', '/notices', '/flashcards', '/exam-creator', '/resources', '/university'].some(route => pathname.startsWith(route)) && !/^\/classroom\/.*\/summative\//.test(pathname) && <Chatbot />}
     </>;
 }

@@ -32,7 +32,10 @@ export function PrepLibrary() {
     const [showChecker, setShowChecker] = useState(false);
     const [expandedSearch, setExpandedSearch] = useState('');
     const index = useMemo(() => buildDiscoveryIndex({ subjects: prepSubjects, units: prepUnits, materials: prepMaterials, labels: copy.labels, englishLabels: libraryCopy.en.labels, paperCounts, topicPaperCount }), [prepSubjects, prepUnits, prepMaterials, copy.labels]);
-    const { routes, topics } = useMemo(() => discover(index, state, language), [index, state.query, state.availability, state.sort, language]);
+    const { routes, topics } = useMemo(() => {
+        const results = discover(index, state, language);
+        return { ...results, routes: results.routes.filter(route => route.slug !== 'duolingo' || route.subjects.length > 0) };
+    }, [index, state.query, state.availability, state.sort, language]);
     const active = Boolean(state.query.trim() || state.availability !== 'all' || state.sort !== 'recommended');
     const searchKey = JSON.stringify([state.query, state.availability, state.sort]);
     const expanded = expandedSearch === searchKey;
@@ -46,7 +49,7 @@ export function PrepLibrary() {
         <span className={styles.icon}><ProductIcon name={route.type==='IELTS'?'headphones':['AP','A-level'].includes(route.type)?'calculator':'book'} size={25}/></span>
         <span className={styles.eyebrow}>{route.type}</span><h3>{route.name}</h3>
         <p>{route.subjects.length ? route.subjects.slice(0,4).map(subject=>subject.name).join(' · ') : countsLoading ? copy.loadingLibrary : copy.noSubjects}</p>
-        <div className={styles.counts}>{countsLoading ? <span role="status">{copy.loadingLibrary}</span> : incomplete ? <span>{labels.error}</span> : <><span>{libraryCount(copy.subjects,route.subjects.length)}</span><span>{libraryCount(copy.topics,route.units.length)}</span><span>{libraryCount(copy.resources,route.resourceCount)}</span></>}{route.paperCount>0&&<span>{libraryCount(copy.papers,route.paperCount)}</span>}</div>
+        <div className={styles.counts}>{countsLoading ? <span role="status">{copy.loadingLibrary}</span> : incomplete ? <span>{labels.error}</span> : <><span>{libraryCount(language === 'en' && route.subjects.length === 1 ? '{count} subject' : copy.subjects, route.subjects.length)}</span><span>{libraryCount(language === 'en' && route.units.length === 1 ? '{count} topic' : copy.topics, route.units.length)}</span><span>{libraryCount(language === 'en' && route.resourceCount === 1 ? '{count} study resource' : copy.resources, route.resourceCount)}</span></>}{route.paperCount>0&&<span>{libraryCount(language === 'en' && route.paperCount === 1 ? '{count} official paper / sample' : copy.papers, route.paperCount)}</span>}</div>
         <strong>{countsLoading || incomplete || route.units.length ? copy.explore : labels.planned}<ProductIcon name="arrowRight" size={17}/></strong>
     </Link>;
     return <div className={styles.page}>

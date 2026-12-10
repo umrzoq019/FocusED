@@ -54,7 +54,7 @@ export default function Navbar() {
         <div className={styles.navBar}>
             <Link href="/" className={styles.brand} aria-label={'FocusED · ' + copy.home}><Logo size={34} /></Link>
             <nav aria-label={copy.explore || copy.prepare} className={styles.desktopLinks}>
-                {links.map(link => <Link href={link.href} prefetch={link.href === '/resources' ? false : undefined} key={link.href} aria-current={pathname.startsWith(link.href) ? 'page' : undefined}>{link.label}</Link>)}
+                {links.map(link => <Link href={link.href} title={link.label} prefetch={link.href === '/resources' ? false : undefined} key={link.href} aria-current={pathname === link.href || pathname.startsWith(link.href + '/') ? 'page' : undefined}>{link.label}</Link>)}
             </nav>
             <div className={styles.navActions}>
                 <AppearanceControls className={styles.desktopAppearance} />

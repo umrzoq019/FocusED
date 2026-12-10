@@ -67,8 +67,12 @@ export function AuthProvider({ children }) {
     requireCurrentAuth(generation, authUser.id);
     if (error || !data || data.disabled_at) throw new Error('Your account profile is unavailable. Please contact an administrator.');
     const profile = { ...normaliseUser(data), schoolName: data.role === 'teacher' ? profileSchoolName(authUser) : '' };
-    if (mounted.current) { userRef.current = profile; setUser(profile); setAuthError(''); }
-    await fetchAllUsers(profile, generation);
+    if (mounted.current) {
+      if (userRef.current?.id !== profile.id) setUsers([profile]);
+      userRef.current = profile; setUser(profile); setAuthError('');
+    }
+    // An optional directory query must not invalidate an authenticated profile.
+    fetchAllUsers(profile, generation).catch(() => {});
     requireCurrentAuth(generation, authUser.id);
     return profile;
   }, [fetchAllUsers, requireCurrentAuth]);

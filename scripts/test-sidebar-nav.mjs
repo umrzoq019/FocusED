@@ -17,8 +17,8 @@ test('the skills map is hidden when the focus is another exam, and nothing shows
     assert.deepEqual(keys(practiceNavItems('student', 'ielts')), ['practice']);
     assert.deepEqual(keys(practiceNavItems('student', 'a-level')), ['practice']);
     assert.deepEqual(practiceNavItems('parent', 'all'), []);
-    assert.deepEqual(practiceNavItems('student', 'university'), []);
-    assert.deepEqual(practiceNavItems('teacher', 'university'), []);
+    assert.deepEqual(keys(practiceNavItems('student', 'university')), ['practice']);
+    assert.deepEqual(keys(practiceNavItems('teacher', 'university')), ['practice', 'reports']);
 });
 
 test('every entry points at a real page', () => {

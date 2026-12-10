@@ -97,7 +97,7 @@ export default function Chatbot() {
                                 </div>
                             </div>
                         ))}
-                        {isLoading && (
+                        {status === 'submitted' && (
                             <div className="chat-bubble-wrapper assistant">
                                 <div className="chat-bubble assistant">
                                     Thinking...
