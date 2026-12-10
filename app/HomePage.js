@@ -6,6 +6,7 @@ import { useLanguage } from './contexts/LanguageContext';
 import { useAuth } from './contexts/AuthContext';
 import { IconCreator, IconPrep, IconUni, IconClasses, ArrowRight, IconCourses, IconMessages, IconFeedback } from './components/AppIcons';
 import PublicFooter from './components/PublicFooter';
+import QuickQuestion from './components/QuickQuestion';
 import styles from './homepage.module.css';
 import { homeDiscoveryCopy, sampleLessonSlugs } from './lib/home-discovery-copy.mjs';
 import { practiceEntryCopy } from './lib/practice-entry-copy.mjs';
@@ -88,6 +89,8 @@ export default function HomePage() {
                 <ol className={styles.learningPath}>{copy.path.map((step, index) => <li key={index}><span className={styles.stepNumber}>{String(index + 1).padStart(2, '0')}</span><div><h2>{step.title}</h2><p>{step.description}</p></div></li>)}</ol>
             </div>
         </section>
+
+        <QuickQuestion />
 
         <section className={[styles.section, styles.sampleSection].join(' ')} aria-labelledby="sample-title">
             <div className={styles.container}>

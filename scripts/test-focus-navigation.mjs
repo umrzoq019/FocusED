@@ -8,7 +8,7 @@ import * as focus from '../app/lib/workspace-focus.mjs';
 import * as learningNavigation from '../app/lib/learning-navigation.mjs';
 import * as decks from '../app/lib/flashcard-decks.mjs';
 import { flashcardWorkspace } from '../app/locales/flashcard-workspace.mjs';
-import { FOCUSED_SOCIAL_LINKS } from '../app/lib/social-links.mjs';
+import { FOCUSED_SOCIAL_LINKS, socialLabels } from '../app/lib/social-links.mjs';
 
 const actor = { id: 'student', role: 'student' };
 const courses = [{ id: 'maths', title: 'AP Calculus AB' }, { id: 'reading', title: 'IELTS Reading' }];
@@ -50,7 +50,11 @@ test('All five interface languages include every flashcard and focus label', () 
         assert.equal(Object.keys(flashcardWorkspace[language]).length, Object.keys(flashcardWorkspace.en).length);
         for (const value of Object.values(focus.focusLabels[language])) assert.ok(value.length);
     }
-    assert.deepEqual(FOCUSED_SOCIAL_LINKS.map(link => link.href), ['https://t.me/focused_edu_bot', 'https://t.me/focused019', 'https://www.linkedin.com/company/focused19']);
+    assert.deepEqual(FOCUSED_SOCIAL_LINKS.map(link => link.href), ['https://t.me/focused_edu_bot', 'https://t.me/focused019', 'https://www.instagram.com/focused.019/', 'https://www.linkedin.com/company/focused19']);
+    for (const [language, labels] of Object.entries(socialLabels)) {
+        assert.equal(labels.length, FOCUSED_SOCIAL_LINKS.length + 1, language + ' needs a heading and one label per link');
+        assert.equal(labels[FOCUSED_SOCIAL_LINKS.findIndex(link => link.id === 'instagram') + 1], 'Instagram', language);
+    }
 });
 
 const require = createRequire(import.meta.url), swc = require('next/dist/build/swc');
