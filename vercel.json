@@ -1,6 +1,19 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "crons": [
-    { "path": "/api/cron/telegram-daily", "schedule": "0 8 * * *" }
-  ]
+  "functions": {
+    "app/api/cron/telegram-daily/route.js": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "telegram-daily": {
+      "schedule": "0 13 * * *",
+      "timezone": "Asia/Tashkent",
+      "function": "api/cron/telegram-daily"
+    }
+  }
 }

@@ -28,7 +28,7 @@ AI uses protected administrator configuration, with environment fallbacks `GOOGL
 
 ### Daily Telegram quiz
 
-The production Vercel cron runs at 13:00 Tashkent time (08:00 UTC). Set `CRON_SECRET` in the Vercel production environment and deploy. `TELEGRAM_BOT_TOKEN` must belong to [@focused_edu_bot](https://t.me/focused_edu_bot). Give that bot **Post Messages** permission as an administrator of [@focused019](https://t.me/focused019). The platform generates the image and sends an anonymous quiz with a FocusED SAT practice link.
+A private Vercel Schedule runs daily around 13:00 Tashkent time. Vercel can invoke the function without a shared HTTP secret, and the handler publishes only in production. `TELEGRAM_BOT_TOKEN` must belong to [@focused_edu_bot](https://t.me/focused_edu_bot). Give that bot **Post Messages** permission as an administrator of [@focused019](https://t.me/focused019). The platform generates the image and sends an anonymous quiz with a FocusED SAT practice link.
 
 Use **Admin → Settings & Access → Telegram daily quiz** to preview or publish the current quiz and see the resulting Telegram link. Manual and scheduled publishing share the same daily delivery record. If Telegram's response is uncertain, check the channel for the quiz before clearing the corresponding `api_telegram_daily_YYYY-MM-DD` record in `system_settings`.
 
