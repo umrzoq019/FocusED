@@ -11,6 +11,7 @@ export function navMatches(pathname = '', href = '') {
     const base = navBase(href);
     if (pathname === base) return true;
     if (base === '/dashboard' || base === '/') return false;
+    if (base === '/classes' && pathname.startsWith('/classroom/')) return true;
     return pathname.startsWith(base + '/');
 }
 
@@ -32,7 +33,7 @@ export function activeNavHref(pathname, hrefs = []) {
  * key picks the icon and the translated label in Sidebar.js.
  */
 export function practiceNavItems(role, focusId = 'all') {
-    if (role === 'parent' || focusId === 'university') return [];
+    if (role === 'parent') return [];
     const items = [{ key: 'practice', href: '/mock-exams' }];
     if (role !== 'teacher' && (focusId === 'all' || focusId === 'sat')) items.push({ key: 'skills', href: '/mock-exams/sat' });
     if (role === 'teacher' || role === 'admin') items.push({ key: 'reports', href: '/mock-exams/report' });

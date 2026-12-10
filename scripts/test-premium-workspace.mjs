@@ -31,7 +31,7 @@ function harness({ page = 'tutor', telegram = false, membership = true, manualSt
     const module = { exports: {} }, fragment = Symbol('fragment');
     const code = page === 'premium' ? premiumCode : page === 'assistant' ? assistantCode : page === 'chatbot' ? chatbotCode : page === 'adminPremium' ? adminPremiumCode : tutorCode;
     let scrolls = 0;
-    vm.runInNewContext(code, { module, exports: module.exports, Date, URL, URLSearchParams, crypto: { randomUUID }, fetch: async () => ({ ok: true, json: async () => ({ config: plans.DEFAULT_PLAN, exchange: null }) }),
+    vm.runInNewContext(code, { module, exports: module.exports, AbortController, Date, URL, URLSearchParams, crypto: { randomUUID }, fetch: async () => ({ ok: true, json: async () => ({ config: plans.DEFAULT_PLAN, exchange: null }) }),
         sessionStorage: { getItem: () => telegram ? '1' : null }, MutationObserver: class { observe() {} disconnect() {} },
         document: { documentElement: { dataset: {} } }, window: { location: { hash: '' } }, console: { error() {} },
         require: name => {

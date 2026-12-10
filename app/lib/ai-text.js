@@ -1,10 +1,66 @@
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
-import { generateText, Output, jsonSchema, NoObjectGeneratedError } from 'ai';
+import { generateText, streamText, Output, jsonSchema, NoObjectGeneratedError } from 'ai';
 import { getAISettings, AuthError } from './serverAuth';
 import { describeAIError } from './ai-errors.mjs';
 import { withRateLimitRecovery } from './ai-recovery.mjs';
 import { googleFallbackModels } from './ai-model-defaults.mjs';
 import OpenAI from 'openai';
+
+export async function* streamTutorText({ system, messages, signal }) {
+    let emitted = false;
+    try {
+        const settings = await getAISettings({ signal });
+        signal.throwIfAborted();
+        if (settings.provider === 'openai') {
+            const client = new OpenAI({ apiKey: settings.apiKey, baseURL: settings.baseURL, timeout: 43_000, maxRetries: 0 });
+            const result = await client.chat.completions.create({
+                model: settings.model, messages: [{ role: 'system', content: system }, ...messages],
+                max_completion_tokens: 3000, stream: true,
+            }, { signal });
+            let finished = false;
+            for await (const chunk of result) {
+                const choice = chunk.choices[0];
+                if (choice?.finish_reason === 'stop' || choice?.finish_reason === 'length') finished = true;
+                if (choice?.delta?.content) { emitted = true; yield choice.delta.content; }
+            }
+            if (!finished) throw new AuthError('The tutor response ended early. Please retry.', 502);
+        } else if (['google', 'gemini'].includes(settings.provider)) {
+            const google = createGoogleGenerativeAI({ apiKey: settings.apiKey });
+            const open = async model => {
+                const result = streamText({ model: google(model), system, messages, maxOutputTokens: 3000, maxRetries: 0, abortSignal: signal, onError() {} });
+                const parts = result.fullStream[Symbol.asyncIterator]();
+                try {
+                    for (let part = await parts.next(); !part.done; part = await parts.next()) {
+                        if (part.value.type === 'error') throw part.value.error;
+                        if (part.value.type === 'text-delta' && part.value.text) return { parts, first: part.value.text };
+                    }
+                    signal.throwIfAborted();
+                    throw new AuthError('The tutor returned no answer. Please retry.', 502);
+                } catch (error) { await parts.return?.(); throw error; }
+            };
+            const { parts, first } = await withRateLimitRecovery(open, { model: settings.model, fallbackModels: googleFallbackModels(settings.model), signal });
+            let finished = false;
+            try {
+                emitted = true;
+                yield first;
+                for (let part = await parts.next(); !part.done; part = await parts.next()) {
+                    if (part.value.type === 'error') throw part.value.error;
+                    if (part.value.type === 'text-delta') yield part.value.text;
+                    if (part.value.type === 'finish' && ['stop', 'length'].includes(part.value.finishReason)) finished = true;
+                }
+            } finally { await parts.return?.(); }
+            if (!finished) throw new AuthError('The tutor response ended early. Please retry.', 502);
+        } else {
+            throw new AuthError('Choose Google or OpenAI in administrator settings.', 503);
+        }
+        signal.throwIfAborted();
+        if (!emitted) throw new AuthError('The tutor returned no answer. Please retry.', 502);
+    } catch (error) {
+        if (error instanceof AuthError && !signal.aborted) throw error;
+        const failure = describeAIError(signal.aborted ? signal.reason : error);
+        throw new AuthError(failure.message, failure.status);
+    }
+}
 
 // OpenAI strict output requires closed objects and every property required.
 // Preserve optional fields as nullable rather than changing their meaning.

@@ -88,11 +88,11 @@ export default function MistakeLogPage() {
             <div style={{flex:'0 1 240px'}}><label className="form-label" htmlFor="mistake-filter">Filter by subject</label><select id="mistake-filter" className="form-input" value={filterSubject} onChange={event=>setFilterSubject(event.target.value)}><option value="All">All subjects</option>{subjects.map(subject=><option key={subject} value={subject}>{subject}</option>)}</select></div>
         </div>
         {dataLoading&&<p role="status" style={{color:'var(--text-secondary)',...fieldStyle}}>Loading your mistake log…</p>}
-        <div style={{display:'flex',flexDirection:'column',gap:'var(--space-md)'}}>
+        <div style={{display:'grid',gap:'var(--space-lg)'}}>
             {filtered.map(mistake=>{
                 const expanded=expandedId===mistake.id;
                 const date=mistake.createdAt?new Date(mistake.createdAt):null;
-                return <article key={mistake.id} className="dashboard-widget" style={{padding:'var(--space-lg)',borderLeft:'4px solid var(--color-red)'}}>
+                return <article key={mistake.id} className="dashboard-widget" style={{padding:'clamp(16px, 3vw, 28px)',borderLeft:'4px solid var(--color-red)'}}>
                     <p style={{fontWeight:600,fontSize:'0.95rem',marginBottom:'var(--space-sm)',whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{mistake.question}</p>
                     <div style={{display:'flex',gap:'var(--space-sm)',flexWrap:'wrap',alignItems:'center',...fieldStyle}}><span className="badge badge-brand">{mistake.subject||'General'}</span><span className="badge badge-blue">{mistake.category||'General'}</span>{date&&!Number.isNaN(date.getTime())&&<time dateTime={mistake.createdAt} style={{fontSize:'0.75rem',color:'var(--text-tertiary)'}}>{date.toLocaleDateString()}</time>}</div>
                     <div style={{display:'flex',gap:'var(--space-sm)',flexWrap:'wrap'}}>

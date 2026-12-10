@@ -120,7 +120,7 @@ export default function AssistantPage() {
                         </div>
                     ))
                 )}
-                {isLoading && (
+                {status === 'submitted' && (
                     <div style={{ display: 'flex', gap: '16px', alignSelf: 'flex-start' }}>
                         <div style={{ background: 'var(--brand-gradient)', color: 'white', width: '36px', height: '36px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                             <IconAI size={20} />
@@ -133,7 +133,10 @@ export default function AssistantPage() {
                 <div ref={messagesEndRef} />
             </div>
 
-            {tutorError && <p role="alert" style={{color:"var(--color-red)"}}>{tutorError}</p>}
+            {tutorError && <div role="alert" style={{color:"var(--color-red)",display:'flex',gap:12,alignItems:'center',flexWrap:'wrap'}}>
+                <span>{tutorError}</span>
+                {visibleInput.trim() && <button type="button" className="btn btn-outline btn-sm" onClick={handleSubmit} disabled={isLoading}>Retry message</button>}
+            </div>}
             <div className="chat-input-wrapper" style={{ padding: '24px 0', background: 'var(--bg-secondary)', position: 'sticky', bottom: 0 }}>
                 <form onSubmit={handleSubmit} style={{ position: 'relative', display: 'flex', alignItems: 'center', background: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: '24px', padding: '8px 16px', boxShadow: 'var(--shadow-sm)' }}>
                     <input

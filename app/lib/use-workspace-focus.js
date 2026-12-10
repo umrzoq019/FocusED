@@ -1,16 +1,13 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
-import { focusForPath, focusStorageKey, workspaceFocus } from './workspace-focus.mjs';
+import { focusStorageKey, workspaceFocus } from './workspace-focus.mjs';
 
 const CHANGE = 'focused-workspace-focus-change';
 
 /** One account-scoped preference shared by navigation, catalog and recall. */
 export function useWorkspaceFocus(actorId) {
-    const pathname = usePathname() || '';
     const actor = String(actorId || 'guest');
     const [saved, setSaved] = useState({ actor: null, id: 'all' });
-    const routeFocus = focusForPath(pathname);
     useEffect(() => {
         const read = () => {
             let id = 'all';
@@ -33,6 +30,5 @@ export function useWorkspaceFocus(actorId) {
         window.dispatchEvent(new CustomEvent(CHANGE, { detail: { actor, id: selected.id } }));
         return selected;
     }, [actor]);
-    useEffect(() => { if (routeFocus) selectFocus(routeFocus); }, [routeFocus, selectFocus]);
-    return { focus: workspaceFocus(routeFocus || (saved.actor === actor ? saved.id : 'all')), ready: Boolean(routeFocus || saved.actor === actor), selectFocus };
+    return { focus: workspaceFocus(saved.actor === actor ? saved.id : 'all'), ready: saved.actor === actor, selectFocus };
 }

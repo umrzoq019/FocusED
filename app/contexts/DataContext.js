@@ -6,7 +6,7 @@ import { sanitize } from '../lib/security';
 import { usePathname } from 'next/navigation';
 import { apiRequest, authFetch } from '../lib/api-client';
 import { universityJourneyPayload } from '../lib/university-journey.mjs';
-import { isSharedWorkspaceRoute } from '../lib/workspace-routes.mjs';
+import { isGuestPreparationRoute, isSharedWorkspaceRoute } from '../lib/workspace-routes.mjs';
 import { createScopedReadCache, dataReadDependencies } from '../lib/scoped-read-cache.mjs';
 import { canManageClassroom } from '../lib/classroom-controls.mjs';
 
@@ -122,7 +122,9 @@ export function DataProvider({ children }) {
         }
         if (force) cache.current.invalidate(changedTables);
         const appPage = !['/', '/login', '/register', '/reset', '/forgot-password', '/reset-password', '/auth/callback'].includes(pathname) && !isSharedWorkspaceRoute(pathname) && !pathname.startsWith('/members/');
-        if (!appPage && !(user && isSharedWorkspaceRoute(pathname))) { setLoading(false); return; }
+        if ((!user && !isGuestPreparationRoute(pathname)) || (!appPage && !isSharedWorkspaceRoute(pathname))) {
+            setDataErrors([]); setConnectionStatus('checking'); setLoading(false); return;
+        }
         if (!background) { setLoading(true); setConnectionStatus('checking'); }
         const failures = [];
         const live = () => version === loadVersion.current;
@@ -207,7 +209,8 @@ export function DataProvider({ children }) {
                 read('role_permissions').then(rows => { if (live()) setRolePermissions(rows); }));
             // RLS returns only owned/enrolled classrooms; admins can manage all.
             if (wantClassrooms) tasks.push((async () => {
-                const rows = await read('classes');
+                // Retain the former bot test classroom for administrators to review.
+                const rows = (await read('classes')).filter(row => manage || row.id !== 'cls_1772542791656c1zd1n');
                 const ids = rows.map(row => row.id);
                 if (!ids.length) { if (live()) setClasses([]); return; }
                 const [students, protectedData] = await Promise.all([

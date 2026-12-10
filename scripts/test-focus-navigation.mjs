@@ -18,7 +18,7 @@ const cards = [{ id: 'late-card', unitId: 'late', front: 'Later question', back:
 const mapped = decks.flashcardDecks(courses, [{ courseId: 'maths' }], units, links);
 
 test('Focus selection uses only supported qualification paths and isolates preferences by account', () => {
-    for (const id of ['sat', 'ielts', 'a-level', 'ap', 'igcse', 'ib', 'dtm']) assert.equal(focus.focusForPath('/exam-prep/' + id), id);
+    for (const id of ['sat', 'ielts', 'a-level', 'ap', 'igcse', 'ib', 'dtm', 'presidential']) assert.equal(focus.focusForPath('/exam-prep/' + id), id);
     assert.equal(focus.focusForPath('/university/applications'), 'university');
     for (const path of ['/university-admin', '/courses', '/exam-prep/ap-other', '/exam-prep']) assert.equal(focus.focusForPath(path), null);
     assert.equal(focus.workspaceFocus('malicious-value').id, 'all');
@@ -275,7 +275,7 @@ function focusHookHarness() {
     render();
     return { get value() { return value; }, storage, dispatch, block() { blocked=true; }, update(next) { if ('actor' in next) actor=next.actor; if ('pathname' in next) pathname=next.pathname; render(); }, dispose() { disposed=true; for (const hook of hooks) hook?.cleanup?.(); } };
 }
-test('Shared focus observes navigation/storage changes, isolates accounts and survives blocked storage', async () => {
+test('Shared focus persists across navigation, isolates accounts and survives blocked storage', async () => {
     const h=focusHookHarness();
     try {
         assert.equal(h.value.ready,false); await flushFocus(); assert.equal(h.value.ready,true);
@@ -283,8 +283,9 @@ test('Shared focus observes navigation/storage changes, isolates accounts and su
         h.update({actor:'second'}); assert.equal(h.value.ready,false); assert.equal(h.value.focus.id,'all'); await flushFocus();
         h.storage.set(focus.focusStorageKey('second'),'ielts'); h.dispatch({type:'storage',key:focus.focusStorageKey('second')}); await flushFocus(); assert.equal(h.value.focus.id,'ielts');
         h.update({actor:'first'}); await flushFocus(); assert.equal(h.value.focus.id,'sat');
-        h.update({pathname:'/classes'}); assert.equal(h.value.focus.id,'classrooms'); await flushFocus();
-        h.update({pathname:'/courses'}); await flushFocus(); assert.equal(h.value.focus.id,'classrooms');
+        for (const pathname of ['/classes', '/university', '/exam-prep/ielts', '/courses']) {
+            h.update({ pathname }); await flushFocus(); assert.equal(h.value.focus.id, 'sat');
+        }
         h.block(); h.value.selectFocus('a-level'); await flushFocus(); assert.equal(h.value.focus.id,'a-level');
         h.dispatch({type:'focused-workspace-focus-change',detail:{actor:'someone-else',id:'ap'}}); await flushFocus(); assert.equal(h.value.focus.id,'a-level');
     } finally { h.dispose(); }

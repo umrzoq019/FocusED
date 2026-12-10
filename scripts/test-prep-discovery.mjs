@@ -105,7 +105,9 @@ test('The homepage GET query immediately renders real direct topic links; editin
     assert.equal(new URLSearchParams(h.search).get('available'), 'papers');
     h.reset();
     assert.equal(h.search, '?utm_source=homepage');
-    assert.match(text(h.tree), /9 preparation routes/);
+    assert.match(text(h.tree), /8 preparation routes/);
+    assert.doesNotMatch(text(h.tree), /Duolingo English Test/);
+    assert.ok(nodes(h.tree).some(node => node.type === 'span' && text(node) === '1 subject'));
     h.change('input', 'SAT quadratic');
     assert.ok(nodes(h.tree).some(node => node.type === 'link' && node.props.href === '/exam-prep/sat?subject=math&unit=algebra&view=study'));
     assert.equal(new URLSearchParams(h.search).get('q'), 'SAT quadratic');

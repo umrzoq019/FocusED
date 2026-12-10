@@ -73,6 +73,7 @@ async function route(file, { profile = { id: 'owner', role: 'student', is_premiu
         [file.includes('/admin/') ? '../../../lib/serverAuth' : '../../lib/serverAuth']: server,
         '../../lib/serverMonetization': monetization,
         '../../lib/ai-text': { generateTutorText: async args => { calls.generation++; return generate(args); } },
+        '../../lib/tutor-stream.mjs': { TUTOR_STREAM_TYPE: 'application/x-ndjson' },
         '../../lib/rate-limit': { chatLimiter: () => ({ ok: true }), examLimiter: () => ({ ok: true }), gradeLimiter: () => ({ ok: true }) },
         '../../lib/exam-ai': { generateExamJSON: async args => { calls.generation++; return { data: await generate(args), model: 'controlled' }; } },
         '../../lib/exam-validation.mjs': validation, '../../lib/exam-grading.mjs': grading,

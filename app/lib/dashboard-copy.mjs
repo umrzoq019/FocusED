@@ -52,7 +52,7 @@ export const DASHBOARD_COPY = {
         studyTime: 'Recorded study time',
         questions: 'Questions practiced',
         courseCount: 'Courses enrolled',
-        classCount: 'Classrooms joined',
+        classCount: 'Classrooms',
         minuteUnit: 'min',
         hourUnit: 'h',
         archive: 'Study archive',

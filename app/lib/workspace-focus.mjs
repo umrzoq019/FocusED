@@ -7,6 +7,7 @@ export const WORKSPACE_FOCUSES = Object.freeze([
     { id: 'igcse', label: 'IGCSE', href: '/exam-prep/igcse', examType: 'IGCSE' },
     { id: 'ib', label: 'IB', href: '/exam-prep/ib', examType: 'IB' },
     { id: 'dtm', label: 'BMB / DTM', href: '/exam-prep/dtm', examType: 'DTM' },
+    { id: 'presidential', label: 'Presidential School', href: '/exam-prep/presidential', examType: 'Presidential' },
     { id: 'classrooms', label: 'Classrooms', href: '/classes' },
     { id: 'university', label: 'University preparation', href: '/university' },
 ]);
@@ -56,3 +57,9 @@ export const focusLabels = {
     ko: { classrooms: '교실', label: '학습 분야', all: '전체 학습', university: '대학 입학 준비', open: '분야 열기', checker: '답안 채점', prepare: '학습 및 연습', choose: '학습 분야 선택' },
     zh: { classrooms: '课堂', label: '学习方向', all: '全部学习', university: '大学申请准备', open: '打开学习方向', checker: '试卷批改', prepare: '学习与练习', choose: '选择学习方向' },
 };
+
+const presidentialLabels = { en: 'Presidential School', uz: 'Prezident maktabi', ru: 'Президентская школа', ko: '대통령 학교', zh: '总统学校' };
+export function workspaceFocusLabel(focus, language) {
+    if (focus.id === 'presidential') return presidentialLabels[language] || presidentialLabels.en;
+    return (focusLabels[language] || focusLabels.en)[focus.id] || focus.label;
+}

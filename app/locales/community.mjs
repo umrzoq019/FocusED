@@ -1,5 +1,10 @@
 // Interface translations only. Members' posts and course content stay as authored.
 const rows = {
+ 'Join the public community to send messages.':['Xabar yozish uchun ochiq hamjamiyatga qo‘shiling.','Присоединитесь к открытому сообществу, чтобы отправлять сообщения.','메시지를 보내려면 공개 커뮤니티에 참여하세요.','加入公开社区后即可发送消息。'],
+ 'Sign in to join the public conversation.':['Ochiq suhbatga qo‘shilish uchun kiring.','Войдите, чтобы присоединиться к открытому обсуждению.','공개 대화에 참여하려면 로그인하세요.','登录后即可参与公开讨论。'],
+ 'Use an invitation code to join this private group.':['Yopiq guruhga qo‘shilish uchun taklif kodidan foydalaning.','Введите код приглашения, чтобы вступить в закрытую группу.','초대 코드로 비공개 그룹에 참여하세요.','使用邀请码加入此私密小组。'],
+ 'Join community':['Hamjamiyatga qo‘shilish','Присоединиться к сообществу','커뮤니티 참여','加入社区'],
+ 'Enter invitation code':['Taklif kodini kiriting','Ввести код приглашения','초대 코드 입력','输入邀请码'],
  'FocusED community':['FocusED hamjamiyati','Сообщество FocusED','FocusED 커뮤니티','FocusED 社区'],
  'Learn better, together.':['Birgalikda yaxshiroq o‘rganing.','Учитесь лучше вместе.','함께 더 잘 배워요.','一起学得更好。'],
  'Open study groups, useful conversations, and a place to ask for help.':['Ochiq o‘quv guruhlari, foydali suhbatlar va yordam so‘rash uchun joy.','Открытые учебные группы, полезные обсуждения и помощь.','공개 학습 그룹, 유익한 대화, 도움이 필요한 순간을 위한 공간입니다.','公开学习小组、实用交流和互助空间。'],

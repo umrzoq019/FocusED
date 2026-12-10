@@ -14,7 +14,7 @@ import AppearanceControls from './AppearanceControls';
 import AssessmentViewSync from './AssessmentViewSync';
 import { useLanguage } from '../contexts/LanguageContext';
 import { workspaceNavigation } from '../locales/workspace-navigation.mjs';
-import { WORKSPACE_FOCUSES, focusHasCourses, focusLabels } from '../lib/workspace-focus.mjs';
+import { WORKSPACE_FOCUSES, focusLabels, workspaceFocusLabel } from '../lib/workspace-focus.mjs';
 import { useWorkspaceFocus } from '../lib/use-workspace-focus';
 import focusStyles from './sidebar-focus.module.css';
 import {
@@ -57,7 +57,7 @@ export default function Sidebar() {
     useEffect(() => {
         const current = asideRef.current?.querySelector('.sidebar-nav a[aria-current="page"]');
         current?.scrollIntoView?.({ block: 'nearest' });
-    }, [pathname, user?.role, selectedFocus.id, mobileOpen, isOpen]);
+    }, [pathname, checkerSelected, user?.role, selectedFocus.id, mobileOpen, isOpen]);
     useEffect(() => {
         if (!mobileOpen) return;
         const panel = asideRef.current;
@@ -95,17 +95,16 @@ export default function Sidebar() {
         sections.push({
             label: user.role === 'teacher' ? 'TEACHING' : 'LEARNING',
             items: [
-                ...(focusHasCourses(selectedFocus.id) ? [{ icon: IconCourses, label: 'My Courses', href: '/courses' }] : []),
-                ...(['all','classrooms'].includes(selectedFocus.id) ? [{ icon: IconClasses, label: 'Classrooms', href: '/classes' }] : []),
-                ...(selectedFocus.id !== 'university' ? [{ icon: IconCreator, label: 'Exam Creator', href: '/exam-creator' },
-                { icon: IconCreator, label: focusCopy.checker, href: '/exam-creator?view=checker', isChecker: true }] : []),
-                ...(user.role !== 'teacher' && focusHasCourses(selectedFocus.id) ? [
-                    { icon: IconPrep, label: selectedFocus.id !== 'all' ? focusCopy.prepare : 'Exam Prep', href: selectedFocus.id !== 'all' && selectedFocus.id !== 'university' ? selectedFocus.href : '/exam-prep', focusPrep: true },
-                    ...practiceEntries,
+                { icon: IconCourses, label: 'My Courses', href: '/courses' },
+                { icon: IconClasses, label: 'Classrooms', href: '/classes' },
+                { icon: IconCreator, label: 'Exam Creator', href: '/exam-creator' },
+                { icon: IconCreator, label: focusCopy.checker, href: '/exam-creator?view=checker', isChecker: true },
+                { icon: IconPrep, label: 'Exam Prep', href: '/exam-prep' },
+                ...practiceEntries,
+                ...(user.role !== 'teacher' ? [
                     { icon: IconStudyPlans, label: 'Study Plans', href: '/study-plans' },
                     { icon: IconFlashcards, label: 'Flashcards', href: '/flashcards' },
                 ] : []),
-                ...(user.role === 'teacher' || !focusHasCourses(selectedFocus.id) ? practiceEntries : []),
                 ...(['all', 'ielts'].includes(selectedFocus.id) ? [{ icon: IconPrep, label: 'IELTS Speaking', href: '/mock-exams/speaking' }] : []),
                 { icon: IconStudyRoom, label: 'Study Room', href: '/study-room' },
                 { icon: IconNotes, label: 'Notes', href: '/notes' },
@@ -172,11 +171,11 @@ export default function Sidebar() {
                 <label htmlFor="workspace-focus" className={isOpen ? focusStyles.label : focusStyles.hidden}>{focusCopy.label}</label>
                 <div className={focusStyles.selector}>
                     <IconPrep size={18} />
-                    <select id="workspace-focus" aria-label={focusCopy.choose} title={selectedFocus.label} value={selectedFocus.id} onChange={event => {
+                    <select id="workspace-focus" aria-label={focusCopy.choose} title={workspaceFocusLabel(selectedFocus, language)} value={selectedFocus.id} onChange={event => {
                         const next = selectFocus(event.target.value);
                         setMobileOpen(false); router.push(next.href);
                     }} className={!isOpen ? focusStyles.collapsed : ''}>
-                        {WORKSPACE_FOCUSES.map(focus => <option key={focus.id} value={focus.id}>{focus.id === 'all' ? focusCopy.all : focus.id === 'university' ? focusCopy.university : focus.id === 'classrooms' ? focusCopy.classrooms : focus.label}</option>)}
+                        {WORKSPACE_FOCUSES.map(focus => <option key={focus.id} value={focus.id}>{workspaceFocusLabel(focus, language)}</option>)}
                     </select>
                 </div>
             </div>}
@@ -195,7 +194,7 @@ export default function Sidebar() {
                                 <Link
                                     key={item.href}
                                     href={item.href}
-                                    onClick={() => { setMobileOpen(false); if (item.href.startsWith('/exam-creator')) setCheckerSelected(Boolean(item.isChecker)); }}
+                                    onClick={() => setMobileOpen(false)}
                                     title={!isOpen ? item.label : undefined}
                                     aria-current={isActive ? 'page' : undefined}
                                     className={`nav-item ${isActive ? 'active' : ''} ${item.isPremium ? 'nav-item-premium' : ''} ${item.isChecker ? focusStyles.checker : ''}`}
