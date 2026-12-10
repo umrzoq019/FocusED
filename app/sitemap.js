@@ -12,6 +12,7 @@ export default function sitemap() {
         '/exam-prep/igcse', '/learn', '/national-library', '/mock-exams', '/mock-exams/ielts', '/mock-exams/sat', '/mock-exams/report', '/mock-exams/listening-full', '/mock-exams/writing', '/mock-exams/sat-modules', '/mock-exams/ielts-listening', '/exam-prep/ib', '/exam-prep/dtm', '/contact', '/help', '/install', '/updates', '/terms', '/privacy', '/responsible-ai', '/premium', '/telegram', '/resources',
     ];
     return [
+        { url: origin + '/mock-exams/physics-9702' },
         ...publicPaths.map(path => ({ url: origin + path })),
         ...Object.keys(practiceStarters).map(track => ({ url: origin + practiceStarterHref(track) })),
         ...mockExams.map(exam => ({ url: origin + '/mock-exams/' + exam.slug })),

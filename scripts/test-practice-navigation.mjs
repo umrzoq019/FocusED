@@ -6,6 +6,8 @@ import vm from 'node:vm';
 import { mockExams, findMockExam } from '../content/mock-exams.mjs';
 import { ieltsWritingMocks } from '../content/ielts-writing-mocks.mjs';
 import { ieltsSpeakingMocks } from '../content/ielts-speaking-mocks.mjs';
+import * as physics from '../content/physics-9702-topicals.mjs';
+import { filterPhysicsTopics, physicsTopics, PHYSICS_TOPICALS_PATH } from '../content/physics-9702-topicals.mjs';
 import { practiceStarterHref, practiceStarters } from '../content/practice-starters.mjs';
 import { allDrills, drillHref } from '../app/lib/sat-drill.mjs';
 import { SAT_MODULE_MANIFEST } from '../content/sat-module-manifest.mjs';
@@ -74,6 +76,7 @@ function routeExists(href) {
   const url = new URL(href, 'https://focused.test');
   const path = url.pathname;
   if (SAT_ROUTES.has(path)) return true;
+  if (path === PHYSICS_TOPICALS_PATH) return existsSync('app/mock-exams/physics-9702/page.js');
   if (path === '/exam-creator') return existsSync('app/exam-creator/page.js');
   if (path === '/' && url.hash === '#checker-title') {
     return readFileSync('app/HomePage.js', 'utf8').includes('id="checker-title"');
@@ -131,6 +134,41 @@ test('The hub, SAT centre and IELTS centre have one heading, resolvable anchors 
     const [path, hash] = href.split('#');
     assert.ok(targets[path].includes(hash), 'hub link ' + href + ' points at a real section');
   }
+});
+
+test('Physics topic search and syllabus filters select matching printable questions', () => {
+  assert.deepEqual(filterPhysicsTopics('PROJECTILES', '').map(topic => topic.id), ['kinematics']);
+  assert.deepEqual(filterPhysicsTopics('motion acceleration', '').map(topic => topic.id), ['kinematics']);
+  assert.deepEqual(filterPhysicsTopics('impulse', 'kinematics'), []);
+  assert.deepEqual(filterPhysicsTopics('', 'momentum').map(topic => topic.id), ['momentum']);
+  assert.equal(filterPhysicsTopics('', '').length, 3);
+  const questions = physicsTopics.flatMap(topic => topic.mcq);
+  assert.equal(new Set(questions.map(question => question.id)).size, 6);
+  assert.deepEqual(questions.map(question => question.options[question.answer]), [
+    '16.7 m s⁻¹', '5.0 m', '500 N', 'The downward contact force that the book exerts on the table', '3.0 N s', '1.5 m s⁻¹',
+  ]);
+  for (const topic of physicsTopics) {
+    for (const question of topic.mcq) assert.equal(new Set(question.options).size, 4);
+    assert.equal(topic.structured.parts.flatMap(part => part.points).length, 6);
+  }
+});
+
+test('Printed Physics student worksheets omit answers and keep the mark scheme separate', async () => {
+  const { PhysicsWorksheet } = load(await compile('app/mock-exams/physics-9702/PhysicsTopicals.js'), {
+    '../../contexts/AuthContext': {},
+    '../../../content/physics-9702-topicals.mjs': physics,
+    react: {},
+  });
+  const topics = filterPhysicsTopics('projectiles', '');
+  const printed = paper => text(PhysicsWorksheet({ topics, paper, scheme: false }));
+  const scheme = paper => text(PhysicsWorksheet({ topics, paper, scheme: true }));
+  assert.match(printed('1'), /What is its speed just before it lands/);
+  assert.doesNotMatch(printed('1'), /The time of flight is/);
+  assert.match(scheme('1'), /The time of flight is/);
+  assert.match(printed('2'), /Calculate the time from launch to impact/);
+  assert.doesNotMatch(printed('2'), /0\.606 s/);
+  assert.match(scheme('2'), /0\.606 s/);
+  assert.doesNotMatch(printed('2'), /Trolley A/);
 });
 
 test('Skills checks cover their stated scope and offer real follow-up practice', () => {
