@@ -50,6 +50,9 @@ export function normalizePlannedGrade(data, plan) {
             const criteriaResults = scheme.criteria.map(criterion => {
                 const row = result.criteriaResults.find(item => item.criterionId === criterion.id);
                 if (!row || row.marksAvailable !== criterion.marks) throw new ExamValidationError('AI criterion allocations do not match the supplied rubric. No score was saved.', 502);
+                if (row.marksAwarded > 0 && criterion.requires?.some(id => !result.criteriaResults.some(point => point.criterionId === id && point.marksAwarded === point.marksAvailable))) {
+                    throw new ExamValidationError('AI awarded a dependent point without the required marking point. No score was saved.', 502);
+                }
                 const whole = compact(plan.typedAnswers[String(result.questionId)]);
                 const part = criterion.partLabel ? compact(plan.typedAnswers[`${result.questionId}_${criterion.partLabel}`]) : '';
                 const evidence = compact(row.evidence);

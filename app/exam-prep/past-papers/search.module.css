@@ -1,0 +1,15 @@
+.page { display: grid; gap: 1.2rem; max-width: 62rem; margin-inline: auto; padding: clamp(1rem, 3vw, 2.5rem); }
+.page header { display: grid; gap: .55rem; }
+.page h1 { font-size: clamp(1.7rem, 4vw, 2.7rem); line-height: 1.15; }
+.page p, .note { color: var(--text-secondary); }
+.filters { display: grid; gap: .85rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+.filters label, .status { display: grid; gap: .3rem; font-size: .85rem; }
+.query { grid-column: 1 / -1; }
+.summary { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.cards { display: grid; gap: .75rem; list-style: none; padding: 0; }
+.card { display: grid; gap: .6rem; padding: 1rem; border-radius: .75rem; border: 1px solid var(--border-light); background: var(--bg-card); }
+.card h2 { font-size: 1.1rem; }
+.note { font-size: .85rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.status { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+.status select { max-width: 100%; color: var(--text-primary); background: var(--bg-secondary); border: 1px solid var(--border-light); border-radius: .45rem; min-height: 2rem; padding-inline: .5rem; }
