@@ -226,6 +226,11 @@ export default function AdminHub() {
                     </div>
                     {schema.importable && section !== 'users' && <div className={styles.importBar}><span>Bulk add with CSV. Review every row before saving.</span><button className={styles.textButton} onClick={downloadTemplate}>Download template</button><label className={styles.button}>Import CSV<input className={styles.srOnly} type="file" accept=".csv,text/csv" onChange={loadImport} disabled={busy} /></label></div>}
                     {table === 'system_settings' && <p className={styles.help}>Changes apply to supported platform setting keys. Edit the promocodes setting to create and manage promotional codes.</p>}
+                    {table === 'system_settings' && <div className={styles.panel}>
+                        <h3>Telegram</h3>
+                        <p>Use the Mini App to open FocusED inside Telegram. Webhook readiness checks the server configuration. Scheduled channel posts and polls are not available in this panel.</p>
+                        <Link href="/telegram">Open the Mini App entry</Link>{' · '}<Link href="/api/telegram">View webhook readiness</Link>
+                    </div>}
                     {table === 'system_settings' && <AiSettings />}
                     {table === 'system_settings' && SETTING_PRESETS.some(p => !(data.systemSettings || []).some(s => s.key === p.key)) && <div className={styles.importBar}><span>Add supported platform settings:</span>{SETTING_PRESETS.filter(p => !(data.systemSettings || []).some(s => s.key === p.key)).map(p => <button key={p.key} className={styles.textButton} disabled={busy} onClick={() => openEditor(null, p)}>{p.label}</button>)}</div>}
                     {data.loading && <div className={styles.help} role="status">Refreshing content…</div>}

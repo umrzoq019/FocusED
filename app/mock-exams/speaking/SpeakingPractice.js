@@ -4,7 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import useExamRoom from '../../lib/useExamRoom';
 import { IELTS_SPEAKING_REFERENCE } from '../../../content/ielts-speaking-mocks.mjs';
 import { speakingRevisionDrills } from '../../../content/ielts-revision.mjs';
+import dynamic from 'next/dynamic';
 import styles from './speaking.module.css';
+
+const SpeakingAudioFeedback = dynamic(() => import('./SpeakingAudioFeedback'), { loading: () => <p role="status">Loading audio feedback…</p> });
 
 const clock = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 const STUDY_HREF = '/exam-prep/ielts?subject=focused-international-v1-subject-ielts-academic-speaking&view=study';
@@ -54,7 +57,7 @@ export default function SpeakingPractice({ test }) {
     const step = steps[index], inRoom = index >= 0 && index < steps.length;
     useExamRoom(inRoom, 'ielts');
 
-    const stopRecording = useCallback(label => {
+    const stopRecording = useCallback((label, prompt) => {
         const active = recorder.current;
         if (!active || active.media.state === 'inactive') return;
         recorder.current = null;
@@ -62,9 +65,10 @@ export default function SpeakingPractice({ test }) {
         active.media.onstop = () => {
             if (session !== audioSession.current || !active.chunks.some(chunk => chunk.size)) return;
             const type = active.media.mimeType || active.chunks[0].type;
-            const url = URL.createObjectURL(new Blob(active.chunks, { type }));
+            const blob = new Blob(active.chunks, { type });
+            const url = URL.createObjectURL(blob);
             urls.current.push(url);
-            setRecordings(list => [...list, { label, url }]);
+            setRecordings(list => [...list, { label, prompt, url, blob }]);
         };
         active.media.stop();
     }, []);
@@ -95,10 +99,10 @@ export default function SpeakingPractice({ test }) {
 
     const go = useCallback(next => {
         window.speechSynthesis?.cancel(); setReading(false); setShowHint(false);
-        if (step && (step.kind === 'question' || step.kind === 'talk' || step.kind === 'follow')) stopRecording(labelFor(step));
+        if (step && (step.kind === 'question' || step.kind === 'talk' || step.kind === 'follow')) stopRecording(labelFor(step), step.kind === 'talk' ? test.part2.prompt : step.text);
         if (next === steps.length) releaseMicrophone();
         setIndex(next);
-    }, [step, stopRecording, steps.length, releaseMicrophone]);
+    }, [step, stopRecording, steps.length, releaseMicrophone, test.part2.prompt]);
 
     // Start recording whenever a speaking step opens; prep time is silent.
     useEffect(() => {
@@ -115,7 +119,7 @@ export default function SpeakingPractice({ test }) {
         const timer = setInterval(() => {
             const remaining = Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000));
             setLeft(remaining);
-            if (remaining === 0) { clearInterval(timer); if (step.kind === 'prep') setIndex(value => value + 1); else { stopRecording('Part 2 · Your long turn'); } }
+            if (remaining === 0) { clearInterval(timer); if (step.kind === 'prep') setIndex(value => value + 1); else { stopRecording('Part 2 · Your long turn', test.part2.prompt); } }
         }, 250);
         return () => clearInterval(timer);
     }, [index]);
@@ -188,7 +192,7 @@ export default function SpeakingPractice({ test }) {
                 </div>
             </fieldset>
             <div className={styles.setupFoot}>
-                <label className={styles.check}><input type="checkbox" checked={wantRecording} disabled={starting} onChange={event => setWantRecording(event.target.checked)} /><span><strong>Record my answers</strong><small>Listen back during review. Recordings stay in this tab.</small></span></label>
+                <label className={styles.check}><input type="checkbox" checked={wantRecording} disabled={starting} onChange={event => setWantRecording(event.target.checked)} /><span><strong>Record my answers</strong><small>Listen back during review. You can choose to send one recording for AI feedback after signing in.</small></span></label>
                 {micMessage && <p className={styles.notice} role="status">{micMessage}</p>}
                 <button type="button" className={styles.primary} disabled={starting} onClick={begin}>
                     {starting ? 'Waiting for microphone…' : 'Start Speaking practice'}
@@ -204,6 +208,7 @@ export default function SpeakingPractice({ test }) {
         return <div className={styles.page} lang="en">
             <header className={styles.intro}><p className={styles.eyebrow}>{mode.label}</p><h1 ref={titleRef} tabIndex={-1}>Review your speaking</h1><p className={styles.lead}>{recordings.length ? 'Listen to an answer, then choose one criterion to work on.' : 'Think back to one answer and choose a criterion to work on.'}</p></header>
             {recordings.length > 0 && <section className={styles.panel} aria-labelledby="rec-heading"><h2 id="rec-heading">Your recordings</h2><ul className={styles.recordings}>{recordings.map(item => <li key={item.url}><span>{item.label}</span><audio controls preload="none" src={item.url} /></li>)}</ul><p className={styles.small}>Recordings are only in this tab. Leaving or restarting removes them.</p></section>}
+            {!!recordings.length && <SpeakingAudioFeedback recordings={recordings} testId={test.id} />}
             <section className={styles.criteria} aria-label="Self-check against four criteria">
                 {CRITERIA.map(criterion => {
                     const drill = speakingRevisionDrills[criterion.id];

@@ -19,10 +19,10 @@ test('Mini App destinations resolve to actual routes and arbitrary launch string
 });
 test('Bot opens full authenticated tools inside Telegram and localizes the Uzbek launch menu',()=>{
     const update=(text,language_code='en')=>({message:{chat:{id:123,type:'private'},from:{id:123,language_code},text}});
-    for(const [command,href] of [['app','/telegram'],['courses','/courses'],['creator','/exam-creator'],['checker','/exam-creator?view=checker'],['university','/university'],['community','/community'],['messages','/messages']]) {
+    for(const [command,href] of [['app','/telegram'],['courses','/courses'],['creator','/exam-creator'],['checker','/exam-creator?view=checker'],['speaking','/mock-exams/speaking'],['university','/university'],['community','/community'],['messages','/messages']]) {
         const action=dispatchStudyUpdate(update('/'+command))[0];
         assert.equal(action.payload.reply_markup.inline_keyboard[0][0].web_app.url,FOCUSED_ORIGIN+href);
-        assert.match(action.payload.text,/Sign in with your website account/);
+        assert.match(action.payload.text, command === 'speaking' ? /optional feedback on a recording/ : /Sign in with your website account/);
     }
     const uz=dispatchStudyUpdate(update('/start','uz'))[0];
     assert.match(uz.payload.text,/xush kelibsiz/);assert.equal(uz.payload.reply_markup.inline_keyboard[0][0].text,'FocusED’ni ochish');

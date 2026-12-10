@@ -2,6 +2,7 @@
 export const TELEGRAM_APP_PATH = '/telegram';
 export const TELEGRAM_APP_DESTINATIONS = Object.freeze([
     { key:'learn', href:'/courses', title:'Courses', detail:'Lessons, worked examples and your progress', icon:'book' },
+    { key:'speaking', href:'/mock-exams/speaking', title:'IELTS Speaking', detail:'Practise one part or a full mock', icon:'target' },
     { key:'practice', href:'/exam-prep', title:'Exam preparation', detail:'Choose your certificate and practise by topic', icon:'target' },
     { key:'checker', href:'/exam-creator?view=checker', title:'Check a paper', detail:'Mark objective answers and review written feedback', icon:'check' },
     { key:'creator', href:'/exam-creator', title:'Create an exam', detail:'Set chapters, question types and total marks', icon:'file' },
