@@ -108,3 +108,7 @@ Small radii: 6px for controls, 10px for cards, 14px for large panels. Pills (ful
 - Don't put white text on the accent without checking the theme. Don't use colour alone to mark right and wrong.
 - Don't show a made-up percentage, a fake testimonial or an AI claim the product cannot back up.
 - Don't add a heading level skip; a page has one h1 and h2 sections inside it.
+
+## Speaking practice
+
+Give the learner one primary action at each stage. The setup uses native radio controls for a full mock or an individual part, followed by an optional recording control. The practice room uses a single prompt per screen and a text progress indicator. Review shows the appropriate retry prompt for the selected part. Use the existing theme tokens, visible keyboard focus, and controls at least 44 pixels high. Keep audio local and describe any microphone access where the learner opts in. At narrow widths, stack the choices and make the start button full width. Restrict transitions to minor control feedback when reduced motion is off.
