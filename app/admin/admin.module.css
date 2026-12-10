@@ -24,7 +24,7 @@
 .button, .primaryButton, .dangerButton, .deleteButton, .textButton { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: inherit; font-size: 12px; font-weight: 550; min-height: 34px; padding: 7px 12px; border-radius: 6px; cursor: pointer; white-space: nowrap; text-decoration: none; }
 .button { color: var(--text-primary); background: var(--bg-card); border: 1px solid var(--border-default); }
 .button:hover { background: var(--bg-card-hover); }
-.primaryButton { border: 1px solid transparent; color: white; background: var(--brand-primary); }
+.primaryButton { border: 1px solid transparent; color: var(--text-on-brand); background: var(--brand-primary); }
 .primaryButton:hover { background: var(--brand-primary-dark); }
 .dangerButton { background: var(--color-red); color: #fff; border: 1px solid transparent; }
 .deleteButton { border: 1px solid transparent; background: transparent; color: var(--color-red); padding: 7px 8px; }

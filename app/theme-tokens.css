@@ -5,7 +5,8 @@ html[data-theme='light'] {
     --bg-card: #ffffff; --bg-card-hover: #f7f8fc; --bg-sidebar: #ffffff; --bg-muted: #edf0f7;
     --bg-glass: rgba(255,255,255,.95); --bg-glass-heavy: rgba(255,255,255,.96);
     --bg-glass-strong: #ffffff; --bg-glass-ultra: rgba(255,255,255,.98); --bg-glass-border: #dce2ee;
-    --text-primary: #19253b; --text-secondary: #52617b; --text-tertiary: #65748b;
+    --text-primary: #19253b; --text-secondary: #52617b; --text-tertiary: #5a6980;
+    --text-on-brand: #ffffff; --error: #b32b42;
     --border-light: #e1e6ef; --border-default: #cbd4e3; --border-subtle: #e9edf4;
     --brand-primary: #385bcb; --brand-primary-light: #506ed3; --brand-primary-dark: #2948a7;
     --brand-primary-bg: #edf1ff; --brand-primary-bg2: #f4f6ff; --brand-secondary: #7657c8;
@@ -23,6 +24,7 @@ html[data-theme='dark'], html[data-theme='dark-blue'] {
     --bg-glass: rgba(17,23,34,.95); --bg-glass-heavy: rgba(21,29,43,.97);
     --bg-glass-strong: #202b3e; --bg-glass-ultra: rgba(17,23,34,.98); --bg-glass-border: #2c394f;
     --text-primary: #f0f3fa; --text-secondary: #abb8cf; --text-tertiary: #92a3be;
+    --text-on-brand: #0b1330; --error: #ff93a7;
     --border-light: #29364a; --border-default: #3b4b63; --border-subtle: #223044;
     --brand-primary: #9aafff; --brand-primary-light: #bccaff; --brand-primary-dark: #bccaff;
     --brand-primary-bg: #233152; --brand-primary-bg2: #192440; --brand-secondary: #c4a5ff;
@@ -41,6 +43,7 @@ html[data-theme='purple'] {
     --bg-glass: rgba(35,27,56,.95); --bg-glass-heavy: rgba(43,33,64,.97);
     --bg-glass-strong: #3b2e54; --bg-glass-ultra: rgba(35,27,56,.98); --bg-glass-border: #4c3d65;
     --text-primary: #f6f0ff; --text-secondary: #c6b8dc; --text-tertiary: #b7a8ce;
+    --text-on-brand: #1f1237; --error: #ffa3b3;
     --border-light: #48385e; --border-default: #67547f; --border-subtle: #392d4c;
     --brand-primary: #c9b1ff; --brand-primary-light: #dfcfff; --brand-primary-dark: #dfcfff;
     --brand-primary-bg: #3a2d54; --brand-primary-bg2: #302443; --accent-primary: #c9b1ff; --accent-primary-light: #3a2d54;

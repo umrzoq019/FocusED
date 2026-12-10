@@ -24,7 +24,7 @@
 .notice { padding: 14px 16px; border: 1px solid var(--border-default); border-radius: 10px; font-size: 14px; line-height: 1.6; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
 .primary, .button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 20px; border-radius: 9px; font: inherit; font-size: 15px; font-weight: 650; text-decoration: none; cursor: pointer; border: 1px solid var(--border-default); }
-.page .primary, .room .primary { background: var(--brand-primary); border-color: var(--brand-primary); color: #fff; }
+.page .primary, .room .primary { background: var(--brand-primary); border-color: var(--brand-primary); color: var(--text-on-brand); }
 .primary:hover { filter: brightness(1.1); }
 .button { background: var(--bg-secondary); color: var(--text-primary); }
 .page .button, .room .button { color: var(--text-primary); }

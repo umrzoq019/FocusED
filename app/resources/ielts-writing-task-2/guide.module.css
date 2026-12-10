@@ -40,7 +40,7 @@
 .checklist li{padding-left:7px;margin:14px 0}
 .next{padding:26px;border:1px solid var(--border-light);border-radius:14px;background:var(--bg-secondary);margin:40px 0}
 .next h2{font-size:26px}
-.cta{display:inline-flex;max-width:100%;padding:11px 18px;border-radius:8px;background:var(--brand-primary);color:#fff!important;font-size:16px;font-weight:700;text-decoration:none;margin:0 0 20px;line-height:1.6}
+.cta{display:inline-flex;max-width:100%;padding:11px 18px;border-radius:8px;background:var(--brand-primary);color:var(--text-on-brand)!important;font-size:16px;font-weight:700;text-decoration:none;margin:0 0 20px;line-height:1.6}
 .sources{padding-top:28px;border-top:1px solid var(--border-light);font-size:14px;color:var(--text-secondary)}
 .sources h2{font-size:21px}
 .sources ul{padding-left:22px}
