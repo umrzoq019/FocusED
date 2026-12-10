@@ -51,7 +51,7 @@ const satQuestions = [
       ["1/4","This is the ratio of base areas alone. Multiply by the height factor of 3."],
       ["1/2","This is the radius ratio alone. Volume depends on the base area and height."],
       ["3/2","This multiplies the radius and height factors directly. Area depends on the square of the radius."],
-      ["3/4","The ratio is (1/2)² × 3 = 3/4."],
+      ["3/4","Halving the radius quarters the base area. Tripling the height then gives a volume ratio of (1/4) × 3 = 3/4."],
     ],
   },
   {
