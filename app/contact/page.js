@@ -68,7 +68,7 @@ export default function ContactPage() {
                 <div className={styles.honeypot} aria-hidden="true"><label htmlFor="contact-website">Website<input id="contact-website" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={change} /></label></div>
                 <button className="btn btn-primary" disabled={busy || !ready || Boolean(receipt)}>{busy ? labels.sending : ready && receipt ? labels.success : labels.send}</button>
             </form>
-            <aside className={styles.aside}><h2>{labels.mailbox}</h2><a href={`mailto:${CONTACT_RECIPIENT}`} className={styles.address}>{CONTACT_RECIPIENT}</a><p>{labels.help}</p><a className="btn btn-outline" href={contactMailto(ready ? form : {})}>{extra.direct} ↗</a><SocialLinks /></aside>
+            <aside className={styles.aside}><h2>{labels.mailbox}</h2><a href={`mailto:${CONTACT_RECIPIENT}`} className={styles.address}>{CONTACT_RECIPIENT}</a><p>{labels.help}</p><a className="btn btn-outline" href={contactMailto(ready ? form : {})}>{extra.direct} ↗</a><SocialLinks place={labels.mailbox} /></aside>
         </div>
     </div>;
 }
