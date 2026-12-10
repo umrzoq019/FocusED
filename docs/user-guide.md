@@ -65,6 +65,8 @@ On a phone, open the menu with the menu button; keyboard focus stays inside the 
 
 **Weekly SAT study plan.** Under the skills map on the [SAT practice centre](/mock-exams/sat), enter your test date (optional) and how many sessions you can do each week, from one to seven. FocusED lists this week's sessions, weakest domains first: a session is one drill or one module. Finished sessions are ticked off and the list starts again each Monday. In the last week before the test it puts one timed module first and no new topics. The plan is a schedule, not a score prediction, it does not know your real test date, and it is saved in the browser only.
 
+**Try one question.** The [home page](/) shows one SAT Math question with four answers. Pick one to see whether it is right and read the worked explanation. It needs no account, nothing is saved, and the question changes each day (Tashkent time). "Another question" shows the next one, and "Practise SAT Math" opens the SAT practice centre.
+
 **Find practice.** The [practice hub](/mock-exams) has a search box. Type a topic or skill, such as quadratics, commas, listening or speaking, and it lists the matching SAT lesson, SAT drill, SAT module, IELTS paper or teacher tool. Every word typed has to match, and each result opens the page directly.
 
 **Study plans.** The AI Study Planner suggests a study plan for you. Treat it as a starting point and check it against your own deadlines.

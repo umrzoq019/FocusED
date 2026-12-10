@@ -1,0 +1,8 @@
+// Labels around the homepage question. The question itself is SAT content and stays in English.
+export const quickQuestionCopy = {
+    en: { label: 'No account needed', title: 'Try one SAT Math question', description: 'Pick an answer and see the worked explanation straight away. Then carry on with a full set if you like.', question: 'Question', choose: 'Choose an answer', correct: 'Correct.', wrong: 'Not quite. The answer is', another: 'Another question', practice: 'Practise SAT Math', loading: 'Loading a question…' },
+    uz: { label: 'Hisob shart emas', title: 'SAT Math savoliga urinib koʻring', description: 'Javobni tanlang va yechimni darhol koʻring. Xohlasangiz, toʻliq mashqni davom ettiring.', question: 'Savol', choose: 'Javobni tanlang', correct: 'Toʻgʻri.', wrong: 'Aniq emas. Toʻgʻri javob:', another: 'Yana bir savol', practice: 'SAT Math mashqi', loading: 'Savol yuklanmoqda…' },
+    ru: { label: 'Аккаунт не нужен', title: 'Попробуйте один вопрос SAT Math', description: 'Выберите ответ и сразу увидите разбор. Затем можно продолжить полным набором.', question: 'Вопрос', choose: 'Выберите ответ', correct: 'Верно.', wrong: 'Не совсем. Правильный ответ:', another: 'Ещё вопрос', practice: 'Практика SAT Math', loading: 'Загружается вопрос…' },
+    ko: { label: '계정 없이 시작', title: 'SAT Math 문제 하나 풀어 보기', description: '답을 고르면 바로 풀이를 볼 수 있어요. 원하면 전체 세트로 이어서 연습하세요.', question: '문제', choose: '답을 고르세요', correct: '정답입니다.', wrong: '아쉽지만 정답은', another: '다른 문제', practice: 'SAT Math 연습', loading: '문제를 불러오는 중…' },
+    zh: { label: '无需账号', title: '试做一道 SAT 数学题', description: '选择答案，马上查看详细解析。想继续的话，可以接着做完整练习。', question: '题目', choose: '请选择答案', correct: '正确。', wrong: '不太对，正确答案是', another: '再来一题', practice: '练习 SAT 数学', loading: '正在加载题目…' },
+};

@@ -3338,3 +3338,6 @@ body[data-focused-exam-room] :is([data-public-navigation], [data-public-footer],
   .sidebar-footer .sign-out-btn { min-height: 38px; padding-block: 6px; }
   .sidebar-appearance { padding-top: 6px; }
 }
+
+/* The floating Ask AI button (shown when signed in) must never sit on top of the last footer row. */
+body:has(.chat-toggle) [data-public-footer] { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
