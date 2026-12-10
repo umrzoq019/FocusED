@@ -23,7 +23,6 @@ export async function GET(request) {
         ]);
         return NextResponse.json({
             date: quiz.date, prompt: quiz.question.prompt, imagePath: quiz.imagePath, bot, delivery,
-            scheduleConfigured: Boolean(process.env.CRON_SECRET),
         }, { headers: { 'Cache-Control': 'no-store' } });
     } catch (error) { return authErrorResponse(error); }
 }

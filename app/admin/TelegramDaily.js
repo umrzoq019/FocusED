@@ -63,10 +63,9 @@ export default function TelegramDaily() {
 
     return <section className={styles.panel} aria-labelledby="telegram-daily-title">
         <h3 id="telegram-daily-title">Telegram daily quiz</h3>
-        <p>The FocusED bot posts a SAT Math image and quiz to <a href={channel.href}>@focused019</a> daily at 13:00 Tashkent time.</p>
+        <p>The FocusED bot posts a SAT Math image and quiz to <a href={channel.href}>@focused019</a> daily around 13:00 Tashkent time.</p>
         <p><Link href="/telegram">Open the Mini App</Link>{' · '}<Link href="/api/telegram">Check webhook status</Link></p>
         {data && <>
-            <p>{data.scheduleConfigured ? 'Vercel cron secret is configured.' : 'Set CRON_SECRET in Vercel to enable scheduled posting.'}</p>
             <p>{notices[data.bot]}</p>
             <p><strong>{data.date}</strong>{' · '}{data.prompt}{' · '}<a href={data.imagePath}>Preview image</a></p>
             <p role="status">{notices[data.delivery.state] || 'Today’s quiz is ready to preview.'}{data.delivery.postUrl && <> <a href={data.delivery.postUrl}>View post</a></>}</p>
