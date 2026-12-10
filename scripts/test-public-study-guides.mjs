@@ -236,7 +236,10 @@ test('Independent arithmetic verifies the authored equations, rates, estimate an
   assert.ok(Math.abs((0.20 ** 2 / 0.30) - 0.1333) < 1e-3 && 0.10 ** 2 / 0.15 !== 0.20 ** 2 / 0.30); // moles used instead of concentrations
   assert.ok(close((6.0 - 0) / 10, 0.60) && close((12.8 - 12.0) / 10, 0.080) && close(0.60 / 0.080, 7.5));
   assert.ok(close(15 / 40, 0.375) && close(96 / 100, 0.96) && close(24 / 40, 0.60) && close(60 / 100, 0.60));
-  const expected = { 'linear-equations': ['c', 'b', 'a', 'c'], 'reading-evidence': ['false', 'true', 'not-given', 'not-given'], 'rates-of-change': ['b', 'a', 'c', 'b'], 'forces-density-pressure': ['b', 'c', 'a', 'b'], 'moles-and-equations': ['a', 'c', 'b', 'a'], 'membranes-and-transport': ['b', 'b', 'c', 'a'], 'motion-in-a-circle': ['b', 'a', 'c', 'b'], 'equilibrium-constant-kc': ['b', 'c', 'a', 'b'], 'enzymes-and-reaction-rate': ['c', 'a', 'b', 'a'] };
+  const quadratic = x => (x - 2) ** 2 - 1;
+  assert.deepEqual([0, 1, 2, 3].map(quadratic), [3, 0, -1, 0]);
+  assert.deepEqual([2, 4].map(x => -(x ** 2) + 6 * x - 5), [3, 3]);
+  const expected = { 'ib-aa-quadratic-graphs': ['b', 'c', 'a', 'b'], 'linear-equations': ['c', 'b', 'a', 'c'], 'reading-evidence': ['false', 'true', 'not-given', 'not-given'], 'rates-of-change': ['b', 'a', 'c', 'b'], 'forces-density-pressure': ['b', 'c', 'a', 'b'], 'moles-and-equations': ['a', 'c', 'b', 'a'], 'membranes-and-transport': ['b', 'b', 'c', 'a'], 'motion-in-a-circle': ['b', 'a', 'c', 'b'], 'equilibrium-constant-kc': ['b', 'c', 'a', 'b'], 'enzymes-and-reaction-rate': ['c', 'a', 'b', 'a'] };
   for (const guide of guides.publicStudyGuides) assert.deepEqual(guide.questions.map(question => question.answer), expected[guide.slug]);
   const reading = guides.getPublicStudyGuide('reading-evidence');
   assert.match(reading.practiceContext, /weekdays only/);
