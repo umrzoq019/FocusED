@@ -186,6 +186,13 @@ a:hover {
   color: var(--brand-primary-dark);
 }
 
+/* A link inside a sentence is underlined, so colour is not the only cue (WCAG 1.4.1). */
+p a:not([class]), li a:not([class]), article > a:not([class]), .auth-switch a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
 img {
   max-width: 100%;
   height: auto;
@@ -266,14 +273,14 @@ h4 {
 
 .btn-primary {
   background: var(--brand-primary);
-  color: white;
+  color: var(--text-on-brand);
   box-shadow: var(--shadow-brand);
 }
 
 .btn-primary:hover {
   background: var(--brand-primary-dark);
   transform: translateY(-1px);
-  color: white;
+  color: var(--text-on-brand);
 }
 
 .btn-secondary {
@@ -998,7 +1005,7 @@ select.form-input {
 
 .tab.active {
   background: var(--brand-primary);
-  color: white;
+  color: var(--text-on-brand);
   font-weight: 600;
 }
 
@@ -1013,7 +1020,7 @@ select.form-input {
 
 .chat-bubble.sent {
   background: var(--brand-primary);
-  color: white;
+  color: var(--text-on-brand);
   margin-left: auto;
   border-bottom-right-radius: 4px;
 }
@@ -2975,7 +2982,7 @@ select.form-input {
 
 .session-type-btn.active {
   background: var(--brand-primary);
-  color: white;
+  color: var(--text-on-brand);
   border-color: var(--brand-primary);
 }
 

@@ -67,6 +67,8 @@ On a phone, open the menu with the menu button; keyboard focus stays inside the 
 
 **Try one question.** The [home page](/) shows one SAT Math question with four answers. Pick one to see whether it is right and read the worked explanation. It needs no account, nothing is saved, and the question changes each day (Tashkent time). "Another question" shows the next one, and "Practise SAT Math" opens the SAT practice centre.
 
+**SAT mistakes review.** Questions answered wrongly or left blank in a SAT module or drill are saved in the browser, for the account or as a guest. The mistakes review on the [SAT practice centre](/mock-exams/sat) lets you retake up to eight of them for Math or for Reading and Writing, the most-missed first. A question leaves the list when it is answered correctly. Only questions from the fixed practice modules and drills are saved: Module 1 of each section comes from the question bank and is not. Written-answer questions are not saved. "Clear saved results" removes the list.
+
 **Find practice.** The [practice hub](/mock-exams) has a search box. Type a topic or skill, such as quadratics, commas, listening or speaking, and it lists the matching SAT lesson, SAT drill, SAT module, IELTS paper or teacher tool. Every word typed has to match, and each result opens the page directly.
 
 **Study plans.** The AI Study Planner suggests a study plan for you. Treat it as a starting point and check it against your own deadlines.

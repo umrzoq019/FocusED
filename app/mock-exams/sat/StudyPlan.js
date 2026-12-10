@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { drillSlug } from '../../lib/sat-drill.mjs';
 import { readResult } from '../../lib/practice-history.mjs';
+import { mockExams } from '../../../content/mock-exams.mjs';
+import { mistakeCounts, mistakesHref, mistakesSlug, readMistakes } from '../../lib/mistake-log.mjs';
 import { readSkills, skillsMap } from '../../lib/skill-progress.mjs';
 import { SAT_DOMAINS, SAT_SECTION_LABEL } from '../../lib/sat-study-links.mjs';
 import { MAX_DAYS_AHEAD, MAX_SESSIONS, MIN_SESSIONS, clearPlan, daysUntil, phaseAdvice, planPhase, readPlan, savePlan, sessionsLeft, weekPlan, weekStart } from '../../lib/sat-plan.mjs';
@@ -15,7 +17,7 @@ const storageOf = () => { try { return window.localStorage; } catch { return nul
 const pad = value => String(value).padStart(2, '0');
 const isoDay = date => date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
 const prettyDate = iso => { const [year, month, day] = iso.split('-').map(Number); return day + ' ' + MONTHS[month - 1] + ' ' + year; };
-const WHY = { weak: 'Your weakest area right now', fresh: 'Not practised yet', keep: 'Keep it fresh', final: 'Check you can keep it up under time pressure', build: 'Get used to the clock' };
+const WHY = { mistakes: 'Retake what you missed', weak: 'Your weakest area right now', fresh: 'Not practised yet', keep: 'Keep it fresh', final: 'Check you can keep it up under time pressure', build: 'Get used to the clock' };
 
 /** Per-section SAT practice plan: test date and sessions a week in, this week's checklist out. Saved on this device only. */
 export default function StudyPlan({ drills = {}, modules = [] }) {
@@ -40,6 +42,8 @@ export default function StudyPlan({ drills = {}, modules = [] }) {
             if (result && result.at >= since) done.push({ type: 'drill', at: result.at, label: domain + ' · drill set ' + set, href: '/mock-exams/drill/' + (kind === 'math' ? 'math' : 'reading-writing') + '/' + unit + '/' + set });
         }
         for (const module of modules) { const result = readResult(storage, actor, module.id); if (result && result.at >= since) done.push({ type: 'module', at: result.at, label: module.label, href: module.href }); }
+        for (const kind of ['rw', 'math']) { const result = readResult(storage, actor, mistakesSlug(kind)); if (result && result.at >= since) done.push({ type: 'review', at: result.at, label: SAT_SECTION_LABEL[kind] + ' · mistakes review', href: mistakesHref(kind) }); }
+        const mistakes = mistakeCounts(mockExams, readMistakes(storage, actor));
         done.sort((a, b) => a.at - b.at);
         const nextSet = (kind, unit, count, skip) => {
             let best = 1, oldest = Infinity;
@@ -53,7 +57,7 @@ export default function StudyPlan({ drills = {}, modules = [] }) {
         };
         const days = plan ? daysUntil(plan.testDate, now) : null;
         const phase = plan ? planPhase(days) : null;
-        setState({ plan, days, phase, week: plan && phase !== 'past' ? weekPlan({ maps, drills, sessions: plan.sessions, phase, done, nextSet }) : null, left: plan?.testDate ? sessionsLeft(plan.testDate, plan.sessions, now) : null, today: isoDay(now), max: isoDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + MAX_DAYS_AHEAD)) });
+        setState({ plan, days, phase, week: plan && phase !== 'past' ? weekPlan({ maps, drills, sessions: plan.sessions, phase, done, nextSet, mistakes }) : null, left: plan?.testDate ? sessionsLeft(plan.testDate, plan.sessions, now) : null, today: isoDay(now), max: isoDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + MAX_DAYS_AHEAD)) });
         if (plan && !editing) setDraft({ testDate: plan.testDate || '', sessions: String(plan.sessions) });
     }, [actor, drills, modules, tick, editing]);
 
@@ -100,7 +104,7 @@ export default function StudyPlan({ drills = {}, modules = [] }) {
                     <p className={styles.progress} role="status"><span>{Math.min(week.done.length, week.target)} of {week.target} sessions done this week</span><span className={styles.bar} aria-hidden="true"><span style={{ width: Math.min(100, Math.round((week.done.length / week.target) * 100)) + '%' }} /></span></p>
                     <ul className={styles.list} aria-label="This week's sessions">
                         {week.done.map(item => <li key={item.href} className={styles.done}><div className={styles.what}><strong>{item.label}</strong><span>Done this week</span></div><span className={styles.tick}>✓ Done</span></li>)}
-                        {week.todo.map(item => <li key={item.href}><div className={styles.what}><strong>{item.label}</strong><span>{SAT_SECTION_LABEL[item.kind]} · {WHY[item.why] || ''}</span></div><Link className={styles.link} href={item.href}>{item.type === 'lesson' ? 'Open lesson' : 'Start'}</Link></li>)}
+                        {week.todo.map(item => <li key={item.href}><div className={styles.what}><strong>{item.label}</strong><span>{SAT_SECTION_LABEL[item.kind]} · {WHY[item.why] || ''}</span></div><Link className={styles.link} href={item.href}>{item.type === 'lesson' ? 'Open lesson' : item.type === 'review' ? 'Review' : 'Start'}</Link></li>)}
                     </ul>
                     {week.left === 0 && <p className={styles.note} role="status">You have done everything planned for this week. Another session is fine if you have the energy, and the plan starts again on Monday.</p>}
                     {!week.todo.length && week.left > 0 && <p className={styles.note}>Finish a module first so the plan can see which domains need work.</p>}

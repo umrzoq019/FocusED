@@ -26,6 +26,7 @@
 .content dt{font-weight:700;color:var(--text-primary)}
 .content dd{margin:2px 0 0}
 .tableWrap{overflow-x:auto;margin:14px 0}
+.tableWrap:focus-visible{outline:2px solid var(--border-focus);outline-offset:2px}
 .tableWrap table{width:100%;border-collapse:collapse;min-width:480px}
 .tableWrap th,.tableWrap td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--border-light)}
 .tableWrap thead th{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary)}

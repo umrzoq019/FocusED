@@ -20,7 +20,7 @@
 .cardBottom { display: flex; flex-direction: column; gap: 18px; margin-top: auto; padding-top: 24px; }
 .cardBottom > span { color: var(--text-secondary); font-size: 12px; }
 .primary, .button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 11px 16px; min-height: 44px; border-radius: 8px; font: inherit; font-size: 14px; line-height: 1.4; font-weight: 650; text-decoration: none; cursor: pointer; border: 1px solid var(--border-default); }
-.page .primary, .workspace .primary { background: var(--brand-primary); border-color: var(--brand-primary); color: white; }
+.page .primary, .workspace .primary { background: var(--brand-primary); border-color: var(--brand-primary); color: var(--text-on-brand); }
 .primary:hover { filter: brightness(1.12); }
 .page .button, .workspace .button { background: var(--bg-secondary); color: var(--text-primary); }
 .button:hover { border-color: var(--practice-accent); }
@@ -181,7 +181,7 @@
 .dockBottom { display: flex; align-items: center; gap: 12px; }
 .dockNumbers { display: flex; flex: 1; min-width: 0; gap: 5px; padding: 4px 2px; overflow-x: auto; scrollbar-width: thin; }
 .dockNumbers button, .dockArrows button { position: relative; flex-shrink: 0; min-width: 38px; min-height: 40px; border: 1px solid var(--border-default); border-radius: 4px; font: inherit; font-size: 13px; color: var(--text-primary); background: var(--bg-primary); cursor: pointer; }
-.dockNumbers button[aria-current='step'] { color: white; background: var(--brand-primary); border-color: var(--brand-primary); box-shadow: 0 0 0 2px var(--bg-primary), 0 0 0 3px var(--brand-primary); }
+.dockNumbers button[aria-current='step'] { color: var(--text-on-brand); background: var(--brand-primary); border-color: var(--brand-primary); box-shadow: 0 0 0 2px var(--bg-primary), 0 0 0 3px var(--brand-primary); }
 .dockNumbers button[data-answered='true']:not([aria-current='step']) { background: var(--brand-primary-bg); border-color: var(--brand-primary); }
 .dockNumbers button[data-marked='true']::after { content: ''; position: absolute; right: 3px; top: 3px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .dockNumbers button > span { display: none; }

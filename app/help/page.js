@@ -22,7 +22,7 @@ function Block({ block }) {
     if (block.type === 'p') return <p><Inline text={block.text} /></p>;
     if (block.type === 'ul') return <ul>{block.items.map(item => <li key={item}><Inline text={item} /></li>)}</ul>;
     if (block.type === 'dl') return <dl>{block.items.map(([term, text]) => <div key={term}><dt>{term}</dt><dd><Inline text={text} /></dd></div>)}</dl>;
-    if (block.type === 'table') return <div className={styles.tableWrap}><table><thead><tr>{block.head.map(cell => <th key={cell} scope="col">{cell}</th>)}</tr></thead><tbody>{block.rows.map(row => <tr key={row[0]}>{row.map((cell, index) => index === 0 ? <th key={cell} scope="row">{cell}</th> : <td key={cell}>{cell}</td>)}</tr>)}</tbody></table></div>;
+    if (block.type === 'table') return <div className={styles.tableWrap} tabIndex={0} role="region" aria-label={'Table: ' + block.head.join(', ')}><table><thead><tr>{block.head.map(cell => <th key={cell} scope="col">{cell}</th>)}</tr></thead><tbody>{block.rows.map(row => <tr key={row[0]}>{row.map((cell, index) => index === 0 ? <th key={cell} scope="row">{cell}</th> : <td key={cell}>{cell}</td>)}</tr>)}</tbody></table></div>;
     return null;
 }
 

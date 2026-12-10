@@ -82,7 +82,7 @@ export default function RegisterPage() {
 
         {step === 1 && (
           <div className="role-selection animate-fadeInUp">
-            <h3 style={{ marginBottom: 'var(--space-lg)', textAlign: 'center' }}>{copy.choose}</h3>
+            <h2 style={{ marginBottom: 'var(--space-lg)', textAlign: 'center', fontSize: '1.25rem', fontWeight: 500 }}>{copy.choose}</h2>
             <div className="role-cards">
               <button
                 className={`role-card glass-card ${role === 'student' ? 'selected' : ''}`}

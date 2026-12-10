@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { clearResults, countResults, describeResult, readResult } from '../lib/practice-history.mjs';
 import { clearSkills, countSkills } from '../lib/skill-progress.mjs';
+import { clearMistakes, countMistakes } from '../lib/mistake-log.mjs';
 import styles from './practice-result.module.css';
 
 const CLEARED = 'focused:practice-results-cleared';
@@ -23,8 +24,8 @@ export function ClearResults() {
   const { user, loading } = useAuth();
   const actor = loading ? null : user?.id || 'guest';
   const [count, setCount] = useState(0), [done, setDone] = useState(false);
-  useEffect(() => { const storage = storageOf(); setCount(actor && storage ? countResults(storage, actor) + countSkills(storage, actor) : 0); }, [actor]);
+  useEffect(() => { const storage = storageOf(); setCount(actor && storage ? countResults(storage, actor) + countSkills(storage, actor) + countMistakes(storage, actor) : 0); }, [actor]);
   if (done) return <p className={styles.note} role="status">Saved results cleared from this device.</p>;
-  if (!count) return <p className={styles.note}>Your last and best result for each module, and your skills map, are remembered on this device only, once you finish one.</p>;
-  return <p className={styles.note}>Your last and best results and your skills map are saved on this device only. <button type="button" className={styles.clear} onClick={() => { const storage = storageOf(); if (storage) { clearResults(storage, actor); clearSkills(storage, actor); } window.dispatchEvent(new Event(CLEARED)); setDone(true); }}>Clear saved results</button></p>;
+  if (!count) return <p className={styles.note}>Your last and best result for each module, your skills map and the questions you miss are remembered on this device only, once you finish one.</p>;
+  return <p className={styles.note}>Your last and best results, your skills map and your saved mistakes are kept on this device only. <button type="button" className={styles.clear} onClick={() => { const storage = storageOf(); if (storage) { clearResults(storage, actor); clearSkills(storage, actor); clearMistakes(storage, actor); } window.dispatchEvent(new Event(CLEARED)); setDone(true); }}>Clear saved results</button></p>;
 }

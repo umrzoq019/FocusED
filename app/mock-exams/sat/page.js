@@ -7,6 +7,7 @@ import { publicPageMetadata } from '../../lib/public-site.mjs';
 import { ClearResults, LastResult } from '../PracticeResult';
 import SkillsMap from './SkillsMap';
 import StudyPlan from './StudyPlan';
+import MistakesCard from './MistakesCard';
 import styles from './sat-centre.module.css';
 
 export const metadata = publicPageMetadata({
@@ -43,6 +44,7 @@ export default function SatCentrePage() {
         </nav>
         <SkillsMap drills={drillCounts} />
         <StudyPlan drills={drillCounts} modules={sections.flatMap(section => section.modules.map(module => ({ id: module.id, kind: section.kind, label: SAT_SECTION_LABEL[section.kind] + ' module ' + module.number, href: module.href })))} />
+        <MistakesCard />
         <section className={styles.section} aria-labelledby="how-heading"><div className={styles.sectionHeading}><div><p className={styles.eyebrow}>A SIMPLE ROUTINE</p><h2 id="how-heading">How to use a module</h2></div></div>
             <ol className={styles.steps}>
                 <li><h3>Try it untimed first</h3><p>Learn the tools and the question style without a deadline. The questions are the same in both modes.</p></li>
