@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireAuth, AuthError, authErrorResponse } from '../../../lib/serverAuth';
 import { createLimiter } from '../../../lib/rate-limit';
-import { readTelegramStatus, registerTelegramWebhook } from '../../../lib/telegram-admin.mjs';
+import { readTelegramStatus, registerTelegramWebhook, updateBotCommands } from '../../../lib/telegram-admin.mjs';
 import { DEFAULT_CHANNEL, postQuestionOfTheDay } from '../../../lib/telegram-daily.mjs';
 
 export const runtime = 'nodejs';
@@ -28,6 +28,10 @@ export async function POST(req) {
         try { body = await req.json(); } catch { throw new AuthError('Choose an action.', 400); }
         if (body?.action === 'register-webhook') {
             try { return json({ success: true, status: { ...(await registerTelegramWebhook(settings())), daily: daily() } }); }
+            catch (error) { throw new AuthError(error.message, 502); }
+        }
+        if (body?.action === 'update-commands') {
+            try { return json({ success: true, updated: await updateBotCommands(settings()) }); }
             catch (error) { throw new AuthError(error.message, 502); }
         }
         if (body?.action === 'post-test-quiz') {

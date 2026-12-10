@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { dailyQuestions } from '../content/daily-questions.mjs';
 import { mockExams } from '../content/mock-exams.mjs';
-import { ALLOWED_UPDATES, WEBHOOK_URL, readTelegramStatus, registerTelegramWebhook, webhookSummary } from '../app/lib/telegram-admin.mjs';
+import { ALLOWED_UPDATES, WEBHOOK_URL, readTelegramStatus, registerTelegramWebhook, updateBotCommands, webhookSummary } from '../app/lib/telegram-admin.mjs';
 import { LIMITS, clipExplanation, cronAuthorized, linkPayload, postQuestionOfTheDay, questionOfTheDay, quizPayload } from '../app/lib/telegram-daily.mjs';
 import { telegramRequest } from '../app/lib/telegram-client.mjs';
 
@@ -10,12 +10,14 @@ const token = '123456:abcdefghijklmnopqrstuvwxyz123456', secret = 'test_secret_a
 const good = { url: WEBHOOK_URL, allowed_updates: ALLOWED_UPDATES, max_connections: 4, pending_update_count: 2 };
 // A fake Telegram: records calls, serves getMe and a webhook state that setWebhook changes.
 function telegram({ username = 'focused_edu_bot', webhook = {}, failSend = false } = {}) {
-    const calls = []; let info = { ...webhook };
+    const calls = []; let info = { ...webhook }; let commands = [];
     const fetchImpl = async (url, options) => {
         const method = url.split('/').pop(); const payload = JSON.parse(options.body); calls.push({ method, payload });
         const reply = (result, ok = true, status = 200) => ({ ok: ok && status < 400, status, json: async () => ({ ok, result }) });
         if (method === 'getMe') return reply({ username });
         if (method === 'getWebhookInfo') return reply(info);
+        if (method === 'setMyCommands') { commands = payload.commands; return reply(true); }
+        if (method === 'getMyCommands') return reply(commands);
         if (method === 'setWebhook') { info = { url: payload.url, allowed_updates: payload.allowed_updates, max_connections: payload.max_connections }; return reply(true); }
         if (failSend) return reply(null, false, 400);
         return reply({ message_id: 1 });
@@ -111,4 +113,15 @@ test('the cron route accepts only the exact bearer secret and stays closed witho
 test('the Telegram client still rejects methods outside its allow-list but now allows polls', async () => {
     await assert.rejects(telegramRequest(token, 'banChatMember'), /configuration is invalid/);
     assert.equal(await telegramRequest(token, 'sendPoll', {}, { fetchImpl: async () => ({ ok: true, status: 200, json: async () => ({ ok: true, result: 1 }) }) }), 1);
+});
+
+test('updating the command menu sends the bot\'s own command list to private chats only, after checking the bot', async () => {
+    const { calls, fetchImpl } = telegram();
+    const result = await updateBotCommands({ token, secret, fetchImpl });
+    assert.ok(result.commandCount >= 30);
+    const set = calls.find(call => call.method === 'setMyCommands').payload;
+    assert.deepEqual(set.scope, { type: 'all_private_chats' }); assert.ok(set.commands.some(entry => entry.command === 'menu'));
+    const other = telegram({ username: 'some_other_bot' });
+    await assert.rejects(updateBotCommands({ token, secret, fetchImpl: other.fetchImpl }), /nothing was changed/);
+    assert.ok(!other.calls.some(call => call.method === 'setMyCommands'));
 });

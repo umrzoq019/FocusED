@@ -1,4 +1,7 @@
 // Public, original micro-practice only. No account data, history, AI or broadcasts.
+import { dailyQuestions } from '../../content/daily-questions.mjs';
+import { TELEGRAM_FEATURES, TELEGRAM_FEATURE_GROUPS, featureByCommand, featureGroup } from './telegram-features.mjs';
+import { dailyIndex } from './quick-question.mjs';
 export const FOCUSED_ORIGIN = 'https://focused-edu.vercel.app';
 export const FOCUSED_BOT_USERNAME = 'focused_edu_bot';
 export const STUDY_BOT_COMMANDS = [
@@ -11,6 +14,13 @@ export const STUDY_BOT_COMMANDS = [
     ['plan', 'Make a 10–120 minute study plan'], ['updates', 'Read the FocusED platform introduction'],
     ['site', 'Open the FocusED website'], ['privacy', 'Read how this companion handles requests'],
     ['stop', 'Stop and see messaging controls'], ['help', 'Show commands and examples'],
+    ['menu', 'Everything in FocusED, by topic'], ['sat', 'SAT Math question of the day and the SAT practice centre'],
+    ['ielts', 'IELTS practice centre and a strategy question'], ['practicehub', 'Search every module, drill and paper'],
+    ['learn', 'Free lessons, no account needed'], ['resources', 'Free guides and study material'], ['library', 'The national school library'],
+    ['flashcards', 'Review your flashcards'], ['notes', 'Your notes'], ['studyplans', 'Your study plans'], ['studyroom', 'A focused study timer'],
+    ['mistakes', 'Your mistake log'], ['report', 'Mock exam report generator for teachers'], ['metrics', 'Your progress in numbers'], ['archive', 'Your study archive'],
+    ['assistant', 'The AI assistant'], ['notices', 'Announcements from your school'], ['parent', 'The parent portal'],
+    ['dashboard', 'Your FocusED dashboard'], ['admin', 'The admin hub (administrators only)'], ['contact', 'Contact the FocusED team'],
 ].map(([command, description]) => ({ command, description }));
 
 export const STUDY_QUESTIONS = Object.freeze([
@@ -24,8 +34,12 @@ export const STUDY_QUESTIONS = Object.freeze([
     { id: 'computing-bcd', subject: 'computing', prompt: 'Using four bits per decimal digit, what is the binary-coded decimal (BCD) representation of decimal 25?', choices: ['0001 1001', '0010 0101', '0010 0011'], answer: 'B', explanation: 'BCD encodes each decimal digit separately. The digit 2 is 0010 and the digit 5 is 0101, giving 0010 0101. Positional binary 0001 1001 represents 25 in a different encoding.' },
     { id: 'computing-kib', subject: 'computing', prompt: 'How many bytes are in 2 KiB, using the binary prefix kibi (Ki)?', choices: ['2048', '2000', '1024'], answer: 'A', explanation: 'One kibibyte (KiB) is 2¹⁰ = 1024 bytes, so 2 KiB = 2048 bytes. The decimal unit kB uses 1000 bytes per kilobyte; KiB and kB are different units.' },
 ]);
-const SUBJECTS = { maths: 'Mathematics', ielts: 'IELTS study strategies', computing: 'Computing: data representation' };
-const HELP = 'FocusED study companion\n\n/app — open the complete learning workspace in Telegram\n/courses — courses and your progress\n/creator — create an exam\n/checker — check a paper\n/university — university and admission planning\n/community — study groups\n/messages — private FocusED conversations\n/study — choose a study area\n/practice maths — original maths practice\n/practice ielts — reading and writing strategies\n/practice computing — binary, BCD and storage units\n/answer maths-derivative B — check an answer\n/plan 25 — a 25-minute study session\n/site — open FocusED in a browser\n/privacy — request and data information\n/stop — messaging controls\n\nThe Mini App uses the same FocusED sign-in, progress and access rules as the website. Chat practice here is original micro-practice, not an official paper, full course or exam grade. Its computing drills cover data representation. Chat replies do not call an AI provider.\n\n' + FOCUSED_ORIGIN + '/';
+const SUBJECTS = { maths: 'Mathematics', ielts: 'IELTS study strategies', computing: 'Computing: data representation', sat: 'SAT Math' };
+// SAT Math questions come from the platform's own practice modules (content/daily-questions.mjs), four options each.
+const SAT_QUESTIONS = Object.freeze(dailyQuestions.map(item => ({ id: item.id, subject: 'sat', prompt: item.prompt, choices: item.options, answer: String.fromCharCode(65 + item.options.indexOf(item.answer)), explanation: item.explanation })));
+const questionsFor = subject => (subject === 'sat' ? SAT_QUESTIONS : STUDY_QUESTIONS.filter(question => question.subject === subject));
+const findQuestion = id => STUDY_QUESTIONS.find(item => item.id === id) || SAT_QUESTIONS.find(item => item.id === id);
+const HELP = 'FocusED study companion\n\n/app — open the complete learning workspace in Telegram\n/menu — every FocusED feature, by topic (also /sat, /ielts, /learn, /library and more)\n/courses — courses and your progress\n/creator — create an exam\n/checker — check a paper\n/university — university and admission planning\n/community — study groups\n/messages — private FocusED conversations\n/study — choose a study area\n/practice maths — original maths practice\n/practice ielts — reading and writing strategies\n/practice computing — binary, BCD and storage units\n/answer maths-derivative B — check an answer\n/plan 25 — a 25-minute study session\n/site — open FocusED in a browser\n/privacy — request and data information\n/stop — messaging controls\n\nThe Mini App uses the same FocusED sign-in, progress and access rules as the website. Chat practice here is original micro-practice, not an official paper, full course or exam grade. Its computing drills cover data representation. Chat replies do not call an AI provider.\n\n' + FOCUSED_ORIGIN + '/';
 
 function send(chatId, text, replyMarkup) {
     return { method: 'sendMessage', payload: { chat_id: chatId, text, link_preview_options: { is_disabled: true }, ...(replyMarkup ? { reply_markup: replyMarkup } : {}) } };
@@ -41,7 +55,7 @@ function practiceMenu(chatId) {
     });
 }
 function practiceQuestion(chatId, subject, index = 0) {
-    const questions = STUDY_QUESTIONS.filter(question => question.subject === subject);
+    const questions = questionsFor(subject);
     if (!questions.length || !Number.isSafeInteger(index) || index < 0 || index > 999) return practiceMenu(chatId);
     const question = questions[index % questions.length];
     const choices = question.choices.map((choice, i) => `${String.fromCharCode(65 + i)}. ${choice}`).join('\n');
@@ -49,15 +63,15 @@ function practiceQuestion(chatId, subject, index = 0) {
         inline_keyboard: [
             question.choices.map((_, i) => { const letter = String.fromCharCode(65 + i); return { text: letter, callback_data: `answer:${question.id}:${letter}` }; }),
             [{ text: 'Next task', callback_data: `practice:${subject}:${(index + 1) % questions.length}` }],
-            [{ text: 'Continue on FocusED', url: FOCUSED_ORIGIN + '/exam-prep' }],
+            [{ text: subject === 'sat' ? 'Open the SAT practice centre' : 'Continue on FocusED', url: FOCUSED_ORIGIN + (subject === 'sat' ? '/mock-exams/sat' : '/exam-prep') }],
         ],
     });
 }
 function checkAnswer(chatId, id, choice) {
-    const question = STUDY_QUESTIONS.find(item => item.id === id);
+    const question = findQuestion(id);
     const letter = choice?.toUpperCase();
-    if (!question || !/^[A-C]$/.test(letter || '')) return send(chatId, 'Use the task ID and A, B or C, for example /answer maths-derivative B. Get a task with /practice.');
-    const subjectQuestions = STUDY_QUESTIONS.filter(item => item.subject === question.subject);
+    if (!question || !/^[A-D]$/.test(letter || '') || letter.charCodeAt(0) - 65 >= question.choices.length) return send(chatId, 'Use the task ID and A, B or C, for example /answer maths-derivative B. Get a task with /practice.');
+    const subjectQuestions = questionsFor(question.subject);
     return send(chatId, `${letter === question.answer ? 'Correct.' : 'Review this one.'}\nTask ID: ${question.id}\nAnswer: ${question.answer}. ${question.choices[question.answer.charCodeAt(0) - 65]}\n\n${question.explanation}\n\nOriginal FocusED micro-practice. This checks one answer; it is not an official assessment or a predicted exam score.`, {
         inline_keyboard: [[{ text: 'Try another task', callback_data: `practice:${question.subject}:${(subjectQuestions.findIndex(item => item.id === id) + 1) % subjectQuestions.length}` }]],
     });
@@ -66,6 +80,20 @@ export function makeStudyPlan(minutes = 25) {
     if (!Number.isSafeInteger(minutes) || minutes < 10 || minutes > 120) return null;
     const read = Math.floor(minutes / 5), example = read, review = read, practice = minutes - read - example - review;
     return { minutes, read, example, practice, review };
+}
+const GROUP_KEYS = TELEGRAM_FEATURE_GROUPS.map(group => group.key);
+function menuMain(chatId) {
+    const rows = [];
+    for (let i = 0; i < TELEGRAM_FEATURE_GROUPS.length; i += 2) rows.push(TELEGRAM_FEATURE_GROUPS.slice(i, i + 2).map(group => ({ text: group.title, callback_data: 'menu:' + group.key })));
+    rows.push([{ text: 'Open the full FocusED workspace', web_app: { url: FOCUSED_ORIGIN + '/telegram' } }]);
+    return send(chatId, 'Everything in FocusED\n\nPick a topic. Each button opens that page inside Telegram; where it asks, sign in with your website account. Access rules, credits and plans are the same as on the website.', { inline_keyboard: rows });
+}
+function menuGroup(chatId, key) {
+    const group = featureGroup(key);
+    if (!group) return menuMain(chatId);
+    const rows = group.items.map(item => [{ text: item.title, web_app: { url: FOCUSED_ORIGIN + item.href } }]);
+    rows.push([{ text: 'Back to the menu', callback_data: 'menu:main' }]);
+    return send(chatId, group.title + '\n\n' + group.items.map(item => `• ${item.title}: ${item.detail}`).join('\n'), { inline_keyboard: rows });
 }
 function privateUser(chat, sender) {
     return chat?.type === 'private' && Number.isSafeInteger(chat.id) && chat.id > 0 && sender?.id === chat.id && sender.is_bot !== true;
@@ -78,10 +106,12 @@ export function dispatchStudyUpdate(update, { botUsername = FOCUSED_BOT_USERNAME
     if (query) {
         if (!privateUser(query.message?.chat, query.from) || typeof query.id !== 'string' || !query.id || query.id.length > 200 || typeof query.data !== 'string' || query.data.length > 64) return [];
         const ack = { method: 'answerCallbackQuery', payload: { callback_query_id: query.id } };
-        let match = /^practice:(maths|ielts|computing):(\d{1,3})$/.exec(query.data);
+        let match = /^menu:(main|[a-z]{3,12})$/.exec(query.data);
+        if (match && (match[1] === 'main' || GROUP_KEYS.includes(match[1]))) return [ack, match[1] === 'main' ? menuMain(query.message.chat.id) : menuGroup(query.message.chat.id, match[1])];
+        match = /^practice:(maths|ielts|computing|sat):(\d{1,3})$/.exec(query.data);
         if (match) return [ack, practiceQuestion(query.message.chat.id, match[1], Number(match[2]))];
-        match = /^answer:([a-z-]{1,40}):([A-C])$/.exec(query.data);
-        if (match && STUDY_QUESTIONS.some(item => item.id === match[1])) return [ack, checkAnswer(query.message.chat.id, match[1], match[2])];
+        match = /^answer:([a-z0-9-]{1,40}):([A-D])$/.exec(query.data);
+        if (match && findQuestion(match[1])) return [ack, checkAnswer(query.message.chat.id, match[1], match[2])];
         return [{ method: 'answerCallbackQuery', payload: { callback_query_id: query.id, text: 'This study button is unavailable. Use /practice for a new task.' } }];
     }
     const message = update.message;
@@ -100,6 +130,9 @@ export function dispatchStudyUpdate(update, { botUsername = FOCUSED_BOT_USERNAME
         case 'community': return [appReply(chatId, '/community', uz ? 'Hamjamiyat' : 'Community', uz)];
         case 'messages': return [appReply(chatId, '/messages', uz ? 'Xabarlar' : 'Messages', uz)];
         case 'help': return [send(chatId, HELP)];
+        case 'menu': return [menuMain(chatId)];
+        case 'sat': return [send(chatId, 'SAT Math question of the day. For drills, your skills map, the weekly plan and full modules, open the SAT practice centre.', appLinks([['SAT practice centre', '/mock-exams/sat']])), practiceQuestion(chatId, 'sat', dailyIndex(SAT_QUESTIONS.length))];
+        case 'ielts': return [send(chatId, 'IELTS: open the practice centre for reading, listening, writing and speaking, or try one strategy question here.', appLinks([['IELTS practice centre', '/mock-exams/ielts']])), practiceQuestion(chatId, 'ielts', 0)];
         case 'site': return [send(chatId, 'Open FocusED: ' + FOCUSED_ORIGIN + '/', links([['Open FocusED', '/']]))];
         case 'study': return [send(chatId, 'Choose one topic: read the explanation, follow a worked example, then practise and review. Coverage varies across courses. Original practice and publisher-hosted official resources have separate labels.', links([['Explore preparation', '/exam-prep'], ['AS / A level', '/exam-prep/a-level'], ['IELTS', '/exam-prep/ielts'], ['AP', '/exam-prep/ap']]))];
         case 'practice': {
@@ -125,6 +158,10 @@ export function dispatchStudyUpdate(update, { botUsername = FOCUSED_BOT_USERNAME
         case 'premium': return [send(chatId, 'Current access rules and any premium options are shown after sign-in. AI usage is limited by credits/account access. No purchase or upgrade is processed in this bot.', links([['Check account access', '/premium']]))];
         case 'install': return [send(chatId, 'See the available FocusED installation options and package information.', links([['Installation options', '/install']]))];
         case 'lang': return [send(chatId, uz ? 'Ilovada tilni yon menyuning pastki qismidan tanlang: o‘zbek, ingliz, rus, koreys yoki xitoy. Sertifikat darslari ingliz tilida bo‘lishi mumkin. Botning asosiy menyusi Telegram tilingizga moslashadi; /lang uz o‘zbekcha kirishni ko‘rsatadi.' : 'Choose English, Uzbek, Russian, Korean or Chinese in the app’s sidebar. Certificate materials may remain in English. The bot’s launch menu follows your Telegram language; /lang uz shows the Uzbek entry.', appLinks([[uz ? 'Ilovani ochish' : 'Open the app', '/telegram']]))];
-        default: return [send(chatId, 'Use /help for study commands or /site to open FocusED. Private account tools are available after signing in on the website.')];
+        default: {
+            const feature = featureByCommand(command);
+            if (feature) return [appReply(chatId, feature.href, feature.title, uz)];
+            return [send(chatId, 'Use /help for study commands or /site to open FocusED. Private account tools are available after signing in on the website.')];
+        }
     }
 }

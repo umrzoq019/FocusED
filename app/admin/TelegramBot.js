@@ -54,6 +54,8 @@ export default function TelegramBot() {
                 <button type="button" className={styles.primaryButton} disabled={busy || !status.tokenAndSecretSet || status.matches}
                     onClick={() => act('register-webhook', `Point @${status.bot} at this site? Only this bot's webhook changes; no messages are sent.`, () => 'Telegram is now pointed at this site.')}>Point Telegram at this site</button>
                 <button type="button" className={styles.textButton} disabled={busy || !status.tokenAndSecretSet}
+                    onClick={() => act('update-commands', `Update the "/" command menu of @${status.bot}? Only the command list changes.`, result => `The command menu now lists ${result.updated.commandCount} commands.`)}>Update the command menu</button>
+                <button type="button" className={styles.textButton} disabled={busy || !status.tokenAndSecretSet}
                     onClick={() => act('post-test-quiz', `Post today's SAT Math quiz to ${status.daily?.channel} now? It is a real public post.`, result => `Posted question ${result.posted.questionId} to the channel.`)}>Post today's quiz now</button>
             </div>
             {!status.daily?.cronSecretSet && <p className={styles.help}>The daily 08:00 (Tashkent) post stays off until CRON_SECRET (16 or more characters) is added in the Vercel project settings. The bot must also be an administrator of the channel with permission to post.</p>}

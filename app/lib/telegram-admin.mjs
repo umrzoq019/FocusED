@@ -1,4 +1,4 @@
-import { FOCUSED_ORIGIN, FOCUSED_BOT_USERNAME } from './focused-study-bot.mjs';
+import { FOCUSED_ORIGIN, FOCUSED_BOT_USERNAME, STUDY_BOT_COMMANDS } from './focused-study-bot.mjs';
 import { telegramRequest } from './telegram-client.mjs';
 import { telegramWebhookReady } from './telegram-webhook.mjs';
 
@@ -52,4 +52,16 @@ export async function registerTelegramWebhook({ token, secret, fetchImpl = fetch
     const summary = webhookSummary(await api('getWebhookInfo'));
     if (!summary.matches) throw new Error('Telegram accepted the change but the readback does not match.');
     return { bot: FOCUSED_BOT_USERNAME, endpoint: WEBHOOK_URL, tokenAndSecretSet: true, reachable: true, ...summary };
+}
+
+/** Puts the current command list (/menu, /sat, /learn ...) into Telegram's "/" menu for private chats. Only this list changes. */
+export async function updateBotCommands({ token, secret, fetchImpl = fetch }) {
+    if (!telegramWebhookReady(token, secret)) throw new Error('The bot token or webhook secret is missing or malformed in the server settings.');
+    const api = (method, payload) => telegramRequest(token, method, payload, { fetchImpl });
+    await identify(api);
+    const scope = { type: 'all_private_chats' };
+    if ((await api('setMyCommands', { commands: STUDY_BOT_COMMANDS, scope })) !== true) throw new Error('Telegram did not confirm the change.');
+    const saved = await api('getMyCommands', { scope });
+    if (JSON.stringify(saved) !== JSON.stringify(STUDY_BOT_COMMANDS)) throw new Error('Telegram accepted the change but the readback does not match.');
+    return { commandCount: saved.length };
 }
