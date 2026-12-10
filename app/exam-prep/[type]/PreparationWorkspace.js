@@ -387,6 +387,7 @@ export default function ExamTypePage() {
             {unit && <><span aria-hidden="true">/</span><span aria-current="page">{unit.name}</span></>}
         </nav>
         <header className={styles.header}><div><span className={styles.eyebrow}>{examTypeKey} · {copy.prep}</span><h1>{unit?.name || subject?.name || copy.chooseSubject}</h1><p>{selectedUnitId ? viewMode === 'dashboard' ? (STUDY_COPY[language] || STUDY_COPY.en).sequence : viewMode === 'flashcards' ? entryCopy.cardsIntro : viewMode === 'papers' ? copy.papers : copy.practiceIntro : copy.subjectIntro}</p>{language !== 'en' && <small>{copy.englishContent}</small>}</div></header>
+        {params.type === 'a-level' && (!selectedSubjectId || selectedSubjectId === 'sub_alevel_phys') && <p lang="en"><Link className="btn btn-outline" href="/mock-exams/physics-9702">Practise Cambridge AS Physics 9702 →</Link></p>}
         {locationError && <p className={styles.error} role="status">{copy.locationUnavailable}</p>}
         {['sat','ielts'].includes(params.type) && <PreparationPracticeTools key={`${params.type}:${actor}`} examType={params.type} actor={actor} language={language} autoOpenListening={viewMode === 'questions' && selectedUnitId === 'focused-international-v1-unit-ielts-academic-listening-listening-evidence'}/>}
         {(catalogLoading || catalogError) && <div className={styles.subjectGrid}>

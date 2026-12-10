@@ -1,0 +1,47 @@
+.page { width: min(960px, 100%); margin-inline: auto; padding: 28px clamp(16px, 4vw, 48px) 56px; color: var(--text-primary); }
+.header { margin: 24px 0; }
+.header h1 { font-size: clamp(1.9rem, 5vw, 3.4rem); line-height: 1.13; letter-spacing: -.035em; }
+.header p, .topic > p, .footer p { color: var(--text-secondary); line-height: 1.7; margin-block: 10px; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.links a { display: inline-flex; align-items: center; min-height: 44px; }
+.controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 16px; background: var(--bg-secondary); border: 1px solid var(--border-default); border-radius: 12px; }
+.controls label { display: grid; gap: 6px; font-weight: 650; font-size: .88rem; min-width: 0; }
+.controls :is(select, input), .part textarea { width: 100%; min-height: 44px; color: var(--text-primary); background: var(--bg-primary); border: 1px solid var(--border-default); border-radius: 8px; padding: 8px 10px; font: inherit; }
+.controls .button { justify-self: start; }
+.button, .primary { min-height: 44px; padding: 8px 14px; border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); font: inherit; font-weight: 650; cursor: pointer; }
+.button:disabled { opacity: .6; cursor: default; }
+.primary { background: var(--brand-primary); color: var(--text-on-brand); text-decoration: none; }
+.progress { margin-block: 18px; padding: 12px; border-inline-start: 3px solid var(--brand-primary); background: var(--bg-secondary); }
+.topic { margin-top: 30px; }
+.card { margin-block: 12px; padding: clamp(14px, 3vw, 24px); background: var(--bg-card); border: 1px solid var(--border-default); border-radius: 12px; }
+.card fieldset { min-width: 0; border: 0; margin: 0 0 12px; padding: 0; }
+.card legend { margin-bottom: 10px; line-height: 1.6; }
+.choice { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 10px; border: 1px solid var(--border-default); border-radius: 8px; margin-top: 6px; cursor: pointer; }
+.choice:has(input:checked) { border-color: var(--brand-primary); background: var(--brand-primary-bg); }
+.choice input { flex: none; accent-color: var(--brand-primary); }
+.card p, .part { line-height: 1.7; }
+.part { margin-block: 16px; }
+.part textarea { display: block; margin-top: 6px; resize: vertical; }
+.card .markPoints, .feedback { margin-top: 12px; padding: 12px; background: var(--bg-secondary); border-radius: 8px; }
+.markPoints legend { font-weight: 650; }
+.account, .footer { margin-top: 28px; padding: 16px; border: 1px solid var(--border-default); border-radius: 12px; }
+.account { background: var(--bg-secondary); }
+.account p { margin: 10px 0; line-height: 1.7; }
+.page :is(button,a,input,select,textarea):focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 3px; }
+.sheet { display: none; }
+@media (max-width: 560px) {
+    .controls { grid-template-columns: 1fr; }
+}
+@media print {
+    :global(body):has(.sheet) * { visibility: hidden !important; }
+    :global(body):has(.sheet) :is([data-public-navigation], [data-public-footer], [data-exam-outer-chrome]) { display: none !important; }
+    :global(.main-content):has(.sheet) { margin: 0 !important; padding: 0 !important; max-width: 100% !important; width: 100% !important; }
+    .page { width: 100%; max-width: none; margin: 0; padding: 0; }
+    .screen { display: none !important; }
+    .sheet, .sheet * { visibility: visible !important; color: black !important; }
+    .sheet { display: block; background: white; padding: 8mm; }
+    .sheet h2 { break-after: avoid; }
+    .sheet li { break-inside: avoid; margin: 6px 0; }
+    .sheet :is(ol,ul) { padding-inline-start: 26px; }
+    .answerLines { min-height: 28mm; border-bottom: 1px solid #555; }
+}
