@@ -160,3 +160,13 @@
   .lessonAside, .practice, .breadcrumbs, .lessonNext { display: none; }
   .example, .startingPoint, .misconception { break-inside: avoid; }
 }
+
+details.practicePassage summary { cursor: pointer; font-weight: 650; }
+details.practicePassage p { margin: 12px 0 0; line-height: 1.7; }
+.questionPassage { margin: 0 0 18px; padding: 14px 16px; border-inline-start: 3px solid var(--brand-primary); background: var(--bg-secondary); line-height: 1.7; }
+.practiceSkill { color: var(--text-secondary); font-weight: 650; font-size: .8rem; }
+.studyRecommendations { margin-block: 20px; }
+.studyRecommendations ul { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
+.studyRecommendations li { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; padding: 8px 12px; border: 1px solid var(--border-default); border-radius: 8px; }
+.studyRecommendations li span { color: var(--text-secondary); font-size: .85rem; }
+.studyRecommendations a { display: inline-flex; align-items: center; min-height: 44px; }

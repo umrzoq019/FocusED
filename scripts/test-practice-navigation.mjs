@@ -6,6 +6,8 @@ import vm from 'node:vm';
 import { mockExams, findMockExam } from '../content/mock-exams.mjs';
 import { ieltsWritingMocks } from '../content/ielts-writing-mocks.mjs';
 import { ieltsSpeakingMocks } from '../content/ielts-speaking-mocks.mjs';
+import { practiceStarterHref, practiceStarters } from '../content/practice-starters.mjs';
+import { allDrills, drillHref } from '../app/lib/sat-drill.mjs';
 import { SAT_MODULE_MANIFEST } from '../content/sat-module-manifest.mjs';
 import { publicStudyGuides } from '../content/public-study-guides.mjs';
 import * as homeCopy from '../app/lib/home-discovery-copy.mjs';
@@ -77,6 +79,9 @@ function routeExists(href) {
   if ((match = /^\/mock-exams\/speaking\/([^/]+)$/.exec(path))) return ieltsSpeakingMocks.some(item => item.id === match[1]);
   if (path === '/mock-exams/report') return existsSync('app/mock-exams/report/page.js');
   if ((match = /^\/mock-exams\/([^/]+)$/.exec(path))) return Boolean(findMockExam(match[1]));
+  if (Object.keys(practiceStarters).some(track => practiceStarterHref(track) === path)) {
+    return existsSync('app/mock-exams/skills-check/[track]/page.js');
+  }
   if ((match = /^\/learn\/([^/]+)$/.exec(path))) return publicStudyGuides.some(guide => guide.slug === match[1]);
   if ((match = /^\/exam-prep\/([a-z-]+)$/.exec(path))) return existsSync('app/exam-prep/[type]/page.js');
   return false;
@@ -121,6 +126,34 @@ test('The hub, SAT centre and IELTS centre have one heading, resolvable anchors 
   for (const { href } of hub.filter(link => link.href.includes('#') && link.href.startsWith('/mock-exams/'))) {
     const [path, hash] = href.split('#');
     assert.ok(targets[path].includes(hash), 'hub link ' + href + ' points at a real section');
+  }
+});
+
+test('Skills checks cover their stated scope and offer real follow-up practice', () => {
+  const drills = new Set(allDrills(mockExams).map(({ kind, unit, set }) => drillHref(kind, unit, set)));
+  const sat = practiceStarters.sat;
+  assert.deepEqual(sat.questions.map(question => question.skill),
+    ['math', 'rw'].flatMap(section => satLinks.SAT_DOMAINS[section].map(item => item.domain)));
+  assert.deepEqual(sat.questions.map(question => question.choices.find(choice => choice.id === question.answer).text),
+    [String((24 - 10) / (5.5 - 3.5)), String(3 - 4 ** 2).replace('-', '−'), String(72 / 240 * 1800), '3/4',
+      'Limited in scope', 'Daily-watered seedlings in this study were taller on average after two weeks.', ';', 'However,']);
+  assert.equal(3 * (1 / 2) ** 2, 3 / 4);
+
+  const reading = practiceStarters['ielts-reading'];
+  assert.deepEqual(reading.passage.paragraphs.map(([label]) => label), ['A', 'B', 'C', 'D']);
+  assert.deepEqual(reading.questions.map(question => question.answer), ['0', '1', '2', '2', '1', '3']);
+
+  for (const [track, starter] of Object.entries(practiceStarters)) {
+    assert.ok(routeExists(practiceStarterHref(track)));
+    assert.ok(routeExists(starter.next.href));
+    assert.equal(new Set(starter.questions.map(question => question.id)).size, starter.questions.length);
+    for (const question of starter.questions) {
+      const step = starter.skills[question.skill];
+      assert.ok(step && routeExists(step.href));
+      if (step.practiceHref) assert.ok(drills.has(step.practiceHref) || routeExists(step.practiceHref));
+      assert.equal(question.choices.filter(choice => choice.id === question.answer).length, 1);
+      assert.ok(question.choices.every(choice => choice.feedback.trim().length > 30));
+    }
   }
 });
 
