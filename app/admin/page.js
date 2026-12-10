@@ -6,6 +6,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useData } from '../contexts/DataContext';
 import ContentEditor, { Dialog, Field } from './AdminDialog';
 import AiSettings from './AiSettings';
+import TelegramBot from './TelegramBot';
 import AccountAccess from './AccountAccess';
 import dynamic from 'next/dynamic';
 const CommunityReview = dynamic(() => import('./CommunityReview'), { loading: () => <p role="status">Loading requests…</p> });
@@ -227,6 +228,7 @@ export default function AdminHub() {
                     {schema.importable && section !== 'users' && <div className={styles.importBar}><span>Bulk add with CSV. Review every row before saving.</span><button className={styles.textButton} onClick={downloadTemplate}>Download template</button><label className={styles.button}>Import CSV<input className={styles.srOnly} type="file" accept=".csv,text/csv" onChange={loadImport} disabled={busy} /></label></div>}
                     {table === 'system_settings' && <p className={styles.help}>Changes apply to supported platform setting keys. Edit the promocodes setting to create and manage promotional codes.</p>}
                     {table === 'system_settings' && <AiSettings />}
+                    {table === 'system_settings' && <TelegramBot />}
                     {table === 'system_settings' && SETTING_PRESETS.some(p => !(data.systemSettings || []).some(s => s.key === p.key)) && <div className={styles.importBar}><span>Add supported platform settings:</span>{SETTING_PRESETS.filter(p => !(data.systemSettings || []).some(s => s.key === p.key)).map(p => <button key={p.key} className={styles.textButton} disabled={busy} onClick={() => openEditor(null, p)}>{p.label}</button>)}</div>}
                     {data.loading && <div className={styles.help} role="status">Refreshing content…</div>}
                     <div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>{section === 'users' ? 'Person' : 'Record'}</th><th>{section === 'users' ? 'Role & access' : 'Details'}</th><th className={styles.actionHeading}>Actions</th></tr></thead><tbody>{visibleRows.map(row => {

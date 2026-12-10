@@ -22,6 +22,9 @@ Use Node.js 20.9 or newer and the locked dependencies. The verified Vercel relea
 | `GOOGLE_GENERATIVE_AI_API_KEY` | Optional server fallback when a Google key is not stored in protected admin settings; `GEMINI_API_KEY` is also supported. |
 | `OPENAI_API_KEY` | Optional server fallback when OpenAI is selected and its key is not stored in protected admin settings. |
 | `TELEGRAM_BOT_TOKEN` | Needed if running the separate Telegram bot/integration. |
+| `TELEGRAM_WEBHOOK_SECRET` | 32 to 256 letters, digits, `_` or `-`. The study bot is a webhook, so it needs no always-on server; Admin, Settings & access, "Telegram study bot" shows whether Telegram is pointed at the site and registers it with one click. |
+| `CRON_SECRET` | 16 or more random characters. Without it the daily channel quiz (`/api/cron/telegram-daily`, 03:00 UTC = 08:00 Tashkent, set in `vercel.json`) stays off. Vercel sends it as a bearer token. |
+| `TELEGRAM_CHANNEL_ID` | Optional. Defaults to `@focused019`. The bot must be an administrator of the channel with permission to post. |
 
 - [ ] Keep service/secret keys, AI credentials and Telegram credentials out of browser code, `NEXT_PUBLIC_` variables, source control and published diagnostic files. `.env*`, `.codex-temp/` and `.codex-backup/` are ignored locally; configure production secrets in the chosen hosting environment.
 - [ ] Do not add `ENCRYPTION_KEY` as an application runtime requirement. Only the one-time legacy [native Auth migration script](scripts/migrate-native-auth.mjs) reads it; that migration is not a release step for the already connected project.
