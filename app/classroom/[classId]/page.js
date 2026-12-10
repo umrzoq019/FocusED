@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { canViewExamResults } from '../../lib/exam-validation.mjs';
 import dynamic from 'next/dynamic';
+import ClassroomAgenda from '../../components/ClassroomAgenda';
 import { ProductIcon } from '../../components/AppIcons';
 import { canManageClassroom, classroomMemberRole } from '../../lib/classroom-controls.mjs';
 
@@ -17,7 +18,7 @@ const ClassroomLessonBoard = dynamic(() => import('../../components/ClassroomLes
 export default function ClassroomPage() {
     const params = useParams();
     const { user, isAuthenticated, loading: authLoading } = useAuth();
-    const { getClass, addSummative, loading: dataLoading } = useData();
+    const { getClass, addSummative, dataErrors, refreshAll, loading: dataLoading } = useData();
     const router = useRouter();
     const [activeTab, setActiveTab] = useState('overview');
     const [showAddSummative, setShowAddSummative] = useState(false);
@@ -65,8 +66,8 @@ export default function ClassroomPage() {
         finally { setBusy(false); }
     };
 
-    // Get fresh class data
-    const freshClass = getClass(params.classId);
+    const freshClass = cls;
+    const assessmentLoadFailed = dataErrors?.some(row => row.table === 'classroom');
     const students = freshClass?.students || [];
     const summatives = freshClass?.summatives || [];
 
@@ -108,7 +109,10 @@ export default function ClassroomPage() {
                 {activeTab === 'sessions' && <ClassroomSessions classId={cls.id} canManage={isTeacherOwner} />}
                 {activeTab === 'lesson-board' && isTeacherOwner && <ClassroomLessonBoard key={`${cls.id}:${user.id}`} classroom={freshClass} user={user} onAssessments={() => setActiveTab('summatives')} />}
                 {activeTab === 'settings' && <ClassroomSettings key={`${cls.id}:${user.id}`} classroom={freshClass} user={user} />}
-                {activeTab === 'overview' && (
+                {activeTab === 'overview' && (<>
+                    {assessmentLoadFailed
+                        ? <p role="alert">Assessment activity could not be loaded. <button className="btn btn-outline btn-sm" type="button" onClick={() => refreshAll()}>Refresh classroom</button></p>
+                        : <ClassroomAgenda classroom={freshClass} userId={user.id} canManage={isTeacherOwner} onOpenSummatives={() => setActiveTab('summatives')} />}
                     <div className="overview-layout" style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: 'var(--space-lg)' }}>
                         {/* Summatives List */}
                         <div className="glass-card-static animate-fadeInUp" style={{ padding: 'var(--space-lg)' }}>
@@ -187,7 +191,7 @@ export default function ClassroomPage() {
                             )}
                         </div>
                     </div>
-                )}
+                </>)}
 
                 {/* Summatives Tab */}
                 {activeTab === 'summatives' && (
@@ -199,7 +203,7 @@ export default function ClassroomPage() {
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 'var(--space-md)' }}>
                             {summatives.map(sum => {
                                 const studentPaper = sum.studentPapers?.[user?.id];
-                                const showScore = !isTeacher && sum.resultsVisible && studentPaper;
+                                const showScore = !isTeacher && canViewExamResults(sum, studentPaper) && studentPaper?.mark != null;
                                 return (
                                     <Link key={sum.id} href={`/classroom/${cls.id}/summative/${sum.id}`} className="glass-card" style={{ padding: 'var(--space-lg)', textDecoration: 'none', color: 'var(--text-primary)' }}>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
