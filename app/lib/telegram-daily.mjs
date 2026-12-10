@@ -1,4 +1,7 @@
 import { quickQuestions } from '../../content/quick-questions.mjs';
+import { satRwModule2Questions } from '../../content/sat-rw-module-2.mjs';
+import { satRwModule3Questions } from '../../content/sat-rw-module-3.mjs';
+import { satRwModule4Questions } from '../../content/sat-rw-module-4.mjs';
 import { telegramRequest } from '../../scripts/lib/telegram-api.mjs';
 import { FOCUSED_BOT_USERNAME, FOCUSED_ORIGIN } from './focused-study-bot.mjs';
 import { dailyIndex, dayNumber } from './quick-question.mjs';
@@ -6,14 +9,34 @@ import { FOCUSED_SOCIAL_LINKS } from './social-links.mjs';
 
 export const channelUrl = FOCUSED_SOCIAL_LINKS.find(link => link.id === 'channel').href;
 const chatId = '@' + new URL(channelUrl).pathname.slice(1);
-const practiceUrl = FOCUSED_ORIGIN + '/mock-exams/sat#math';
 const pending = 'pending';
 
-export function dailyQuiz(now = Date.now()) {
+const englishQuestions = [satRwModule2Questions, satRwModule3Questions, satRwModule4Questions]
+    .flat().filter(question => question.text.length > 0 && question.text.length <= 950 &&
+        question.prompt.length <= 300 && question.options.every(option => option.length <= 100));
+
+const tracks = [
+    { id: 'math', title: 'SAT Math', anchor: 'math', schedule: 'telegram-daily', suffix: '', questions: quickQuestions },
+    { id: 'english', title: 'SAT Reading and Writing', anchor: 'reading-writing', schedule: 'telegram-daily-english', suffix: '_rw', questions: englishQuestions },
+];
+
+export function dailyQuizzes(now = Date.now()) {
     const date = new Date(dayNumber(now) * 86400000).toISOString().slice(0, 10);
-    const question = quickQuestions[dailyIndex(quickQuestions.length, now)];
-    const imagePath = '/api/telegram/question-image/' + encodeURIComponent(question.id);
-    return { date, question, imagePath, key: 'api_telegram_daily_' + date };
+    return tracks.map(({ id, title, anchor, schedule, suffix, questions }) => {
+        const question = questions[dailyIndex(questions.length, now)];
+        const imagePath = '/api/telegram/question-image/' + encodeURIComponent(question.id);
+        return { date, track: id, title, schedule, question, imagePath,
+            practiceUrl: FOCUSED_ORIGIN + '/mock-exams/sat#' + anchor,
+            key: 'api_telegram_daily_' + date + suffix };
+    });
+}
+
+export function quizImageContent(id) {
+    for (const track of tracks) {
+        const question = track.questions.find(item => item.id === id);
+        if (question) return { title: track.title, domain: question.domain, prompt: question.prompt };
+    }
+    return null;
 }
 
 function pollExplanation(explanation) {
@@ -24,24 +47,25 @@ function pollExplanation(explanation) {
     return text.slice(0, 199).replace(/\s+\S*$/, '') + '…';
 }
 
-export function dailyPollPayload({ question, imagePath }) {
+export function dailyPollPayload({ title, question, imagePath, practiceUrl }) {
     const correct = question.options.indexOf(question.answer);
+    const description = 'Daily ' + title + ' · ' + question.domain + (question.text ? '\n\n' + question.text : '');
     if (correct < 0 || !question.prompt || question.prompt.length > 300 ||
         question.options.length < 2 || question.options.length > 12 ||
-        question.options.some(option => !option || option.length > 100)) {
+        question.options.some(option => !option || option.length > 100) || description.length > 1024) {
         throw new Error('The daily question cannot be formatted as a Telegram quiz.');
     }
     return {
         chat_id: chatId,
         question: question.prompt,
         options: question.options.map(text => ({ text })),
-        description: 'Daily SAT Math · ' + question.domain,
+        description,
         media: { type: 'photo', media: FOCUSED_ORIGIN + imagePath },
         type: 'quiz',
         is_anonymous: true,
         correct_option_ids: [correct],
         explanation: pollExplanation(question.explanation),
-        reply_markup: { inline_keyboard: [[{ text: 'Practise SAT Math on FocusED', url: practiceUrl }]] },
+        reply_markup: { inline_keyboard: [[{ text: 'Practise ' + title + ' on FocusED', url: practiceUrl }]] },
     };
 }
 

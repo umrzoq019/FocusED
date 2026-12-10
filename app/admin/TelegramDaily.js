@@ -46,14 +46,17 @@ export default function TelegramDaily() {
         return () => controller.abort();
     }, [loadStatus]);
 
-    async function publish() {
+    async function publish(track) {
         setBusy(true);
         setError('');
         try {
-            const response = await authFetch(endpoint + '?date=' + encodeURIComponent(data.date), { method: 'POST' });
+            const params = new URLSearchParams({ date: data.date, track });
+            const response = await authFetch(endpoint + '?' + params, { method: 'POST' });
             const result = await response.json();
             if (!response.ok) throw new Error(result.error || 'The quiz could not be published.');
-            setData(current => ({ ...current, delivery: result.delivery }));
+            setData(current => ({ ...current,
+                quizzes: current.quizzes.map(quiz => quiz.track === track ? { ...quiz, delivery: result.delivery } : quiz),
+            }));
         } catch (error) {
             setError(error.message);
         } finally {
@@ -62,14 +65,19 @@ export default function TelegramDaily() {
     }
 
     return <section className={styles.panel} aria-labelledby="telegram-daily-title">
-        <h3 id="telegram-daily-title">Telegram daily quiz</h3>
-        <p>The FocusED bot posts a SAT Math image and quiz to <a href={channel.href}>@focused019</a> daily around 13:00 Tashkent time.</p>
+        <h3 id="telegram-daily-title">Daily Telegram quizzes</h3>
+        <p>The FocusED bot posts to <a href={channel.href}>@focused019</a> daily around 13:00 for SAT Math and 18:00 for SAT Reading and Writing (Tashkent time).</p>
         <p><Link href="/telegram">Open the Mini App</Link>{' · '}<Link href="/api/telegram">Check webhook status</Link></p>
         {data && <>
             <p>{notices[data.bot]}</p>
-            <p><strong>{data.date}</strong>{' · '}{data.prompt}{' · '}<a href={data.imagePath}>Preview image</a></p>
-            <p role="status">{notices[data.delivery.state] || 'Today’s quiz is ready to preview.'}{data.delivery.postUrl && <> <a href={data.delivery.postUrl}>View post</a></>}</p>
-            {data.bot === 'ready' && ['unposted', 'rejected'].includes(data.delivery.state) && <button className={styles.button} disabled={busy} onClick={publish}>Publish today’s quiz</button>}
+            <p><strong>{data.date}</strong></p>
+            {data.quizzes.map(({ track, title, prompt, imagePath, delivery }) => <section key={track} aria-labelledby={'telegram-quiz-' + track}>
+                <h4 id={'telegram-quiz-' + track}>{title}</h4>
+                <p>{prompt}{' · '}<a href={imagePath}>Preview image</a></p>
+                <p role="status">{notices[delivery.state] || 'Today’s quiz is ready to preview.'}{delivery.postUrl && <> <a href={delivery.postUrl}>View post</a></>}</p>
+                {data.bot === 'ready' && ['unposted', 'rejected'].includes(delivery.state) &&
+                    <button className={styles.button} disabled={busy} onClick={() => publish(track)}>Publish {title}</button>}
+            </section>)}
         </>}
         {error && <p role="alert">{error}</p>}
         <button className={styles.textButton} disabled={busy} onClick={() => loadStatus()}>{busy ? 'Working…' : 'Refresh Telegram status'}</button>
