@@ -17,18 +17,28 @@ const CRITERIA = [
     { id: 'pronunciation', title: 'Pronunciation', checks: ['Listeners could follow my words easily.', 'I stressed the important words in each sentence.', 'My voice rose and fell naturally.', 'I paused at the end of ideas, not in the middle of them.'] },
 ];
 
-function buildSteps(test) {
+const SPEAKING_MODES = [
+    { id: 'full', part: null, label: 'Full mock', detail: 'All three parts · about 11–14 min' },
+    { id: 'interview', part: 1, label: 'Part 1 · Interview', detail: 'Short answers about familiar topics' },
+    { id: 'cue-card', part: 2, label: 'Part 2 · Cue card', detail: '1 min to plan · 2 min to speak' },
+    { id: 'discussion', part: 3, label: 'Part 3 · Discussion', detail: 'Develop opinions, reasons and examples' },
+];
+
+export function buildSteps(test, selectedPart = null) {
     const steps = [];
     let n = 0;
     const part1Total = test.part1.topics.reduce((sum, topic) => sum + topic.questions.length, 0);
     for (const topic of test.part1.topics) for (const text of topic.questions) steps.push({ kind: 'question', part: 1, label: `Part 1 · ${topic.title}`, text, count: ++n, total: part1Total });
     steps.push({ kind: 'prep', part: 2 }, { kind: 'talk', part: 2 }, { kind: 'follow', part: 2, label: 'Part 2 · Follow-up', text: test.part2.followUp });
     test.part3.questions.forEach((item, index) => steps.push({ kind: 'question', part: 3, label: `Part 3 · ${test.part3.theme}`, text: item.text, hint: item.angle, count: index + 1, total: test.part3.questions.length }));
-    return steps;
+    return selectedPart === null ? steps : steps.filter(step => step.part === selectedPart);
 }
 
+const labelFor = item => item.kind === 'talk' ? 'Part 2 · Your long turn' : item.kind === 'question' ? `${item.label} · question ${item.count}` : item.label;
+
 export default function SpeakingPractice({ test }) {
-    const steps = useMemo(() => buildSteps(test), [test]);
+    const [mode, setMode] = useState(SPEAKING_MODES[0]);
+    const steps = useMemo(() => buildSteps(test, mode.part), [test, mode.part]);
     const [index, setIndex] = useState(-1);            // -1 intro, steps.length = self-check
     const [wantRecording, setWantRecording] = useState(false);
     const [starting, setStarting] = useState(false);
@@ -82,8 +92,6 @@ export default function SpeakingPractice({ test }) {
         urls.current.forEach(url => URL.revokeObjectURL(url));
         urls.current = [];
     }, [releaseMicrophone]);
-
-    const labelFor = item => item.kind === 'talk' ? 'Part 2 · Your long turn' : item.kind === 'question' ? `${item.label} · question ${item.count}` : item.label;
 
     const go = useCallback(next => {
         window.speechSynthesis?.cancel(); setReading(false); setShowHint(false);
@@ -153,6 +161,10 @@ export default function SpeakingPractice({ test }) {
         window.speechSynthesis?.cancel();
         discardAudio();
         setRecordings([]);
+        setReading(false);
+        setShowHint(false);
+        setMicMessage('');
+        setLeft(null);
         setChecks({});
         setNotes('');
         setIndex(-1);
@@ -160,36 +172,50 @@ export default function SpeakingPractice({ test }) {
 
     if (index === -1) return <div className={styles.page} lang="en">
         <Link className={styles.back} href="/mock-exams/speaking">← All Speaking tests</Link>
-        <header className={styles.intro}><p className={styles.eyebrow}>IELTS ACADEMIC · SPEAKING</p><h1>{test.title}</h1><p className={styles.lead}>{test.description}</p></header>
-        <section className={styles.panel} aria-labelledby="format-heading"><h2 id="format-heading">What happens in this practice</h2>
-            <ol className={styles.format}>
-                <li><strong>Part 1 · Interview</strong><span>Three familiar topics, four short questions each. Answer in two or three sentences.</span></li>
-                <li><strong>Part 2 · Long turn</strong><span>Read a cue card, plan for one minute, then speak for up to two minutes.</span></li>
-                <li><strong>Part 3 · Discussion</strong><span>Six deeper questions on the Part 2 theme. Give reasons and compare ideas.</span></li>
-            </ol>
-            <p className={styles.small}>About 11 to 14 minutes. Practise out loud in a quiet place; thinking silently does not build fluency. There is no examiner and no score. At the end you check yourself against four criteria.</p>
-            <label className={styles.check}><input type="checkbox" checked={wantRecording} disabled={starting} onChange={event => setWantRecording(event.target.checked)} /><span><strong>Record my answers so I can listen back</strong><small>Uses your microphone. Audio stays in this browser tab, is never uploaded, and is discarded when you leave.</small></span></label>
-            {micMessage && <p className={styles.notice} role="status">{micMessage}</p>}
-            <div className={styles.actions}><button type="button" className={styles.primary} disabled={starting} onClick={begin}>{starting ? 'Waiting for microphone…' : 'Start Speaking practice'}</button></div>
+        <header className={styles.intro}>
+            <h1 ref={titleRef} tabIndex={-1}>{test.title}</h1>
+            <p className={styles.lead}>{test.description}</p>
+        </header>
+        <section className={styles.setup} aria-label="Speaking practice setup">
+            <fieldset className={styles.modeFieldset}>
+                <legend>Choose a practice mode</legend>
+                <div className={styles.modeGrid}>
+                    {SPEAKING_MODES.map(option => <label key={option.id} className={styles.modeChoice}>
+                        <input type="radio" name="speaking-mode" value={option.id} checked={mode.id === option.id}
+                            disabled={starting} onChange={() => setMode(option)} />
+                        <span><strong>{option.label}</strong><small>{option.detail}</small></span>
+                    </label>)}
+                </div>
+            </fieldset>
+            <div className={styles.setupFoot}>
+                <label className={styles.check}><input type="checkbox" checked={wantRecording} disabled={starting} onChange={event => setWantRecording(event.target.checked)} /><span><strong>Record my answers</strong><small>Listen back during review. Recordings stay in this tab.</small></span></label>
+                {micMessage && <p className={styles.notice} role="status">{micMessage}</p>}
+                <button type="button" className={styles.primary} disabled={starting} onClick={begin}>
+                    {starting ? 'Waiting for microphone…' : 'Start Speaking practice'}
+                </button>
+            </div>
         </section>
-        <p className={styles.scope}>Original FocusED practice, independent of the IELTS test owners. Format reference: <a href={IELTS_SPEAKING_REFERENCE} target="_blank" rel="noopener noreferrer">official IELTS Speaking format ↗</a></p>
+        <p className={styles.scope}>Original FocusED practice with a four-criteria self-check. <a href={IELTS_SPEAKING_REFERENCE} target="_blank" rel="noopener noreferrer">official IELTS Speaking format ↗</a></p>
     </div>;
 
     if (index >= steps.length) {
-        const total = id => CRITERIA.find(item => item.id === id).checks.filter((_, i) => checks[`${id}:${i}`]).length;
+        const retryPart = mode.part ?? 3;
+        const retryPrompt = retryPart === 2 ? test.part2.prompt : steps.find(item => item.part === retryPart).text;
         return <div className={styles.page} lang="en">
-            <header className={styles.intro}><p className={styles.eyebrow}>SPEAKING · SELF-CHECK</p><h1>How did that go?</h1><p className={styles.lead}>Be honest and specific. Tick what you actually did. {recordings.length ? 'Listen to your recordings first; you will notice things you missed while speaking.' : ''}</p></header>
+            <header className={styles.intro}><p className={styles.eyebrow}>{mode.label}</p><h1 ref={titleRef} tabIndex={-1}>Review your speaking</h1><p className={styles.lead}>{recordings.length ? 'Listen to an answer, then choose one criterion to work on.' : 'Think back to one answer and choose a criterion to work on.'}</p></header>
             {recordings.length > 0 && <section className={styles.panel} aria-labelledby="rec-heading"><h2 id="rec-heading">Your recordings</h2><ul className={styles.recordings}>{recordings.map(item => <li key={item.url}><span>{item.label}</span><audio controls preload="none" src={item.url} /></li>)}</ul><p className={styles.small}>Recordings are only in this tab. Leaving or restarting removes them.</p></section>}
             <section className={styles.criteria} aria-label="Self-check against four criteria">
                 {CRITERIA.map(criterion => {
                     const drill = speakingRevisionDrills[criterion.id];
+                    const prompts = criterion.id === 'fluency' && mode.part !== null && mode.part !== 2
+                        ? criterion.checks.slice(0, -1) : criterion.checks;
                     return <fieldset key={criterion.id} className={styles.panel}>
                         <legend>{criterion.title}</legend>
-                        {criterion.checks.map((text, i) => <label key={text} className={styles.check}>
+                        {prompts.map((text, i) => <label key={text} className={styles.check}>
                             <input type="checkbox" checked={Boolean(checks[`${criterion.id}:${i}`])} onChange={event => setChecks(value => ({ ...value, [`${criterion.id}:${i}`]: event.target.checked }))} />
                             <span>{text}</span>
                         </label>)}
-                        <p className={styles.tally} role="status">{total(criterion.id)} of 4 ticked</p>
+                        <p className={styles.tally} role="status">{prompts.filter((_, i) => checks[`${criterion.id}:${i}`]).length} of {prompts.length} ticked</p>
                         <details className={styles.revisionDrill}>
                             <summary>Try a {criterion.title.toLowerCase()} drill</summary>
                             <p>{drill.action}</p>
@@ -199,20 +225,28 @@ export default function SpeakingPractice({ test }) {
                     </fieldset>;
                 })}
             </section>
-            <section className={styles.panel}><h2>Try one answer again</h2><p>Choose one drill above and apply it to this Part 3 question.</p><blockquote className={styles.retryPrompt}>{test.part3.questions[0].text}</blockquote><p className={styles.small}>Compare both attempts on the criterion you chose. Your self-check does not generate a band score.</p><div className={styles.actions}><Link className={styles.primary} href={STUDY_HREF}>Study Speaking skills</Link><button type="button" className={styles.button} onClick={restart}>Practise this test again</button><Link className={styles.button} href="/mock-exams/speaking">Choose another test</Link></div></section>
+            <section className={styles.panel}><h2>Try one answer again</h2><p>Choose one drill above and apply it to this Part {retryPart} prompt.</p><blockquote className={styles.retryPrompt}>{retryPrompt}</blockquote><p className={styles.small}>Compare both attempts on the criterion you chose. Your self-check does not generate a band score.</p><div className={styles.actions}><Link className={styles.primary} href={STUDY_HREF}>Study Speaking skills</Link><button type="button" className={styles.button} onClick={restart}>Repeat or change mode</button><Link className={styles.button} href="/mock-exams/speaking">Choose another test</Link></div></section>
         </div>;
     }
 
     const part = step.part;
     return <div className={styles.room} lang="en" role="dialog" aria-modal="true" aria-labelledby="speaking-step-title" data-part={part}>
-        <header className={styles.bar}><div><span className={styles.eyebrow}>IELTS SPEAKING · PART {part}</span><p className={styles.barTitle}>{test.title}</p></div><ol className={styles.progress} aria-label="Progress through the test">{[1, 2, 3].map(number => <li key={number} aria-current={number === part ? 'step' : undefined} data-done={number < part}>Part {number}</li>)}</ol>{wantRecording ? <span className={styles.recDot} aria-label="Recording is on">● Recording on</span> : <span />}</header>
-        <main className={styles.stage}>
+        <header className={styles.bar}>
+            <div><p className={styles.barTitle}>{mode.label}</p><span className={styles.small}>Step {index + 1} of {steps.length}</span></div>
+            <ol className={styles.progress} aria-label="Parts in this session">
+                {(mode.part === null ? [1, 2, 3] : [mode.part]).map(number => <li key={number}
+                    aria-current={number === part ? 'step' : undefined} data-done={number < part}>Part {number}</li>)}
+            </ol>
+            {wantRecording && <span className={styles.recDot}>{step.kind === 'prep' || (step.kind === 'talk' && left === 0) ? 'Recording paused' : 'Recording'}</span>}
+        </header>
+        <div className={styles.stage}>
+            {micMessage && <p className={styles.notice} role="status">{micMessage}</p>}
             {step.kind === 'question' || step.kind === 'follow' ? <>
                 <p className={styles.eyebrow}>{step.label}{step.count ? ` · ${step.count} of ${step.total}` : ''}</p>
                 <h1 id="speaking-step-title" ref={titleRef} tabIndex={-1} className={styles.question}>{step.text}</h1>
                 {step.hint && <div className={styles.hint}>{showHint ? <p>{step.hint}</p> : <button type="button" className={styles.quiet} onClick={() => setShowHint(true)}>Show a hint</button>}</div>}
                 <p className={styles.small}>{part === 1 ? 'Answer naturally in two or three sentences, then stop. Add a reason or a short example.' : part === 3 ? 'Take a second to think, then give your opinion with a reason. Longer, developed answers work well here.' : 'Answer briefly, then continue.'}</p>
-                <div className={styles.actions}><button type="button" className={styles.button} aria-pressed={reading} onClick={() => readAloud(step.text)}>{reading ? 'Stop reading' : '🔊 Hear the question'}</button><button type="button" className={styles.primary} onClick={() => go(index + 1)}>{index === steps.length - 1 ? 'Finish and self-check' : 'Next question →'}</button></div>
+                <div className={styles.actions}><button type="button" className={styles.button} aria-pressed={reading} onClick={() => readAloud(step.text)}>{reading ? 'Stop reading' : 'Hear the question'}</button><button type="button" className={styles.primary} onClick={() => go(index + 1)}>{index === steps.length - 1 ? 'Finish and self-check' : 'Next question →'}</button></div>
             </> : step.kind === 'prep' ? <>
                 <p className={styles.eyebrow}>Part 2 · Preparation</p>
                 <h1 id="speaking-step-title" ref={titleRef} tabIndex={-1} className={styles.question}>{test.part2.prompt}</h1>
@@ -228,7 +262,7 @@ export default function SpeakingPractice({ test }) {
                 <div className={styles.timerRow}><span className={styles.timer} role="timer" aria-label="Speaking time remaining" data-urgent={left !== null && left <= 15}>{clock(left ?? 120)}</span><span className={styles.small}>{left === 0 ? 'Time is up. Finish your sentence and continue.' : 'Speak until the timer ends. If you finish early, add detail about how you felt or why it mattered.'}</span></div>
                 <div className={styles.actions}><button type="button" className={styles.primary} onClick={() => go(index + 1)}>{left === 0 ? 'Continue' : 'I have finished'}</button></div>
             </>}
-        </main>
+        </div>
         <footer className={styles.foot}><button type="button" className={styles.quiet} onClick={() => { if (window.confirm('Leave this practice? Your recordings and ticks will be lost.')) { restart(); } }}>Leave practice</button></footer>
     </div>;
 }

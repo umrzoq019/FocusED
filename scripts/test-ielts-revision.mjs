@@ -19,7 +19,7 @@ test('Every current Writing paper has different worked wording and a revision ac
     }
 });
 
-test('Adjacent Speaking recordings keep their own chunks and leaving discards pending playback', async () => {
+test('Speaking keeps recordings isolated and scoped practice leads to a relevant review', async () => {
     const require = createRequire(import.meta.url);
     const swc = require('next/dist/build/swc');
     await swc.loadBindings();
@@ -104,7 +104,7 @@ test('Adjacent Speaking recordings keep their own chunks and leaving discards pe
         render();
     };
     render();
-    walk(tree).find(node => node.type === 'input').props.onChange({ target: { checked: true } });
+    walk(tree).find(node => node.type === 'input' && node.props.type === 'checkbox').props.onChange({ target: { checked: true } });
     render();
     await click('Start Speaking practice');
     await click('Next question →');
@@ -119,4 +119,23 @@ test('Adjacent Speaking recordings keep their own chunks and leaving discards pe
     assert.equal(clips.length, 2);
     assert.deepEqual(revoked, ['blob:1', 'blob:2']);
     assert.equal(trackStops, 1);
+
+    const { buildSteps } = module.exports;
+    const mock = speakingMocks.ieltsSpeakingMocks[0];
+    assert.deepEqual(Array.from(buildSteps(mock, 2), step => step.kind), ['prep', 'talk', 'follow']);
+    for (const part of [1, 2, 3]) {
+        const steps = buildSteps(mock, part);
+        assert.ok(steps.length > 0 && steps.every(step => step.part === part));
+    }
+    const inputs = () => walk(tree).filter(node => node.type === 'input');
+    inputs().find(node => node.props.type === 'checkbox').props.onChange({ target: { checked: false } });
+    inputs().find(node => node.props.value === 'discussion').props.onChange();
+    render();
+    await click('Start Speaking practice');
+    const prompt = () => walk(tree).find(node => node.type === 'h1').props.children;
+    assert.equal(prompt(), mock.part3.questions[0].text);
+    for (let i = 1; i < mock.part3.questions.length; i++) await click('Next question →');
+    await click('Finish and self-check');
+    assert.equal(prompt(), 'Review your speaking');
+    assert.equal(walk(tree).find(node => node.type === 'blockquote').props.children, mock.part3.questions[0].text);
 });
