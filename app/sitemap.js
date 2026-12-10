@@ -1,3 +1,4 @@
+import { practiceStarterHref, practiceStarters } from '../content/practice-starters.mjs';
 import { mockExams } from '../content/mock-exams.mjs';
 import { allDrills, drillHref } from './lib/sat-drill.mjs';
 import { publicStudyGuides } from '../content/public-study-guides.mjs';
@@ -12,6 +13,7 @@ export default function sitemap() {
     ];
     return [
         ...publicPaths.map(path => ({ url: origin + path })),
+        ...Object.keys(practiceStarters).map(track => ({ url: origin + practiceStarterHref(track) })),
         ...mockExams.map(exam => ({ url: origin + '/mock-exams/' + exam.slug })),
         ...allDrills(mockExams).map(({ kind, unit, set }) => ({ url: origin + drillHref(kind, unit, set) })),
         ...ieltsWritingMocks.map(exam => ({ url: origin + '/mock-exams/writing/' + exam.id })),

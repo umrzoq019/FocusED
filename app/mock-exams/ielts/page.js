@@ -14,6 +14,7 @@ export default function IeltsCentrePage() {
     return <div className={styles.page} lang="en">
         <nav className={styles.breadcrumbs} aria-label="IELTS practice navigation"><Link href="/mock-exams">← All exam practice</Link><Link href="/exam-prep/ielts">IELTS lessons and topics →</Link></nav>
         <header className={styles.header}><p className={styles.eyebrow}>IELTS ACADEMIC · ON-COMPUTER PRACTICE</p><h1>Know the format.<br /><span>Make every practice count.</span></h1><p>Choose a full skill paper or a shorter drill. Practise with the clock, keep your own notes and use the review to understand the evidence behind each answer.</p></header>
+        <Link className={styles.primary} href="/mock-exams/skills-check/ielts-reading">Start the 6-question Reading skills check →</Link>
         <nav className={styles.skills} aria-label="Choose an IELTS skill">
             <a href="#reading"><span className={styles.skillIcon} aria-hidden="true">R</span><strong>Reading</strong><span>40 questions · 60 minutes</span><small>{reading.length} full papers ↓</small></a>
             <a href="#listening"><span className={styles.skillIcon} aria-hidden="true">L</span><strong>Listening</strong><span>4 parts · complete audio</span><small>Full paper and short drills ↓</small></a>
