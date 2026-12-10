@@ -48,7 +48,7 @@ test('Every link points to a real page or a secure address, and markup is balanc
 test('Help states the platform limits instead of promising more', () => {
     const all = texts.join(' ').toLowerCase();
     assert.match(all, /does not host live video/);
-    assert.match(all, /not an adaptive score/);
+    assert.match(all, /focused practice estimate/);
     assert.match(all, /does not guarantee admission/);
     assert.match(all, /predict an official exam score or band/);
     for (const promise of ['we guarantee', 'will predict', 'we host live']) assert.ok(!all.includes(promise), promise);
