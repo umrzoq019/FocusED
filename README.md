@@ -26,6 +26,12 @@ Browser configuration is limited to `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_
 
 AI uses protected administrator configuration, with environment fallbacks `GOOGLE_GENERATIVE_AI_API_KEY` and optionally `OPENAI_API_KEY`. Administrators can discover supported models, validate configuration and test the connection without reading stored credentials. Provider availability depends on the configured account. `ENCRYPTION_KEY` is only used by the legacy account migration script. Telegram integrations additionally need `TELEGRAM_BOT_TOKEN`.
 
+### Daily Telegram quiz
+
+The production Vercel cron runs at 13:00 Tashkent time (08:00 UTC). Set `CRON_SECRET` in the Vercel production environment and deploy. `TELEGRAM_BOT_TOKEN` must belong to [@focused_edu_bot](https://t.me/focused_edu_bot). Give that bot **Post Messages** permission as an administrator of [@focused019](https://t.me/focused019). The platform generates the image and sends an anonymous quiz with a FocusED SAT practice link.
+
+Use **Admin → Settings & Access → Telegram daily quiz** to preview or publish the current quiz and see the resulting Telegram link. Manual and scheduled publishing share the same daily delivery record. If Telegram's response is uncertain, check the channel for the quiz before clearing the corresponding `api_telegram_daily_YYYY-MM-DD` record in `system_settings`.
+
 Configure Supabase Auth's site URL and allowed password-reset redirect URLs for the actual deployment, including `/reset-password`. Account recovery and administrator access tools must preserve member profiles and educational records. Password-reset email depends on the project's configured mail delivery; do not promise delivery before it is verified.
 
 ## Administration and learning
