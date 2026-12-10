@@ -11,6 +11,9 @@ export async function generateExamJSON({ system, prompt, files = [], temperature
     };
     const settings = await getAISettings({ signal: AbortSignal.timeout(remaining()) });
     if (!settings.apiKey) throw new ExamValidationError('AI is not configured. Ask your administrator to configure the provider.', 503);
+    if (files.some(file => file.type.startsWith('audio/')) && !['google', 'gemini'].includes(settings.provider)) {
+        throw new ExamValidationError('Audio feedback requires a Gemini audio-capable model configured by the platform administrator.', 503);
+    }
     const model = (settings.model || 'gemini-flash-latest').replace(/^models\//, '');
     let text;
     try {

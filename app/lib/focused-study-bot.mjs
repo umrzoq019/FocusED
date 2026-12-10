@@ -4,7 +4,7 @@ export const FOCUSED_BOT_USERNAME = 'focused_edu_bot';
 export const STUDY_BOT_COMMANDS = [
     ['start', 'Open FocusED'], ['app', 'Open the full FocusED learning workspace'],
     ['courses', 'Your courses and progress'], ['creator', 'Create a chapter-scoped exam'],
-    ['checker', 'Check a paper and review its marking'], ['university', 'University comparison and admission planning'],
+    ['checker', 'Check a paper and review its marking'], ['university', 'University comparison and admission planning'], ['speaking', 'IELTS Speaking practice and feedback'],
     ['community', 'Open study groups'], ['messages', 'Open your private FocusED messages'],
     ['study', 'Choose a FocusED study area'],
     ['practice', 'Try original maths, IELTS or computing practice'], ['answer', 'Check an answer: question-id A, B or C'],
@@ -25,7 +25,7 @@ export const STUDY_QUESTIONS = Object.freeze([
     { id: 'computing-kib', subject: 'computing', prompt: 'How many bytes are in 2 KiB, using the binary prefix kibi (Ki)?', choices: ['2048', '2000', '1024'], answer: 'A', explanation: 'One kibibyte (KiB) is 2¹⁰ = 1024 bytes, so 2 KiB = 2048 bytes. The decimal unit kB uses 1000 bytes per kilobyte; KiB and kB are different units.' },
 ]);
 const SUBJECTS = { maths: 'Mathematics', ielts: 'IELTS study strategies', computing: 'Computing: data representation' };
-const HELP = 'FocusED study companion\n\n/app — open the complete learning workspace in Telegram\n/courses — courses and your progress\n/creator — create an exam\n/checker — check a paper\n/university — university and admission planning\n/community — study groups\n/messages — private FocusED conversations\n/study — choose a study area\n/practice maths — original maths practice\n/practice ielts — reading and writing strategies\n/practice computing — binary, BCD and storage units\n/answer maths-derivative B — check an answer\n/plan 25 — a 25-minute study session\n/site — open FocusED in a browser\n/privacy — request and data information\n/stop — messaging controls\n\nThe Mini App uses the same FocusED sign-in, progress and access rules as the website. Chat practice here is original micro-practice, not an official paper, full course or exam grade. Its computing drills cover data representation. Chat replies do not call an AI provider.\n\n' + FOCUSED_ORIGIN + '/';
+const HELP = 'FocusED study companion\n\n/app — open the complete learning workspace in Telegram\n/courses — courses and your progress\n/creator — create an exam\n/checker — check a paper\n/university — university and admission planning\n/speaking — IELTS Speaking practice\n/community — study groups\n/messages — private FocusED conversations\n/study — choose a study area\n/practice maths — original maths practice\n/practice ielts — reading and writing strategies\n/practice computing — binary, BCD and storage units\n/answer maths-derivative B — check an answer\n/plan 25 — a 25-minute study session\n/site — open FocusED in a browser\n/privacy — request and data information\n/stop — messaging controls\n\nThe Mini App uses the same FocusED sign-in, progress and access rules as the website. Chat practice here is original micro-practice, not an official paper, full course or exam grade. Its computing drills cover data representation. Chat replies do not call an AI provider.\n\n' + FOCUSED_ORIGIN + '/';
 
 function send(chatId, text, replyMarkup) {
     return { method: 'sendMessage', payload: { chat_id: chatId, text, link_preview_options: { is_disabled: true }, ...(replyMarkup ? { reply_markup: replyMarkup } : {}) } };
@@ -96,6 +96,7 @@ export function dispatchStudyUpdate(update, { botUsername = FOCUSED_BOT_USERNAME
         case 'courses': return [appReply(chatId, '/courses', uz ? 'Kurslarim' : 'My courses', uz)];
         case 'creator': return [appReply(chatId, '/exam-creator', uz ? 'Imtihon yaratish' : 'Create an exam', uz)];
         case 'checker': return [appReply(chatId, '/exam-creator?view=checker', uz ? 'Ishni tekshirish' : 'Check a paper', uz)];
+        case 'speaking': return [send(chatId, uz ? 'IELTS Speaking mashqini oching. Ovozli fikr-mulohaza uchun FocusED akkauntingizga kiring.' : 'Choose an IELTS Speaking mock or practise one part. Sign in on FocusED for optional feedback on a recording.', appLinks([[uz ? 'Speaking mashqi' : 'Open Speaking practice', '/mock-exams/speaking']]))];
         case 'university': return [appReply(chatId, '/university', uz ? 'Universitetlar' : 'University hub', uz)];
         case 'community': return [appReply(chatId, '/community', uz ? 'Hamjamiyat' : 'Community', uz)];
         case 'messages': return [appReply(chatId, '/messages', uz ? 'Xabarlar' : 'Messages', uz)];

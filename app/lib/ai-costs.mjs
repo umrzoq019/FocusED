@@ -1,10 +1,10 @@
 // FocusED credits are the platform's AI tokens, not a model's input/output tokens.
 // Both the server debit and the price shown beside an action use this policy.
-export const AI_COSTS = Object.freeze({ chat: 1, objective: 0, grade: 2, writing: 2, plan: 1, university: 1, answerKey: 2 });
+export const AI_COSTS = Object.freeze({ chat: 1, objective: 0, grade: 2, writing: 2, speaking: 2, plan: 1, university: 1, answerKey: 2 });
 // Fallback only: the live monthly amount comes from the plan settings (-1 means unlimited).
 export const AI_CREDIT_MONTHLY_ALLOWANCE = 30;
 export const AI_CREDIT_CHANGED = 'focused:ai-credits-changed';
-export const AI_CREDIT_ENDPOINTS = new Set(['/api/chat', '/api/generate-exam', '/api/grade-paper', '/api/ielts-writing-feedback', '/api/generate-plan', '/api/university-recommend', '/api/redeem-promo', '/api/mock-answer-key']);
+export const AI_CREDIT_ENDPOINTS = new Set(['/api/chat', '/api/generate-exam', '/api/grade-paper', '/api/ielts-writing-feedback', '/api/ielts-speaking-feedback', '/api/generate-plan', '/api/university-recommend', '/api/redeem-promo', '/api/mock-answer-key']);
 
 export function aiCost(feature, difficulty = 'medium') {
     if (feature === 'exam') return difficulty === 'hard' ? 5 : difficulty === 'medium' ? 3 : 1;

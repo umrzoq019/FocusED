@@ -84,6 +84,7 @@ export default function Sidebar() {
         label: 'CORE',
         items: [
             { icon: IconDashboard, label: 'Dashboard', href: '/dashboard' },
+            ...(user.role !== 'parent' ? [{ icon: IconUni, label: ui.nav.university, href: '/university' }] : []),
             ...(user.role === 'admin' ? [{ icon: IconAdmin, label: 'Admin Hub', href: '/admin' }] : []),
             ...(user.role === 'parent' ? [{ icon: IconParent, label: 'Parent Portal', href: '/parent' }] : []),
         ]
@@ -105,6 +106,7 @@ export default function Sidebar() {
                     { icon: IconFlashcards, label: 'Flashcards', href: '/flashcards' },
                 ] : []),
                 ...(user.role === 'teacher' || !focusHasCourses(selectedFocus.id) ? practiceEntries : []),
+                ...(['all', 'ielts'].includes(selectedFocus.id) ? [{ icon: IconPrep, label: 'IELTS Speaking', href: '/mock-exams/speaking' }] : []),
                 { icon: IconStudyRoom, label: 'Study Room', href: '/study-room' },
                 { icon: IconNotes, label: 'Notes', href: '/notes' },
                 { icon: IconAI, label: 'AI Assistant', href: '/assistant' },
@@ -114,7 +116,6 @@ export default function Sidebar() {
         sections.push({
             label: 'SOCIAL',
             items: [
-                ...(['all','university'].includes(selectedFocus.id) ? [{ icon: IconUni, label: ui.nav.university, href: '/university' }] : []),
                 { icon: IconMessages, label: ui.nav.community, href: '/community' },
                 { icon: IconNotes, label: ui.nav.notices, href: '/notices' },
                 { icon: IconMessages, label: 'Messages', href: '/messages' },

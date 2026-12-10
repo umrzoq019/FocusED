@@ -82,6 +82,7 @@ test('Speaking keeps recordings isolated and scoped practice leads to a relevant
         require(name) {
             if (name === 'react') return react;
             if (name === 'react/jsx-runtime') return { jsx, jsxs: jsx };
+            if (name === 'next/dynamic') return { __esModule: true, default: () => 'speaking-audio-feedback' };
             if (name === 'next/link') return { __esModule: true, default: 'a' };
             if (name.endsWith('useExamRoom')) return { __esModule: true, default() {} };
             if (name.endsWith('ielts-speaking-mocks.mjs')) return speakingMocks;
