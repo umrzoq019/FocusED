@@ -68,3 +68,4 @@ Online classrooms currently provide membership, messaging, assignments, assessme
 
 The international-content command is `node scripts/seed-international-prep.mjs --all` for offline validation/preview; append `--check-cloud` for read-only verification or `--apply` for missing-row publication that preserves administrator edits. The additional depth import is `node scripts/seed-focused-depth.mjs`, with the same explicit `--check-cloud`/`--apply` distinction. Imports never run automatically at application startup. Do not run the old destructive university seeding SQL.
 
+## Source-available for review and feedback; all rights reserved.
