@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import PracticeReportButton from '../report/PracticeReportButton';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import useExamRoom from '../../lib/useExamRoom';
@@ -153,7 +154,10 @@ function ListeningSession({ actor }) {
                 {audioError && <div className={styles.error} role="alert"><p>{audioError}</p><button type="button" onClick={() => { setAudioError(''); audio.current?.load(); }}>Reload recording</button></div>}
             </section>
             {notice && <p className={styles.notice} role="status">{notice}</p>}{storageFailed && <p className={styles.notice} role="status">Browser draft storage is unavailable. Keep this page open to retain your responses.</p>}
-            {review && <section className={styles.results} aria-labelledby="full-listening-results"><h2 id="full-listening-results" ref={resultsHeading} tabIndex={-1}>{results.correct} / 40 correct</h2><p>{results.answered} answered · {40 - results.answered} unanswered. {attempt.mode === 'exam' ? 'Completed once-only practice.' : 'Study review with replay available.'} These are raw practice marks, not an IELTS band prediction.</p><p>Move between the parts to review the accepted answers and their exact transcript evidence.</p>{attempt.mode === 'exam' && <button type="button" onClick={selectStudy}>Replay in Study mode</button>}</section>}
+            {review && <section className={styles.results} aria-labelledby="full-listening-results"><h2 id="full-listening-results" ref={resultsHeading} tabIndex={-1}>{results.correct} / 40 correct</h2><p>{results.answered} answered · {40 - results.answered} unanswered. {attempt.mode === 'exam' ? 'Completed once-only practice.' : 'Study review with replay available.'} These are raw practice marks, not an IELTS band prediction.</p><PracticeReportButton actor={actor} title={exam.title} getItems={() => {
+                const topics = new Map(exam.parts.flatMap(part => part.questions.map(question => [question.id, part.title])));
+                return results.items.map(item => ({ topic: topics.get(item.id), answered: item.answered, correct: item.correct }));
+            }} /><p>Move between the parts to review the accepted answers and their exact transcript evidence.</p>{attempt.mode === 'exam' && <button type="button" onClick={selectStudy}>Replay in Study mode</button>}</section>}
             <div className={styles.examBody} data-has-plan={Boolean(part.plan)}>
                 {part.plan && <aside className={styles.context} aria-label="Question plan"><CentrePlan plan={part.plan}/></aside>}
                 <section className={styles.questions} ref={pane} aria-label={`Part ${part.number} questions`}><header className={styles.paperHeader}><p className={styles.eyebrow}>PART {part.number} OF 4</p><h2>{part.title}</h2><p>{part.context}</p><div className={styles.instructions}>{part.instructions}</div></header>{part.questionGroups.map(group => <div className={styles.questionGroup} key={group.from}><header><h2>Questions {group.from}–{group.to}</h2><p>{group.instruction}</p></header>{part.questions.filter(question => question.number >= group.from && question.number <= group.to).map(question => {

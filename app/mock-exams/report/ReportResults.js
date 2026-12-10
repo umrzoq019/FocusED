@@ -50,7 +50,7 @@ function SkillRows({ rows, copy, head, showClass = true }) {
  * Class overview and one report per student. Used by the pasted-test tool and by the classroom summative report.
  * `graded` and `keyData` come from gradeClass/parseAnswerKey (a right-or-wrong test) or from buildClassroomReport (marks).
  */
-export default function ReportResults({ graded, keyData, centre = '', test = '', dateLabel = '', language = 'en', showRank = true, onStatus = () => {}, fileName = 'mock-results.csv', stepLabel = 'STEP 2 · RESULTS', notes = null }) {
+export default function ReportResults({ graded, keyData, centre = '', test = '', dateLabel = '', language = 'en', showRank = true, onStatus = () => {}, fileName = 'mock-results.csv', stepLabel = 'STEP 2 · RESULTS', notes = null, personal = false }) {
     const [threshold, setThreshold] = useState(50);
     const [sort, setSort] = useState('entered');
     const [printTarget, setPrintTarget] = useState(null);
@@ -58,6 +58,11 @@ export default function ReportResults({ graded, keyData, centre = '', test = '',
     const summary = useMemo(() => (marks ? summariseClassroom(graded, keyData, { threshold }) : summariseClass(graded, keyData, { threshold })), [graded, keyData, threshold, marks]);
     const copy = reportCopy(language);
     const head = marks ? copy.marksHeader : copy.correct;
+    const actions = ({
+        en: ['Save as PDF or print', 'Message for the parent', 'Copy message', 'Share on Telegram', 'Message copied.'],
+        uz: ['PDF saqlash yoki chop etish', 'Ota-ona uchun xabar', 'Xabardan nusxa olish', 'Telegramda ulashish', 'Xabar nusxalandi.'],
+        ru: ['Сохранить PDF или распечатать', 'Сообщение родителям', 'Копировать сообщение', 'Поделиться в Telegram', 'Сообщение скопировано.'],
+    })[language] || ['Save as PDF or print', 'Message for the parent', 'Copy message', 'Share on Telegram', 'Message copied.'];
     const ordered = useMemo(() => {
         const rows = graded.map((student, index) => ({ student, index }));
         if (sort === 'lowest') rows.sort((a, b) => a.student.percent - b.student.percent || a.index - b.index);
@@ -81,7 +86,7 @@ export default function ReportResults({ graded, keyData, centre = '', test = '',
 
     const message = student => parentMessage(student, { language, centre, test, date: dateLabel, includeLink: true, includeRank: showRank });
     const copyMessage = async student => {
-        try { await navigator.clipboard.writeText(message(student)); onStatus('Message for ' + student.name + ' copied.'); } catch { onStatus('Copying was blocked. Open "Message for the parent" and select the text.'); }
+        try { await navigator.clipboard.writeText(message(student)); onStatus(personal ? actions[4] : 'Message for ' + student.name + ' copied.'); } catch { onStatus('Copying was blocked. Open "Message for the parent" and select the text.'); }
     };
     const downloadCsv = () => {
         const blob = new Blob([resultsCsv(graded, keyData)], { type: 'text/csv;charset=utf-8' });
@@ -95,13 +100,13 @@ export default function ReportResults({ graded, keyData, centre = '', test = '',
     if (!summary) return null;
     const scoreText = student => (student.unit === 'marks' ? copy.marksOf : copy.correctOf)(student.correct, student.total);
 
-    return <section className={styles.results} aria-labelledby="results-heading">
-        <div className={styles.panelHead}><div><p className={styles.eyebrow}>{stepLabel}</p><h2 id="results-heading">{summary.count} student{summary.count === 1 ? '' : 's'} graded</h2></div>
-            <div className={styles.row}><button type="button" className={styles.primary} onClick={() => setPrintTarget('all')}>Print or save all reports</button><button type="button" className={styles.secondary} onClick={downloadCsv}>Download results (CSV)</button></div></div>
+    return <section className={styles.results} aria-label={personal ? copy.title : undefined} aria-labelledby={personal ? undefined : "results-heading"}>
+        {!personal && <div className={styles.panelHead}><div><p className={styles.eyebrow}>{stepLabel}</p><h2 id="results-heading">{summary.count} student{summary.count === 1 ? '' : 's'} graded</h2></div>
+            <div className={styles.row}><button type="button" className={styles.primary} onClick={() => setPrintTarget('all')}>Print or save all reports</button><button type="button" className={styles.secondary} onClick={downloadCsv}>Download results (CSV)</button></div></div>}
         {notes}
 
         <div className={styles.printArea + ' print-reports'}>
-            <section className={styles.summary + ' ' + styles.printable} data-selected={printTarget === 'summary'} aria-labelledby="summary-heading">
+            {!personal && <section className={styles.summary + ' ' + styles.printable} data-selected={printTarget === 'summary'} aria-labelledby="summary-heading">
                 <header className={styles.reportHead}>{heading.length > 0 && <p>{heading.join(' · ')}</p>}<h3 id="summary-heading">Class overview</h3></header>
                 <dl className={styles.stats}><div><dt>Students</dt><dd>{summary.count}</dd></div><div><dt>Class average</dt><dd>{summary.average}%</dd></div><div><dt>Highest</dt><dd>{summary.highest}%</dd></div><div><dt>Lowest</dt><dd>{summary.lowest}%</dd></div></dl>
                 <div className={styles.twoCol}>
@@ -122,9 +127,9 @@ export default function ReportResults({ graded, keyData, centre = '', test = '',
                     <p className={styles.note}>Based on this one test. Use it to decide who to talk to first, not as a prediction.</p>
                 </div>
                 <div className={styles.actions + ' ' + styles.screenOnly}><button type="button" className={styles.secondary} onClick={() => setPrintTarget('summary')}>Print class overview</button></div>
-            </section>
+            </section>}
 
-            <div className={styles.listHead + ' ' + styles.screenOnly}><h3>Student reports</h3><label>Order <select value={sort} onChange={event => setSort(event.target.value)}><option value="entered">As entered</option><option value="lowest">Lowest score first</option><option value="name">Name A to Z</option></select></label></div>
+            {!personal && <div className={styles.listHead + ' ' + styles.screenOnly}><h3>Student reports</h3><label>Order <select value={sort} onChange={event => setSort(event.target.value)}><option value="entered">As entered</option><option value="lowest">Lowest score first</option><option value="name">Name A to Z</option></select></label></div>}
             {ordered.map(({ student, index }) => {
                 const weak = focusTopics(student, 3);
                 const links = studyLinksFor(student, 3);
@@ -137,7 +142,7 @@ export default function ReportResults({ graded, keyData, centre = '', test = '',
                     {showRank && student.classSize > 1 && <p className={styles.rankLine}><strong>{copy.rank}: {copy.rankOf(student.rank, student.classSize, student.tied)}</strong><span>{copy.ahead(student.ahead, student.classSize)} · {copy.classAvg}: {student.classAverage}%</span></p>}
                     {detailed ? <>
                         <h4>{copy.topics}</h4>
-                        <TopicRows rows={student.topics} copy={copy} head={head} showClass />
+                        <TopicRows rows={student.topics} copy={copy} head={head} showClass={!personal} />
                         {student.skills.length > 0 && <><h4>{copy.skills}</h4><SkillRows rows={student.skills} copy={copy} head={head} />{student.insights.length > 0 && <ul className={styles.insights}>{student.insights.map(item => <li key={item.code}>{copy.insight[item.code](item)}</li>)}</ul>}</>}
                         {student.subtopics.some(row => row.percent < 100) && <><h4>{copy.subtopics}</h4><SubtopicRows rows={student.subtopics.filter(row => row.percent < 100).slice(0, 6)} copy={copy} head={head} /></>}
                         <h4>{copy.focus}</h4>
@@ -147,11 +152,11 @@ export default function ReportResults({ graded, keyData, centre = '', test = '',
                     </> : <p className={styles.note}>{copy.noBreakdown}</p>}
                     <footer className={styles.reportFoot}><p>{copy.note}</p><p>{copy.prepared} · focused-edu.vercel.app</p></footer>
                     <div className={styles.actions + ' ' + styles.screenOnly}>
-                        <details className={styles.message}><summary>Message for the parent</summary><textarea readOnly value={text} rows={5} aria-label={'Message for ' + student.name} /></details>
+                        <details className={styles.message}><summary>{actions[1]}</summary><textarea readOnly value={text} rows={5} aria-label={'Message for ' + student.name} /></details>
                         <div className={styles.row}>
-                            <button type="button" className={styles.secondary} onClick={() => copyMessage(student)}>Copy message</button>
-                            <a className={styles.secondary} href={telegramShareHref(parentMessage(student, { language, centre, test, date: dateLabel, includeLink: false, includeRank: showRank }), parentLink(student))} target="_blank" rel="noopener noreferrer">Send on Telegram ↗</a>
-                            <button type="button" className={styles.ghost} onClick={() => setPrintTarget('student-' + index)}>Print this report</button>
+                            <button type="button" className={styles.secondary} onClick={() => copyMessage(student)}>{actions[2]}</button>
+                            <a className={styles.secondary} href={telegramShareHref(parentMessage(student, { language, centre, test, date: dateLabel, includeLink: false, includeRank: showRank }), parentLink(student))} target="_blank" rel="noopener noreferrer">{personal ? actions[3] : "Send on Telegram"} ↗</a>
+                            <button type="button" className={styles.ghost} onClick={() => setPrintTarget('student-' + index)}>{personal ? actions[0] : "Print this report"}</button>
                         </div>
                     </div>
                 </article>;
