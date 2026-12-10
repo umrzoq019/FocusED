@@ -44,7 +44,8 @@ test('only the most specific link is current on nested pages', () => {
 
 test('a link prefix must end at a path boundary', () => {
     assert.equal(navMatches('/mock-exams-admin', '/mock-exams'), false);
-    assert.equal(navMatches('/classroom/1', '/classes'), false);
+    assert.equal(navMatches('/classroom/1', '/classes'), true);
+    assert.equal(navMatches('/classroom-admin/1', '/classes'), false);
     assert.equal(navBase('/exam-creator?view=checker'), '/exam-creator');
 });
 
