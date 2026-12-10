@@ -3,6 +3,8 @@
 import { scienceStudyGuides } from './public-study-guides-sciences.mjs';
 import { scienceStudyGuides2 } from './public-study-guides-sciences-2.mjs';
 
+import { ibQuadraticGuide } from './public-study-guide-ib-maths.mjs';
+
 const originalGuides = [
   {
     slug: 'linear-equations',
@@ -257,7 +259,7 @@ const originalGuides = [
   },
 ];
 
-export const publicStudyGuides = [...originalGuides, ...scienceStudyGuides, ...scienceStudyGuides2];
+export const publicStudyGuides = [...originalGuides, ...scienceStudyGuides, ...scienceStudyGuides2, ibQuadraticGuide];
 
 export function getPublicStudyGuide(slug) {
   return publicStudyGuides.find(guide => guide.slug === slug) || null;

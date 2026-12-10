@@ -57,9 +57,9 @@ function practice(guide) {
   };
 }
 
-test('Every public guide deepens a real existing unit and has complete original teaching and answer feedback', () => {
-  assert.equal(guides.publicStudyGuides.length, 9);
-  assert.equal(new Set(guides.publicStudyGuides.map(guide => guide.slug)).size, 9);
+test('Each public guide links to its curriculum and provides complete teaching and answer feedback', () => {
+  assert.equal(guides.publicStudyGuides.length, 10);
+  assert.equal(new Set(guides.publicStudyGuides.map(guide => guide.slug)).size, 10);
   for (const guide of guides.publicStudyGuides) {
     assert.equal(guides.getPublicStudyGuide(guide.slug), guide);
     assert.equal(guide.sections.length, 3);
@@ -67,11 +67,16 @@ test('Every public guide deepens a real existing unit and has complete original 
     assert.equal(guide.questions.length, 4);
     assert.equal(new Set(guide.questions.map(question => question.id)).size, guide.questions.length);
     const next = new URL(guide.next.href, 'https://focused.test');
-    const course = Object.values(COURSE_PREP_LINKS).find(row => row.subjectId === next.searchParams.get('subject'));
-    assert.ok(course, guide.slug + ': existing course');
-    assert.equal(next.pathname, '/exam-prep/' + course.type);
-    assert.ok(Object.values(course.units).includes(next.searchParams.get('unit')), guide.slug + ': existing unit');
-    assert.equal(next.searchParams.get('view'), 'study');
+    if (guide.standalone) {
+      assert.equal(next.origin, 'https://www.ibo.org');
+      assert.ok(guide.figure.alt.includes('(2, −1)'));
+    } else {
+        const course = Object.values(COURSE_PREP_LINKS).find(row => row.subjectId === next.searchParams.get('subject'));
+        assert.ok(course, guide.slug + ': existing course');
+        assert.equal(next.pathname, '/exam-prep/' + course.type);
+        assert.ok(Object.values(course.units).includes(next.searchParams.get('unit')), guide.slug + ': existing unit');
+        assert.equal(next.searchParams.get('view'), 'study');
+    }
     for (const question of guide.questions) {
       assert.equal(question.choices.filter(choice => choice.id === question.answer).length, 1);
       assert.equal(new Set(question.choices.map(choice => choice.id)).size, question.choices.length);

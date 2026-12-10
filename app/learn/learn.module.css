@@ -160,3 +160,7 @@
   .lessonAside, .practice, .breadcrumbs, .lessonNext { display: none; }
   .example, .startingPoint, .misconception { break-inside: avoid; }
 }
+
+.lessonFigure { margin: 1.5rem 0; }
+.lessonFigure svg { display: block; max-width: 30rem; }
+.lessonFigure figcaption { margin-top: .5rem; color: var(--text-secondary); }
