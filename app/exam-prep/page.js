@@ -55,7 +55,7 @@ export function PrepLibrary() {
     return <div className={styles.page}>
         <header className={styles.header}><div><p className={styles.eyebrow}>{copy.eyebrow}</p><h1>{copy.title}</h1><p>{copy.introduction}</p></div><Link href='/courses' className='btn btn-secondary'>{copy.browseCourses}</Link></header>
         {!user && <p className={styles.notice}>{copy.guestStart}<Link href='/register'>{copy.createAccount}</Link>{copy.guestEnd}</p>}
-        <nav className={styles.actions} style={{ marginTop: 18 }} aria-label={copy.title}><Link className="btn btn-secondary" href="/national-library">{entries[0]}</Link><Link className="btn btn-outline" href="/mock-exams">{entries[1]}</Link></nav>
+        <nav className={styles.actions} style={{ marginTop: 18 }} aria-label={copy.title}><Link className="btn btn-secondary" href="/national-library">{entries[0]}</Link><Link className="btn btn-outline" href="/mock-exams">{entries[1]}</Link><Link className="btn btn-outline" href="/exam-prep/past-papers">{({en: "Cambridge topical questions", uz: "Cambridge mavzuli savollari", ru: "Задания Cambridge по темам"})[language] || "Cambridge topical questions"}</Link></nav>
         <div className={styles.discovery}>
             <label className={styles.toolbar}>{labels.search}<input className={styles.search} type='search' value={state.query} maxLength={160} onChange={event => update({query:event.target.value})} placeholder={labels.placeholder} /></label>
             <div className={styles.filters}>

@@ -35,9 +35,17 @@ export function normalizeMarkingCriteria(criteria, question, required = false) {
     if (!Array.isArray(criteria) || !criteria.length || criteria.length > 100) fail();
     const rows = criteria.map(row => {
         if (!row || typeof row.id !== 'string' || !row.id.trim() || row.id.length > 80 || typeof row.description !== 'string' || !row.description.trim() || row.description.length > 2000 || !Number.isInteger(row.marks) || row.marks < 1 || row.marks > question.marks || typeof row.partLabel !== 'string' || row.partLabel.length > 80) fail();
-        return { id: row.id.trim(), description: row.description.trim(), marks: row.marks, partLabel: row.partLabel.trim() };
+        const requires = row.requires;
+        if (requires != null && (!Array.isArray(requires) || requires.length > 20 || requires.some(id => typeof id !== 'string' || !id.trim() || id.length > 80))) fail();
+        return { id: row.id.trim(), description: row.description.trim(), marks: row.marks, partLabel: row.partLabel.trim(),
+            ...(requires?.length ? { requires: [...new Set(requires.map(id => id.trim()))] } : {}) };
     });
     if (new Set(rows.map(row => row.id)).size !== rows.length || rows.reduce((sum, row) => sum + row.marks, 0) !== question.marks) fail();
+    const earlier = new Set();
+    for (const row of rows) {
+        if (row.requires?.some(id => !earlier.has(id))) fail();
+        earlier.add(row.id);
+    }
     if (question.parts?.length) {
         if (rows.some(row => !question.parts.some(part => part.label === row.partLabel)) || question.parts.some(part => rows.filter(row => row.partLabel === part.label).reduce((sum, row) => sum + row.marks, 0) !== part.marks)) fail();
     } else if (rows.some(row => row.partLabel)) fail();

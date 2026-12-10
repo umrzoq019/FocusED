@@ -407,6 +407,7 @@ export default function ExamTypePage() {
             {subject && <><span aria-hidden="true">/</span>{selectedUnitId ? <button type="button" onClick={backToUnits}>{subject.name}</button> : <span aria-current="page">{subject.name}</span>}</>}
             {unit && <><span aria-hidden="true">/</span><span aria-current="page">{unit.name}</span></>}
         </nav>
+        {["A-level", "IGCSE"].includes(examTypeKey) && <p><Link className="btn btn-outline" href={"/exam-prep/past-papers?level=" + (examTypeKey === "IGCSE" ? "igcse" : "as")}>{({en: "Cambridge topical questions", uz: "Cambridge mavzuli savollari", ru: "Задания Cambridge по темам"})[language] || "Cambridge topical questions"}</Link></p>}
         <header className={styles.header}><div><span className={styles.eyebrow}>{examTypeKey} · {copy.prep}</span><h1>{unit?.name || subject?.name || copy.chooseSubject}</h1><p>{selectedUnitId ? viewMode === 'dashboard' ? (STUDY_COPY[language] || STUDY_COPY.en).sequence : viewMode === 'flashcards' ? entryCopy.cardsIntro : viewMode === 'papers' ? copy.papers : copy.practiceIntro : copy.subjectIntro}</p>{language !== 'en' && <small>{copy.englishContent}</small>}</div></header>
         {params.type === 'a-level' && (!selectedSubjectId || selectedSubjectId === 'sub_alevel_phys') && <p lang="en"><Link className="btn btn-outline" href="/mock-exams/physics-9702">Practise Cambridge AS Physics 9702 →</Link></p>}
         {locationError && <p className={styles.error} role="status">{copy.locationUnavailable}</p>}
