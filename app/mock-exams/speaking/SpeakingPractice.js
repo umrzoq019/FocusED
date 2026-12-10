@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import useExamRoom from '../../lib/useExamRoom';
 import { IELTS_SPEAKING_REFERENCE } from '../../../content/ielts-speaking-mocks.mjs';
+import { speakingRevisionDrills } from '../../../content/ielts-revision.mjs';
 import styles from './speaking.module.css';
 
 const clock = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
@@ -11,8 +12,8 @@ const STUDY_HREF = '/exam-prep/ielts?subject=focused-international-v1-subject-ie
 // What a learner can honestly check about their own answer. No band is claimed.
 const CRITERIA = [
     { id: 'fluency', title: 'Fluency and coherence', checks: ['I kept going without long silences.', 'I linked ideas with words such as because, although and so.', 'I extended short answers with a reason or an example.', 'In Part 2 I spoke for close to the full two minutes.'] },
-    { id: 'lexis', title: 'Vocabulary', checks: ['I avoided repeating the same few words.', 'I used some topic words and natural phrases.', 'I explained an idea another way when I could not find a word.', 'I used words accurately, not just impressive ones.'] },
-    { id: 'grammar', title: 'Grammar', checks: ['I used a mix of simple and complex sentences.', 'I used past, present and future forms where needed.', 'Most of my sentences were clear and complete.', 'I noticed and corrected some of my own mistakes.'] },
+    { id: 'lexis', title: 'Lexical resource', checks: ['I avoided repeating the same few words.', 'I used some topic words and natural phrases.', 'I explained an idea another way when I could not find a word.', 'I used words accurately, not just impressive ones.'] },
+    { id: 'grammar', title: 'Grammatical range and accuracy', checks: ['I used a mix of simple and complex sentences.', 'I used past, present and future forms where needed.', 'Most of my sentences were clear and complete.', 'I noticed and corrected some of my own mistakes.'] },
     { id: 'pronunciation', title: 'Pronunciation', checks: ['Listeners could follow my words easily.', 'I stressed the important words in each sentence.', 'My voice rose and fell naturally.', 'I paused at the end of ideas, not in the middle of them.'] },
 ];
 
@@ -30,6 +31,7 @@ export default function SpeakingPractice({ test }) {
     const steps = useMemo(() => buildSteps(test), [test]);
     const [index, setIndex] = useState(-1);            // -1 intro, steps.length = self-check
     const [wantRecording, setWantRecording] = useState(false);
+    const [starting, setStarting] = useState(false);
     const [micMessage, setMicMessage] = useState('');
     const [recordings, setRecordings] = useState([]);
     const [reading, setReading] = useState(false);
@@ -37,34 +39,58 @@ export default function SpeakingPractice({ test }) {
     const [notes, setNotes] = useState('');
     const [checks, setChecks] = useState({});
     const [left, setLeft] = useState(null);
-    const stream = useRef(null), recorder = useRef(null), chunks = useRef([]), urls = useRef([]), deadline = useRef(0), titleRef = useRef(null);
+    const stream = useRef(null), recorder = useRef(null), urls = useRef([]), deadline = useRef(0), titleRef = useRef(null);
+    const audioSession = useRef(0);
     const step = steps[index], inRoom = index >= 0 && index < steps.length;
     useExamRoom(inRoom, 'ielts');
 
     const stopRecording = useCallback(label => {
         const active = recorder.current;
-        if (!active || active.state === 'inactive') return;
-        active.onstop = () => {
-            const type = active.mimeType || 'audio/webm';
-            const url = URL.createObjectURL(new Blob(chunks.current, { type }));
+        if (!active || active.media.state === 'inactive') return;
+        recorder.current = null;
+        const session = audioSession.current;
+        active.media.onstop = () => {
+            if (session !== audioSession.current || !active.chunks.some(chunk => chunk.size)) return;
+            const type = active.media.mimeType || active.chunks[0].type;
+            const url = URL.createObjectURL(new Blob(active.chunks, { type }));
             urls.current.push(url);
             setRecordings(list => [...list, { label, url }]);
-            chunks.current = [];
         };
-        active.stop();
+        active.media.stop();
     }, []);
+
     const startRecording = useCallback(() => {
         if (!stream.current || typeof MediaRecorder === 'undefined') return;
-        try { chunks.current = []; const next = new MediaRecorder(stream.current); next.ondataavailable = event => { if (event.data.size) chunks.current.push(event.data); }; next.start(); recorder.current = next; } catch { recorder.current = null; }
+        try {
+            const media = new MediaRecorder(stream.current);
+            const chunks = [];
+            media.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+            media.start();
+            recorder.current = { media, chunks };
+        } catch { recorder.current = null; }
     }, []);
+
+    const releaseMicrophone = useCallback(() => {
+        stream.current?.getTracks().forEach(track => track.stop());
+        stream.current = null;
+    }, []);
+
+    const discardAudio = useCallback(() => {
+        audioSession.current++;
+        recorder.current = null;
+        releaseMicrophone();
+        urls.current.forEach(url => URL.revokeObjectURL(url));
+        urls.current = [];
+    }, [releaseMicrophone]);
 
     const labelFor = item => item.kind === 'talk' ? 'Part 2 · Your long turn' : item.kind === 'question' ? `${item.label} · question ${item.count}` : item.label;
 
     const go = useCallback(next => {
         window.speechSynthesis?.cancel(); setReading(false); setShowHint(false);
         if (step && (step.kind === 'question' || step.kind === 'talk' || step.kind === 'follow')) stopRecording(labelFor(step));
+        if (next === steps.length) releaseMicrophone();
         setIndex(next);
-    }, [step, stopRecording]);
+    }, [step, stopRecording, steps.length, releaseMicrophone]);
 
     // Start recording whenever a speaking step opens; prep time is silent.
     useEffect(() => {
@@ -89,20 +115,29 @@ export default function SpeakingPractice({ test }) {
     useEffect(() => { titleRef.current?.focus(); }, [index]);
     useEffect(() => () => {
         window.speechSynthesis?.cancel();
-        stream.current?.getTracks().forEach(track => track.stop());
-        urls.current.forEach(url => URL.revokeObjectURL(url));
-    }, []);
+        discardAudio();
+    }, [discardAudio]);
 
     const begin = async () => {
+        if (starting) return;
         setMicMessage('');
         if (wantRecording) {
+            setStarting(true);
+            const session = audioSession.current;
             try {
                 if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') throw new Error('unsupported');
-                stream.current = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const microphone = await navigator.mediaDevices.getUserMedia({ audio: true });
+                if (session !== audioSession.current) {
+                    microphone.getTracks().forEach(track => track.stop());
+                    return;
+                }
+                stream.current = microphone;
             } catch {
+                if (session !== audioSession.current) return;
                 setWantRecording(false);
                 setMicMessage('Recording is not available here, so this practice will run without it. You can still speak aloud and use the self-check at the end.');
             }
+            setStarting(false);
         }
         setIndex(0);
     };
@@ -114,7 +149,14 @@ export default function SpeakingPractice({ test }) {
         speech.lang = 'en-GB'; speech.rate = .92; speech.onend = () => setReading(false);
         setReading(true); synth.speak(speech);
     };
-    const restart = () => { urls.current.forEach(url => URL.revokeObjectURL(url)); urls.current = []; setRecordings([]); setChecks({}); setNotes(''); setIndex(-1); };
+    const restart = () => {
+        window.speechSynthesis?.cancel();
+        discardAudio();
+        setRecordings([]);
+        setChecks({});
+        setNotes('');
+        setIndex(-1);
+    };
 
     if (index === -1) return <div className={styles.page} lang="en">
         <Link className={styles.back} href="/mock-exams/speaking">← All Speaking tests</Link>
@@ -126,21 +168,38 @@ export default function SpeakingPractice({ test }) {
                 <li><strong>Part 3 · Discussion</strong><span>Six deeper questions on the Part 2 theme. Give reasons and compare ideas.</span></li>
             </ol>
             <p className={styles.small}>About 11 to 14 minutes. Practise out loud in a quiet place; thinking silently does not build fluency. There is no examiner and no score. At the end you check yourself against four criteria.</p>
-            <label className={styles.check}><input type="checkbox" checked={wantRecording} onChange={event => setWantRecording(event.target.checked)} /><span><strong>Record my answers so I can listen back</strong><small>Uses your microphone. Audio stays in this browser tab, is never uploaded, and is discarded when you leave.</small></span></label>
+            <label className={styles.check}><input type="checkbox" checked={wantRecording} disabled={starting} onChange={event => setWantRecording(event.target.checked)} /><span><strong>Record my answers so I can listen back</strong><small>Uses your microphone. Audio stays in this browser tab, is never uploaded, and is discarded when you leave.</small></span></label>
             {micMessage && <p className={styles.notice} role="status">{micMessage}</p>}
-            <div className={styles.actions}><button type="button" className={styles.primary} onClick={begin}>Start Speaking practice</button></div>
+            <div className={styles.actions}><button type="button" className={styles.primary} disabled={starting} onClick={begin}>{starting ? 'Waiting for microphone…' : 'Start Speaking practice'}</button></div>
         </section>
         <p className={styles.scope}>Original FocusED practice, independent of the IELTS test owners. Format reference: <a href={IELTS_SPEAKING_REFERENCE} target="_blank" rel="noopener noreferrer">official IELTS Speaking format ↗</a></p>
     </div>;
 
     if (index >= steps.length) {
         const total = id => CRITERIA.find(item => item.id === id).checks.filter((_, i) => checks[`${id}:${i}`]).length;
-        const anyTicked = Object.values(checks).some(Boolean);
         return <div className={styles.page} lang="en">
             <header className={styles.intro}><p className={styles.eyebrow}>SPEAKING · SELF-CHECK</p><h1>How did that go?</h1><p className={styles.lead}>Be honest and specific. Tick what you actually did. {recordings.length ? 'Listen to your recordings first; you will notice things you missed while speaking.' : ''}</p></header>
             {recordings.length > 0 && <section className={styles.panel} aria-labelledby="rec-heading"><h2 id="rec-heading">Your recordings</h2><ul className={styles.recordings}>{recordings.map(item => <li key={item.url}><span>{item.label}</span><audio controls preload="none" src={item.url} /></li>)}</ul><p className={styles.small}>Recordings are only in this tab. Leaving or restarting removes them.</p></section>}
-            <section className={styles.criteria} aria-label="Self-check against four criteria">{CRITERIA.map(criterion => <fieldset key={criterion.id} className={styles.panel}><legend>{criterion.title}</legend>{criterion.checks.map((text, i) => <label key={text} className={styles.check}><input type="checkbox" checked={Boolean(checks[`${criterion.id}:${i}`])} onChange={event => setChecks(value => ({ ...value, [`${criterion.id}:${i}`]: event.target.checked }))} /><span>{text}</span></label>)}<p className={styles.tally} role="status">{total(criterion.id)} of 4 ticked{anyTicked ? total(criterion.id) <= 1 ? ' · focus on this next' : total(criterion.id) === 4 ? ' · solid' : '' : ''}</p></fieldset>)}</section>
-            <section className={styles.panel}><h2>Choose your next step</h2><p className={styles.small}>This is a learning check, not an examiner’s band. Start with the criterion that has the fewest ticks.</p><div className={styles.actions}><Link className={styles.primary} href={STUDY_HREF}>Study Speaking skills</Link><button type="button" className={styles.button} onClick={restart}>Practise this test again</button><Link className={styles.button} href="/mock-exams/speaking">Choose another test</Link></div></section>
+            <section className={styles.criteria} aria-label="Self-check against four criteria">
+                {CRITERIA.map(criterion => {
+                    const drill = speakingRevisionDrills[criterion.id];
+                    return <fieldset key={criterion.id} className={styles.panel}>
+                        <legend>{criterion.title}</legend>
+                        {criterion.checks.map((text, i) => <label key={text} className={styles.check}>
+                            <input type="checkbox" checked={Boolean(checks[`${criterion.id}:${i}`])} onChange={event => setChecks(value => ({ ...value, [`${criterion.id}:${i}`]: event.target.checked }))} />
+                            <span>{text}</span>
+                        </label>)}
+                        <p className={styles.tally} role="status">{total(criterion.id)} of 4 ticked</p>
+                        <details className={styles.revisionDrill}>
+                            <summary>Try a {criterion.title.toLowerCase()} drill</summary>
+                            <p>{drill.action}</p>
+                            <p><strong>Example</strong> {drill.example}</p>
+                            <p>{drill.check}</p>
+                        </details>
+                    </fieldset>;
+                })}
+            </section>
+            <section className={styles.panel}><h2>Try one answer again</h2><p>Choose one drill above and apply it to this Part 3 question.</p><blockquote className={styles.retryPrompt}>{test.part3.questions[0].text}</blockquote><p className={styles.small}>Compare both attempts on the criterion you chose. Your self-check does not generate a band score.</p><div className={styles.actions}><Link className={styles.primary} href={STUDY_HREF}>Study Speaking skills</Link><button type="button" className={styles.button} onClick={restart}>Practise this test again</button><Link className={styles.button} href="/mock-exams/speaking">Choose another test</Link></div></section>
         </div>;
     }
 
@@ -170,6 +229,6 @@ export default function SpeakingPractice({ test }) {
                 <div className={styles.actions}><button type="button" className={styles.primary} onClick={() => go(index + 1)}>{left === 0 ? 'Continue' : 'I have finished'}</button></div>
             </>}
         </main>
-        <footer className={styles.foot}><button type="button" className={styles.quiet} onClick={() => { if (window.confirm('Leave this practice? Your recordings and ticks will be lost.')) { window.speechSynthesis?.cancel(); stream.current?.getTracks().forEach(track => track.stop()); setIndex(-1); } }}>Leave practice</button></footer>
+        <footer className={styles.foot}><button type="button" className={styles.quiet} onClick={() => { if (window.confirm('Leave this practice? Your recordings and ticks will be lost.')) { restart(); } }}>Leave practice</button></footer>
     </div>;
 }

@@ -83,3 +83,15 @@
  .taskButtons span { white-space:nowrap; font-size:.64rem; }
  .dock>.primary,.dock>.secondary { flex:0 0 auto; max-width:120px; min-height:36px; padding:7px 10px; font-size:.7rem; white-space:normal; }
 }
+
+.revisionIntro { margin-block: 14px; color: var(--text-secondary); font-size: .87rem; line-height: 1.7; }
+.revisionTask { min-width: 0; }
+.revisionCriterion, .revisionExample { margin: 10px 0; padding: 0 12px; border: 1px solid var(--border-default); border-radius: 8px; }
+.revisionExample { background: var(--bg-secondary); }
+.revisionTask summary { cursor: pointer; padding: 12px 0; min-height: 44px; line-height: 1.5; font-weight: 650; font-size: .87rem; }
+.revisionTask details p, .revisionTask dd { color: var(--text-secondary); font-size: .87rem; line-height: 1.7; margin: 4px 0 12px; }
+.revisionTask dt { font-weight: 650; font-size: .8rem; }
+.revisionDraft { display: grid; gap: 8px; margin-top: 18px; font-size: .87rem; }
+.revisionDraft textarea { width: 100%; padding: 12px; resize: vertical; border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); font: inherit; line-height: 1.6; }
+.criteria .evidenceLabel { margin-top: 12px; font-size: .75rem; font-weight: 650; }
+.criteria .evidenceLabel + blockquote { margin-top: 4px; }
