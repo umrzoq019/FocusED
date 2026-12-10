@@ -2,6 +2,7 @@
 // The index is built on the server from the same data the pages use, so a result always points at a page that exists.
 import { SAT_DOMAINS, SAT_SECTION_LABEL, satStudyHref } from './sat-study-links.mjs';
 import { drillHref } from './sat-drill.mjs';
+import { mistakesHref } from './mistake-log.mjs';
 import { searchText } from '../exam-prep/discovery.mjs';
 
 // Words people type for each official SAT domain (the published content areas), so "grammar" finds Standard English conventions.
@@ -39,6 +40,7 @@ export function buildPracticeIndex({ exams = [], drills = {}, moduleLinks = [], 
         if (sets) index.push(entry(`drill-${kind}-${unit}`, domain + ': drill', SECTION_GROUP[kind], plural(sets, 'short drill set') + ' of about 8 questions', drillHref(kind, unit, 1), keywords + ' practice questions'));
     }
     for (const { kind, number, href } of moduleLinks) index.push(entry(`module-${kind}-${number}`, SAT_SECTION_LABEL[kind] + ' module ' + number, SECTION_GROUP[kind], kind === 'math' ? '22 questions · 35 minutes · timed or untimed' : '27 questions · 32 minutes · timed or untimed', href, 'sat module full timed practice test ' + SECTION_GROUP[kind]));
+    for (const kind of ['math', 'rw']) index.push(entry('mistakes-' + kind, SAT_SECTION_LABEL[kind] + ': mistakes review', SECTION_GROUP[kind], 'Retake the questions you missed, saved on this device', mistakesHref(kind), 'sat review mistakes wrong answers retake errors ' + SECTION_GROUP[kind]));
     for (const exam of exams.filter(item => item.kind === 'reading')) index.push(entry('reading-' + exam.slug, exam.title.replace(/^IELTS (short )?reading: ?/i, m => (m.toLowerCase().includes('short') ? 'Short reading: ' : 'Reading: ')), 'IELTS Reading', plural(exam.questions.length, 'question') + ' · ' + exam.minutes + ' minutes', '/mock-exams/' + exam.slug, 'ielts academic reading passage ' + readingTypes(exam)));
     index.push(entry('listening-full', 'Listening: full paper with audio', 'IELTS Listening', '4 parts · complete audio', '/mock-exams/listening-full', 'ielts listening audio full paper'));
     index.push(entry('listening-drills', 'Listening: short drills', 'IELTS Listening', 'Quick sets for one part at a time', '/mock-exams/ielts-listening', 'ielts listening drill short practice'));

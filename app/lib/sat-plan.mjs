@@ -3,6 +3,7 @@
 // The plan is kept in this browser only. Pure functions so the rules can be tested without a page.
 import { SAT_DOMAINS, SAT_SECTION_LABEL, satSectionParam, satStudyHref } from './sat-study-links.mjs';
 import { drillHref } from './sat-drill.mjs';
+import { MIN_FOR_PLAN, mistakesHref } from './mistake-log.mjs';
 
 const PREFIX = 'focused:sat-plan:v1:';
 const DAY = 86400000;
@@ -99,7 +100,7 @@ const moduleItem = (kind, why) => ({ type: 'module', kind, why, label: 'Timed ' 
  * week's sessions are planned from the current skills map. `drills[kind][unit]` is how many drill sets a domain has,
  * and `nextSet(kind, unit, count, skip)` returns the set to do next, skipping the sets already in `skip`.
  */
-export function weekPlan({ maps, drills = {}, sessions, phase = 'open', done = [], nextSet }) {
+export function weekPlan({ maps, drills = {}, sessions, phase = 'open', done = [], nextSet, mistakes = {} }) {
     const target = Math.max(MIN_SESSIONS, Math.min(MAX_SESSIONS, Number(sessions) || MIN_SESSIONS));
     const left = Math.max(0, target - done.length);
     const ranked = rankDomains(maps);
@@ -109,6 +110,9 @@ export function weekPlan({ maps, drills = {}, sessions, phase = 'open', done = [
         const modulesDone = done.some(item => item.type === 'module');
         if (phase === 'final' && !modulesDone) todo.push(moduleItem(ranked[0].kind, 'final'));
         else if (phase === 'build' && target >= 4 && !modulesDone && left >= 2) todo.push(moduleItem(ranked[0].kind === 'math' ? 'rw' : 'math', 'build'));
+        // One mistakes review a week once a section has a few saved mistakes: it retakes questions, so it is no new topic, but the last week keeps to the timed module and drills.
+        const reviewKind = phase === 'final' || done.some(item => item.type === 'review') ? null : ['math', 'rw'].filter(kind => (mistakes[kind] || 0) >= MIN_FOR_PLAN).sort((a, b) => mistakes[b] - mistakes[a])[0] || null;
+        if (reviewKind && todo.length < left) todo.push({ type: 'review', kind: reviewKind, why: 'mistakes', label: SAT_SECTION_LABEL[reviewKind] + ' · mistakes review', href: mistakesHref(reviewKind) });
         let cursor = 0;
         while (todo.length < left) {
             const row = ranked[cursor % ranked.length];

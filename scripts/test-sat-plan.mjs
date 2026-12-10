@@ -148,3 +148,27 @@ test('sessions left before the test are counted in whole weeks', () => {
     assert.equal(sessionsLeft('2026-12-01', 3, NOW), null);
     assert.equal(sessionsLeft(null, 3, NOW), null);
 });
+
+test('a mistakes review joins the week once a section has enough saved mistakes, and only one', () => {
+    const maps = mapsFrom({ Algebra: attempts(2, 10) });
+    const none = weekPlan({ maps, drills, sessions: 3, phase: 'steady', nextSet, mistakes: { math: 3, rw: 0 } });
+    assert.equal(none.todo.some(item => item.type === 'review'), false, 'under four is not enough');
+    const plan = weekPlan({ maps, drills, sessions: 3, phase: 'steady', nextSet, mistakes: { math: 5, rw: 9 } });
+    assert.equal(plan.todo.length, 3);
+    assert.equal(plan.todo.filter(item => item.type === 'review').length, 1);
+    const review = plan.todo.find(item => item.type === 'review');
+    assert.equal(review.kind, 'rw', 'the section with more mistakes');
+    assert.equal(review.href, '/mock-exams/mistakes/reading-writing');
+});
+
+test('a finished review is not offered again this week, and the last week keeps to the module and drills', () => {
+    const maps = mapsFrom({ Algebra: attempts(2, 10) });
+    const done = [{ type: 'review', label: 'Math · mistakes review', href: '/mock-exams/mistakes/math' }];
+    assert.equal(weekPlan({ maps, drills, sessions: 3, phase: 'steady', done, nextSet, mistakes: { math: 6 } }).todo.some(item => item.type === 'review'), false);
+    assert.equal(weekPlan({ maps, drills, sessions: 3, phase: 'final', nextSet, mistakes: { math: 6 } }).todo.some(item => item.type === 'review'), false);
+});
+
+test('the plan is unchanged when no mistakes are passed', () => {
+    const maps = mapsFrom({ Algebra: attempts(2, 10) });
+    assert.deepEqual(weekPlan({ maps, drills, sessions: 3, phase: 'steady', nextSet }), weekPlan({ maps, drills, sessions: 3, phase: 'steady', nextSet, mistakes: {} }));
+});
