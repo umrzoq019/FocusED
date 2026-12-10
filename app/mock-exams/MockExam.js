@@ -15,6 +15,7 @@ import StudyNext from './StudyNext';
 import { saveResult } from '../lib/practice-history.mjs';
 import { recordSkills } from '../lib/skill-progress.mjs';
 import { recordMistakes } from '../lib/mistake-log.mjs';
+import { recordPracticeRecall, wrongMockItems } from '../lib/practice-recall.mjs';
 import { satStudyHref } from '../lib/sat-study-links.mjs';
 
 const clock = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
@@ -72,6 +73,7 @@ function ExamSession({ exam, actor, revision, timedSession }) {
     const status = attempt?.status ?? null;
     if (timedSession && status === 'review' && previousStatus.current !== 'review') {
       previousStatus.current = status;
+      try { recordPracticeRecall(localStorage, actor, wrongMockItems(exam, attempt.answers), attempt.endedAt); } catch { /* storage unavailable */ }
       timedSession.onComplete(attempt);
       return;
     }
@@ -79,6 +81,7 @@ function ExamSession({ exam, actor, revision, timedSession }) {
       try { saveResult(localStorage, actor, exam.slug, { correct: results.correct, total: results.scoredTotal, mode: attempt.mode }); } catch { /* storage unavailable */ }
       try { if (exam.kind === 'math' || exam.kind === 'rw') recordSkills(localStorage, actor, exam.kind, Object.fromEntries(Object.entries(results.byDomain).map(([domain, group]) => [domain, { correct: group.correct, total: group.scored }]))); } catch { /* storage unavailable */ }
       try { if (satLike) recordMistakes(localStorage, actor, exam, item => mockAnswerCorrect(item, attempt.answers[item.id])); } catch { /* storage unavailable */ }
+      try { recordPracticeRecall(localStorage, actor, wrongMockItems(exam, attempt.answers), attempt.endedAt); } catch { /* storage unavailable */ }
     }
     previousStatus.current = status;
   }, [attempt?.status]);
@@ -313,7 +316,13 @@ function ExamSession({ exam, actor, revision, timedSession }) {
               </div>;
             })}</fieldset> : <div className={styles.textAnswer}><label htmlFor={'answer-' + question.id}>{question.type === 'numeric' ? 'Numeric answer' : question.type === 'written' ? 'Your answer and working' : 'Your answer'}</label>{question.type === 'written' ? <textarea id={'answer-' + question.id} rows={10} value={attempt.answers[question.id] || ''} disabled={!active} onChange={event => { const answer = event.target.value; update(value => ({ ...value, answers: { ...value.answers, [question.id]: answer } })); }} maxLength={20000} /> : <input id={'answer-' + question.id} type="text" autoComplete="off" spellCheck={false} value={attempt.answers[question.id] || ''} disabled={!active} aria-describedby={question.answerInstructions ? 'instructions-' + question.id : undefined} onChange={event => { const answer = event.target.value; update(value => ({ ...value, answers: { ...value.answers, [question.id]: answer } })); }} maxLength={100} />}{question.type === 'numeric' && <p className={styles.small}>Enter a number or fraction, without units.</p>}{question.type === 'written' && <p className={styles.small}>Written working requires self-review after submission; no automatic mark is assigned.</p>}</div>}
             {active && answered && <button className={styles.quiet} onClick={() => update(value => { const answers = { ...value.answers }; delete answers[question.id]; return { ...value, answers }; })}>Clear answer</button>}
-            {!active && <section className={styles.explanation} aria-label="Answer and explanation"><h3>{question.type === 'written' ? 'Compare your working' : correct ? 'Correct' : answered ? 'Not quite' : 'Unanswered'}</h3>{question.type === 'written' ? <><LessonReader content={question.explanation} sessionKey={'topic-solution-' + question.id} /><p>Choose your own review status. This does not assign an examination mark.</p><div className={styles.actions}><button className={styles.button} aria-pressed={attempt.reviews?.[question.id] === 'understood'} onClick={() => setAttempt(value => reviewMockWritten(value, question, 'understood'))}>I understand this</button><button className={styles.button} aria-pressed={attempt.reviews?.[question.id] === 'revisit'} onClick={() => setAttempt(value => reviewMockWritten(value, question, 'revisit'))}>Revisit this question</button></div></> : <>{question.skill && <p><strong>Skill:</strong> {question.skill}</p>}<p><strong>Your answer:</strong> {exam.kind === 'math' ? <StudyMath text={attempt.answers[question.id] || 'No answer'}/> : attempt.answers[question.id] || 'No answer'}</p><p><strong>Correct answer:</strong> {exam.kind === 'math' ? <StudyMath text={question.answers[0]}/> : question.answers[0]}</p><p>{exam.kind === 'math' ? <StudyMath text={question.explanation}/> : question.explanation}</p>{satLike && <p><Link href={satStudyHref(exam.kind, question.domain)}>Study this domain: {question.domain} →</Link></p>}</>}</section>}
+            {!active && <section className={styles.explanation} aria-label="Answer and explanation"><h3>{question.type === 'written' ? 'Compare your working' : correct ? 'Correct' : answered ? 'Not quite' : 'Unanswered'}</h3>{question.type === 'written' ? <><LessonReader content={question.explanation} sessionKey={'topic-solution-' + question.id} /><p>Choose your own review status. This does not assign an examination mark.</p><div className={styles.actions}><button className={styles.button} aria-pressed={attempt.reviews?.[question.id] === 'understood'} onClick={() => setAttempt(value => reviewMockWritten(value, question, 'understood'))}>I understand this</button><button className={styles.button} aria-pressed={attempt.reviews?.[question.id] === 'revisit'} onClick={() => {
+              setAttempt(value => reviewMockWritten(value, question, 'revisit'));
+              try { recordPracticeRecall(localStorage, actor, [{
+                kind: 'topic', unitId: exam.unitId, subject: exam.qualification, domain: question.domain, questionId: question.id,
+                question: question.prompt, answer: attempt.answers[question.id], solution: question.explanation,
+              }]); } catch { /* storage unavailable */ }
+            }}>Revisit this question</button></div></> : <>{question.skill && <p><strong>Skill:</strong> {question.skill}</p>}<p><strong>Your answer:</strong> {exam.kind === 'math' ? <StudyMath text={attempt.answers[question.id] || 'No answer'}/> : attempt.answers[question.id] || 'No answer'}</p><p><strong>Correct answer:</strong> {exam.kind === 'math' ? <StudyMath text={question.answers[0]}/> : question.answers[0]}</p><p>{exam.kind === 'math' ? <StudyMath text={question.explanation}/> : question.explanation}</p>{satLike && <p><Link href={satStudyHref(exam.kind, question.domain)}>Study this domain: {question.domain} →</Link></p>}</>}</section>}
 
     {reading && !satLike && <button type="button" className={styles.quiet} aria-label={'Mark question ' + (index + 1) + ' for review'} aria-pressed={Boolean(attempt?.flags[question.id])} disabled={!active} onClick={() => update(value => ({ ...value, flags: { ...value.flags, [question.id]: !value.flags[question.id] } }))}>{attempt?.flags[question.id] ? '⚑ Marked for review' : 'Mark for review'}</button>}
     </section>;

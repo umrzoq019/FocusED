@@ -4,6 +4,7 @@ import {useEffect, useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {useAuth} from '../contexts/AuthContext';
 import {useData} from '../contexts/DataContext';
+import PracticeRecall from './PracticeRecall';
 
 const emptyDraft = () => ({subject:'',category:'',question:'',yourAnswer:'',correctAnswer:''});
 const fieldStyle = {marginBottom:'var(--space-md)'};
@@ -65,6 +66,7 @@ export default function MistakeLogPage() {
             <div><h1 className="text-gradient" style={{marginBottom:'4px'}}>Mistake Log</h1><p style={{color:'var(--text-secondary)'}}>Record a question, review your correction, and practice the topics you find difficult.</p></div>
             <button className="btn btn-primary" onClick={()=>openEditor()} disabled={busy}>+ Add mistake</button>
         </div>
+        <PracticeRecall key={user.id} actor={user.id} />
         {error&&<p role="alert" style={{color:'var(--color-red)',...fieldStyle}}>{error}</p>}
         {status&&<p role="status" style={{color:'var(--color-green)',...fieldStyle}}>{status}</p>}
         {editorOpen&&<form className="dashboard-widget" onSubmit={save} style={{marginBottom:'var(--space-xl)',padding:'var(--space-lg)'}} aria-label={editingId===null?'Add mistake':'Edit mistake'}>

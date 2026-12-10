@@ -7,7 +7,8 @@ import { supabase } from '../lib/supabase';
 import { prepHref } from '../lib/prep-navigation.mjs';
 import { SAT_SECTIONS, SAT_CALCULATOR_URL, loadSatModule, satAttemptKey, createSatAttempt, restoreSatAttempt, satSecondsRemaining, satAttemptExpired, closeSatAttempt, satResult, satAnswerCorrect, satNumericValue, satPromptBlocks, satReadingParts, toggleSatElimination } from '../lib/sat-module.mjs';
 import { saveResult } from '../lib/practice-history.mjs';
-import { recordSkills } from '../lib/skill-progress.mjs';
+import { recordPracticeRecall } from '../lib/practice-recall.mjs';
+import { normalizeDomain, recordSkills } from '../lib/skill-progress.mjs';
 import styles from './sat-module.module.css';
 
 const StudyMath = dynamic(() => import('./StudyMath'));
@@ -62,6 +63,14 @@ function Module({ actor, section, memory }) {
             const outcome = satResult(questions, attempt);
             try { saveResult(localStorage, actor || 'guest', 'sat-bank-' + section, { correct: outcome.correct, total: outcome.total, mode: attempt.mode }); } catch { /* storage unavailable */ }
             try { recordSkills(localStorage, actor || 'guest', section === 'math' ? 'math' : 'rw', outcome.byDomain); } catch { /* storage unavailable */ }
+            try {
+                const byId = attempt.answers;
+                const kind = section === 'math' ? 'math' : 'rw';
+                recordPracticeRecall(localStorage, actor, questions.filter(question => byId[question.id]?.trim() && !satAnswerCorrect(question, byId[question.id])).map(question => ({
+                    kind, questionId: question.id, domain: normalizeDomain(kind, question.unitKey),
+                    question: question.prompt, answer: byId[question.id], solution: question.correct + '\n\n' + question.explanation,
+                })), attempt.endedAt);
+            } catch { /* storage unavailable */ }
         }
         previousStatus.current = status;
     }, [attempt?.status]);

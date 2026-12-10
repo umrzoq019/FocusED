@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import { mockExams } from '../content/mock-exams.mjs';
+import { practiceRecallHref, ratePracticeRecall, readPracticeRecall, recordPracticeRecall, wrongMockItems } from '../app/lib/practice-recall.mjs';
+
+const rows = new Map(), storage = { getItem: key => rows.get(key), setItem: (key, value) => rows.set(key, value) };
+const exam = mockExams.find(row => row.kind === 'rw');
+const question = exam.questions[0];
+const wrong = wrongMockItems(exam, { [question.id]: question.options.find(option => !question.answers.includes(option)) });
+assert.equal(wrong.length, 1);
+assert.ok(wrong[0].question.includes(exam.passages[0].paragraphs[0].text));
+assert.equal(wrongMockItems(exam, { [question.id]: question.answers[0] }).length, 0);
+assert.equal(wrongMockItems(exam, {}).length, 0);
+const now = 1_800_000_000_000;
+assert.equal(recordPracticeRecall(storage, 'guest', wrong, now), false);
+assert.equal(recordPracticeRecall(storage, 'learner', wrong, now), true);
+assert.equal(recordPracticeRecall(storage, 'learner', wrong, now), false);
+assert.deepEqual(readPracticeRecall(storage, 'other'), []);
+const [card] = readPracticeRecall(storage, 'learner');
+assert.equal(card.dueAt, now);
+assert.match(practiceRecallHref(card), /^\/mock-exams\/recall\/rw\//);
+const [rated] = ratePracticeRecall(storage, 'learner', card.id, true, now);
+assert.equal(rated.dueAt, now + 86400000);
+assert.equal(ratePracticeRecall(storage, 'learner', card.id, true, now)[0].dueAt, rated.dueAt);
+assert.equal(ratePracticeRecall(storage, 'learner', card.id, false, rated.dueAt)[0].stage, 0);
+console.log('Practice recall isolates learners, queues missed answers and schedules the next review.');

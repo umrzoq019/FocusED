@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import useExamRoom from '../../lib/useExamRoom';
 import { inlineAnswerParts } from '../../lib/ielts-exam-layout.mjs';
+import { recordPracticeRecall } from '../../lib/practice-recall.mjs';
 import { FULL_IELTS_LISTENING as exam } from '../../../content/ielts-listening-full.mjs';
 import { createFullListeningAttempt, endFullListeningAudio, finishFullListeningChecking, fullListeningCanAnswer, fullListeningClock, fullListeningResult, fullListeningRevision, fullListeningStorageKey, interruptFullListeningAttempt, restoreFullListeningAttempt, saveFullListeningAttempt, startFullListeningAttempt, tickFullListeningAttempt, updateFullListeningAnswer } from '../../lib/full-listening.mjs';
 import styles from './full-listening.module.css';
@@ -98,6 +99,18 @@ function ListeningSession({ actor }) {
     }, [selectedQuestion, attempt.part, focusMode]);
     useEffect(() => { if (confirm) confirmHeading.current?.focus(); }, [confirm]);
     useEffect(() => { if (review) { if (scrollArea.current) scrollArea.current.scrollTop = 0; resultsHeading.current?.focus({ preventScroll: true }); } }, [review]);
+    useEffect(() => {
+        if (!review) return;
+        const misses = new Set(results.items.filter(item => item.answered && !item.correct).map(item => item.id));
+        try {
+            recordPracticeRecall(localStorage, actor, exam.parts.flatMap((part, index) => part.questions
+                .filter(question => misses.has(question.id)).map(question => ({
+                    kind: 'listening', questionId: question.id, domain: 'Part ' + (index + 1),
+                    question: question.prompt, answer: attempt.answers[question.id],
+                    solution: [question.answers[0], question.explanation || question.evidence].filter(Boolean).join('\n\n'),
+                }))), attempt.startedAt || Date.now());
+        } catch { /* storage unavailable */ }
+    }, [review, actor, attempt.startedAt, results]);
 
     const interrupt = message => {
         if (!mounted.current) return;
