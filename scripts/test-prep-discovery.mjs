@@ -9,6 +9,7 @@ import * as papers from '../app/lib/official-papers.mjs';
 import { officialPaperCatalog } from '../content/official-paper-catalog.mjs';
 import * as copy from '../app/exam-prep/library-copy.mjs';
 import { discoveryCopy } from '../app/exam-prep/discovery-copy.mjs';
+import { UZBEKISTAN_PRACTICE } from '../app/lib/uzbekistan-assessments.mjs';
 
 const data = {
     prepSubjects: [{ id: 'math', examType: 'SAT', name: 'SAT Mathematics' }, { id: 'reading', examType: 'IELTS', name: 'Academic Reading' }, { id: 'unknown', examType: 'Unknown', name: 'Unpublished' }],
@@ -84,6 +85,7 @@ function harness(search = '') {
         if (name.endsWith('/official-paper-catalog.mjs')) return { officialPaperCatalog };
         if (name.endsWith('/official-papers.mjs')) return papers;
         if (name.endsWith('/prep-navigation.mjs')) return navigation;
+        if (name.endsWith('/uzbekistan-assessments.mjs')) return { UZBEKISTAN_PRACTICE };
         if (name.endsWith('/discovery.mjs')) return discovery;
         if (name.endsWith('/discovery-copy.mjs')) return { discoveryCopy };
         if (name.endsWith('/library-copy.mjs')) return copy;
@@ -97,6 +99,7 @@ function harness(search = '') {
 
 test('The homepage GET query immediately renders real direct topic links; editing filters updates the URL and reset recovers results', () => {
     const h = harness('utm_source=homepage&q=SAT+simultaneous');
+    assert.ok(nodes(h.tree).some(node => node.props?.href === UZBEKISTAN_PRACTICE));
     assert.match(text(h.tree), /1 matching topics/);
     assert.ok(nodes(h.tree).some(node => node.type === 'link' && node.props.href === '/exam-prep/sat?subject=math&unit=linear&view=study'));
     assert.equal(h.writes.length, 0);

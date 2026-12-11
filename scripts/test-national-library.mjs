@@ -6,6 +6,7 @@ import vm from 'node:vm';
 import * as library from '../content/uzbek-national-resources.mjs';
 import * as publicSite from '../app/lib/public-site.mjs';
 import { nationalCourseCatalog } from '../app/lib/national-course-catalog.mjs';
+import { UZBEKISTAN_PRACTICE } from '../app/lib/uzbekistan-assessments.mjs';
 
 const { nationalResources, filterNationalResources, parseNationalLibraryFilters } = library;
 
@@ -101,6 +102,7 @@ async function load(path, react = {}) {
         if (name.endsWith('uzbek-national-resources.mjs')) return library;
         if (name.endsWith('public-site.mjs')) return publicSite;
         if (name.endsWith('national-course-catalog.mjs')) return { nationalCourseCatalog };
+        if (name.endsWith('uzbekistan-assessments.mjs')) return { UZBEKISTAN_PRACTICE };
         if (name.endsWith('ResourceCatalog')) return { __esModule: true, default: 'ResourceCatalog' };
         if (name.endsWith('.css')) return { __esModule: true, default: {} };
         throw new Error('Unexpected import ' + name);
@@ -116,6 +118,7 @@ test('Public page provides Uzbek metadata, source disclosure and no nested main 
     assert.equal(nodes(tree).filter(node => node.type === 'main').length, 0);
     assert.equal(nodes(tree).filter(node => node.type === 'h1').length, 1);
     assert.match(text(tree), /Oliygoh.uz tashqi nusxalariga/);
+    assert.ok(nodes(tree).some(node => node.props?.href === UZBEKISTAN_PRACTICE));
     const data = JSON.parse(nodes(tree).find(node => node.type === 'script').props.dangerouslySetInnerHTML.__html);
     assert.equal(data.mainEntity.numberOfItems, nationalResources.length);
     const courses = nodes(tree).filter(node => node.type === 'article' && node.props?.['data-national-course']);
