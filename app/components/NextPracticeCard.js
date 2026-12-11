@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { mockExams } from '../../content/mock-exams.mjs';
 import { mistakeCounts, readMistakes } from '../lib/mistake-log.mjs';
-import { buildNextSteps, countdown } from '../lib/next-practice.mjs';
+import { buildNextSteps, countdown, dueRecallCount } from '../lib/next-practice.mjs';
+import { readPracticeRecall, recallStorageKey } from '../lib/practice-recall.mjs';
 import { readPlan } from '../lib/sat-plan.mjs';
 import { readSkills, skillsMap } from '../lib/skill-progress.mjs';
 import styles from './next-practice.module.css';
@@ -23,12 +24,14 @@ export default function NextPracticeCard() {
                 const storage = window.localStorage;
                 const maps = { math: skillsMap('math', readSkills(storage, actor, 'math')), rw: skillsMap('rw', readSkills(storage, actor, 'rw')) };
                 const plan = readPlan(storage, actor);
-                setState({ steps: buildNextSteps({ maps, counts: mistakeCounts(mockExams, readMistakes(storage, actor)), plan }), note: countdown(plan) });
+                setState({ steps: buildNextSteps({ maps, counts: mistakeCounts(mockExams, readMistakes(storage, actor)), plan, due: dueRecallCount(readPracticeRecall(storage, actor)) }), note: countdown(plan) });
             } catch { setState({ steps: buildNextSteps({}), note: null }); }
         };
         read();
+        const onStorage = event => { if (!event.key || event.key === recallStorageKey(actor)) read(); };
         window.addEventListener(CLEARED, read);
-        return () => window.removeEventListener(CLEARED, read);
+        window.addEventListener('storage', onStorage);
+        return () => { window.removeEventListener(CLEARED, read); window.removeEventListener('storage', onStorage); };
     }, [actor]);
     if (!state) return null;
     return <section className={styles.card} aria-labelledby="next-practice-title">

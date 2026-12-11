@@ -20,12 +20,21 @@ export function countdown(plan, now = new Date()) {
     return plural(days, 'day', 'days') + ' until your SAT.';
 }
 
+/** Cards in the spaced-review list whose review time has come. */
+export const dueRecallCount = (rows, now = Date.now()) => (Array.isArray(rows) ? rows.filter(row => Number.isFinite(row?.dueAt) && row.dueAt <= now).length : 0);
+
 /**
- * Up to three steps, most useful first: mistakes to retake, then the skills-map suggestion, then the weekly plan.
+ * Up to three steps, most useful first: spaced-review cards that are due, mistakes to retake, then the skills-map suggestion, then the weekly plan.
  * With nothing saved yet there is one starting point, the short skills check, plus free practice.
  */
-export function buildNextSteps({ maps = {}, counts = { math: 0, rw: 0 }, plan = null } = {}) {
+export function buildNextSteps({ maps = {}, counts = { math: 0, rw: 0 }, plan = null, due = 0 } = {}) {
     const steps = [];
+    if (due > 0) {
+        steps.push({
+            key: 'recall', href: '/mistake-log', action: 'Review ' + plural(Math.min(due, 99), 'card', 'cards'), title: 'Cards are due for review',
+            detail: plural(due, 'saved practice mistake is', 'saved practice mistakes are') + ' ready to see again. Spaced reviews stick better than one long session.',
+        });
+    }
     const missed = (counts.math || 0) + (counts.rw || 0);
     if (missed) {
         const kind = (counts.math || 0) >= (counts.rw || 0) ? 'math' : 'rw';

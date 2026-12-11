@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MAX_STEPS, SKILLS_CHECK_HREF, buildNextSteps, countdown } from '../app/lib/next-practice.mjs';
+import { MAX_STEPS, SKILLS_CHECK_HREF, buildNextSteps, countdown, dueRecallCount } from '../app/lib/next-practice.mjs';
 import { skillsMap } from '../app/lib/skill-progress.mjs';
 import { mistakesHref } from '../app/lib/mistake-log.mjs';
 
@@ -34,6 +34,16 @@ assert.match(weak.title, /^Strengthen algebra$/);
 
 // Singular wording.
 assert.match(buildNextSteps({ maps: tried, counts: { math: 1, rw: 0 } })[0].detail, /^1 question is saved/);
+
+// Cards due in the spaced-review list come first, and only rows whose time has come are counted.
+assert.equal(dueRecallCount([{ dueAt: 10 }, { dueAt: 99 }, { dueAt: 'x' }, null], 50), 1);
+assert.equal(dueRecallCount(undefined), 0);
+const withDue = buildNextSteps({ maps: tried, counts: { math: 2, rw: 0 }, plan: { sessions: 2 }, due: 3 });
+assert.deepEqual(withDue.map(step => step.key), ['recall', 'mistakes', 'skill']);
+assert.equal(withDue[0].href, '/mistake-log');
+assert.match(withDue[0].detail, /^3 saved practice mistakes are ready/);
+assert.match(buildNextSteps({ due: 1 })[0].detail, /^1 saved practice mistake is ready/);
+assert.equal(buildNextSteps({ maps: {}, due: 0 })[0].key, 'check');
 
 // Countdown: a past or missing date says nothing; today and a future date are worded plainly.
 assert.equal(countdown(null, now), null);
