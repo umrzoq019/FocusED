@@ -62,7 +62,7 @@ export default function HomePage() {
                         <p className={styles.heroDescription}>{copy.description}</p>
                         <div className={styles.actions}>
                             <Link href={workspaceLink} className={styles.primaryButton}>{isAuthenticated ? copy.continue : copy.start}<ArrowRight size={17} /></Link>
-                            <Link href="/learn" className={styles.secondaryButton}>{discovery.learn}</Link>
+                            <Link href="/mock-exams" className={styles.secondaryButton}>{practiceCopy.practice}</Link>
                         </div>
                         <p className={styles.quietNote}>{copy.quietNote}</p>
                         <p className={styles.quietNote}><Link href="/watch" className={styles.textLink}>{watchLinkCopy[language] || watchLinkCopy.en}<ArrowRight size={16} /></Link></p>
