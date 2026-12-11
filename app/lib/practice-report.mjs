@@ -1,5 +1,7 @@
 import { mockAnswerCorrect } from './mock-exam.mjs';
 import { gradeClass, MAX_QUESTIONS, normaliseSkill } from './mock-report.mjs';
+import { assessmentHref, assessmentLanguage, assessmentTopics, assessmentTracks } from './uzbekistan-assessments.mjs';
+import { SITE_ORIGIN } from './public-site.mjs';
 
 const ttl = 60 * 60 * 1000;
 const tzc = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -30,15 +32,24 @@ export function readPracticeReport(raw, at = Date.now()) {
                 skill: normaliseSkill(row.skill), correct: row.correct, answered: row.answered,
             };
         });
-        return { title: data.title.trim().slice(0, 100), finishedAt: data.finishedAt, items };
+        const assessmentGrade = typeof data.assessmentGrade === 'string' && Object.hasOwn(assessmentTracks, data.assessmentGrade)
+            ? data.assessmentGrade : undefined;
+        return { title: data.title.trim().slice(0, 100), finishedAt: data.finishedAt, items, assessmentGrade };
     } catch { return null; }
 }
 
-export function createPracticeReport(snapshot, name, generalTopic) {
+export function createPracticeReport(snapshot, name, generalTopic, language = 'en') {
+    const locale = assessmentLanguage(language);
+    const track = assessmentTracks[snapshot.assessmentGrade];
+    const title = track?.title[locale] || snapshot.title;
     const key = { questions: snapshot.items.map((item, index) => ({
-        label: String(index + 1), topic: item.topic || generalTopic, subtopic: item.subtopic, skill: item.skill,
+        label: String(index + 1), topic: (track && assessmentTopics[item.topic]?.[locale]) || item.topic || generalTopic,
+        subtopic: item.subtopic, skill: item.skill,
         type: 'choice', options: ['1', '0'], answers: ['1'],
     })) };
     const given = snapshot.items.map(item => item.answered ? item.correct ? '1' : '0' : '');
-    return { key, graded: gradeClass(key, [{ name, answers: given }]), date: tzc.format(new Date(snapshot.finishedAt)) };
+    return {
+        key, graded: gradeClass(key, [{ name, answers: given }]), date: tzc.format(new Date(snapshot.finishedAt)), title,
+        practiceUrl: track ? SITE_ORIGIN + assessmentHref(snapshot.assessmentGrade) : undefined,
+    };
 }

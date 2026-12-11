@@ -50,7 +50,7 @@ function SkillRows({ rows, copy, head, showClass = true }) {
  * Class overview and one report per student. Used by the pasted-test tool and by the classroom summative report.
  * `graded` and `keyData` come from gradeClass/parseAnswerKey (a right-or-wrong test) or from buildClassroomReport (marks).
  */
-export default function ReportResults({ graded, keyData, centre = '', test = '', dateLabel = '', language = 'en', showRank = true, onStatus = () => {}, fileName = 'mock-results.csv', stepLabel = 'STEP 2 · RESULTS', notes = null, personal = false }) {
+export default function ReportResults({ graded, keyData, centre = '', test = '', dateLabel = '', language = 'en', showRank = true, onStatus = () => {}, fileName = 'mock-results.csv', stepLabel = 'STEP 2 · RESULTS', notes = null, personal = false, shareUrl }) {
     const [threshold, setThreshold] = useState(50);
     const [sort, setSort] = useState('entered');
     const [printTarget, setPrintTarget] = useState(null);
@@ -84,7 +84,7 @@ export default function ReportResults({ graded, keyData, centre = '', test = '',
         return () => { clearTimeout(timer); window.removeEventListener('afterprint', reset); restore(); };
     }, [printTarget]);
 
-    const message = student => parentMessage(student, { language, centre, test, date: dateLabel, includeLink: true, includeRank: showRank });
+    const message = student => parentMessage(student, { language, centre, test, date: dateLabel, includeLink: true, includeRank: showRank, practiceUrl: shareUrl });
     const copyMessage = async student => {
         try { await navigator.clipboard.writeText(message(student)); onStatus(personal ? actions[4] : 'Message for ' + student.name + ' copied.'); } catch { onStatus('Copying was blocked. Open "Message for the parent" and select the text.'); }
     };
@@ -132,7 +132,7 @@ export default function ReportResults({ graded, keyData, centre = '', test = '',
             {!personal && <div className={styles.listHead + ' ' + styles.screenOnly}><h3>Student reports</h3><label>Order <select value={sort} onChange={event => setSort(event.target.value)}><option value="entered">As entered</option><option value="lowest">Lowest score first</option><option value="name">Name A to Z</option></select></label></div>}
             {ordered.map(({ student, index }) => {
                 const weak = focusTopics(student, 3);
-                const links = studyLinksFor(student, 3);
+                const links = shareUrl ? [] : studyLinksFor(student, 3);
                 const text = message(student);
                 const detailed = student.unit !== 'marks' || student.hasBreakdown;
                 return <article key={student.id || student.name} className={styles.report + ' ' + styles.printable} data-selected={printTarget === 'all' || printTarget === 'student-' + index} aria-label={copy.title + ': ' + student.name}>
@@ -155,7 +155,7 @@ export default function ReportResults({ graded, keyData, centre = '', test = '',
                         <details className={styles.message}><summary>{actions[1]}</summary><textarea readOnly value={text} rows={5} aria-label={'Message for ' + student.name} /></details>
                         <div className={styles.row}>
                             <button type="button" className={styles.secondary} onClick={() => copyMessage(student)}>{actions[2]}</button>
-                            <a className={styles.secondary} href={telegramShareHref(parentMessage(student, { language, centre, test, date: dateLabel, includeLink: false, includeRank: showRank }), parentLink(student))} target="_blank" rel="noopener noreferrer">{personal ? actions[3] : "Send on Telegram"} ↗</a>
+                            <a className={styles.secondary} href={telegramShareHref(parentMessage(student, { language, centre, test, date: dateLabel, includeLink: false, includeRank: showRank }), shareUrl || parentLink(student))} target="_blank" rel="noopener noreferrer">{personal ? actions[3] : "Send on Telegram"} ↗</a>
                             <button type="button" className={styles.ghost} onClick={() => setPrintTarget('student-' + index)}>{personal ? actions[0] : "Print this report"}</button>
                         </div>
                     </div>

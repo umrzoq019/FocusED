@@ -279,7 +279,7 @@ export function parentLink(student) {
 }
 
 /** Text a teacher can paste into Telegram. The link is left out when it is passed separately to the share URL. */
-export function parentMessage(student, { language = 'en', centre = '', test = '', date = '', includeLink = true, includeRank = false } = {}) {
+export function parentMessage(student, { language = 'en', centre = '', test = '', date = '', includeLink = true, includeRank = false, practiceUrl } = {}) {
   const copy = reportCopy(language);
   const lines = [];
   const heading = [centre, test, date].map(value => String(value ?? '').trim()).filter(Boolean).join(' · ');
@@ -288,7 +288,7 @@ export function parentMessage(student, { language = 'en', centre = '', test = ''
   const weak = focusTopics(student, 2);
   lines.push(weak.length ? copy.need(weak.map(row => row.topic).join(', ')) : copy.perfect);
   if (includeRank && student.classSize > 1) lines.push(copy.rankLine(student.rank, student.classSize, student.tied));
-  if (includeLink) lines.push(`${copy.practice} ${parentLink(student)}`);
+  if (includeLink) lines.push(`${copy.practice} ${practiceUrl || parentLink(student)}`);
   return lines.join('\n');
 }
 
