@@ -1,3 +1,4 @@
+import { CONTACT_RECIPIENT } from '../../lib/contact.mjs';
 // Original FocusED practice. Publisher sources establish scope, not question text.
 export const BINARY_WORKSHEET = Object.freeze({
     title: 'Binary and two’s complement: a free A-level Computer Science worksheet',
@@ -7,7 +8,7 @@ export const BINARY_WORKSHEET = Object.freeze({
     courseHref: '/exam-prep/a-level?subject=focused-international-v1-subject-cambridge-9618-information-representation&unit=focused-international-v1-unit-cambridge-9618-information-representation-data-representation&view=study',
     source: 'https://www.cambridgeinternational.org/Images/721397-2027-2029-syllabus.pdf',
     sourceLabel: 'Cambridge 9618 syllabus, 2027–2029, version 2: section 1.1, page 14',
-    email: 'umrzoqprimqulov48@gmail.com',
+    email: CONTACT_RECIPIENT,
     totalMarks: 24,
     suggestedMinutes: 30,
 });

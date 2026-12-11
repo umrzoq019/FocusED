@@ -1,6 +1,7 @@
 import { GUIDE_TITLE,GUIDE_DESCRIPTION,GUIDE_URL,IELTS_PREP_HREF,SOURCES,INTRODUCTION,CRITERIA,WORKFLOW,ORIGINAL_PROMPT,WORKED_PLAN,MODEL_PARAGRAPHS,ANNOTATIONS,MISTAKES,REVISION_CHECKLIST,learningResource,wordCount } from './guide.mjs';
 import PrintResourceButton from '../PrintResourceButton';
 import styles from './guide.module.css';
+import { CONTACT_RECIPIENT } from '../../lib/contact.mjs';
 
 export const dynamic='force-static';
 export const metadata={
@@ -49,7 +50,7 @@ export default function IELTSWritingTaskTwoGuide(){
             </section>
             <section aria-labelledby="mistakes-title"><h2 id="mistakes-title">Common mistakes to repair</h2><dl className={styles.annotations}>{MISTAKES.map(([title,body])=><div key={title}><dt>{title}</dt><dd>{body}</dd></div>)}</dl></section>
             <section id="revision-checklist" aria-labelledby="revision-title"><h2 id="revision-title">Your final revision checklist</h2><ul className={styles.checklist}>{REVISION_CHECKLIST.map(item=><li key={item}>{item}</li>)}</ul><p>For your next attempt, write from your own plan with the model closed. Compare the structure afterwards and choose one recurring weakness to practise. Ask a qualified teacher for feedback on a complete timed response when you need an informed assessment.</p></section>
-            <aside className={styles.next} aria-labelledby="next-title"><p className={styles.eyebrow}>KEEP PRACTISING</p><h2 id="next-title">Continue with the existing IELTS Writing lessons</h2><p>This guide is free to read and print without an account. FocusED’s IELTS preparation area has the existing Task 2 argument lessons and practice. Creating an account is optional for this guide; saved progress in the wider workspace requires sign-in.</p><a className={styles.cta} href={IELTS_PREP_HREF}>Open IELTS Task 2 preparation →</a><p>Questions about this guide? <a href="mailto:umrzoqprimqulov48@gmail.com">Email FocusED</a> or use the <a href="/contact">contact page</a>.</p></aside>
+            <aside className={styles.next} aria-labelledby="next-title"><p className={styles.eyebrow}>KEEP PRACTISING</p><h2 id="next-title">Continue with the existing IELTS Writing lessons</h2><p>This guide is free to read and print without an account. FocusED’s IELTS preparation area has the existing Task 2 argument lessons and practice. Creating an account is optional for this guide; saved progress in the wider workspace requires sign-in.</p><a className={styles.cta} href={IELTS_PREP_HREF}>Open IELTS Task 2 preparation →</a><p>Questions about this guide? <a href={'mailto:' + CONTACT_RECIPIENT}>Email FocusED</a> or use the <a href="/contact">contact page</a>.</p></aside>
             <footer className={styles.sources} aria-labelledby="sources-title"><h2 id="sources-title">Official references and authorship</h2><ul>{SOURCES.map(source=><li key={source.key}><a href={source.href}>{source.title}</a></li>)}</ul><p>Official links establish test format and assessment criteria. The workflow, prompt, plan, essay and commentary are original FocusED material. FocusED is an independent learning platform and is not an official IELTS test provider.</p></footer>
         </div>
     </article>;

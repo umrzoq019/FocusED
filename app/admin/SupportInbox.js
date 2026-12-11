@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { CONTACT_RECIPIENT } from '../lib/contact.mjs';
 import { useLanguage } from '../contexts/LanguageContext';
 import { authFetch } from '../lib/api-client';
 import styles from './support-inbox.module.css';
@@ -40,7 +41,7 @@ export default function SupportInbox() {
         finally { if (expected === generation.current) setBusy(false); }
     }, []);
     return <section className={styles.panel}>
-        <div className={styles.heading}><div><h2>{labels[0]}</h2><p>Recipient: {data?.recipient || 'umrzoqprimqulov48@gmail.com'}</p></div><button className="btn btn-outline btn-sm" disabled={busy || loading} onClick={() => setRefresh(value => value + 1)}>{labels[1]}</button></div>
+        <div className={styles.heading}><div><h2>{labels[0]}</h2><p>Recipient: {data?.recipient || CONTACT_RECIPIENT}</p></div><button className="btn btn-outline btn-sm" disabled={busy || loading} onClick={() => setRefresh(value => value + 1)}>{labels[1]}</button></div>
         {error && <p role="alert" className={styles.error}>{error}</p>}{notice && <p role="status" className={styles.status}>{notice}</p>}
         {loading && !data && <p role="status">Loading…</p>}
         {data && <>

@@ -1,4 +1,5 @@
 'use client';
+import { useLanguage } from '../contexts/LanguageContext';
 import AICost from './AICost';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
@@ -7,8 +8,11 @@ import { useTutor } from '../lib/useTutor';
 import { useAuth } from '../contexts/AuthContext';
 import { ProductIcon } from './AppIcons';
 
+const ASK_AI = { en: 'Ask AI', uz: 'AI’dan so‘rang', ru: 'Спросить ИИ', ko: 'AI에게 묻기', zh: '问 AI' };
+
 export default function Chatbot() {
     const { user } = useAuth();
+    const { language } = useLanguage();
     const [isOpen, setIsOpen] = useState(false);
     const [input, setInput] = useState('');
     const actor = user?.id || '', owner = useRef(actor), inputOwner = useRef(actor), attempt = useRef(0), sending = useRef(false);
@@ -64,7 +68,7 @@ export default function Chatbot() {
             {!isOpen && (
                 <button className="chat-toggle" onClick={() => setIsOpen(true)}>
                     <ProductIcon name="ai" size={22} />
-                    <span className="chat-label">Ask AI</span>
+                    <span className="chat-label">{ASK_AI[language] || ASK_AI.en}</span>
                 </button>
             )}
 
