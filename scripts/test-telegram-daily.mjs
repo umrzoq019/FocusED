@@ -1,12 +1,22 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { quickQuestions } from '../content/quick-questions.mjs';
-import { channelReadiness, dailyQuiz, dailyPollPayload, publishDailyQuiz, quizDelivery } from '../app/lib/telegram-daily.mjs';
+import { channelReadiness, dailyQuizzes, dailyPollPayload, publishDailyQuiz, quizDelivery, quizImageContent } from '../app/lib/telegram-daily.mjs';
 import { telegramRequest } from './lib/telegram-api.mjs';
 
 const beforeMidnight = Date.parse('2026-12-10T18:59:59Z');
-const quiz = dailyQuiz(beforeMidnight);
+const [quiz, englishQuiz] = dailyQuizzes(beforeMidnight);
 assert.equal(quiz.date, '2026-12-10');
-assert.equal(dailyQuiz(beforeMidnight + 1000).date, '2026-12-11');
+assert.equal(englishQuiz.date, quiz.date);
+assert.ok(dailyQuizzes(beforeMidnight + 1000).every(item => item.date === '2026-12-11'));
+assert.equal(quiz.key, 'api_telegram_daily_2026-12-10');
+assert.equal(englishQuiz.key, 'api_telegram_daily_2026-12-10_rw');
+const { schedules } = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+for (const [item, hour] of [[quiz, 13], [englishQuiz, 18]]) {
+    assert.deepEqual(schedules[item.schedule], {
+        schedule: '0 ' + hour + ' * * *', timezone: 'Asia/Tashkent', function: 'api/cron/telegram-daily',
+    });
+}
 for (const question of quickQuestions) {
     const payload = dailyPollPayload({ ...quiz, question });
     assert.equal(payload.question, question.prompt);
@@ -16,7 +26,29 @@ for (const question of quickQuestions) {
     assert.equal(payload.media.media, 'https://focused-edu.vercel.app' + quiz.imagePath);
     assert.equal(payload.is_anonymous, true);
     assert.ok(payload.explanation.length <= 200);
+    assert.equal(payload.reply_markup.inline_keyboard[0][0].url, 'https://focused-edu.vercel.app/mock-exams/sat#math');
 }
+
+const englishIds = new Set();
+const englishDomains = new Set();
+for (let day = 0; day < 81; day++) {
+    const [, item] = dailyQuizzes(beforeMidnight + day * 86400000);
+    const { question } = item;
+    englishIds.add(question.id);
+    englishDomains.add(question.domain);
+    const payload = dailyPollPayload(item);
+    assert.ok(payload.description.endsWith('\n\n' + question.text));
+    assert.ok(payload.description.length <= 1024);
+    assert.equal(payload.question, question.prompt);
+    assert.equal(new Set(question.options).size, 4);
+    assert.deepEqual(payload.correct_option_ids, [question.options.indexOf(question.answer)]);
+    assert.ok(payload.explanation.length > 0 && payload.explanation.length <= 200);
+    assert.equal(payload.reply_markup.inline_keyboard[0][0].url, 'https://focused-edu.vercel.app/mock-exams/sat#reading-writing');
+    assert.deepEqual(quizImageContent(question.id), { title: item.title, domain: question.domain, prompt: question.prompt });
+}
+assert.ok(englishIds.size >= 30);
+assert.equal(englishDomains.size, 4);
+assert.equal(quizImageContent('missing'), null);
 
 const rows = new Map();
 const admin = {
@@ -51,9 +83,11 @@ async function telegram(_token, method, payload) {
         return { status: 'administrator', can_post_messages: true };
     }
     assert.equal(method, 'sendPoll');
-    assert.deepEqual(payload, dailyPollPayload(quiz));
+    const deliveredQuiz = [quiz, englishQuiz].find(item => item.question.prompt === payload.question);
+    assert.ok(deliveredQuiz);
+    assert.deepEqual(payload, dailyPollPayload(deliveredQuiz));
     sends += 1;
-    return { message_id: 100 };
+    return { message_id: deliveredQuiz.track === 'math' ? 100 : 101 };
 }
 assert.equal(await channelReadiness('', telegram), 'missing_token');
 assert.equal(await channelReadiness('token', async () => ({ username: 'wrong_bot' })), 'wrong_bot');
@@ -81,4 +115,11 @@ assert.equal((await publishDailyQuiz(admin, 'token', quiz, (token, method, paylo
 })).state, 'pending');
 assert.equal((await post()).state, 'pending');
 assert.equal(sends, 2);
-console.log('Telegram daily quiz payload, scheduling date, permissions and deduplication passed.');
+await Promise.all([
+    publishDailyQuiz(admin, 'token', englishQuiz, telegram),
+    publishDailyQuiz(admin, 'token', englishQuiz, telegram),
+]);
+assert.deepEqual(await quizDelivery(admin, englishQuiz), { state: 'posted', postUrl: 'https://t.me/focused019/101' });
+assert.equal((await quizDelivery(admin, quiz)).state, 'pending');
+assert.equal(sends, 3);
+console.log('Both Telegram quiz payloads, schedules, permissions and independent deduplication passed.');
