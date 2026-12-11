@@ -7,6 +7,8 @@ import { adaptiveModule, adaptiveModuleResult, adaptiveModuleStart, practiceScor
 import { mockAnswerCorrect } from '../../../lib/mock-exam.mjs';
 import { satStudyHref } from '../../../lib/sat-study-links.mjs';
 import MockExam from '../../MockExam';
+import PracticeReportButton from '../../report/PracticeReportButton';
+import { objectiveReportItems } from '../../../lib/practice-report.mjs';
 import styles from '../sat-centre.module.css';
 
 const sectionTitle = { rw: 'Reading and Writing', math: 'Math' };
@@ -74,7 +76,7 @@ function AdaptiveRun({ forms, revision, actor }) {
             <h1>Take a break</h1>
             <p>Math starts automatically when the 10-minute break ends.</p>
             <p aria-label="Break time remaining"><strong>{renderTime(Math.max(0, Math.ceil((startedAt - now) / 1000)))}</strong></p>
-        </header> : run ? <AdaptiveResult forms={forms} completed={run.completed} start={start} /> : <header className={styles.header}>
+        </header> : run ? <AdaptiveResult actor={actor} forms={forms} completed={run.completed} start={start} /> : <header className={styles.header}>
             <h1>Full adaptive SAT practice</h1>
             <p>Spend 32 minutes on each Reading and Writing module and 35 on each Math module. There is a 10-minute break between sections.</p>
             <p>Your first module in each section determines the difficulty mix of your second. You can review your answers and see a FocusED practice estimate when all four modules are complete.</p>
@@ -85,7 +87,7 @@ function AdaptiveRun({ forms, revision, actor }) {
     </div>;
 }
 
-function AdaptiveResult({ forms, completed, start }) {
+function AdaptiveResult({ actor, forms, completed, start }) {
     const modules = completed.map((result, index) => ({ ...result, exam: adaptiveModule(forms, index, completed) }));
     const sections = ['rw', 'math'].map(kind => ({
         kind, ...practiceScoreForSection(modules.filter(item => item.exam.kind === kind)),
@@ -101,6 +103,7 @@ function AdaptiveResult({ forms, completed, start }) {
         <div className={styles.cards}>{sections.map(section => <section key={section.kind} className={styles.card}>
             <h2>{sectionTitle[section.kind]}</h2><p>{section.point} out of 800 · Practice range {section.low}–{section.high}</p>
         </section>)}</div>
+        <PracticeReportButton actor={actor} finishedAt={completed.at(-1).endedAt} title="FocusED adaptive SAT mock" getItems={() => modules.flatMap(({ exam, answers }) => objectiveReportItems(exam, answers))} />
         <section className={styles.section} aria-labelledby="adaptive-review-title"><h2 id="adaptive-review-title">Review your answers</h2>
             {modules.map(({ exam, answers, correct, total }) => <details className={styles.card} key={exam.slug}>
                 <summary>{exam.title} · {correct}/{total} correct</summary>
