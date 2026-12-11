@@ -55,11 +55,11 @@ export function serializeMockAttempt(exam, attempt, now = Date.now(), revision =
 
 // Treat browser data as untrusted. A changed bank or invalid draft starts fresh;
 // a valid timed attempt retains its original deadline, including time away.
-export function restoreMockAttempt(raw, exam, now = Date.now()) {
+export function restoreMockAttempt(raw, exam, now = Date.now(), revision) {
   try {
     if (typeof raw !== 'string' || raw.length > 2_000_000) return null;
     const saved = JSON.parse(raw), value = saved?.attempt;
-    if (saved.version !== VERSION || saved.revision !== mockExamRevision(exam) || !time(saved.savedAt) || now - saved.savedAt > MAX_DRAFT_AGE || saved.savedAt > now + 1000 || !isRecord(value)) return null;
+    if (saved.version !== VERSION || saved.revision !== (revision ?? mockExamRevision(exam)) || !time(saved.savedAt) || now - saved.savedAt > MAX_DRAFT_AGE || saved.savedAt > now + 1000 || !isRecord(value)) return null;
     if (!['active', 'review'].includes(value.status) || !['timed', 'untimed'].includes(value.mode) || !time(value.startedAt) || value.startedAt > now + 1000 || value.startedAt > saved.savedAt) return null;
     const deadline = value.mode === 'timed' ? value.startedAt + exam.minutes * 60000 : null;
     if (value.deadline !== deadline || !Number.isInteger(value.index) || value.index < 0 || value.index >= exam.questions.length) return null;

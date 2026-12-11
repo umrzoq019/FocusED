@@ -6,12 +6,13 @@ import { SAT_DOMAINS, satSectionParam } from '../lib/sat-study-links.mjs';
 import { drillSetCount } from '../lib/sat-drill.mjs';
 import { buildPracticeIndex } from '../lib/practice-search.mjs';
 import { publicPageMetadata } from '../lib/public-site.mjs';
+import { UZBEKISTAN_PRACTICE } from '../lib/uzbekistan-assessments.mjs';
 import PracticeSearch from './PracticeSearch';
 import styles from './mock-exams.module.css';
 
 export const metadata = publicPageMetadata({
-  title: 'SAT and IELTS mock practice',
-  description: 'Practise SAT Reading and Writing and Math modules and IELTS Academic Reading, full-audio Listening, Writing and Speaking papers. Use exam-style tools, continuous timers, answer review and provisional Writing feedback.',
+  title: 'Mock exams and school diagnostics',
+  description: 'Practise SAT, IELTS Academic and Uzbekistan school assessments. Use timers, work through practice questions and review your results.',
   path: '/mock-exams',
 });
 
@@ -34,9 +35,9 @@ export default function MockExamsPage() {
   return <div className={styles.page} lang="en">
     <header className={styles.hero}>
       <p className={styles.eyebrow}>THE FOCUSED PRACTICE ROOM</p>
-      <h1>SAT and IELTS practice.<br />One clear place to start.</h1>
-      <p className={styles.lead}>Pick your exam, then a section. Work with the clock or without it, highlight the evidence and use the review to decide what to study next. Practice is available without an account.</p>
-      <div className={styles.facts}><span>Timed or untimed</span><span>Explanations on every question</span><span>Lesson links from your results</span></div>
+      <h1>Mock exams and diagnostics</h1>
+      <p className={styles.lead}>Practise SAT, IELTS or Uzbekistan school assessments. Work with the clock or without it, then use your results to decide what to study next. No account needed.</p>
+      <div className={styles.actions}><Link className={styles.button} href={UZBEKISTAN_PRACTICE}>Uzbekistan school assessments · Grades 4, 7, 9 and 11</Link></div>
     </header>
     <PracticeSearch index={practiceIndex} />
     <div className={styles.chooser}>
@@ -69,7 +70,7 @@ export default function MockExamsPage() {
       <Link className={styles.primary} href="/mock-exams/report">Open the report generator <span aria-hidden="true">→</span></Link>
     </section>
     <section id="topic-practice" className={styles.about}><h2>Practise a course topic</h2><p>Open a unit in your course and choose timed topic practice. It uses the current questions added by your course administrators, with written self-review after submission.</p><ul><li><Link href="/mock-exams/physics-9702">Cambridge AS Physics 9702 topical practice</Link></li><li><Link href="/exam-prep/a-level">Cambridge AS &amp; A Level subjects</Link></li><li><Link href="/exam-prep/ap">Advanced Placement</Link></li><li><Link href="/learn/ib-aa-quadratic-graphs">IB Mathematics: quadratic graphs</Link></li><li><Link href="/exam-prep">All preparation subjects</Link></li></ul></section>
-    <section className={styles.about} aria-labelledby="paper-tools-heading"><h2 id="paper-tools-heading">Create or check a practice paper</h2><ul><li><Link href="/exam-creator">Exam Creator</Link> · Build a paper and a separate mark scheme.</li><li><Link href="/#checker-title">Exam Checker</Link> · Review work against a mark scheme.</li></ul></section>
+    <section className={styles.about} aria-labelledby="paper-tools-heading"><h2 id="paper-tools-heading">Create or check a practice paper</h2><ul><li><Link href="/exam-creator">Exam Creator</Link> · Build a paper and a separate mark scheme.</li><li><Link href="/exam-creator?view=checker">Exam Checker</Link> · Review work against a mark scheme.</li></ul></section>
     <section className={styles.about}><h2>A useful rehearsal, with clear limits</h2><p>These are original FocusED materials. SAT modules are fixed sections and show raw marks. Full IELTS papers rehearse individual skills; Reading and Listening show correct-answer counts. Writing feedback is a provisional learning estimate and can differ from an examiner’s mark. Speaking is self-assessed because there is no examiner.</p><p>Each practice screen explains its timing and saving behavior. Browser zoom and keyboard navigation remain available.</p><Link href="/exam-prep">Explore the subject library →</Link></section>
   </div>;
 }

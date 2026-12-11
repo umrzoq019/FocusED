@@ -384,6 +384,9 @@ export default function ExamTypePage() {
     const outlineCopy = OUTLINE_COPY[language] || OUTLINE_COPY.en;
     const units = selectedSubjectId ? prepUnits.filter(unit => unit.subjectId === selectedSubjectId).sort((a, b) => (a.ord || 0) - (b.ord || 0) || a.name.localeCompare(b.name, undefined, { numeric: true })) : [];
     const subject = subjects.find(item => item.id === selectedSubjectId);
+    const cambridgeLevel = examTypeKey === 'IGCSE' ? 'igcse' : 'advanced';
+    const cambridgeCode = { sub_alevel_chem: '9701', sub_alevel_phys: '9702' }[selectedSubjectId];
+    const topicalHref = '/exam-prep/past-papers?level=' + cambridgeLevel + (cambridgeCode ? '&code=' + cambridgeCode : '');
     const unit = units.find(item => item.id === selectedUnitId);
     const worksheetHref = unit ? studyAssessmentHref(params.type, selectedSubjectId, selectedUnitId, viewMode === 'questions' ? 'practice' : viewMode === 'dashboard' ? 'study' : viewMode) : null;
     const filteredUnits = units.filter(item=>item.name.toLocaleLowerCase().includes(unitSearch.trim().toLocaleLowerCase()));
@@ -407,7 +410,7 @@ export default function ExamTypePage() {
             {subject && <><span aria-hidden="true">/</span>{selectedUnitId ? <button type="button" onClick={backToUnits}>{subject.name}</button> : <span aria-current="page">{subject.name}</span>}</>}
             {unit && <><span aria-hidden="true">/</span><span aria-current="page">{unit.name}</span></>}
         </nav>
-        {["A-level", "IGCSE"].includes(examTypeKey) && <p><Link className="btn btn-outline" href={"/exam-prep/past-papers?level=" + (examTypeKey === "IGCSE" ? "igcse" : "as")}>{({en: "Cambridge topical questions", uz: "Cambridge mavzuli savollari", ru: "Задания Cambridge по темам"})[language] || "Cambridge topical questions"}</Link></p>}
+        {["A-level", "IGCSE"].includes(examTypeKey) && <p><Link className="btn btn-outline" href={topicalHref}>{({en: "Cambridge topical questions", uz: "Cambridge mavzuli savollari", ru: "Задания Cambridge по темам"})[language] || "Cambridge topical questions"}</Link></p>}
         <header className={styles.header}><div><span className={styles.eyebrow}>{examTypeKey} · {copy.prep}</span><h1>{unit?.name || subject?.name || copy.chooseSubject}</h1><p>{selectedUnitId ? viewMode === 'dashboard' ? (STUDY_COPY[language] || STUDY_COPY.en).sequence : viewMode === 'flashcards' ? entryCopy.cardsIntro : viewMode === 'papers' ? copy.papers : copy.practiceIntro : copy.subjectIntro}</p>{language !== 'en' && <small>{copy.englishContent}</small>}</div></header>
         {params.type === 'a-level' && (!selectedSubjectId || selectedSubjectId === 'sub_alevel_phys') && <p lang="en"><Link className="btn btn-outline" href="/mock-exams/physics-9702">Practise Cambridge AS Physics 9702 →</Link></p>}
         {locationError && <p className={styles.error} role="status">{copy.locationUnavailable}</p>}

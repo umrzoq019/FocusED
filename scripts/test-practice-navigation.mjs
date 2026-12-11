@@ -18,6 +18,7 @@ import * as satLinks from '../app/lib/sat-study-links.mjs';
 import { interfaceCopy } from '../app/locales/interface.mjs';
 import { COURSE_PREP_LINKS } from '../app/lib/prep-course-links.mjs';
 import { mockResults } from '../app/lib/mock-exam.mjs';
+import { UZBEKISTAN_PRACTICE } from '../app/lib/uzbekistan-assessments.mjs';
 
 const require = createRequire(import.meta.url);
 const swc = require('next/dist/build/swc');
@@ -51,6 +52,7 @@ function load(code, extra = {}) {
       if (name.endsWith('practice-search.mjs')) return { buildPracticeIndex: () => [] };
       if (name.endsWith('PracticeSearch')) return { __esModule: true, default: 'practice-search' };
       if (name.endsWith('public-site.mjs')) return { publicPageMetadata: value => value };
+      if (name.endsWith('uzbekistan-assessments.mjs')) return { UZBEKISTAN_PRACTICE };
       throw new Error('Unexpected dependency: ' + name);
     },
   });
@@ -78,6 +80,7 @@ function routeExists(href) {
   if (path === '/mock-exams/sat/adaptive') return existsSync('app/mock-exams/sat/adaptive/page.js');
   if (SAT_ROUTES.has(path)) return true;
   if (path === PHYSICS_TOPICALS_PATH) return existsSync('app/mock-exams/physics-9702/page.js');
+  if (path === UZBEKISTAN_PRACTICE) return existsSync('app/mock-exams/uzbekistan/page.js');
   if (path === '/exam-creator') return existsSync('app/exam-creator/page.js');
   if (path === '/' && url.hash === '#checker-title') {
     return readFileSync('app/HomePage.js', 'utf8').includes('id="checker-title"');
