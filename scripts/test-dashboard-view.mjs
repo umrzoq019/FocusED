@@ -102,6 +102,7 @@ function harness({ user = learner, language = 'en', data = fixture() } = {}) {
             if (name.endsWith('/AuthContext')) return { useAuth: () => ({ user: currentUser }) };
             if (name.endsWith('/DataContext')) return { useData: contextData };
             if (name.endsWith('/LanguageContext')) return { useLanguage: () => ({ language: currentLanguage }) };
+            if (name.endsWith('/NextPracticeCard')) return { __esModule: true, default: () => null };
             if (name.endsWith('/features')) return featureModule.exports;
             if (name.endsWith('/dashboard-copy.mjs')) return { DASHBOARD_COPY };
             if (name.endsWith('/learning-navigation.mjs')) return navigation;

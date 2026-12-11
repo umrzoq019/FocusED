@@ -1,0 +1,47 @@
+'use client';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { useAuth } from '../contexts/AuthContext';
+import { mockExams } from '../../content/mock-exams.mjs';
+import { mistakeCounts, readMistakes } from '../lib/mistake-log.mjs';
+import { buildNextSteps, countdown } from '../lib/next-practice.mjs';
+import { readPlan } from '../lib/sat-plan.mjs';
+import { readSkills, skillsMap } from '../lib/skill-progress.mjs';
+import styles from './next-practice.module.css';
+
+const CLEARED = 'focused:practice-results-cleared';
+
+/** The next practice steps for a learner, from progress saved on this device. Renders nothing until it has read it. */
+export default function NextPracticeCard() {
+    const { user, loading } = useAuth();
+    const actor = loading ? null : user?.id || null;
+    const [state, setState] = useState(null);
+    useEffect(() => {
+        if (!actor) return undefined;
+        const read = () => {
+            try {
+                const storage = window.localStorage;
+                const maps = { math: skillsMap('math', readSkills(storage, actor, 'math')), rw: skillsMap('rw', readSkills(storage, actor, 'rw')) };
+                const plan = readPlan(storage, actor);
+                setState({ steps: buildNextSteps({ maps, counts: mistakeCounts(mockExams, readMistakes(storage, actor)), plan }), note: countdown(plan) });
+            } catch { setState({ steps: buildNextSteps({}), note: null }); }
+        };
+        read();
+        window.addEventListener(CLEARED, read);
+        return () => window.removeEventListener(CLEARED, read);
+    }, [actor]);
+    if (!state) return null;
+    return <section className={styles.card} aria-labelledby="next-practice-title">
+        <div className={styles.head}>
+            <div><p className={styles.eyebrow}>SAT practice · saved on this device</p><h2 id="next-practice-title">Your next step</h2></div>
+            {state.note && <p className={styles.note}>{state.note}</p>}
+        </div>
+        <ol className={styles.steps}>
+            {state.steps.map((step, index) => <li key={step.key}>
+                <span className={styles.number} aria-hidden="true">{index + 1}</span>
+                <div className={styles.body}><h3>{step.title}</h3><p>{step.detail}</p></div>
+                <Link className={index === 0 ? styles.primary : styles.secondary} href={step.href}>{step.action}<span aria-hidden="true">→</span></Link>
+            </li>)}
+        </ol>
+    </section>;
+}
