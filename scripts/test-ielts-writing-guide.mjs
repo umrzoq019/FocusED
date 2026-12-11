@@ -19,6 +19,7 @@ const module={exports:{}};
 vm.runInNewContext(compiled.code,{module,exports:module.exports,JSON,require:name=>{
     if(name==='./guide.mjs')return guide;
     if(name==='../PrintResourceButton')return printModule.exports;
+    if(name==='../../lib/contact.mjs')return {CONTACT_RECIPIENT:'umrzoqprimqulov48@gmail.com'};
     if(name==='./guide.module.css')return {__esModule:true,default:new Proxy({},{get:(_,key)=>'ielts-'+key})};
     if(name==='react/jsx-runtime')return require(name);
     throw new Error('Public guide attempted an unexpected dependency: '+name);

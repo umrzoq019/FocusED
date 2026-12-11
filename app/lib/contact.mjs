@@ -1,4 +1,6 @@
-export const CONTACT_RECIPIENT = 'umrzoqprimqulov48@gmail.com';
+// The public support address. Set NEXT_PUBLIC_SUPPORT_EMAIL to a monitored mailbox (for example one on the FocusED domain).
+// The existing address stays as the fallback so messages are never sent to a mailbox nobody reads.
+export const CONTACT_RECIPIENT = (process.env.NEXT_PUBLIC_SUPPORT_EMAIL || '').trim().toLowerCase().match(/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/)?.[0] || 'umrzoqprimqulov48@gmail.com';
 export const CONTACT_COLUMNS = 'id,user_id,sender_name,sender_email,subject,message,created_at,delivery_status,provider_id,sent_at,admin_status';
 const text = (value, name, min, max) => {
     if (typeof value !== 'string') throw new Error(`Enter ${name}.`);

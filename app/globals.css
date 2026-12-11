@@ -3347,4 +3347,6 @@ body[data-focused-exam-room] :is([data-public-navigation], [data-public-footer],
 }
 
 /* The floating Ask AI button (shown when signed in) must never sit on top of the last footer row. */
+/* Keep the floating Ask AI button from covering the last cards of a workspace page. */
+body:has(.chat-toggle) .main-content { padding-bottom: calc(var(--space-xl) + 64px + env(safe-area-inset-bottom, 0px)); }
 body:has(.chat-toggle) [data-public-footer] { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
