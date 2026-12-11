@@ -5,6 +5,7 @@ import { publicStudyGuides } from '../content/public-study-guides.mjs';
 import { ieltsWritingMocks } from '../content/ielts-writing-mocks.mjs';
 import { ieltsSpeakingMocks } from '../content/ielts-speaking-mocks.mjs';
 import { SITE_ORIGIN as origin } from './lib/public-site.mjs';
+import { assessmentHref, assessmentTracks, UZBEKISTAN_PRACTICE } from './lib/uzbekistan-assessments.mjs';
 
 export default function sitemap() {
     const publicPaths = [
@@ -13,6 +14,8 @@ export default function sitemap() {
     ];
     return [
         { url: origin + '/mock-exams/physics-9702' },
+        { url: origin + UZBEKISTAN_PRACTICE },
+        ...Object.keys(assessmentTracks).map(grade => ({ url: origin + assessmentHref(grade) })),
         ...publicPaths.map(path => ({ url: origin + path })),
         ...Object.keys(practiceStarters).map(track => ({ url: origin + practiceStarterHref(track) })),
         ...mockExams.map(exam => ({ url: origin + '/mock-exams/' + exam.slug })),

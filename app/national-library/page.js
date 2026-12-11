@@ -4,6 +4,7 @@ import { publicPageMetadata, serializeStructuredData, SITE_ORIGIN } from '../lib
 import ResourceCatalog from './ResourceCatalog';
 import styles from './national-library.module.css';
 import { nationalCourseCatalog } from '../lib/national-course-catalog.mjs';
+import { UZBEKISTAN_PRACTICE } from '../lib/uzbekistan-assessments.mjs';
 
 export const metadata = publicPageMetadata({
     title: 'O‘zbekiston darsliklari va milliy imtihon manbalari',
@@ -27,7 +28,7 @@ export default function NationalLibraryPage() {
             <p className={styles.eyebrow}>O‘zbekiston · Ochiq manbalar kutubxonasi</p>
             <h1>Darsdan boshlang.<br /><span>Bilimingizni mashq bilan mustahkamlang.</span></h1>
             <p>Milliy matematika, ona tili va CEFR/Multilevel uchun original o‘zbekcha darslar bilan o‘rganing. Yechilgan misollar, boshqariladigan ko‘rgazmalar va javobli mashqlardan foydalaning. Rasmiy talablar va 2022–2026-yil darsliklari quyidagi kutubxonada saqlanadi.</p>
-            <div className={styles.introLinks}><a href="#tayyorgarlik-kurslari" className={styles.primaryLink}>Darsni tanlash <span aria-hidden="true">↓</span></a><a href="#kutubxona" className={styles.secondaryLink}>Darslik va rasmiy manbalar <span aria-hidden="true">↓</span></a></div>
+            <div className={styles.introLinks}><a href="#tayyorgarlik-kurslari" className={styles.primaryLink}>Darsni tanlash <span aria-hidden="true">↓</span></a><Link href={UZBEKISTAN_PRACTICE} className={styles.secondaryLink}>Maktab diagnostikasi va YaDI <span aria-hidden="true">→</span></Link><a href="#kutubxona" className={styles.secondaryLink}>Darslik va rasmiy manbalar <span aria-hidden="true">↓</span></a></div>
             <p className={styles.checked}>Havolalar va nashr dalillari tekshirildi: <time dateTime={NATIONAL_LIBRARY_CHECKED_AT}>2026-yil 4-noyabr</time>.</p>
         </header>
         <section className={styles.courseSection} id="tayyorgarlik-kurslari" aria-labelledby="national-course-heading">

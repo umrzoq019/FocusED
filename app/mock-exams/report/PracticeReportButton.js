@@ -11,7 +11,7 @@ const labels = {
     ru: ['Открыть мой отчёт', 'Браузер не смог открыть отчёт. Оставьте страницу результатов открытой.'],
 };
 
-export default function PracticeReportButton({ actor, title, getItems, finishedAt }) {
+export default function PracticeReportButton({ actor, title, getItems, finishedAt, assessmentGrade }) {
     const { language } = useLanguage();
     const [error, setError] = useState('');
     const router = useRouter();
@@ -22,7 +22,7 @@ export default function PracticeReportButton({ actor, title, getItems, finishedA
             const items = getItems();
             if (!items.length) throw new Error();
             const openedAt = Date.now();
-            sessionStorage.setItem(practiceReportKey(actor), JSON.stringify({ title, items, openedAt, finishedAt: finishedAt ?? openedAt }));
+            sessionStorage.setItem(practiceReportKey(actor), JSON.stringify({ title, items, openedAt, finishedAt: finishedAt ?? openedAt, assessmentGrade }));
             router.push('/mock-exams/report/practice');
         } catch { setError(copy[1]); }
     }
