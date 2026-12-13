@@ -5,6 +5,8 @@ import { supabase } from '../lib/supabase';
 import useExamRoom from '../lib/useExamRoom';
 import { inlineAnswerParts } from '../lib/ielts-exam-layout.mjs';
 import { recordPracticeRecall } from '../lib/practice-recall.mjs';
+import PracticeReportButton from '../mock-exams/report/PracticeReportButton';
+import { listeningReportItems } from '../lib/practice-report.mjs';
 import { IELTS_LISTENING_SETS } from '../../content/ielts-listening-practice.mjs';
 import { loadListeningBank, scoreListening, listeningRemaining, listeningClock, listeningActionAllowed, listeningDeadlineExpired, updateListeningAnswer } from '../lib/ielts-listening.mjs';
 import styles from './ielts-listening-practice.module.css';
@@ -137,7 +139,7 @@ function ListeningSession({ actor }) {
                   {finished && <div className={styles.feedback} data-correct={results[questionIndex].correct}><strong>{results[questionIndex].correct ? 'Correct' : answers[item.key] ? 'Review this answer' : 'Unanswered'}</strong><p>Accepted answer: {item.answers.join(' / ')}</p><p>{item.explanation}</p></div>}
                 </section>;
             })}</div></div>
-            {finished && <div className={styles.result} role="status"><h3>{total} / {questions.length} correct</h3><p>Raw practice result. A six-question drill cannot estimate an IELTS band. Review the explanations, then listen again in Study mode.</p></div>}
+            {finished && <div className={styles.result} role="status"><h3>{total} / {questions.length} correct</h3><p>Raw practice result. A six-question drill cannot estimate an IELTS band. Review the explanations, then listen again in Study mode.</p><PracticeReportButton actor={actor === 'guest' ? '' : actor} title={'IELTS Listening · ' + set.title} getItems={() => listeningReportItems(questions, results, set.title)} /></div>}
         </>}
         {(mode === 'study' || finished) && <details className={styles.transcript}><summary>Transcript and evidence review</summary>{set.transcript.split('\n\n').map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)}</details>}
         <p className={styles.scope}>Short original skill drill · {set.level} · synthetic British English voice. These recordings contain six questions each and do not form a full IELTS Listening paper. <a href="/mock-exams/listening-full">Open the full 40-question Listening practice</a> · <a href="/audio/ielts-listening/credits.txt" target="_blank" rel="noreferrer">Audio credits</a></p>

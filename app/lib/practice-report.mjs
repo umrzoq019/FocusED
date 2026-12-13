@@ -16,6 +16,26 @@ export function objectiveReportItems(exam, answers) {
     });
 }
 
+// SAT module practice: one row per question; the answer text never leaves the page.
+export function satReportItems(questions, attempt, isCorrect) {
+    return questions.map(question => {
+        const answer = String(attempt.answers?.[question.id] ?? '');
+        const answered = Boolean(answer.trim());
+        return {
+            topic: String(question.unitKey || '').replaceAll('-', ' '), subtopic: question.skill,
+            correct: answered && Boolean(isCorrect(question, answer)), answered,
+        };
+    });
+}
+
+// Short listening drills: `results` is scoreListening output (one row per question).
+export function listeningReportItems(questions, results, topic) {
+    return questions.map((question, index) => {
+        const answered = Boolean(String(results[index]?.response ?? '').trim());
+        return { topic, subtopic: question.skill || '', correct: answered && Boolean(results[index]?.correct), answered };
+    });
+}
+
 export function readPracticeReport(raw, at = Date.now()) {
     try {
         if (typeof raw !== 'string' || !raw.length || raw.length > 100000) return null;
