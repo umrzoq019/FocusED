@@ -88,6 +88,7 @@ function routeExists(href) {
   let match;
   if ((match = /^\/mock-exams\/writing\/([^/]+)$/.exec(path))) return ieltsWritingMocks.some(item => item.id === match[1]);
   if ((match = /^\/mock-exams\/speaking\/([^/]+)$/.exec(path))) return ieltsSpeakingMocks.some(item => item.id === match[1]);
+  if (path === '/mock-exams/contest') return existsSync('app/mock-exams/contest/page.js');
   if (path === '/mock-exams/report') return existsSync('app/mock-exams/report/page.js');
   if ((match = /^\/mock-exams\/([^/]+)$/.exec(path))) return Boolean(findMockExam(match[1]));
   if (Object.keys(practiceStarters).some(track => practiceStarterHref(track) === path)) {
