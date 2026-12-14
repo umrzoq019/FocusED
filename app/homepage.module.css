@@ -51,6 +51,8 @@
 .learningPath h2 { font-size: .86rem; line-height: 1.5; letter-spacing: -.01em; font-weight: 650; }
 .learningPath p { font-size: .77rem; color: var(--text-tertiary); margin-top: 4px; line-height: 1.6; }
 .section { padding: 78px 0; }
+/* Sections below the first screen are laid out only when they get close to the viewport. */
+.section, .finalSection { content-visibility: auto; contain-intrinsic-size: auto 640px; }
 .sampleSection { padding-bottom: 0; }
 .sampleGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .sampleCard { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--border-default); border-radius: 16px; padding: 26px; color: var(--text-primary); background: var(--bg-primary); }
@@ -184,3 +186,22 @@
     .finalCallout h2 { font-size: 1.65rem; }
 }
 @media (prefers-reduced-motion: reduce) { .page * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* Why FocusED: a real table on wide screens, stacked cards on phones. */
+.visuallyHidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.whyTable { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--border-default); border-radius: 14px; overflow: hidden; background: var(--bg-primary); font-size: .9rem; }
+.whyTable thead th { padding: 13px 18px; text-align: left; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); background: var(--bg-secondary); }
+.whyTable tbody th, .whyTable tbody td { padding: 18px; text-align: left; vertical-align: top; border-top: 1px solid var(--border-light); line-height: 1.7; }
+.whyTable tbody th { width: 22%; font-weight: 700; color: var(--text-primary); }
+.whyTable tbody td:nth-of-type(1) { width: 25%; color: var(--text-secondary); }
+.whyTable tbody td:nth-of-type(2) { display: table-cell; }
+.whyTable tbody td:nth-of-type(2) > span { display: block; margin-bottom: 8px; }
+@media (max-width: 760px) {
+    .whyTable, .whyTable tbody, .whyTable tr, .whyTable th, .whyTable td { display: block; }
+    .whyTable { border: 0; background: none; }
+    .whyTable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .whyTable tbody tr { margin-bottom: 14px; border: 1px solid var(--border-default); border-radius: 12px; background: var(--bg-primary); overflow: hidden; }
+    .whyTable tbody th, .whyTable tbody td { width: auto !important; padding: 12px 16px; border-top: 0; }
+    .whyTable tbody th { background: var(--bg-secondary); font-size: .95rem; }
+    .whyTable tbody td::before { content: attr(data-label); display: block; margin-bottom: 4px; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); }
+}

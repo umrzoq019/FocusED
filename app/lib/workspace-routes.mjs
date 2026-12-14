@@ -3,7 +3,7 @@ const SHARED_PATHS = new Set(['/contact','/community','/community/archive','/uni
 export function isAuthRoute(path) { return AUTH_PATHS.has(path); }
 export function isAdminRoute(path) { return path === '/admin' || path.startsWith('/admin/'); }
 export function isGuestPreparationRoute(path) { return path === '/exam-prep' || path.startsWith('/exam-prep/'); }
-export function isPublicInformationRoute(path) { return path === '/watch' || path === '/learn' || path.startsWith('/learn/') || path === '/mock-exams' || path.startsWith('/mock-exams/') || path === '/national-library' || path === '/install' || path === '/help' || path === '/terms' || path === '/privacy' || path === '/responsible-ai' || path === '/updates' || path.startsWith('/updates/') || path === '/resources' || path.startsWith('/resources/'); }
+export function isPublicInformationRoute(path) { return path === '/pricing' || path === '/watch' || path === '/learn' || path.startsWith('/learn/') || path === '/mock-exams' || path.startsWith('/mock-exams/') || path === '/national-library' || path === '/install' || path === '/help' || path === '/terms' || path === '/privacy' || path === '/responsible-ai' || path === '/updates' || path.startsWith('/updates/') || path === '/resources' || path.startsWith('/resources/'); }
 export function isSharedWorkspaceRoute(path) { return SHARED_PATHS.has(path) || isPublicInformationRoute(path); }
 export function requiresWorkspaceAuth(path) { return path !== '/' && !isAuthRoute(path) && !isSharedWorkspaceRoute(path); }
 export function usesWorkspaceShell(path, user) {
