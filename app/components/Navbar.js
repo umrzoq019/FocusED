@@ -26,15 +26,16 @@ export default function Navbar() {
     const toggleRef = useRef(null);
     useEffect(() => { setInteractive(true); }, []);
     const pricingLabel = { en: 'Pricing', uz: 'Narxlar', ru: 'Тарифы', ko: '요금제', zh: '价格' }[language] || 'Pricing';
+    // Six destinations fit the bar at full length; free resources stay in the menu and the footer.
     const links = [
-        { href: '/learn', label: (homeDiscoveryCopy[language] || homeDiscoveryCopy.en).learn },
         { href: '/exam-prep', label: copy.prepare },
         { href: '/mock-exams', label: practiceLabel },
-        { href: '/resources', label: resourcesLabel },
-        { href: '/pricing', label: pricingLabel },
+        { href: '/learn', label: (homeDiscoveryCopy[language] || homeDiscoveryCopy.en).learn },
         { href: '/university', label: copy.university },
         { href: '/community', label: copy.community },
+        { href: '/pricing', label: pricingLabel },
     ];
+    const menuLinks = links.concat([{ href: '/resources', label: resourcesLabel }, { href: '/notices', label: copy.notices }, { href: '/contact', label: copy.contact }]);
     useEffect(() => { setMenuOpen(false); }, [pathname]);
     useEffect(() => {
         if (!menuOpen) return;
@@ -56,10 +57,10 @@ export default function Navbar() {
         <div className={styles.navBar}>
             <Link href="/" className={styles.brand} aria-label={'FocusED · ' + copy.home}><Logo size={34} /></Link>
             <nav aria-label={copy.explore || copy.prepare} className={styles.desktopLinks}>
-                {links.map(link => <Link href={link.href} title={link.label} prefetch={link.href === '/resources' ? false : undefined} key={link.href} aria-current={pathname === link.href || pathname.startsWith(link.href + '/') ? 'page' : undefined}>{link.label}</Link>)}
+                {links.map(link => <Link href={link.href} key={link.href} aria-current={pathname === link.href || pathname.startsWith(link.href + '/') ? 'page' : undefined}>{link.label}</Link>)}
             </nav>
             <div className={styles.navActions}>
-                <AppearanceControls className={styles.desktopAppearance} />
+                <AppearanceControls className={styles.desktopAppearance} only="language" />
                 {isAuthenticated && <TokenBalance compact className={tokenStyles.publicBalance} />}
                 {isAuthenticated ? <>
                     <Link href="/dashboard" className={styles.primaryButton}>{copy.workspace}</Link>
@@ -75,7 +76,7 @@ export default function Navbar() {
         </div>
         <div id="public-navigation" className={styles.mobilePanel} hidden={!menuOpen}>
             <nav aria-label={copy.openMenu} className={styles.mobileLinks}>
-                {links.concat([{ href: '/notices', label: copy.notices }, { href: '/contact', label: copy.contact }]).map(link => <Link href={link.href} prefetch={link.href === '/resources' ? false : undefined} onClick={close} key={link.href}>{link.label}</Link>)}
+                {menuLinks.map(link => <Link href={link.href} prefetch={link.href === '/resources' ? false : undefined} onClick={close} key={link.href}>{link.label}</Link>)}
                 {user?.role === 'admin' && <Link href="/admin" onClick={close}>{copy.admin}</Link>}
                 {isAuthenticated && <Link href="/profile" onClick={close}>{copy.profile}</Link>}
             </nav>

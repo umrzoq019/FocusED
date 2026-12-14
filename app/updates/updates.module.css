@@ -19,8 +19,8 @@
 .featured h2 a:hover { color: var(--brand-primary); }
 .featuredCopy > p { color: var(--text-secondary); font-size: .91rem; line-height: 1.85; margin-top: 18px; }
 .primaryButton, .secondaryButton { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 12px 18px; border-radius: 9px; font-size: .85rem; font-weight: 650; line-height: 1.5; text-align: center; }
-.primaryButton { background: #385bcb; border: 1px solid #385bcb; color: #fff; }
-.primaryButton:hover { background: #2948a7; color: #fff; }
+.primaryButton { background: #2b36d1; border: 1px solid #2b36d1; color: #fff; }
+.primaryButton:hover { background: #1f28a8; color: #fff; }
 .secondaryButton { border: 1px solid var(--border-default); color: var(--text-primary); background: var(--bg-primary); }
 .secondaryButton:hover { color: var(--brand-primary); border-color: var(--brand-primary); }
 .featuredCopy > .primaryButton { margin-top: 26px; }

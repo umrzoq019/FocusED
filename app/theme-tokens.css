@@ -1,40 +1,48 @@
 /* Complete palettes prevent dark glass surfaces from leaking into light mode. */
 html[data-theme='light'] {
     color-scheme: light;
-    --bg-primary: #ffffff; --bg-secondary: #f7f8fc; --bg-tertiary: #edf0f7;
-    --bg-card: #ffffff; --bg-card-hover: #f7f8fc; --bg-sidebar: #ffffff; --bg-muted: #edf0f7;
-    --bg-glass: rgba(255,255,255,.95); --bg-glass-heavy: rgba(255,255,255,.96);
-    --bg-glass-strong: #ffffff; --bg-glass-ultra: rgba(255,255,255,.98); --bg-glass-border: #dce2ee;
-    --text-primary: #19253b; --text-secondary: #52617b; --text-tertiary: #5a6980;
-    --text-on-brand: #ffffff; --error: #b32b42;
-    --border-light: #e1e6ef; --border-default: #cbd4e3; --border-subtle: #e9edf4;
-    --brand-primary: #385bcb; --brand-primary-light: #506ed3; --brand-primary-dark: #2948a7;
-    --brand-primary-bg: #edf1ff; --brand-primary-bg2: #f4f6ff; --brand-secondary: #7657c8;
-    --accent-primary: #385bcb; --accent-primary-light: #edf1ff;
-    --shadow-xs: 0 1px 2px rgba(24,39,70,.04); --shadow-sm: 0 2px 6px rgba(24,39,70,.05);
-    --shadow-md: 0 8px 24px rgba(24,39,70,.06); --shadow-lg: 0 18px 45px rgba(24,39,70,.1);
-    --shadow-brand: 0 5px 14px rgba(56,91,203,.16);
-    --color-green: #16724a; --color-orange: #a64b13; --color-blue: #2465b4;
-    --color-violet: #7740af; --color-red: #b32b42; --color-pink: #b03380; --color-cyan: #097889;
+    /* Paper, ballpoint ink, highlighter and marking pen: the stationery of an exam room. */
+    --bg-primary: #ffffff; --bg-secondary: #f4f5fb; --bg-tertiary: #e9ebf6;
+    --bg-card: #ffffff; --bg-card-hover: #f4f5fb; --bg-sidebar: #ffffff; --bg-muted: #e9ebf6;
+    --bg-glass: rgba(255,255,255,.94); --bg-glass-heavy: rgba(255,255,255,.96);
+    --bg-glass-strong: #ffffff; --bg-glass-ultra: rgba(255,255,255,.98); --bg-glass-border: #dcdfee;
+    --text-primary: #121640; --text-secondary: #41476f; --text-tertiary: #4f5580;
+    --text-on-brand: #ffffff; --error: #c4213a;
+    --border-light: #e1e4f0; --border-default: #c7cbe0; --border-subtle: #eaecf5;
+    --brand-primary: #2b36d1; --brand-primary-light: #4c56e0; --brand-primary-dark: #1f28a8;
+    --brand-primary-bg: #eceefe; --brand-primary-bg2: #f4f5ff; --brand-secondary: #7a3fd0;
+    --accent-primary: #2b36d1; --accent-primary-light: #eceefe;
+    --ink: #121640; --paper: #f4f5fb; --rule: rgba(43,54,209,.07);
+    --highlight: #ffe14a; --highlight-soft: #fff3a8; --on-highlight: #121640; --mark: #c4213a;
+    --shadow-xs: 0 1px 2px rgba(18,22,64,.05); --shadow-sm: 0 2px 6px rgba(18,22,64,.06);
+    --shadow-md: 0 10px 26px rgba(18,22,64,.08); --shadow-lg: 0 24px 60px rgba(18,22,64,.12);
+    --shadow-brand: 0 6px 16px rgba(43,54,209,.22); --shadow-sheet: 0 1px 0 #dcdfee, 0 22px 50px -18px rgba(18,22,64,.28);
+    --color-green: #0b7a52; --color-orange: #a64b13; --color-blue: #2465b4;
+    --color-violet: #7740af; --color-red: #c4213a; --color-pink: #b03380; --color-cyan: #097889;
 }
 html[data-theme='dark'], html[data-theme='dark-blue'] {
     color-scheme: dark;
-    --bg-primary: #111722; --bg-secondary: #0c111b; --bg-tertiary: #1a2333;
-    --bg-card: #151d2b; --bg-card-hover: #1a2537; --bg-sidebar: #111722; --bg-muted: #202b3e;
-    --bg-glass: rgba(17,23,34,.95); --bg-glass-heavy: rgba(21,29,43,.97);
-    --bg-glass-strong: #202b3e; --bg-glass-ultra: rgba(17,23,34,.98); --bg-glass-border: #2c394f;
-    --text-primary: #f0f3fa; --text-secondary: #abb8cf; --text-tertiary: #92a3be;
-    --text-on-brand: #0b1330; --error: #ff93a7;
-    --border-light: #29364a; --border-default: #3b4b63; --border-subtle: #223044;
-    --brand-primary: #9aafff; --brand-primary-light: #bccaff; --brand-primary-dark: #bccaff;
-    --brand-primary-bg: #233152; --brand-primary-bg2: #192440; --brand-secondary: #c4a5ff;
-    --accent-primary: #9aafff; --accent-primary-light: #233152;
-    --color-green: #65d09d; --color-orange: #ffb47e; --color-blue: #83b7ff;
-    --color-violet: #caa0fa; --color-red: #ff93a7; --color-pink: #ee94cc; --color-cyan: #79d8e8;
+    /* A desk at night: deep ink paper, light ballpoint, the same highlighter. */
+    --bg-primary: #0f1233; --bg-secondary: #0a0c26; --bg-tertiary: #151a45;
+    --bg-card: #151a45; --bg-card-hover: #1b2052; --bg-sidebar: #0f1233; --bg-muted: #1b2052;
+    --bg-glass: rgba(15,18,51,.94); --bg-glass-heavy: rgba(21,26,69,.97);
+    --bg-glass-strong: #1b2052; --bg-glass-ultra: rgba(15,18,51,.98); --bg-glass-border: #2b3168;
+    --text-primary: #eef0ff; --text-secondary: #b8bde3; --text-tertiary: #a3a9d6;
+    --text-on-brand: #0b0e33; --error: #ff9aab;
+    --border-light: #262b5c; --border-default: #3a4079; --border-subtle: #1e2350;
+    --brand-primary: #a7aeff; --brand-primary-light: #c5caff; --brand-primary-dark: #c5caff;
+    --brand-primary-bg: #232a6b; --brand-primary-bg2: #191e52; --brand-secondary: #c9a8ff;
+    --accent-primary: #a7aeff; --accent-primary-light: #232a6b;
+    --ink: #eef0ff; --paper: #0a0c26; --rule: rgba(167,174,255,.07);
+    --highlight: #ffe14a; --highlight-soft: rgba(255,225,74,.2); --on-highlight: #121640; --mark: #ff9aab;
+    --shadow-sheet: 0 1px 0 #2b3168, 0 22px 50px -18px rgba(0,0,0,.6);
+    --color-green: #5fd8a4; --color-orange: #ffb47e; --color-blue: #83b7ff;
+    --color-violet: #caa0fa; --color-red: #ff9aab; --color-pink: #ee94cc; --color-cyan: #79d8e8;
 }
 html[data-theme='dark-blue'] {
-    --bg-primary: #11213a; --bg-secondary: #0c1930; --bg-card: #152841; --bg-sidebar: #11213a;
-    --bg-glass: rgba(17,33,58,.95); --bg-glass-heavy: rgba(21,40,65,.97); --bg-glass-ultra: rgba(17,33,58,.98);
+    --bg-primary: #0e1d36; --bg-secondary: #091629; --bg-card: #132643; --bg-sidebar: #0e1d36; --bg-tertiary: #132643;
+    --bg-glass: rgba(14,29,54,.94); --bg-glass-heavy: rgba(19,38,67,.97); --bg-glass-ultra: rgba(14,29,54,.98);
+    --paper: #091629;
 }
 html[data-theme='purple'] {
     color-scheme: dark;
@@ -49,5 +57,8 @@ html[data-theme='purple'] {
     --brand-primary-bg: #3a2d54; --brand-primary-bg2: #302443; --accent-primary: #c9b1ff; --accent-primary-light: #3a2d54;
     --color-green: #82deb0; --color-orange: #ffc09a; --color-blue: #a6c2ff;
     --color-violet: #d7b6ff; --color-red: #ffa3b3; --color-pink: #f6afe0; --color-cyan: #8adde7;
+    --ink: #f6f0ff; --paper: #1a142c; --rule: rgba(201,177,255,.07);
+    --highlight: #ffe14a; --highlight-soft: rgba(255,225,74,.2); --on-highlight: #1f1237; --mark: #ffa3b3;
+    --shadow-sheet: 0 1px 0 #4c3d65, 0 22px 50px -18px rgba(0,0,0,.6);
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

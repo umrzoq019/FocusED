@@ -10,8 +10,8 @@
 .hint { grid-column: 1 / -1; margin: 0; color: var(--text-secondary); font-size: .8rem; line-height: 1.6; }
 .error { grid-column: 1 / -1; margin: 0; color: var(--danger, #b3261e); font-size: .84rem; font-weight: 650; }
 .primary, .secondary, .link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 11px 16px; border: 1px solid var(--border-default); border-radius: 8px; font: inherit; font-size: .83rem; font-weight: 650; text-decoration: none; cursor: pointer; }
-.primary { color: #fff; background: #385bcb; border-color: #385bcb; }
-.primary:hover { color: #fff; background: #2948a7; }
+.primary { color: #fff; background: #2b36d1; border-color: #2b36d1; }
+.primary:hover { color: #fff; background: #1f28a8; }
 .secondary, .link { color: var(--text-primary); background: var(--bg-primary); }
 .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
 .top h3 { font-size: 1.15rem; letter-spacing: -.02em; line-height: 1.4; }
