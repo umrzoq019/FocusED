@@ -95,6 +95,12 @@ Small radii: 6px for controls, 10px for cards, 14px for large panels. Pills (ful
 - **Practice runner:** a question, its options, a progress dock and a review step. After submitting, every question shows its explanation.
 - **Empty state:** says what will appear here, why it is empty, and the one action that fills it. No illustration is needed.
 
+## How learning is organised
+
+Knowledge comes first and exams are lenses over it. The knowledge atlas (`content/knowledge-atlas.mjs`, shown on `/learn`) lists each concept once, under subject and strand, with the exams that test it. Choosing an exam highlights its concepts like a highlighter on a syllabus. A lesson is written once and serves every exam that uses the concept. Exam-specific material (past papers, timed mocks, mark schemes) stays in the exam's preparation library and practice routes.
+
+After sign-up, a learner's dashboard opens on **Today** (`app/components/TodayPlan.js`): they name an exam, an optional date and minutes a day, and get three steps each day. The steps are one atlas concept (rotating daily), practice for that exam, and a review of saved mistakes or flashcards. The final week swaps practice for a timed paper. A week strip shows the days that were worked. Goals and ticks are saved per account on the device.
+
 ## Do's and Don'ts
 - Do use a token for every colour, radius and space. Do pair a new background colour with a text colour that passes 4.5:1.
 - Do keep copy plain and specific: "Retake 5 missed questions", not "Level up your learning".
