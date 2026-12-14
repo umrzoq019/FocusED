@@ -35,7 +35,7 @@ export default function PublicFooter({ compact = false }) {
             <div style={{ flexBasis: '100%' }}><SocialLinks /></div>
             {!compact && <><p>© {new Date().getFullYear()} {ui.footer.copyright}</p><span>SAT · IELTS · AS / A level · AP · IGCSE</span></>}
             {compact && <p className={styles.footerContact}><Link href="/contact">{ui.nav.contact}</Link></p>}
-            <p className={styles.footerCredit} lang="en">Developed with assistance from <a href="https://openai.com/codex/" target="_blank" rel="noopener noreferrer">OpenAI’s Codex.</a></p>
+            <p className={styles.footerCredit} lang="en">Developed with assistance from <a href="https://openai.com/codex/" target="_blank" rel="noopener noreferrer">OpenAI’s Codex</a> and <a href="https://claude.com/claude-code" target="_blank" rel="noopener noreferrer">Anthropic’s Claude Code</a>.</p>
             <nav className={styles.footerPolicies} aria-label={legal[4]}><Link href="/resources" prefetch={false}>{resourcesLabel}</Link><Link href="/terms">{legal[1]}</Link><Link href="/privacy">{legal[2]}</Link><Link href="/responsible-ai">{legal[3]}</Link></nav>
         </div>
     </footer>;
