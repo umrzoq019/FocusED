@@ -1,70 +1,91 @@
 {
-  "preparedOn": "2026-10-13",
-  "stylesheetSource": "https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Outfit:wght@400..900&display=swap",
+  "preparedOn": "2026-12-14",
+  "stylesheetSource": "https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Unbounded:wght@400..800&display=swap",
   "license": "SIL Open Font License 1.1; notices included alongside unchanged font files",
   "assets": [
     {
       "family": "Inter",
-      "file": "inter-ca157063339ac4ad.woff2",
-      "bytes": 25960,
-      "sha256": "ca157063339ac4ad418f214f3abfed119b0798ab4d377386ce5c9e5a7a435ebd",
-      "source": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7SUc.woff2"
+      "file": "inter-3dbdfc81234bd786.woff2",
+      "bytes": 25988,
+      "sha256": "3dbdfc81234bd786067d769931f1d0906c68d28680f642b5a3f2de7b46abb0fe",
+      "source": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7SUc.woff2"
     },
     {
       "family": "Inter",
-      "file": "inter-71d5ee93cc1e9f1d.woff2",
-      "bytes": 18748,
-      "sha256": "71d5ee93cc1e9f1d520a3a8b66456de18c7879d8df09d57fcd2eaff75fef0075",
-      "source": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7SUc.woff2"
+      "file": "inter-1edcfd00add24ab7.woff2",
+      "bytes": 18780,
+      "sha256": "1edcfd00add24ab7d3d5615c581ebcfcb05f18490679092d25ed39551dba086c",
+      "source": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7SUc.woff2"
     },
     {
       "family": "Inter",
-      "file": "inter-6e9e020a25f9b56d.woff2",
-      "bytes": 11232,
-      "sha256": "6e9e020a25f9b56d418f2c085b1d3c09725a4da23fe693a5b463064606732190",
-      "source": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2ZL7SUc.woff2"
+      "file": "inter-9f4d457df581f971.woff2",
+      "bytes": 11332,
+      "sha256": "9f4d457df581f97116a801ebbb317f42fd18c15362ac63622dcd783d757de798",
+      "source": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2ZL7SUc.woff2"
     },
     {
       "family": "Inter",
-      "file": "inter-1be3448e292fbf05.woff2",
-      "bytes": 18996,
-      "sha256": "1be3448e292fbf05ffe176fe1e43f135013d50b1e7d324ad1a558f623d3bb6f6",
-      "source": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7SUc.woff2"
+      "file": "inter-3200c2fa36ae1ea9.woff2",
+      "bytes": 18908,
+      "sha256": "3200c2fa36ae1ea9bf3090889e9c3fb97cab4422df551400eb46c2dca3c93ae3",
+      "source": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7SUc.woff2"
     },
     {
       "family": "Inter",
-      "file": "inter-5c66f9e07e90c6d4.woff2",
-      "bytes": 10252,
-      "sha256": "5c66f9e07e90c6d4ac4922cc68d60de26c17b1858e677fb5e603fce3952b3ff2",
-      "source": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2pL7SUc.woff2"
+      "file": "inter-b3d4ae8f6a279afb.woff2",
+      "bytes": 10300,
+      "sha256": "b3d4ae8f6a279afbc6693def1554dfdd725aa35e3fef0ded09e227c644a858be",
+      "source": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2pL7SUc.woff2"
     },
     {
       "family": "Inter",
-      "file": "inter-34b9c504cab7a73e.woff2",
-      "bytes": 85068,
-      "sha256": "34b9c504cab7a73e37b746343a449132e56cf7b5481af2cb81dc74dcff25c956",
-      "source": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2"
+      "file": "inter-8bfb02595f5ea5b0.woff2",
+      "bytes": 85164,
+      "sha256": "8bfb02595f5ea5b0869793008207c2b3cd9f8bebb4760c53f761c23c5d80b110",
+      "source": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2"
     },
     {
       "family": "Inter",
-      "file": "inter-3100e775e8616cd2.woff2",
-      "bytes": 48256,
-      "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
-      "source": "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2"
+      "file": "inter-7607354f1c7c3aff.woff2",
+      "bytes": 48368,
+      "sha256": "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90",
+      "source": "https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2"
     },
     {
-      "family": "Outfit",
-      "file": "outfit-0f53d1c03b3918d7.woff2",
-      "bytes": 14808,
-      "sha256": "0f53d1c03b3918d744a843b5039001ee31695ca1e255e3914188df81beb461e9",
-      "source": "https://fonts.gstatic.com/s/outfit/v15/QGYvz_MVcBeNP4NJuktqQ4E.woff2"
+      "family": "Unbounded",
+      "file": "unbounded-f25c38d28da3d57b.woff2",
+      "bytes": 1840,
+      "sha256": "f25c38d28da3d57b68419590e7165c382e99bab3548baf4a498af93f87d3e518",
+      "source": "https://fonts.gstatic.com/s/unbounded/v12/Yq6W-LOTXCb04q32xlpwtsZfrxE.woff2"
     },
     {
-      "family": "Outfit",
-      "file": "outfit-6c18d579fd87c377.woff2",
-      "bytes": 32292,
-      "sha256": "6c18d579fd87c3776be068b762cbc83fde3acb543d49eabd3ade842eb987e887",
-      "source": "https://fonts.gstatic.com/s/outfit/v15/QGYvz_MVcBeNP4NJtEtq.woff2"
+      "family": "Unbounded",
+      "file": "unbounded-e30bf6a6063b6a47.woff2",
+      "bytes": 31424,
+      "sha256": "e30bf6a6063b6a47232bbd657e24c7cf4fdaf76fc2c50d92d9ee63e2ad2087cf",
+      "source": "https://fonts.gstatic.com/s/unbounded/v12/Yq6W-LOTXCb04q32xlpwv8ZfrxE.woff2"
+    },
+    {
+      "family": "Unbounded",
+      "file": "unbounded-aa6b9cba3768a781.woff2",
+      "bytes": 13884,
+      "sha256": "aa6b9cba3768a781df88a462a85ca40c6644662bb7d59ab4375ad1ff64f51251",
+      "source": "https://fonts.gstatic.com/s/unbounded/v12/Yq6W-LOTXCb04q32xlpwtMZfrxE.woff2"
+    },
+    {
+      "family": "Unbounded",
+      "file": "unbounded-845e1c9fe2e9a7bf.woff2",
+      "bytes": 118348,
+      "sha256": "845e1c9fe2e9a7bfbedfeb447fbeba4bc1b5ecd6246277910ccdaad35a7a532c",
+      "source": "https://fonts.gstatic.com/s/unbounded/v12/Yq6W-LOTXCb04q32xlpwtcZfrxE.woff2"
+    },
+    {
+      "family": "Unbounded",
+      "file": "unbounded-22f9b928aa3928a8.woff2",
+      "bytes": 50904,
+      "sha256": "22f9b928aa3928a896340422b54d690fbb5875c30eae4c106f029c61f2289fd6",
+      "source": "https://fonts.gstatic.com/s/unbounded/v12/Yq6W-LOTXCb04q32xlpwu8Zf.woff2"
     }
   ]
 }

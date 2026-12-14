@@ -6,12 +6,12 @@
 .card p, .muted { margin: 0; color: var(--text-secondary); line-height: 1.7; font-size: .92rem; }
 .error { margin: 0; color: #b42318; font-size: .9rem; line-height: 1.6; }
 .primary, .secondary { display: inline-flex; align-items: center; justify-content: center; width: fit-content; min-height: 44px; padding: 11px 18px; border-radius: 8px; border: 1px solid var(--border-default); font-size: .88rem; font-weight: 650; text-decoration: none; cursor: pointer; }
-.primary { color: #fff; background: #385bcb; border-color: #385bcb; }
+.primary { color: #fff; background: #2b36d1; border-color: #2b36d1; }
 .primary:disabled { opacity: .6; cursor: not-allowed; }
 .secondary { color: var(--text-primary); background: var(--bg-primary); }
 .board { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .board li { display: grid; grid-template-columns: 36px 1fr auto 56px; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border-default); border-radius: 8px; font-size: .9rem; font-variant-numeric: tabular-nums; }
-.board li[data-you] { border-color: #385bcb; background: color-mix(in srgb, #385bcb 8%, transparent); }
+.board li[data-you] { border-color: #2b36d1; background: color-mix(in srgb, #2b36d1 8%, transparent); }
 .rank { font-weight: 700; color: var(--text-secondary); }
 .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .time { color: var(--text-secondary); text-align: right; }
@@ -25,7 +25,7 @@
 .question fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
 .option { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; min-height: 44px; border: 1px solid var(--border-default); border-radius: 8px; cursor: pointer; }
 .option input { margin-top: 4px; }
-.option:has(input:checked) { border-color: #385bcb; background: color-mix(in srgb, #385bcb 8%, transparent); }
+.option:has(input:checked) { border-color: #2b36d1; background: color-mix(in srgb, #2b36d1 8%, transparent); }
 .numeric { display: grid; gap: 6px; font-size: .88rem; color: var(--text-secondary); }
 .numeric input { min-height: 44px; padding: 10px 12px; border: 1px solid var(--border-default); border-radius: 8px; background: var(--bg-primary); color: var(--text-primary); font-size: 1rem; max-width: 220px; }
 .actions { display: grid; gap: 10px; }

@@ -25,7 +25,7 @@
 .cardBottom { margin-top: auto; display: flex; align-items: flex-start; flex-direction: column; gap: 16px; }
 .cardBottom > span { color: var(--text-secondary); font-size: .73rem; }
 .primary, .secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 11px 16px; border: 1px solid var(--border-default); border-radius: 8px; font-size: .83rem; font-weight: 650; line-height: 1.5; text-align: center; }
-.primary { color: #fff; background: #385bcb; border-color: #385bcb; }.primary:hover { color: #fff; background: #2948a7; }
+.primary { color: #fff; background: #2b36d1; border-color: #2b36d1; }.primary:hover { color: #fff; background: #1f28a8; }
 .secondary { color: var(--text-primary); background: var(--bg-primary); }.secondary:hover { color: var(--brand-primary); border-color: var(--brand-primary); }
 .feedbackNote { margin-top: 20px; padding: 20px 24px; border-left: 3px solid var(--brand-primary); background: var(--bg-secondary); border-radius: 0 8px 8px 0; font-size: .85rem; }.feedbackNote p { margin-top: 8px; color: var(--text-secondary); line-height: 1.8; max-width: 95ch; }
 .scope { margin-top: 42px; padding-top: 24px; border-top: 1px solid var(--border-default); color: var(--text-secondary); font-size: .77rem; line-height: 1.8; }.scope p { max-width: 100ch; }.scope a { display: inline-flex; align-items: center; min-height: 44px; }

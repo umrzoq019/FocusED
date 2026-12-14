@@ -8,8 +8,8 @@
 .next p:not(.nextLabel) { margin: 8px 0 16px; color: var(--text-secondary); font-size: .88rem; line-height: 1.75; max-width: 700px; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; }
 .primary, .secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 11px 16px; border: 1px solid var(--border-default); border-radius: 8px; font-size: .83rem; font-weight: 650; line-height: 1.5; text-align: center; }
-.primary { color: #fff; background: #385bcb; border-color: #385bcb; }
-.primary:hover { color: #fff; background: #2948a7; }
+.primary { color: #fff; background: #2b36d1; border-color: #2b36d1; }
+.primary:hover { color: #fff; background: #1f28a8; }
 .secondary { color: var(--text-primary); background: var(--bg-primary); }
 .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .columns > div { padding: 22px; border: 1px solid var(--border-default); border-radius: 12px; background: var(--bg-primary); min-width: 0; }

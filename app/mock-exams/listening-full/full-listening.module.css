@@ -6,7 +6,7 @@
 .tools, .actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }.tools > label { display: grid; gap: 3px; font-size: .65rem; color: var(--text-secondary); }
 .room button, .dockActions > a { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; border: 1px solid var(--border-default); border-radius: 7px; background: var(--bg-secondary); color: var(--text-primary); padding: 9px 13px; font: inherit; font-size: .77rem; font-weight: 600; line-height: 1.4; cursor: pointer; }
 .room button:hover:not(:disabled) { border-color: var(--listening-accent); background: var(--brand-primary-bg); }.room button:disabled { opacity: .5; cursor: default; }
-.room .primary { color: #fff; background: #3556c9; border-color: #3556c9; }.room .primary:hover:not(:disabled) { color: #fff; background: #2948a7; }
+.room .primary { color: #fff; background: #3556c9; border-color: #3556c9; }.room .primary:hover:not(:disabled) { color: #fff; background: #1f28a8; }
 .tools select { min-height: 36px; font: inherit; font-size: .74rem; padding: 6px 9px; color: var(--text-primary); background: var(--bg-primary); border: 1px solid var(--border-default); border-radius: 6px; }
 .timer { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 12px; min-width: 90px; }.timer span { font-size: .65rem; color: var(--text-secondary); }.timer strong { font-variant-numeric: tabular-nums; font-size: 1.55rem; line-height: 1.3; }.timer[data-urgent='true'] strong { color: #ae3b22; }
 .scrollArea { min-height: 0; flex: 1; overflow: auto; padding: 0 24px 14px; display: flex; flex-direction: column; gap: 14px; scroll-padding-top: 18px; }

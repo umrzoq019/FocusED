@@ -18,14 +18,15 @@ export const metadata = {
   icons: { apple: brandAsset('/icons/apple-touch-icon.png') },
 };
 
-export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#385bcb' };
+export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#2b36d1' };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
-        <link rel="preload" href="/fonts/inter-3100e775e8616cd2.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/inter-7607354f1c7c3aff.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/unbounded-22f9b928aa3928a8.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
         <link rel="icon" href={brandAsset('/favicon.svg')} type="image/svg+xml" />
       </head>

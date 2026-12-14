@@ -94,6 +94,7 @@
   /* Fonts (Inter-first system) */
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
   --font-heading: 'Inter', system-ui, sans-serif;
+  --font-display: 'Unbounded', 'Inter', system-ui, sans-serif;
 
   /* Transitions */
   --transition-fast: 0.12s cubic-bezier(0.16, 1, 0.3, 1);
@@ -3350,3 +3351,62 @@ body[data-focused-exam-room] :is([data-public-navigation], [data-public-footer],
 /* Keep the floating Ask AI button from covering the last cards of a workspace page. */
 body:has(.chat-toggle) .main-content { padding-bottom: calc(var(--space-xl) + 64px + env(safe-area-inset-bottom, 0px)); }
 body:has(.chat-toggle) [data-public-footer] { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+
+/* ============================================
+   FocusED identity layer (December 2026)
+   Exam-room stationery: ballpoint ink on paper, a highlighter for what is selected,
+   a marking pen for corrections. Headlines are set in Unbounded; reading text stays in Inter.
+   ============================================ */
+:root { --border-focus: var(--brand-primary); --radius-control: 10px; }
+body { background: var(--bg-secondary); }
+::selection { background: var(--highlight, #ffe14a); color: var(--on-highlight, #121640); }
+/* Page titles use the display face; smaller headings stay in Inter, because many components use h2 as a label. */
+h1 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.03em; line-height: 1.12; overflow-wrap: break-word; hyphens: auto; }
+.display-heading { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.025em; }
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid var(--brand-primary); outline-offset: 3px; }
+
+/* Buttons sit on a printed ink edge and press down when used, like a stamp. */
+.btn { border-radius: var(--radius-control); font-weight: 650; min-height: 42px; }
+.btn-primary { box-shadow: 0 3px 0 var(--ink, #121640); border: 1px solid var(--ink, #121640); }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 0 var(--ink, #121640); }
+.btn-primary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink, #121640); }
+html[data-theme='dark'] .btn-primary, html[data-theme='dark-blue'] .btn-primary, html[data-theme='purple'] .btn-primary { border-color: var(--brand-primary); box-shadow: 0 3px 0 var(--brand-primary-bg); }
+.btn-secondary { border-color: var(--border-default); }
+.btn-danger, .btn-danger:hover { background: var(--error); color: var(--bg-primary); }
+.btn-danger:hover { filter: brightness(.92); }
+.form-input:focus { border-color: var(--brand-primary); box-shadow: 0 0 0 3px var(--brand-primary-bg); }
+.card, .card-static { border-color: var(--border-light); }
+@media (prefers-reduced-motion: reduce) { .btn-primary, .btn-primary:hover, .btn-primary:active { transform: none; } }
+
+/* Sign-in and registration: graph paper behind a single answer sheet.
+   The pages keep their scoped layout; these rules only change the surface. */
+html .auth-page {
+  background-color: var(--bg-primary);
+  background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+html .auth-page .auth-container {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border-default);
+  border-top: 3px solid var(--ink);
+  border-radius: 6px 6px 18px 18px;
+  box-shadow: var(--shadow-sheet);
+  backdrop-filter: none;
+}
+html .auth-page .auth-container::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 22px; width: 1.5px; background: var(--mark); opacity: .45; pointer-events: none;
+}
+html .auth-page .auth-header h1 { font-size: clamp(1.3rem, 5.6vw, 1.75rem); letter-spacing: -0.035em; }
+html .auth-page .auth-switch a { color: var(--brand-primary); }
+@media (max-width: 560px) {
+  html .auth-page { padding: 16px; }
+  html .auth-page .auth-container { padding: 28px 20px 28px 36px; }
+  html .auth-page .auth-container::before { left: 18px; }
+}
+
+/* Workspace sidebar: the current page carries an ink bar, like a bookmark ribbon. */
+.nav-item { border-radius: 9px; }
+.nav-item.active { color: var(--text-primary); background: var(--brand-primary-bg); box-shadow: inset 3px 0 0 var(--brand-primary); }
+.nav-item.active svg { color: var(--brand-primary); }
+.sidebar { border-right-color: var(--border-light); }

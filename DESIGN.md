@@ -1,47 +1,42 @@
 ---
-version: alpha
+version: beta
 name: FocusED
-description: A calm, exam-focused study platform for students, teachers and parents. Quiet surfaces, one blue accent, readable text in four themes.
+description: Exam-room stationery. Ballpoint ink on paper, a highlighter for what is selected and a marking pen for results. Readable text in four themes.
 colors:
-  primary: "#385bcb"
-  primary-hover: "#2948a7"
+  primary: "#2b36d1"
+  primary-hover: "#1f28a8"
   on-primary: "#ffffff"
-  secondary: "#7657c8"
+  ink: "#121640"
+  paper: "#f4f5fb"
   surface: "#ffffff"
-  surface-alt: "#f7f8fc"
-  surface-muted: "#edf0f7"
-  text: "#19253b"
-  text-muted: "#52617b"
-  text-subtle: "#5a6980"
-  border: "#cbd4e3"
-  error: "#b32b42"
-  success: "#16724a"
-  dark-surface: "#111722"
-  dark-card: "#151d2b"
-  dark-primary: "#9aafff"
-  dark-on-primary: "#0b1330"
-  dark-text: "#f0f3fa"
+  surface-muted: "#e9ebf6"
+  text: "#121640"
+  text-muted: "#41476f"
+  border: "#c7cbe0"
+  highlight: "#ffe14a"
+  highlight-soft: "#fff3a8"
+  mark: "#c4213a"
+  success: "#0b7a52"
+  dark-surface: "#0f1233"
+  dark-card: "#151a45"
+  dark-primary: "#a7aeff"
+  dark-on-primary: "#0b0e33"
+  dark-text: "#eef0ff"
 typography:
-  heading:
-    fontFamily: Inter, system-ui, sans-serif
-    fontSize: 1.5rem
+  display:
+    fontFamily: Unbounded, Inter, system-ui, sans-serif
     fontWeight: 600
-    letterSpacing: -0.02em
+    letterSpacing: -0.035em
+    use: h1 on every page; section titles on public pages (opt in with .display-heading)
   body:
     fontFamily: Inter, system-ui, -apple-system, sans-serif
     fontSize: 0.95rem
     fontWeight: 400
     lineHeight: 1.7
-  label:
-    fontFamily: Inter, system-ui, sans-serif
-    fontSize: 0.7rem
-    fontWeight: 700
-    letterSpacing: 0.08em
 rounded:
-  sm: 4px
-  md: 6px
-  lg: 10px
-  xl: 14px
+  control: 10px
+  card: 12px
+  sheet: 6px 6px 18px 18px
 spacing:
   xs: 4px
   sm: 8px
@@ -53,26 +48,26 @@ components:
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
-    rounded: "{rounded.md}"
-    height: 44px
-  button-primary-hover:
-    backgroundColor: "{colors.primary-hover}"
-    textColor: "{colors.on-primary}"
-  button-primary-dark:
-    backgroundColor: "{colors.dark-primary}"
-    textColor: "{colors.dark-on-primary}"
-  card:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.lg}"
-    padding: 22px
-  card-dark:
-    backgroundColor: "{colors.dark-card}"
-    textColor: "{colors.dark-text}"
+    border: 1.5px solid {colors.ink}
+    shadow: 0 3px 0 {colors.ink} (presses down on :active)
+    height: 44px minimum
+  answer-sheet:
+    surface: "{colors.surface}"
+    rule: 2px ink under the header, a red margin line, faint ruling
 ---
 
 ## Overview
-FocusED is where a student prepares for a real exam and a teacher sees how a class is doing. The interface should feel like a well-kept notebook: calm, structured, and quick to read at 11 pm on a phone. It is not a game and not a marketing page. Progress is shown with plain numbers, short sentences and one next step, never with confetti, streak guilt or invented scores.
+FocusED is where a student sits the real paper and gets it marked, and where a teacher sees how a class is doing. The visual language is the stationery of an exam room: ballpoint ink on paper, the fill-in bubble of an answer sheet, a highlighter for what is selected and a red marking pen for results. It should be quick to read at 11 pm on a phone. It is not a game.
+
+### Where the boldness goes
+One memorable thing per screen, everything around it quiet. On the homepage that is the live answer sheet in the hero: choosing an option fills the bubble with ink, the pen circles the right answer, ticks or crosses yours, and stamps the mark box. Motion happens only in answer to the learner's action, and it is switched off under `prefers-reduced-motion`.
+
+### The stationery vocabulary
+- **Ink (`--ink`)**: body text, the 2px rule under a sheet header, the printed edge under primary buttons, numbered step circles.
+- **Ballpoint (`--brand-primary`)**: the one action colour; links and primary buttons.
+- **Highlighter (`--highlight`, `--highlight-soft`)**: what is selected or current: the active navigation link, the selected exam tab, the correct answer, the weakest topic in a report, text selection. Never decoration.
+- **Marking pen (`--mark`)**: results and corrections only: a score, a tick, a cross, the margin line of a sheet. It doubles as the error colour.
+- **Paper (`--paper`, `--rule`)**: graph-paper grids behind heroes and sign-in, ruled lines inside sheets and index cards. Progress is shown with plain numbers, short sentences and one next step, never with confetti, streak guilt or invented scores.
 
 ## Colors
 One accent, blue, used for the primary action and for links. Everything else is neutral. The source of truth is `app/theme-tokens.css`; this file records the intent.
@@ -83,7 +78,7 @@ One accent, blue, used for the primary action and for links. Everything else is 
 - **Colour is never the only cue.** Links inside a sentence are underlined. Right and wrong answers carry a word or an icon as well as a colour.
 
 ## Typography
-Inter for everything, loaded from `/fonts` with `font-display: swap`. Headings are tight (negative letter spacing), body text is 0.95rem with a 1.7 line height, and long reading text stays near 70 characters a line. Small uppercase labels are 0.7rem, bold, with wide tracking, and are used sparingly to name a section.
+Unbounded is the display face: every page's h1 and the section titles of public pages. It is wide, so keep display text short, let it balance (`text-wrap: balance`) and check Russian and Uzbek at 390px. Inter is for everything else, including h2 and smaller headings inside the workspace, because many components use h2 as a label. Both are self-hosted from `/fonts` (`scripts/vendor-interface-fonts.mjs`) with Cyrillic subsets. Body text is 0.95–1rem with a 1.7 line height and stays under 70 characters a line. Avoid uppercase tracked-out labels above headings; a heading and one plain sentence are enough.
 
 ## Layout
 A sidebar for signed-in work, a top bar for public pages. Content sits in a centred column, cards stack on a phone, and nothing scrolls sideways at 390px. Spacing steps come from the scale above: 8, 16, 24, 32, 48. Touch targets are at least 44px tall.
