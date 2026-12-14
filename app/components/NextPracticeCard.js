@@ -2,7 +2,6 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
-import { mockExams } from '../../content/mock-exams.mjs';
 import { mistakeCounts, readMistakes } from '../lib/mistake-log.mjs';
 import { buildNextSteps, countdown, dueRecallCount } from '../lib/next-practice.mjs';
 import { readPracticeRecall, recallStorageKey } from '../lib/practice-recall.mjs';
@@ -20,21 +19,26 @@ export default function NextPracticeCard() {
     const [state, setState] = useState(null);
     useEffect(() => {
         if (!actor) return undefined;
-        const read = () => {
+        let live = true;
+        const read = async () => {
             try {
                 const storage = window.localStorage;
                 const goal = readGoal(storage, actor);
                 if (goal && goal.exam !== 'sat') { setState({ hidden: true }); return; }
                 const maps = { math: skillsMap('math', readSkills(storage, actor, 'math')), rw: skillsMap('rw', readSkills(storage, actor, 'rw')) };
                 const plan = readPlan(storage, actor);
-                setState({ steps: buildNextSteps({ maps, counts: mistakeCounts(mockExams, readMistakes(storage, actor)), plan, due: dueRecallCount(readPracticeRecall(storage, actor)) }), note: countdown(plan) });
-            } catch { setState({ steps: buildNextSteps({}), note: null }); }
+                const saved = readMistakes(storage, actor);
+                const due = dueRecallCount(readPracticeRecall(storage, actor));
+                // The question bank is large; fetch it only when there are saved mistakes to match against it.
+                const counts = saved.length ? mistakeCounts((await import('../../content/mock-exams.mjs')).mockExams, saved) : { math: 0, rw: 0 };
+                if (live) setState({ steps: buildNextSteps({ maps, counts, plan, due }), note: countdown(plan) });
+            } catch { if (live) setState({ steps: buildNextSteps({}), note: null }); }
         };
         read();
         const onStorage = event => { if (!event.key || event.key === recallStorageKey(actor)) read(); };
         window.addEventListener(CLEARED, read);
         window.addEventListener('storage', onStorage);
-        return () => { window.removeEventListener(CLEARED, read); window.removeEventListener('storage', onStorage); };
+        return () => { live = false; window.removeEventListener(CLEARED, read); window.removeEventListener('storage', onStorage); };
     }, [actor]);
     if (!state || state.hidden) return null;
     return <section className={styles.card} aria-labelledby="next-practice-title">

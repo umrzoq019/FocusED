@@ -56,5 +56,6 @@ assert.equal(countdown({ testDate: '2026-12-31' }, now), '30 days until your SAT
 const dashboard = readFileSync('app/dashboard/page.js', 'utf8');
 assert.match(dashboard, /\{!parent && !teaching && <NextPracticeCard \/>\}/);
 const card = readFileSync('app/components/NextPracticeCard.js', 'utf8');
-assert.match(card, /catch \{ setState\(\{ steps: buildNextSteps\(\{\}\)/);
+assert.match(card, /catch \{ if \(live\) setState\(\{ steps: buildNextSteps\(\{\}\)/);
+assert.doesNotMatch(card, /^import \{ mockExams \}/m, 'the question bank loads only when there are saved mistakes');
 console.log('next practice tests passed');

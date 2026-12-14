@@ -812,8 +812,9 @@ export function DataProvider({ children }) {
 
     const joinCommunityGroup = async (groupId, password = '') => {
         if (!user) return { success: false, error: 'Please sign in.' };
-        const { error } = await supabase.rpc('join_community_group', { target_group: groupId, group_password: password });
+        const { data, error } = await supabase.rpc('join_community_group', { target_group: groupId, group_password: password });
         if (error) return { success: false, error: error.message };
+        if (data === false) return { success: false, error: 'Group or invitation code is incorrect.' };
         await loadAll(); return { success: true };
     };
 

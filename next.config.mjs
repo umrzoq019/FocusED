@@ -19,6 +19,12 @@ const nextConfig = {
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
       {
+        // Media files keep their names when replaced, so cache for a week and revalidate quietly
+        // rather than forever; browsers stop re-requesting them on every visit.
+        source: '/:dir(media|audio|icons|downloads)/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }],
+      },
+      {
         source: '/(.*)',
         headers: [
           {
@@ -27,11 +33,16 @@ const nextConfig = {
           },
           {
             key: 'Content-Security-Policy',
-            value: "frame-ancestors 'self' https://web.telegram.org; object-src 'none'; base-uri 'self'",
+            value: "frame-ancestors 'self' https://web.telegram.org; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests",
           },
           {
+            // The old XSS auditor is removed from browsers and could itself leak data; '0' is the current advice.
             key: 'X-XSS-Protection',
-            value: '1; mode=block',
+            value: '0',
+          },
+          {
+            key: 'Strict-Transport-Security',
+            value: 'max-age=63072000; includeSubDomains',
           },
           {
             key: 'Referrer-Policy',
@@ -39,7 +50,8 @@ const nextConfig = {
           },
           {
             key: 'Permissions-Policy',
-            value: 'camera=(), microphone=(), geolocation=(), interest-cohort=()',
+            // Speaking practice records from the microphone on FocusED's own pages.
+            value: 'camera=(), microphone=(self), geolocation=(), browsing-topics=()',
           },
         ],
       },
