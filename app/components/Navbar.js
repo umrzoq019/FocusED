@@ -25,11 +25,13 @@ export default function Navbar() {
     const headerRef = useRef(null);
     const toggleRef = useRef(null);
     useEffect(() => { setInteractive(true); }, []);
+    const pricingLabel = { en: 'Pricing', uz: 'Narxlar', ru: 'Тарифы', ko: '요금제', zh: '价格' }[language] || 'Pricing';
     const links = [
         { href: '/learn', label: (homeDiscoveryCopy[language] || homeDiscoveryCopy.en).learn },
         { href: '/exam-prep', label: copy.prepare },
         { href: '/mock-exams', label: practiceLabel },
         { href: '/resources', label: resourcesLabel },
+        { href: '/pricing', label: pricingLabel },
         { href: '/university', label: copy.university },
         { href: '/community', label: copy.community },
     ];

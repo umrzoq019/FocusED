@@ -10,6 +10,7 @@ import QuickQuestion from './components/QuickQuestion';
 import styles from './homepage.module.css';
 import { homeDiscoveryCopy, sampleLessonSlugs } from './lib/home-discovery-copy.mjs';
 import { practiceEntryCopy } from './lib/practice-entry-copy.mjs';
+import { homePositioningCopy } from './lib/home-positioning-copy.mjs';
 
 const qualificationIds = ['sat', 'ielts', 'a-level', 'ap', 'igcse'];
 const toolLinks = ['/exam-prep', '/classes', '/exam-creator'];
@@ -40,11 +41,12 @@ function QualificationArt() {
     </svg>;
 }
 
-export default function HomePage() {
+export default function HomePage({ quickQuestionIndex = null }) {
     const { ui, language } = useLanguage();
     const { isAuthenticated } = useAuth();
     const discovery = homeDiscoveryCopy[language] || homeDiscoveryCopy.en;
     const practiceCopy = practiceEntryCopy[language] || practiceEntryCopy.en;
+    const positioning = homePositioningCopy[language] || homePositioningCopy.en;
     const copy = ui.home;
     const [activeQualification, setActiveQualification] = useState('sat');
     const [showChecker, setShowChecker] = useState(false);
@@ -59,11 +61,12 @@ export default function HomePage() {
                     <div className={styles.heroCopy}>
                         <p className={styles.eyebrow}><span className={styles.eyebrowDot} />{copy.eyebrow}</p>
                         <h1 id="home-title">{copy.title}<br /><span>{copy.titleAccent}</span></h1>
-                        <p className={styles.heroDescription}>{copy.description}</p>
+                        <p className={styles.heroDescription}>{positioning.subheadline}</p>
                         <div className={styles.actions}>
                             <Link href={workspaceLink} className={styles.primaryButton}>{isAuthenticated ? copy.continue : copy.start}<ArrowRight size={17} /></Link>
-                            <Link href="/mock-exams" className={styles.secondaryButton}>{practiceCopy.practice}</Link>
+                            <Link href={'/learn/' + sampleLessonSlugs[0]} className={styles.secondaryButton}>{discovery.learn}</Link>
                         </div>
+                        <p className={styles.quietNote}><Link href="/mock-exams" className={styles.textLink}>{practiceCopy.practice}<ArrowRight size={16} /></Link></p>
                         <p className={styles.quietNote}>{copy.quietNote}</p>
                         <p className={styles.quietNote}><Link href="/watch" className={styles.textLink}>{watchLinkCopy[language] || watchLinkCopy.en}<ArrowRight size={16} /></Link></p>
                         <form action="/exam-prep" method="get" role="search" className={styles.heroSearch}>
@@ -90,7 +93,7 @@ export default function HomePage() {
             </div>
         </section>
 
-        <QuickQuestion />
+        <QuickQuestion initialIndex={quickQuestionIndex} />
 
         <section className={[styles.section, styles.sampleSection].join(' ')} aria-labelledby="sample-title">
             <div className={styles.container}>
@@ -117,6 +120,21 @@ export default function HomePage() {
                     const Icon = toolIcons[index];
                     return <article key={index} className={styles.toolCard}><span className={styles.toolIcon}><Icon size={25} /></span><h3>{tool.title}</h3><p>{tool.description}</p><Link href={toolLinks[index]} className={styles.textLink}>{tool.action}<ArrowRight size={16} /></Link></article>;
                 })}</div>
+            </div>
+        </section>
+
+        <section className={styles.section} aria-labelledby="why-title">
+            <div className={styles.container}>
+                <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>{positioning.why.label}</p><h2 id="why-title">{positioning.why.title}</h2><p>{positioning.why.intro}</p></div></div>
+                <table className={styles.whyTable}>
+                    <caption className={styles.visuallyHidden}>{positioning.why.title}</caption>
+                    <thead><tr>{positioning.why.columns.map(column => <th key={column} scope="col">{column}</th>)}</tr></thead>
+                    <tbody>{positioning.why.rows.map(row => <tr key={row.job}>
+                        <th scope="row">{row.job}</th>
+                        <td data-label={positioning.why.columns[1]}>{row.today}</td>
+                        <td data-label={positioning.why.columns[2]}><span>{row.focused}</span><Link href={row.href} className={styles.textLink}>{row.action}<ArrowRight size={16} /></Link></td>
+                    </tr>)}</tbody>
+                </table>
             </div>
         </section>
 

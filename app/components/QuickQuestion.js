@@ -9,13 +9,14 @@ import { ArrowRight } from './AppIcons';
 import styles from './quick-question.module.css';
 
 /** A one-question try-out for visitors who have not decided to sign up yet. Nothing is saved or sent. */
-export default function QuickQuestion() {
+export default function QuickQuestion({ initialIndex = null }) {
     const { language } = useLanguage();
     const copy = quickQuestionCopy[language] || quickQuestionCopy.en;
-    const [index, setIndex] = useState(null);
+    const [index, setIndex] = useState(initialIndex);
     const [picked, setPicked] = useState(null);
-    // The day is only known in the browser, so the question appears after the page loads; the space is reserved so nothing jumps.
-    useEffect(() => setIndex(dailyIndex(quickQuestions.length)), []);
+    // The server picks the day's question so it is in the first paint. The browser only corrects it when the
+    // cached page is a day behind, or when the page was rendered without one.
+    useEffect(() => setIndex(current => current === null || current !== initialIndex ? dailyIndex(quickQuestions.length) : current), [initialIndex]);
     const question = index === null ? null : quickQuestions[index];
     const answered = picked !== null;
     const right = answered && isCorrectChoice(question, picked);
