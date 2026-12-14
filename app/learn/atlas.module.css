@@ -1,0 +1,36 @@
+/* The knowledge atlas: a syllabus map on ruled paper. Choosing an exam highlights the concepts it tests. */
+.atlas { border-top: 1px solid var(--border-default); padding: 44px 0; scroll-margin-top: 80px; }
+.head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 48px; align-items: end; }
+.head h2 { font-size: 27px; line-height: 1.25; letter-spacing: -.035em; margin: 0 0 10px; }
+.head p { max-width: 620px; margin: 0; color: var(--text-secondary); font-size: 15px; line-height: 1.7; }
+.lens { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; max-width: 540px; }
+.lens button { min-height: 40px; padding: 8px 14px; border: 1.5px solid var(--border-default); border-radius: 999px; background: var(--bg-card); color: var(--text-primary); font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
+.lens button:hover { border-color: var(--ink, var(--text-primary)); }
+.lens button[aria-pressed='true'] { background: var(--highlight, #ffe14a); border-color: var(--ink, #121640); color: var(--on-highlight, #121640); box-shadow: 0 2px 0 var(--ink, #121640); }
+.lens button:focus-visible, .concept a:focus-visible { outline: 3px solid var(--brand-primary); outline-offset: 3px; }
+.status { margin: 22px 0 18px; color: var(--text-secondary); font-size: 14px; }
+.subjects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.subject { position: relative; padding: 22px 22px 18px 34px; border: 1px solid var(--rule, var(--border-default)); border-radius: 4px; background: var(--bg-card); box-shadow: var(--shadow-sheet, 0 1px 0 var(--border-default)); }
+.subject::before { content: ''; position: absolute; top: 0; bottom: 0; left: 18px; width: 1.5px; background: var(--mark, #c4213a); opacity: .45; }
+.subject > header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+.subject h3 { margin: 0; font-family: var(--font-display); font-size: 21px; font-weight: 600; letter-spacing: -.03em; }
+.subject > header span { color: var(--text-secondary); font-size: 13px; }
+.strand { padding-top: 12px; }
+.strand h4 { margin: 0 0 6px; color: var(--text-secondary); font-size: 13px; font-weight: 650; }
+.strand ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule, var(--border-light)); }
+.concept { border-bottom: 1px solid var(--rule, var(--border-light)); }
+.concept a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 10px 8px; margin: 0 -8px; color: var(--text-primary); text-decoration: none !important; border-radius: 3px; transition: background-color .2s ease, opacity .2s ease; }
+.concept a span { text-decoration: none; }
+.concept a:hover strong { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.concept strong { font-size: 15px; font-weight: 650; line-height: 1.45; }
+.can { grid-column: 1; color: var(--text-secondary); font-size: 13px; line-height: 1.55; }
+.meta { grid-column: 2; grid-row: 1 / span 2; display: grid; justify-items: end; align-content: start; gap: 4px; text-align: right; }
+.exams { color: var(--text-tertiary, var(--text-secondary)); font-size: 12px; line-height: 1.5; max-width: 160px; }
+.lesson { padding: 1px 8px; border: 1.5px solid var(--brand-primary); border-radius: 999px; color: var(--brand-primary); font-size: 11px; font-weight: 700; }
+.concept[data-on='true'] a { background: color-mix(in srgb, var(--highlight, #ffe14a) 28%, transparent); box-shadow: inset 3px 0 0 var(--highlight, #ffe14a); }
+:global(html:not([data-theme='light'])) .concept[data-on='true'] a { background: color-mix(in srgb, var(--highlight, #ffe14a) 9%, transparent); }
+.concept[data-on='false'] a { opacity: .42; }
+.concept[data-on='false'] a:hover, .concept[data-on='false'] a:focus-visible { opacity: .8; }
+@media (max-width: 900px) { .head { grid-template-columns: 1fr; } .lens { justify-content: flex-start; max-width: none; } .subjects { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .subject { padding: 18px 14px 14px 26px; } .subject::before { left: 12px; } .concept a { grid-template-columns: 1fr; } .meta { grid-column: 1; grid-row: auto; justify-items: start; text-align: left; grid-auto-flow: column; justify-content: start; align-items: center; gap: 10px; } .exams { max-width: none; } }
+@media (prefers-reduced-motion: reduce) { .concept a { transition: none; } }

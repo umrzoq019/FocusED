@@ -8,6 +8,7 @@ import { buildNextSteps, countdown, dueRecallCount } from '../lib/next-practice.
 import { readPracticeRecall, recallStorageKey } from '../lib/practice-recall.mjs';
 import { readPlan } from '../lib/sat-plan.mjs';
 import { readSkills, skillsMap } from '../lib/skill-progress.mjs';
+import { readGoal } from '../lib/study-goal.mjs';
 import styles from './next-practice.module.css';
 
 const CLEARED = 'focused:practice-results-cleared';
@@ -22,6 +23,8 @@ export default function NextPracticeCard() {
         const read = () => {
             try {
                 const storage = window.localStorage;
+                const goal = readGoal(storage, actor);
+                if (goal && goal.exam !== 'sat') { setState({ hidden: true }); return; }
                 const maps = { math: skillsMap('math', readSkills(storage, actor, 'math')), rw: skillsMap('rw', readSkills(storage, actor, 'rw')) };
                 const plan = readPlan(storage, actor);
                 setState({ steps: buildNextSteps({ maps, counts: mistakeCounts(mockExams, readMistakes(storage, actor)), plan, due: dueRecallCount(readPracticeRecall(storage, actor)) }), note: countdown(plan) });
@@ -33,7 +36,7 @@ export default function NextPracticeCard() {
         window.addEventListener('storage', onStorage);
         return () => { window.removeEventListener(CLEARED, read); window.removeEventListener('storage', onStorage); };
     }, [actor]);
-    if (!state) return null;
+    if (!state || state.hidden) return null;
     return <section className={styles.card} aria-labelledby="next-practice-title">
         <div className={styles.head}>
             <div><p className={styles.eyebrow}>SAT practice · saved on this device</p><h2 id="next-practice-title">Your next step</h2></div>

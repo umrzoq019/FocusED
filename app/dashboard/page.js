@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useAuth } from '../contexts/AuthContext';
 import { useData } from '../contexts/DataContext';
 import NextPracticeCard from '../components/NextPracticeCard';
+import TodayPlan from '../components/TodayPlan';
 import { useLanguage } from '../contexts/LanguageContext';
 import { canAccess } from '../lib/features';
 import { DASHBOARD_COPY } from '../lib/dashboard-copy.mjs';
@@ -67,6 +68,7 @@ export default function DashboardPage() {
             {ready && allowed(primaryPath) && <Link className="btn btn-outline" href={primaryPath}>{primaryLabel} <span aria-hidden="true">→</span></Link>}
         </header>
         {announcement && <div className={styles.announcement} role="status">{announcement}</div>}
+        {!parent && !teaching && <TodayPlan />}
         {!parent && !teaching && <NextPracticeCard />}
         <div className={styles.priorityGrid}>
             {parent ? <section className={`${styles.panel} ${styles.firstStep}`}><p className={styles.kicker}>{copy.familyWorkspace}</p><h2>{copy.parentTitle}</h2><p className={styles.detail}>{copy.parentDetail}</p><Link className="btn btn-primary" href="/parent">{copy.parentPortal} <span aria-hidden="true">→</span></Link></section> : teaching ? allowed('/classes') && classroomPanel : coursePanel}
