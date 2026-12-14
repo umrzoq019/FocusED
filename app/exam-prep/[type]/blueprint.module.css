@@ -1,0 +1,24 @@
+/* The exam at a glance: ways in, then the exam's sections as a ruled table. */
+.blueprint { display: grid; gap: 16px; margin: 0 0 28px; padding: 22px 24px; border: 1px solid var(--rule, var(--border-light)); border-radius: 4px; background: var(--bg-card); box-shadow: var(--shadow-sheet, none); }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 20px; }
+.head h2 { margin: 0; font-family: var(--font-display); font-size: 21px; font-weight: 600; letter-spacing: -.03em; }
+.head p { margin: 0; color: var(--text-secondary); font-size: 14px; }
+.entries { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
+.entries a, .entries button { display: grid; gap: 4px; height: 100%; width: 100%; padding: 14px 16px; border: 1.5px solid var(--border-default); border-radius: 10px; background: var(--bg-primary); color: var(--text-primary); font: inherit; text-align: left; text-decoration: none !important; cursor: pointer; }
+.entries a span, .entries a strong { text-decoration: none; }
+.entries a:hover, .entries button:hover { border-color: var(--ink, var(--text-primary)); box-shadow: 0 2px 0 var(--ink, var(--text-primary)); }
+.entries strong { font-size: 15px; font-weight: 700; }
+.entries span { color: var(--text-secondary); font-size: 13px; line-height: 1.55; }
+.tableWrap { overflow-x: auto; }
+.format { width: 100%; border-collapse: collapse; font-size: 14px; }
+.format th, .format td { padding: 9px 10px; border-bottom: 1px solid var(--rule, var(--border-light)); text-align: left; white-space: nowrap; }
+.format thead th { color: var(--text-secondary); font-size: 12px; font-weight: 650; }
+.format tbody th { font-weight: 600; white-space: normal; }
+.format td { font-variant-numeric: tabular-nums; }
+.note { margin: 0; color: var(--text-secondary); font-size: 13px; line-height: 1.6; }
+.source { margin: 0; color: var(--text-tertiary, var(--text-secondary)); font-size: 12px; line-height: 1.6; }
+.weight { display: inline-flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 12px; }
+.bar { display: inline-block; width: 64px; height: 6px; border-radius: 3px; background: var(--bg-muted); overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--brand-primary); }
+.blueprint a:focus-visible, .blueprint button:focus-visible { outline: 3px solid var(--brand-primary); outline-offset: 2px; }
+@media (max-width: 760px) { .blueprint { padding: 18px 16px; } .entries { grid-template-columns: 1fr; } }

@@ -20,6 +20,8 @@ import { bankRevision } from '../../lib/practice-bank.mjs';
 import { studyAssessmentHref } from '../../lib/study-assessment-link.mjs';
 import { lessonResumeKey, restoredLessonId, practiceReviewSummary } from '../../lib/study-session.mjs';
 import styles from './prep.module.css';
+import ExamBlueprint, { UnitWeight } from './ExamBlueprint';
+import { BLUEPRINTS_REVIEWED, blueprintFor } from '../../../content/exam-blueprints.mjs';
 import PrepLocationSync from './PrepLocationSync';
 
 // Catalog browsing does not need the lesson editor or the formula renderer.
@@ -393,6 +395,9 @@ export default function ExamTypePage() {
     const paperCount = papersForScope(officialPaperCatalog,{examType:examTypeKey,subjectId:selectedSubjectId,unitId:selectedUnitId}).length;
     const card = flashcards[Math.min(flashcardIndex, Math.max(0, flashcards.length - 1))];
     const backToUnits = () => { setSelectedUnitId(null); setViewMode('dashboard'); };
+    const blueprint = selectedSubjectId ? blueprintFor(selectedSubjectId, units.length) : null;
+    const maxShare = blueprint?.share ? Math.max(...blueprint.share) : 1;
+    const openUnit = (item, mode) => { if (!item) return; setSelectedUnitId(item.id); setViewMode(mode); };
     // Catalog data may arrive before the isolated query observer hydrates. Keep
     // selection inert until that initial destination is applied, otherwise an
     // early click can be overwritten by the observer's pending restoration.
@@ -431,13 +436,14 @@ export default function ExamTypePage() {
         <div hidden={catalogLoading || catalogError}>
         {selectedSubjectId && !selectedUnitId && <section aria-label={copy.chooseUnit}>
             {withoutMaterials.some(item => item.id === selectedSubjectId) && <p role="status">{outlineCopy.noLessons}</p>}
+            <ExamBlueprint blueprint={blueprint} units={units} language={language} reviewed={BLUEPRINTS_REVIEWED} onOpen={openUnit}/>
             <div className={styles.sectionHeading}><h2>{copy.chooseUnit}</h2><button type="button" className={styles.textButton} onClick={() => setSelectedSubjectId(null)}>← {copy.backSubjects}</button></div>
             {units.length>3 && <label className={styles.topicSearch}>{copy.topicSearch}<input type="search" value={unitSearch} onChange={event=>setUnitSearch(event.target.value)} placeholder={copy.topicSearch}/></label>}
             <div className={styles.unitList}>{!units.length && <p className={styles.empty}>{copy.noUnits}</p>}{units.length>0&&!filteredUnits.length&&<p className={styles.empty}>{copy.noTopics}</p>}{filteredUnits.map(item => {
                 const worksheet = studyAssessmentHref(params.type, selectedSubjectId, item.id, 'study');
                 return <article key={item.id} className={styles.unitRow}>
                     <span className={styles.unitNumber} aria-hidden="true">{units.indexOf(item) + 1}</span>
-                    <div className={styles.unitTopic}><small>{copy.unit} {units.indexOf(item) + 1}</small><h3><button type="button" aria-label={`${copy.study}: ${item.name}`} onClick={() => { setSelectedUnitId(item.id); setViewMode('dashboard'); }}><strong>{item.name}</strong><span>{copy.study} <span aria-hidden="true">→</span></span></button></h3>
+                    <div className={styles.unitTopic}><small>{copy.unit} {units.indexOf(item) + 1}</small>{blueprint?.weights && <UnitWeight weight={blueprint.weights[units.indexOf(item)]} share={blueprint.share[units.indexOf(item)]} max={maxShare} language={language}/>}<h3><button type="button" aria-label={`${copy.study}: ${item.name}`} onClick={() => { setSelectedUnitId(item.id); setViewMode('dashboard'); }}><strong>{item.name}</strong><span>{copy.study} <span aria-hidden="true">→</span></span></button></h3>
                         <div className={styles.topicActions}><button type="button" aria-label={`${copy.practice}: ${item.name}`} onClick={() => { setSelectedUnitId(item.id); setViewMode('questions'); }}><ProductIcon name="edit" size={16}/>{copy.practice}</button>{worksheet && <Link href={worksheet} aria-label={`${entryCopy.worksheet}: ${item.name}`}><ProductIcon name="document" size={16}/>{entryCopy.worksheet}</Link>}</div>
                     </div>
                 </article>;
