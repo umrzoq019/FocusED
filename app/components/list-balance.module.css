@@ -1,0 +1,24 @@
+.balance{border:1px solid var(--border-default);background:var(--bg-card);border-radius:16px;padding:20px 22px 18px;margin:6px 0 22px}
+.head h3{font-size:1rem;margin:0 0 6px}
+.head p{font-size:.78rem;line-height:1.6;color:var(--text-secondary);margin:0 0 18px;max-width:68ch}
+.ruler{position:relative;display:flex;height:14px;border-radius:7px;overflow:visible}
+.band{display:block;height:100%}
+.band:first-child{border-radius:7px 0 0 7px}.band:last-child{border-radius:0 7px 7px 0}
+.balance [data-tier=unpredictable]{--tier:#c2410c}.balance [data-tier=highly]{--tier:#d97706}.balance [data-tier=selective]{--tier:#2b36d1}.balance [data-tier=most]{--tier:#15803d}.balance [data-tier=unknown]{--tier:var(--text-tertiary,#8a8f98)}
+.band{background:color-mix(in srgb,var(--tier) 22%,transparent)}
+.pin{position:absolute;top:-5px;width:4px;height:24px;margin-left:-2px;border-radius:2px;background:var(--tier);box-shadow:0 0 0 2px var(--bg-card)}
+.scale{position:relative;height:18px;margin-top:8px;font-size:.66rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.scale span{position:absolute;top:0;transform:translateX(-50%)}
+.scale span:first-child{left:0;transform:none}.scale span:last-child{right:0;transform:none}
+.advice{font-size:.84rem;line-height:1.6;margin:14px 0 4px;padding-left:12px;border-left:3px solid var(--brand-primary)}
+.advice[data-advice=all-reach],.advice[data-advice=add-likely]{border-color:#d97706}
+.advice[data-advice=balanced]{border-color:#15803d}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 20px;margin:14px 0 0}
+.group dt{display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700}
+.group dt b{width:10px;height:10px;border-radius:3px;background:var(--tier);flex-shrink:0}
+.group dt span{color:var(--text-secondary);font-weight:500;font-variant-numeric:tabular-nums}
+.group dd{margin:6px 0 0 18px;display:flex;flex-direction:column;gap:4px}
+.group small{font-size:.7rem;color:var(--text-secondary)}
+.uni{font-size:.8rem;line-height:1.45;overflow-wrap:anywhere}
+.uni em{font-style:normal;color:var(--text-secondary);margin-left:6px;font-size:.72rem;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.balance{padding:16px}.scale span:nth-child(2){display:none}}

@@ -18,6 +18,7 @@ const publicRoutes = {
     'auth/register': 'creates an account; rate limited and validated',
     'auth/login': 'password sign-in; rate limited',
     'universities': 'published university catalogue, read with the anon key',
+    'universities/selectivity': 'published admission-rate facts only, read with the anon key',
     'artifacts/exam_systems_data.json': 'static published reference data',
     'telegram': 'Telegram webhook, verified with TELEGRAM_WEBHOOK_SECRET',
     'telegram/question-image/[id]': 'renders a public quiz card image',
