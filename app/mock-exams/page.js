@@ -68,12 +68,12 @@ export default function MockExamsPage() {
       <section id="yadi" className={styles.chooseCard} aria-labelledby="yadi-choice-heading" lang="uz">
         <p className={styles.eyebrow}>YaDI · DTM</p>
         <h2 id="yadi-choice-heading">Yagona Davlat Imtihoni</h2>
-        <p>Majburiy fanlar bloki: ona tili va adabiyot, matematika va O‘zbekiston tarixi. Natija YaDI vaznlari bo‘yicha ballda chiqadi, har bir savol izohi bilan.</p>
+        <p>Majburiy fanlar bloki, mutaxassislik fanlari va 189 ballik to‘liq test. Natija YaDI vaznlari (1,1 · 3,1 · 2,1) bo‘yicha ballda va har bir fan kesimida chiqadi, har bir savol izohi bilan.</p>
         <ul className={styles.parts}>
           {yadiMocks.map(exam => <li key={exam.slug}><Link href={'/mock-exams/' + exam.slug}>{exam.title.replace('YaDI · ', '')}</Link><span>{exam.questions.length} ta savol · {exam.minutes} daqiqa · {Math.round(exam.questions.reduce((sum, question) => sum + question.points, 0) * 10) / 10} ball</span></li>)}
           <li><Link href="/resources/calculators#yadi">Ball hisoblagich</Link><span>189 ballik tizim</span></li>
         </ul>
-        <Link className={styles.primary} href={'/mock-exams/' + yadiMocks[0].slug}>Testni boshlash <span aria-hidden="true">→</span></Link>
+        <Link className={styles.primary} href={'/mock-exams/' + (yadiMocks.find(exam => exam.minutes >= 180) || yadiMocks[0]).slug}>To‘liq testni boshlash <span aria-hidden="true">→</span></Link>
       </section>
     </div>
     <section id="centres" className={styles.centres} aria-labelledby="centres-heading">

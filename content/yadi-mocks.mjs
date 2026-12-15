@@ -1,6 +1,7 @@
 // Original FocusED practice for the Yagona Davlat Imtihoni (YaDI / DTM test).
 // Mandatory block: Ona tili va adabiyot, Matematika, O‘zbekiston tarixi,
 // 10 questions each at 1.1 points (33 points). Not official DTM material.
+import { yadiMathematicsMajor, yadiPhysicsMajor } from './yadi-majors.mjs';
 
 const q = (id, domain, prompt, options, answer, explanation) => ({ id, domain, prompt, type: 'choice', options, answers: [answer], explanation, points: 1.1 });
 const ONA = 'Ona tili va adabiyot', MAT = 'Matematika', TAR = 'O‘zbekiston tarixi';
@@ -54,4 +55,49 @@ export const yadiMandatoryMock = {
     ],
 };
 
-export const yadiMocks = [yadiMandatoryMock];
+const round = value => Math.round(value * 10) / 10;
+const placed = (prefix, pool, domain, points) => pool.questions.map(({ key, ...question }) => ({ ...question, id: `${prefix}-${key}`, domain, points }));
+const reuse = (prefix, questions) => questions.map(question => ({ ...question, id: question.id.replace('yadi-m1-', prefix + '-') }));
+const commonInstructions = [
+    'Har bir savolda bitta to‘g‘ri javobni tanlang. Noto‘g‘ri javob uchun ball ayirilmaydi.',
+    'Istalgan savolga qaytishingiz va uni belgilashingiz mumkin. Javoblar va izohlar yakunlagandan so‘ng ochiladi.',
+];
+
+/** A single major-subject block of 30 questions at the given weight. */
+function majorBlock(slug, pool, position) {
+    const points = position === 1 ? 3.1 : 2.1;
+    const questions = placed(slug, pool, `${pool.subject} · ${position}-mutaxassislik fani`, points);
+    return {
+        slug, title: `YaDI · ${pool.subject} (${position}-mutaxassislik fani)`,
+        qualification: 'YaDI (DTM)', kind: 'topic', minutes: 60, lang: 'uz', weighted: true, authorLabel: 'FocusED original mashqi',
+        description: `${pool.subject} fanidan 30 ta savol, ${position}-mutaxassislik fani sifatida: har bir to‘g‘ri javob ${String(points).replace('.', ',')} ball, jami ${String(round(points * 30)).replace('.', ',')} ball.`,
+        scope: 'Bu FocusED tomonidan tuzilgan mashq bloki; DTM ning rasmiy materiali emas. Ball kirish natijasini bashorat qilmaydi.',
+        resultNote: `Ball ${position}-mutaxassislik fani vazni bo‘yicha hisoblandi (har bir savol ${String(points).replace('.', ',')} ball). Bu rasmiy natija emas.`,
+        instructions: [...commonInstructions, 'Vaqtli rejimda 60 daqiqa beriladi. Sahifadan chiqsangiz ham vaqt to‘xtamaydi.'],
+        questions,
+    };
+}
+
+/** The full test: mandatory block (33) + first major (93) + second major (63) = 189 points. */
+function fullMock(slug, first, second) {
+    const questions = [
+        ...reuse(slug, yadiMandatoryMock.questions),
+        ...placed(`${slug}-a`, first, `${first.subject} · 1-mutaxassislik fani`, 3.1),
+        ...placed(`${slug}-b`, second, `${second.subject} · 2-mutaxassislik fani`, 2.1),
+    ];
+    return {
+        slug, title: `YaDI · To‘liq test: ${first.subject} + ${second.subject}`,
+        qualification: 'YaDI (DTM)', kind: 'topic', minutes: 180, lang: 'uz', weighted: true, authorLabel: 'FocusED original mashqi',
+        description: `90 ta savol: majburiy fanlar (30 × 1,1), ${first.subject} (30 × 3,1) va ${second.subject} (30 × 2,1). Jami 189 ball.`,
+        scope: 'Bu FocusED tomonidan tuzilgan to‘liq mashq testi; DTM ning rasmiy materiali emas. Ball kirish natijasini yoki o‘tish balini bashorat qilmaydi.',
+        resultNote: 'Ball YaDI vaznlari bo‘yicha hisoblandi: majburiy fanlar 1,1, birinchi mutaxassislik fani 3,1, ikkinchisi 2,1 ball. Bu rasmiy natija emas.',
+        instructions: [...commonInstructions, 'Vaqtli rejimda 3 soat beriladi. Sahifadan chiqsangiz ham vaqt to‘xtamaydi.', 'Natijada har bir fan bo‘yicha to‘g‘ri javoblar soni alohida ko‘rsatiladi.'],
+        questions,
+    };
+}
+
+export const yadiMathMajorMock = majorBlock('yadi-matematika-1-fan', yadiMathematicsMajor, 1);
+export const yadiPhysicsMajorMock = majorBlock('yadi-fizika-2-fan', yadiPhysicsMajor, 2);
+export const yadiFullMathPhysics = fullMock('yadi-toliq-matematika-fizika', yadiMathematicsMajor, yadiPhysicsMajor);
+
+export const yadiMocks = [yadiMandatoryMock, yadiMathMajorMock, yadiPhysicsMajorMock, yadiFullMathPhysics];

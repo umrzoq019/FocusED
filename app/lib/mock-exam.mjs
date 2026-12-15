@@ -90,6 +90,7 @@ export function mockResults(exam, attempt) {
     if (manual && attempt.reviews?.[question.id] === 'revisit') result.revisit++;
     const group = result.byDomain[question.domain] ||= { total: 0, correct: 0, scored: 0 };
     group.total++; group.correct += Number(correct); group.scored += Number(!manual);
+    if (exam.weighted) { group.points = Math.round(((group.points || 0) + (correct ? Number(question.points) || 0 : 0)) * 10) / 10; group.maxPoints = Math.round(((group.maxPoints || 0) + (Number(question.points) || 0)) * 10) / 10; }
   }
   // Weighted exams (YaDI) report points: each question carries its own weight.
   if (exam.weighted) {
