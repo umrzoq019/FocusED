@@ -22,3 +22,8 @@
 .uni{font-size:.8rem;line-height:1.45;overflow-wrap:anywhere}
 .uni em{font-style:normal;color:var(--text-secondary);margin-left:6px;font-size:.72rem;font-variant-numeric:tabular-nums}
 @media(max-width:760px){.balance{padding:16px}.scale span:nth-child(2){display:none}}
+.satLine{font-size:.78rem;line-height:1.6;color:var(--text-secondary);margin:6px 0 0}
+.fit{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:5px;font-size:.66rem;font-weight:650;font-variant-numeric:tabular-nums;background:var(--bg-secondary);color:var(--text-secondary)}
+.fit[data-band=reach]{color:#b91c1c;background:color-mix(in srgb,#b91c1c 9%,transparent)}
+.fit[data-band=target]{color:#1d4ed8;background:color-mix(in srgb,#2b36d1 10%,transparent)}
+.fit[data-band=safety]{color:#15803d;background:color-mix(in srgb,#15803d 10%,transparent)}
