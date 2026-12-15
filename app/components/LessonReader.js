@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
-import { lessonInlineSegments, lessonSelfChecks, lessonWorkedExamples, lessonRecallCards, lessonGuidedSections, lessonVisualSuggestions, parseLessonContent } from '../lib/lesson-reading.mjs';
+import { lessonInlineSegments, lessonSelfChecks, lessonWorkedExamples, lessonRecallCards, lessonGuidedSections, lessonVisualSuggestions, parseLessonContent, withoutRepeatedTitle } from '../lib/lesson-reading.mjs';
 import { ProductIcon } from './AppIcons';
 import StudyMath, { Formula } from './StudyMath';
 import LessonDiagram from './LessonDiagram';
@@ -68,7 +68,7 @@ function Blocks({blocks,visualOnly=false,...props}) {
 /** Content stays original. Recall is deliberately self-review, not grading. */
 export default function LessonReader({content,title,className='',sessionKey=''}) {
  const {language}=useLanguage(),copy=COPY[language]||COPY.en;
- const document=useMemo(()=>parseLessonContent(content),[content]);
+ const document=useMemo(()=>withoutRepeatedTitle(parseLessonContent(content),title),[content,title]);
  const visualCopy=VISUAL_COPY[language]||VISUAL_COPY.en;
  const supplementaryVisuals=useMemo(()=>lessonVisualSuggestions(document,title),[document,title]);
  const visualCount=document.blocks.filter(block=>['diagram','visual'].includes(block.type)).length+supplementaryVisuals.length;
