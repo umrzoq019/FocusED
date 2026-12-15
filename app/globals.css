@@ -3386,3 +3386,9 @@ h1 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.03em
 .sidebar { border-right-color: var(--border-light); }
 .sidebar-section { margin-bottom: 2px; }
 .sidebar-section-label { text-transform: none; letter-spacing: -.005em; font-size: .78rem; font-weight: 650; color: var(--text-tertiary); padding: 14px 14px 4px; }
+
+/* Worksheet printing: only the sheet prints when one is on the page. */
+@media print {
+  body:has([data-print-sheet]) * { visibility: hidden; }
+  body:has([data-print-sheet]) [data-print-sheet], body:has([data-print-sheet]) [data-print-sheet] * { visibility: visible; }
+}

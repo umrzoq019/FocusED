@@ -160,12 +160,15 @@ function practicePositions(questions, entries, filter) {
         const review = entries[question.id]?.review;
         if (filter === 'revisit' && review !== 'revisit') return [];
         if (filter === 'unreviewed' && review) return [];
+        if (filter === 'starred' && !entries[question.id]?.starred) return [];
         return [index];
     });
 }
 
 function PracticeQuestions({ questions, unitId, actor, copy, onStudy, active, language = 'en', subject, topic, exam }) {
     const labels = ENTRY_COPY[language] || ENTRY_COPY.en;
+    const sheetCopy = SHEET_COPY[language] || SHEET_COPY.en;
+    const [layout, setLayout] = useState('focus');
     // usePrepUnit replaces the question array when fresh bank data arrives.
     // Answer edits must not re-hash every question in the unit.
     const revision = useMemo(() => bankRevision(questions), [questions]);
@@ -189,6 +192,7 @@ function PracticeQuestions({ questions, unitId, actor, copy, onStudy, active, la
     const summary = practiceReviewSummary(questions, entries);
     const { reviewed, drafted: answered, revisit } = summary;
     const reviewing = ready && reviewPanel.key === sessionKey && reviewPanel.open;
+    const starredCount = questions.filter(item => entries[item.id]?.starred).length;
 
     useEffect(() => {
         let next = { key: sessionKey, revision, entries: {}, index: 0 };
@@ -201,7 +205,7 @@ function PracticeQuestions({ questions, unitId, actor, copy, onStudy, active, la
                     for (const item of questions) {
                         const value = saved.entries[item.id];
                         if (!value || typeof value !== 'object') continue;
-                        cleaned[item.id] = { draft: typeof value.draft === 'string' ? value.draft.slice(0, 20000) : '', revealed: value.revealed === true, review: value.revealed === true && ['understood', 'revisit'].includes(value.review) ? value.review : '' };
+                        cleaned[item.id] = { draft: typeof value.draft === 'string' ? value.draft.slice(0, 20000) : '', revealed: value.revealed === true, review: value.revealed === true && ['understood', 'revisit'].includes(value.review) ? value.review : '', starred: value.starred === true };
                     }
                     next = { key: sessionKey, revision, entries: cleaned, index: Number.isInteger(saved.index) ? Math.max(0, Math.min(saved.index, questions.length - 1)) : 0 };
                 }
@@ -245,11 +249,14 @@ function PracticeQuestions({ questions, unitId, actor, copy, onStudy, active, la
     const nextIndex = positions.find(position => position > index) ?? (!positions.includes(index) ? positions[0] : undefined);
     if (!questions.length) return <p className={styles.empty}>{copy.noQuestions}</p>;
 
-    return <div className={styles.practiceLayout}>
+    const toolbar = <div className={styles.layoutSwitch} role="group" aria-label={sheetCopy.layout}>{[['focus', sheetCopy.focus], ['sheet', sheetCopy.sheet]].map(([value, label]) => <button key={value} type="button" aria-pressed={layout === value} onClick={() => setLayout(value)}>{label}</button>)}</div>;
+    if (layout === 'sheet') return <>{toolbar}<QuestionSheet questions={questions} entries={entries} subject={subject} topic={topic} copy={copy} sheetCopy={sheetCopy} /></>;
+
+    return <>{toolbar}<div className={styles.practiceLayout}>
         <aside className={styles.navigator} aria-label={copy.navigator}>
             <div className={styles.navigatorHeading}><strong>{copy.navigator}</strong><span>{reviewed}/{questions.length} {copy.reviewed}</span></div>
             <progress className={styles.progress} max={questions.length} value={reviewed} aria-label={copy.reviewed} />
-            <div className={styles.queueFilters} role="group" aria-label={copy.queue}>{[['all',copy.allQuestions,questions.length],['unreviewed',copy.unreviewed,questions.length-reviewed],['revisit',copy.reviewQueue,revisit]].map(([value,label,count]) => <button key={value} type="button" disabled={!ready} aria-pressed={filter===value} onClick={() => chooseQueue(value)}><span>{label}</span><span>{count}</span></button>)}</div>
+            <div className={styles.queueFilters} role="group" aria-label={copy.queue}>{[['all',copy.allQuestions,questions.length],['unreviewed',copy.unreviewed,questions.length-reviewed],['revisit',copy.reviewQueue,revisit],['starred',sheetCopy.starred,starredCount]].map(([value,label,count]) => <button key={value} type="button" disabled={!ready} aria-pressed={filter===value} onClick={() => chooseQueue(value)}><span>{label}</span><span>{count}</span></button>)}</div>
             <p className={styles.queueHint}>{copy.queueHint}</p>
             <div className={styles.questionNumbers}>
                 {positions.map(position => {
@@ -277,7 +284,7 @@ function PracticeQuestions({ questions, unitId, actor, copy, onStudy, active, la
             </div>}
             {!reviewing && question && <article className={styles.questionCard} aria-labelledby="practice-question-heading" aria-busy={!ready}>
                 {!positions.includes(index) && <p className={styles.queueNotice} role="status">{copy.queueUpdated}</p>}
-                <div className={styles.questionMeta}><span className={styles.pill}>{copy.selfCheck}</span><span>{copy.question} {index + 1} {copy.of} {questions.length}</span></div>
+                <div className={styles.questionMeta}><span className={styles.pill}>{copy.selfCheck}</span><span>{copy.question} {index + 1} {copy.of} {questions.length}</span><button type="button" className={styles.starButton} disabled={!ready} aria-pressed={Boolean(entry.starred)} onClick={() => updateEntry({ starred: !entry.starred })}><span aria-hidden="true">{entry.starred ? '★' : '☆'}</span> {entry.starred ? sheetCopy.starredOne : sheetCopy.star}</button></div>
                 <p className={styles.sourceLabel}>{practiceProvenance(question.id)==='original' ? copy.sourceOriginal : copy.sourcePractice}</p>
                 <h2 id="practice-question-heading" ref={headingRef} tabIndex={-1} className={styles.questionHeading}>{copy.question} {index + 1}</h2>
                 <div id="practice-question-text" className={styles.prompt}>{String(question.question || '').split(/\n\s*\n/).map((paragraph, position) => <p key={position}><StudyMath text={paragraph}/></p>)}</div>
@@ -305,7 +312,49 @@ function PracticeQuestions({ questions, unitId, actor, copy, onStudy, active, la
                 <footer className={styles.questionFooter}><button type="button" className="btn btn-outline" disabled={!ready || previousIndex === undefined} onClick={() => go(previousIndex)}>← {copy.previous}</button><span>{questionStatus(entry, copy)}</span><button type="button" className="btn btn-primary" disabled={!ready || nextIndex === undefined} onClick={() => go(nextIndex)}>{copy.next} →</button></footer>
             </article>}
         </div>
-    </div>;
+    </div></>;
+}
+
+const SHEET_COPY = {
+    en: { layout: 'Question layout', focus: 'One at a time', sheet: 'Worksheet', show: 'Show', q: 'Questions', ms: 'Mark scheme', both: 'Q + MS', starredOnly: 'Starred only', selectAll: 'Select all', clear: 'Clear', selected: n => `${n} selected`, print: 'Print or save as PDF', star: 'Star', starredOne: 'Starred', starred: 'Starred', noAnswer: 'No mark scheme for this question yet.', none: 'Select at least one question to print.', printHint: 'Choose “Save as PDF” in the print dialog to keep a copy.' },
+    uz: { layout: 'Savollar ko‘rinishi', focus: 'Bittadan', sheet: 'Ish varag‘i', show: 'Ko‘rsatish', q: 'Savollar', ms: 'Baholash mezoni', both: 'Savol + mezon', starredOnly: 'Faqat yulduzchali', selectAll: 'Hammasini tanlash', clear: 'Tozalash', selected: n => `${n} ta tanlandi`, print: 'Chop etish yoki PDF', star: 'Yulduzcha', starredOne: 'Belgilangan', starred: 'Yulduzchali', noAnswer: 'Bu savol uchun mezon hali yo‘q.', none: 'Chop etish uchun kamida bitta savol tanlang.', printHint: 'Nusxa saqlash uchun chop etish oynasida “PDF sifatida saqlash”ni tanlang.' },
+    ru: { layout: 'Вид вопросов', focus: 'По одному', sheet: 'Рабочий лист', show: 'Показать', q: 'Вопросы', ms: 'Критерии', both: 'Вопрос + критерии', starredOnly: 'Только отмеченные', selectAll: 'Выбрать все', clear: 'Сбросить', selected: n => `Выбрано: ${n}`, print: 'Печать или PDF', star: 'Отметить', starredOne: 'Отмечено', starred: 'Отмеченные', noAnswer: 'Критериев для этого вопроса пока нет.', none: 'Выберите хотя бы один вопрос для печати.', printHint: 'Чтобы сохранить копию, выберите «Сохранить как PDF» в окне печати.' },
+};
+
+/** All questions of a unit as a worksheet: questions, mark scheme or both, with a selection to print. */
+function QuestionSheet({ questions, entries, subject, topic, copy, sheetCopy }) {
+    const [show, setShow] = useState('q');
+    const [starredOnly, setStarredOnly] = useState(false);
+    const [picked, setPicked] = useState(() => new Set(questions.map(item => item.id)));
+    const visible = questions.map((item, index) => ({ item, number: index + 1 })).filter(({ item }) => !starredOnly || entries[item.id]?.starred);
+    const chosen = visible.filter(({ item }) => picked.has(item.id));
+    const toggle = id => setPicked(current => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
+    const showQ = show !== 'ms', showMs = show !== 'q';
+    return <section className={styles.sheet} aria-label={sheetCopy.sheet}>
+        <div className={styles.sheetControls}>
+            <div className={styles.segmented} role="radiogroup" aria-label={sheetCopy.show}>{[['q', sheetCopy.q], ['ms', sheetCopy.ms], ['both', sheetCopy.both]].map(([value, label]) => <button key={value} type="button" role="radio" aria-checked={show === value} onClick={() => setShow(value)}>{label}</button>)}</div>
+            <label className={styles.check}><input type="checkbox" checked={starredOnly} onChange={event => setStarredOnly(event.target.checked)} /> {sheetCopy.starredOnly}</label>
+            <span className={styles.sheetCount}>{sheetCopy.selected(chosen.length)}</span>
+            <button type="button" className={styles.textButton} onClick={() => setPicked(new Set(questions.map(item => item.id)))}>{sheetCopy.selectAll}</button>
+            <button type="button" className={styles.textButton} onClick={() => setPicked(new Set())}>{sheetCopy.clear}</button>
+            <button type="button" className="btn btn-primary btn-sm" disabled={!chosen.length} onClick={() => window.print()}>{sheetCopy.print}</button>
+        </div>
+        <p className={styles.answerHint}>{chosen.length ? sheetCopy.printHint : sheetCopy.none}</p>
+        <ol className={styles.sheetList}>{visible.map(({ item, number }) => <li key={item.id} className={styles.sheetItem} data-print={picked.has(item.id) || undefined}>
+            <label className={styles.sheetPick}><input type="checkbox" checked={picked.has(item.id)} onChange={() => toggle(item.id)} aria-label={`${copy.question} ${number}`} /><span>{copy.question} {number}{entries[item.id]?.starred ? ' ★' : ''}</span></label>
+            {showQ && <div className={styles.prompt}>{String(item.question || '').split(/\n\s*\n/).map((paragraph, position) => <p key={position}><StudyMath text={paragraph}/></p>)}</div>}
+            {showMs && <div className={styles.sheetAnswer}><strong>{sheetCopy.ms}</strong><StudyMath text={item.answer || sheetCopy.noAnswer}/></div>}
+        </li>)}</ol>
+        <div className={styles.printOnly} data-print-sheet aria-hidden="true">
+            <h1>{[subject, topic].filter(Boolean).join(' · ')}</h1>
+            <p>{show === 'q' ? sheetCopy.q : show === 'ms' ? sheetCopy.ms : sheetCopy.both} · FocusED</p>
+            <ol>{chosen.map(({ item, number }) => <li key={item.id} value={number}>
+                {showQ && <div>{String(item.question || '').split(/\n\s*\n/).map((paragraph, position) => <p key={position}><StudyMath text={paragraph}/></p>)}</div>}
+                {showQ && !showMs && <div className={styles.printLines} />}
+                {showMs && <div className={styles.printAnswer}><strong>{sheetCopy.ms}</strong> <StudyMath text={item.answer || sheetCopy.noAnswer}/></div>}
+            </li>)}</ol>
+        </div>
+    </section>;
 }
 
 export default function ExamTypePage() {
