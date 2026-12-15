@@ -3,7 +3,7 @@ import Contest from './Contest';
 
 export const metadata = publicPageMetadata({
   title: 'Weekly SAT contest',
-  description: 'Ten SAT questions, the same for every student, once a week. Ranked on score, then on time, with a Monday reset.',
+  description: 'Ten SAT questions every week in five leagues from Bronze to Diamond. Earn XP, keep a weekly streak and move up from the top of your league.',
   path: '/mock-exams/contest',
 });
 
