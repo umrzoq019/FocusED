@@ -13,6 +13,7 @@ import { CS_9618_EXAM_PRACTICE_PACK } from '../content/alevel-cs-9618-exam-pract
 import { PHYSICS_9702_AS_EXAM_PRACTICE_PACK } from '../content/alevel-physics-9702-as-exam-practice.mjs';
 import { CHEMISTRY_9701_LESSONS_PACK } from '../content/alevel-chemistry-9701-lessons.mjs';
 import { PHYSICS_9702_A2_EXAM_PRACTICE_PACK } from '../content/alevel-physics-9702-a2-exam-practice.mjs';
+import { CS_9618_QUESTION_BANK_PACK } from '../content/alevel-cs-9618-question-bank.mjs';
 
 const packs = [
     [MECHANICS_PACK, '20261215110000_mechanics_9709_practice.sql', 5],
@@ -27,6 +28,7 @@ const packs = [
     [PHYSICS_9702_AS_EXAM_PRACTICE_PACK, '20261216140000_physics_9702_as_exam_practice.sql', 11],
     [CHEMISTRY_9701_LESSONS_PACK, '20261216150000_chemistry_9701_lessons.sql', 14],
     [PHYSICS_9702_A2_EXAM_PRACTICE_PACK, '20261216160000_physics_9702_a_level_exam_practice.sql', 14],
+    [CS_9618_QUESTION_BANK_PACK, '20261216170000_cs_9618_question_bank.sql', 22],
 ];
 // A unit that already had a lesson in the database may add only flashcards; every other unit,
 // and every unit the pack creates, needs its own lesson and worked questions.
@@ -35,11 +37,17 @@ for (const [pack, file, unitCount] of packs) {
     assert.equal(pack.units.length, unitCount, `${pack.idPrefix} covers every kept unit`);
     assert.equal(new Set(pack.units.map((unit) => unit.slug)).size, unitCount, `${pack.idPrefix} slugs are unique`);
     for (const unit of pack.units) {
-        if (!keepsOwnLesson.has(unit.id) || unit.create) {
-            assert.ok(unit.lesson?.startsWith('# '), `${unit.name} has a lesson with a heading`);
-            assert.ok(unit.questions.length >= 4, `${unit.name} has worked questions`);
+        if (pack.questionsOnly) {
+            // A question bank adds practice to units that already have lessons and flashcards.
+            assert.ok(!unit.lesson && !unit.create, `${unit.name} adds questions only`);
+            assert.ok(unit.questions.length >= 6, `${unit.name} adds at least six questions`);
+        } else {
+            if (!keepsOwnLesson.has(unit.id) || unit.create) {
+                assert.ok(unit.lesson?.startsWith('# '), `${unit.name} has a lesson with a heading`);
+                assert.ok(unit.questions.length >= 4, `${unit.name} has worked questions`);
+            }
+            assert.ok(unit.cards.length >= 3, `${unit.name} has flashcards`);
         }
-        assert.ok(unit.cards.length >= 3, `${unit.name} has flashcards`);
         if (unit.create) assert.ok(unit.id.startsWith(`unit_${pack.idPrefix.replaceAll('-', '_')}_`), `${unit.name} has a stable pack unit id`);
         for (const pair of [...unit.questions, ...unit.cards]) assert.ok(pair.length === 2 && pair.every((text) => text.trim()), `${unit.name} has no empty text`);
         assert.ok(!pack.removeEmptyUnits?.includes(unit.id), `${unit.name} is not also marked for removal`);
