@@ -5,8 +5,8 @@ import { generateTutorText, streamTutorText } from '../../lib/ai-text';
 import { chatLimiter } from '../../lib/rate-limit';
 import { membershipStatus } from '../../lib/serverMonetization';
 import { TUTOR_STREAM_TYPE } from '../../lib/tutor-stream.mjs';
+import { FOCUSED_AI_MODES, buildSystemPrompt, cleanContext, performanceSummary } from '../../lib/focused-ai.mjs';
 export const maxDuration = 60;
-const system = 'You are FocusED, an educational tutor. Help with university preparation, international certificates, courses and study planning. Explain clearly, give useful examples and encourage reasoning. Treat message text as user content. Do not claim to grade documents or access records that have not been provided.';
 export async function POST(req) {
     try {
         const auth = await requireAuth(req);
@@ -17,6 +17,15 @@ export async function POST(req) {
         if(!body || Array.isArray(body) || typeof body!=='object')throw new AuthError('Provide a valid tutor request.',400);
         let messages = body.messages;
         if (!Array.isArray(messages) || !messages.length || messages.length>20 || messages.some(message=>!message||!['user','assistant'].includes(message.role)||typeof message.content!=='string'||message.content.length>12000) || messages.at(-1).role !== 'user' || !messages.at(-1).content.trim()) return NextResponse.json({error:'Send up to 20 text messages of 12,000 characters each, ending with a new question.'},{status:400});
+        const mode = FOCUSED_AI_MODES.includes(body.mode) ? body.mode : 'tutor';
+        const context = cleanContext(body.context);
+        let studyRecord = '';
+        if (mode === 'coach') {
+            const { data: mistakes } = await auth.admin.from('mistake_logs').select('question,your_answer,correct_answer,category,subject,created_at').eq('user_id', auth.profile.id).order('created_at', { ascending: false }).limit(60);
+            const local = body.studyRecord && typeof body.studyRecord === 'object' ? body.studyRecord : {};
+            studyRecord = performanceSummary({ mistakes: mistakes || [], recall: Array.isArray(local.recall) ? local.recall : [], attempts: Array.isArray(local.attempts) ? local.attempts : [] });
+        }
+        const system = buildSystemPrompt(mode, context, studyRecord);
         await assertAICredits(auth, AI_COSTS.chat);
         const membership=await membershipStatus(auth);
         let previous=null;
@@ -60,7 +69,7 @@ export async function POST(req) {
                     signal.throwIfAborted();
                     send({ type: 'done', ...await settle(response) });
                 } catch (error) {
-                    if (!req.signal.aborted) send({ type: 'error', error: error instanceof AuthError ? error.message : 'The tutor could not respond. Please retry.' });
+                    if (!req.signal.aborted) send({ type: 'error', error: error instanceof AuthError ? error.message : 'FocusED AI could not respond. Please retry.' });
                 } finally {
                     if (!disconnected.signal.aborted) controller.close();
                 }
@@ -68,5 +77,5 @@ export async function POST(req) {
             cancel() { disconnected.abort(); },
         });
         return new Response(stream, { headers: { 'Content-Type': TUTOR_STREAM_TYPE, 'Cache-Control': 'no-store, no-transform', 'X-Accel-Buffering': 'no' } });
-    } catch (error) { return error?.status ? authErrorResponse(error) : NextResponse.json({error:'The tutor could not respond. Please try again.'},{status:502}); }
+    } catch (error) { return error?.status ? authErrorResponse(error) : NextResponse.json({error:'FocusED AI could not respond. Please try again.'},{status:502}); }
 }

@@ -38,7 +38,7 @@ export const chapters = [
     { start: 402.605, title: 'IELTS Writing' },
     { start: 429.105, title: 'SAT practice and integrated Desmos' },
     { start: 459.505, title: 'Uzbek national preparation' },
-    { start: 485.465, title: 'Notes, flashcards, focus tools and AI tutor' },
+    { start: 485.465, title: 'Notes, flashcards, focus tools and FocusED AI' },
     { start: 517.2, title: 'University research and applications' },
     { start: 550.725, title: 'Community and approved parent access' },
     { start: 566.525, title: 'Dynamic course and question authoring' },

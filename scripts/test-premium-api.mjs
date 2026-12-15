@@ -11,6 +11,7 @@ import * as objective from '../app/lib/objective-grading.mjs';
 import * as blueprint from '../app/lib/exam-blueprint.mjs';
 import * as generation from '../app/lib/exam-generation.mjs';
 import { CURRICULUM_SUBJECTS } from '../app/lib/exam-curricula.mjs';
+import * as focusedAI from '../app/lib/focused-ai.mjs';
 
 const require = createRequire(import.meta.url), swc = require('next/dist/build/swc');
 const { NextResponse } = require('next/server');
@@ -25,6 +26,7 @@ async function load(file, imports = {}, globals = {}) {
         if (name.endsWith('/ai-costs.mjs')) return aiCosts;
         if (name === 'next/server') return { NextResponse };
         if (name.endsWith('/monetization.mjs')) return plans;
+        if (name.endsWith('/focused-ai.mjs')) return focusedAI;
         throw new Error('Unexpected test import: ' + name);
     }, ...globals });
     return module.exports;

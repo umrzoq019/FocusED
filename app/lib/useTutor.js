@@ -23,7 +23,7 @@ export function useTutor(){
     },[actor]);
     const clearConversation=()=>{conversation.current=null;savedAt.current=null;updateMessages([]);setError('');setSaveNotice('');};
     const newConversation=()=>{if(!ownsAccount())return;activeResponse.current?.abort();operation.current++;busy.current=false;setStatus('ready');clearConversation();};
-    const sendMessage=async message=>{
+    const sendMessage=async (message,options={})=>{
         if(!ownsAccount() || busy.current || !message.content?.trim())return;
         const version=generation.current,attempt=++operation.current,previous=messageState.current;
         const controller=new AbortController(), responseId=crypto.randomUUID();
@@ -32,7 +32,7 @@ export function useTutor(){
         const next=[...previous,{id:crypto.randomUUID(),role:'user',content:message.content.trim()}];updateMessages(next);
         try{
             let partial='';
-            const data=await apiRequest('/api/chat',{messages:next.slice(-20).map(({role,content})=>({role,content})),conversationId:conversation.current,savedAt:savedAt.current},{
+            const data=await apiRequest('/api/chat',{messages:next.slice(-20).map(({role,content})=>({role,content})),conversationId:conversation.current,savedAt:savedAt.current,mode:options.mode,context:options.context,studyRecord:options.studyRecord},{
                 signal:controller.signal,
                 onDelta(text){
                     if(!current(actor,version,attempt))return;

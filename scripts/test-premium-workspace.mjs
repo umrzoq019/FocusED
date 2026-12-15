@@ -33,7 +33,7 @@ function harness({ page = 'tutor', telegram = false, membership = true, manualSt
     let scrolls = 0;
     vm.runInNewContext(code, { module, exports: module.exports, AbortController, Date, URL, URLSearchParams, crypto: { randomUUID }, fetch: async () => ({ ok: true, json: async () => ({ config: plans.DEFAULT_PLAN, exchange: null }) }),
         sessionStorage: { getItem: () => telegram ? '1' : null }, MutationObserver: class { observe() {} disconnect() {} },
-        document: { documentElement: { dataset: {} } }, window: { location: { hash: '' } }, console: { error() {} },
+        document: { documentElement: { dataset: {} } }, window: { location: { hash: '' }, addEventListener() {}, removeEventListener() {}, sessionStorage: { getItem: () => null, removeItem() {} }, localStorage: { getItem: () => null } }, console: { error() {} },
         require: name => {
             if (name === 'react') return react;
             if (name === 'react/jsx-runtime') return { jsx: (type, props) => ({ type, props }), jsxs: (type, props) => ({ type, props }), Fragment: fragment };
@@ -47,6 +47,8 @@ function harness({ page = 'tutor', telegram = false, membership = true, manualSt
             if (name.endsWith('/monetization.mjs')) return plans;
             if (name.endsWith('.module.css')) return { __esModule: true, default: new Proxy({}, { get: (_, key) => key }) };
             if (name.endsWith('/AICost')) return { __esModule: true, default: 'ai-cost' };
+            if (name.endsWith('/focused-ai.mjs')) return { FOCUSED_AI_MODES: ['tutor', 'explain', 'hint', 'grader', 'coach'], FOCUSED_AI_MODE_COPY: { en: { tutor: 'Tutor', explain: 'Question explainer', hint: 'Hint only', grader: 'Writing grader', coach: 'Weakness coach' } }, openingQuestion: () => 'Explain this question step by step.' };
+            if (name.endsWith('/focused-ai-client.mjs')) return { FOCUSED_AI_EVENT: 'focused-ai:ask', markFocusedAIListening() {}, localStudyRecord: () => ({ recall: [], attempts: [] }), takePendingAsk: () => null };
             throw new Error('Unexpected UI import ' + name);
         },
     });
@@ -187,24 +189,24 @@ test('Premium rejects duplicate synchronous submissions before React commits dis
 test('Assistant unsent input and failed-send restoration never cross account changes', async () => {
     const h = harness({ page: 'assistant' });
     try {
-        await flush(); h.fill('Your message to the tutor', 'Private actor A message'); await flush();
+        await flush(); h.fill('Message FocusED AI', 'Private actor A message'); await flush();
         const pending = h.submit(), chat = h.requests.find(row => row.url === '/api/chat');
-        h.actor('actor-b'); assert.equal(h.input('Your message to the tutor').props.value, ''); await flush();
-        chat.reject(new Error('Late old-account failure')); await pending; await flush(); assert.equal(h.input('Your message to the tutor').props.value, '');
+        h.actor('actor-b'); assert.equal(h.input('Message FocusED AI').props.value, ''); await flush();
+        chat.reject(new Error('Late old-account failure')); await pending; await flush(); assert.equal(h.input('Message FocusED AI').props.value, '');
     } finally { h.destroy(); }
 });
 test('Floating tutor clears account input and rejects late failed-send restoration and stale handlers', async () => {
     const h = harness({ page: 'chatbot' });
     try {
-        await flush(); h.button('Ask AI').props.onClick(); await flush();
-        h.fill('Your message to the floating tutor', 'Private actor A popup message'); await flush();
+        await flush(); h.button('Ask FocusED AI').props.onClick(); await flush();
+        h.fill('Message FocusED AI', 'Private actor A popup message'); await flush();
         const oldSubmit = nodes(h.value).find(node => node.type === 'form').props.onSubmit;
         const pending = h.submit(), chat = h.requests.find(row => row.url === '/api/chat');
         h.actor('actor-b');
-        assert.equal(h.input('Your message to the floating tutor').props.value, '');
+        assert.equal(h.input('Message FocusED AI').props.value, '');
         await oldSubmit({ preventDefault() {} }); assert.equal(h.requests.filter(row => row.url === '/api/chat').length, 1);
-        await flush(); h.button('Ask AI').props.onClick(); await flush();
+        await flush(); h.button('Ask FocusED AI').props.onClick(); await flush();
         chat.reject(new Error('Late previous-account popup failure')); await pending; await flush();
-        assert.equal(h.input('Your message to the floating tutor').props.value, '');
+        assert.equal(h.input('Message FocusED AI').props.value, '');
     } finally { h.destroy(); }
 });
