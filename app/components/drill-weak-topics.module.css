@@ -1,0 +1,6 @@
+.drill{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:16px 0 4px;padding:16px 18px;border:1px solid var(--border-default);border-left:3px solid var(--brand-primary);border-radius:12px;background:var(--bg-card)}
+.drill strong{display:block;font-size:.88rem;font-weight:650;line-height:1.5;color:var(--text-primary)}
+.drill p{margin:4px 0 0;font-size:.78rem;line-height:1.6;color:var(--text-secondary);max-width:58ch}
+.drill a{flex-shrink:0}
+.compact{margin:0 0 20px}
+@media(max-width:600px){.drill{flex-direction:column;align-items:stretch}.drill a{width:100%}}

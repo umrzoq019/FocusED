@@ -1,6 +1,8 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
+import DrillWeakTopics from '../components/DrillWeakTopics';
+import { hasCoachRecord } from '../lib/coach-attempts.mjs';
 import { useAuth } from '../contexts/AuthContext';
 import { useData } from '../contexts/DataContext';
 import { useRouter } from 'next/navigation';
@@ -31,7 +33,9 @@ export default function MetricsPage() {
         for (const mistake of mistakeLogs) { const category = mistake.category || 'General'; counts.set(category, (counts.get(category) || 0) + 1); }
         return [...counts].sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count }));
     }, [mistakeLogs]);
+    const [coachReady, setCoachReady] = useState(false);
     useEffect(() => { setMounted(true); }, []);
+    useEffect(() => { try { setCoachReady(Boolean(user?.id) && hasCoachRecord(window.localStorage, user.id)); } catch { setCoachReady(false); } }, [user?.id]);
     useEffect(() => { if (mounted && !loading && !isAuthenticated) router.push('/login'); }, [mounted, loading, isAuthenticated, router]);
     if (!mounted || loading || !user) return <div className="spinner-container" style={{ display: 'flex', justifyContent: 'center', margin: '80px' }}><div className="spinner" /></div>;
     const maximumMinutes = Math.max(...weeklyActivity.map(item => item.minutes), 1);
@@ -42,6 +46,7 @@ export default function MetricsPage() {
         <h1 className="text-gradient" style={{ marginBottom: '4px' }}>My Metrics</h1>
         <p style={{ color: 'var(--text-secondary)', marginBottom: 'var(--space-2xl)' }}>Your recorded scores, saved study activity and mistake log.</p>
         {dataLoading && <p role="status">Loading your progress…</p>}
+        {(categories.length > 0 || coachReady) && <DrillWeakTopics compact topic={categories[0]?.name || ''} />}
         <div className="metrics-header">
             <div className="metric-big-card"><div className="metric-big-value" style={{ color: 'var(--brand-primary)' }}>{currentScore ?? '—'}</div><div className="metric-big-label">Best Recorded SAT Score</div></div>
             <div className="metric-big-card"><div className="metric-big-value" style={{ color: 'var(--color-green)' }}>{targetScore}</div><div className="metric-big-label">SAT Target for This View</div><input aria-label="SAT target score" type="range" min="400" max="1600" step="10" value={targetScore} onChange={event => setTargetScore(Number(event.target.value))} style={{ width: '100%', marginTop: 'var(--space-sm)' }} /></div>

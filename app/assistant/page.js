@@ -144,7 +144,13 @@ export default function AssistantPage() {
         pendingRead.current = true;
         let pending = null;
         try { pending = takePendingAsk(window.sessionStorage); } catch { pending = null; }
-        if (pending && FOCUSED_AI_MODES.includes(pending.mode) && pending.context) start(pending.mode, pending.context);
+        if (pending && FOCUSED_AI_MODES.includes(pending.mode) && pending.context) { start(pending.mode, pending.context); return; }
+        // "Drill my weak topics" links land here with ?coach=1 and start the coach straight away.
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('coach') === '1') {
+            window.history.replaceState(null, '', window.location.pathname);
+            start('coach', null);
+        }
     }, [actor]);
 
     useEffect(() => { if (messages.length) messagesEndRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' }); }, [messages]);

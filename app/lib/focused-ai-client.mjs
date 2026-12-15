@@ -1,5 +1,6 @@
 import { readMistakes } from './mistake-log.mjs';
 import { readPracticeRecall } from './practice-recall.mjs';
+import { readCoachAttempts } from './coach-attempts.mjs';
 
 // Opens FocusED AI from anywhere on the page with a mode and a question context.
 export const FOCUSED_AI_EVENT = 'focused-ai:ask';
@@ -32,5 +33,6 @@ export function localStudyRecord(storage, actor) {
     if (!storage || !actor) return { recall: [], attempts: [] };
     const recall = readPracticeRecall(storage, actor).slice(0, 60).map(row => ({ subject: row.subject, domain: row.domain }));
     const satMissed = readMistakes(storage, actor).slice(0, 60).map(item => ({ subject: item.k === 'math' ? 'SAT Math' : 'SAT Reading and Writing', domain: item.d || 'Mixed' }));
-    return { recall: [...recall, ...satMissed], attempts: [] };
+    const attempts = readCoachAttempts(storage, actor).map(({ title, score, total, weakest }) => ({ title, score, total, weakest }));
+    return { recall: [...recall, ...satMissed], attempts };
 }
