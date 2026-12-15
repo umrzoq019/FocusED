@@ -21,6 +21,7 @@ import { BIOLOGY_9700_QUESTION_BANK_PACK } from '../content/alevel-biology-9700-
 import { FURTHER_MATHS_9231_QUESTION_BANK_PACK } from '../content/alevel-further-maths-9231-question-bank.mjs';
 import { MATHS_9709_MECHANICS_QUESTION_BANK_PACK } from '../content/alevel-maths-9709-mechanics-question-bank.mjs';
 import { MATHS_9709_AS_QUESTION_BANK_PACK } from '../content/alevel-maths-9709-as-question-bank.mjs';
+import { MATHS_9709_A2_QUESTION_BANK_PACK } from '../content/alevel-maths-9709-a2-question-bank.mjs';
 
 const packs = [
     [MECHANICS_PACK, '20261215110000_mechanics_9709_practice.sql', 5],
@@ -43,6 +44,7 @@ const packs = [
     [FURTHER_MATHS_9231_QUESTION_BANK_PACK, '20261216220000_further_maths_9231_question_bank.sql', 24],
     [MATHS_9709_MECHANICS_QUESTION_BANK_PACK, '20261216230000_maths_9709_mechanics_question_bank.sql', 5],
     [MATHS_9709_AS_QUESTION_BANK_PACK, '20261216230100_maths_9709_as_question_bank.sql', 13],
+    [MATHS_9709_A2_QUESTION_BANK_PACK, '20261217000000_maths_9709_a2_question_bank.sql', 14],
 ];
 // A unit that already had a lesson in the database may add only flashcards; every other unit,
 // and every unit the pack creates, needs its own lesson and worked questions.
