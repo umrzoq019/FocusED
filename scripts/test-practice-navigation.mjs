@@ -153,15 +153,20 @@ test('Physics topic search and syllabus filters select matching printable questi
   assert.deepEqual(filterPhysicsTopics('motion acceleration', '').map(topic => topic.id), ['kinematics']);
   assert.deepEqual(filterPhysicsTopics('impulse', 'kinematics'), []);
   assert.deepEqual(filterPhysicsTopics('', 'momentum').map(topic => topic.id), ['momentum']);
-  assert.equal(filterPhysicsTopics('', '').length, 6);
+  assert.equal(filterPhysicsTopics('', '').length, 12);
+  assert.deepEqual(filterPhysicsTopics('Kirchhoff', '').map(topic => topic.id), ['dc-circuits']);
+  assert.deepEqual(filterPhysicsTopics('quarks', '').map(topic => topic.id), ['particle-physics']);
   assert.deepEqual(filterPhysicsTopics('young modulus', '').map(topic => topic.id), ['deformation-of-solids']);
   assert.deepEqual(filterPhysicsTopics('hydrostatic', '').map(topic => topic.id), ['forces-density-pressure']);
   assert.deepEqual(filterPhysicsTopics('efficiency', '').map(topic => topic.id), ['work-energy-power']);
   const questions = physicsTopics.flatMap(topic => topic.mcq);
-  assert.equal(new Set(questions.map(question => question.id)).size, 12);
+  assert.equal(new Set(questions.map(question => question.id)).size, 30);
   assert.deepEqual(questions.map(question => question.options[question.answer]), [
+    'kg m s⁻²', '3.0 ± 0.1 Ω', 'acceleration, momentum, weight',
     '16.7 m s⁻¹', '5.0 m', '500 N', 'The downward contact force that the book exerts on the table', '3.0 N s', '1.5 m s⁻¹',
     '12 N', '29.4 kPa', '100 J', '75%', '0.48 J', '3.0 × 10⁻⁴',
+    'It falls to one quarter.', '531 Hz', '0.25 I₀', '2.4 mm', '3', '120 Hz', '30 C', '0.085 Ω', '4.0 Ω',
+    '2.0 Ω', '8.0 V', '8.0 V', 'The positive charge and most of the mass of the atom are concentrated in a tiny nucleus.', 'udd', 'd → u + e⁻ + ν̄',
   ]);
   for (const topic of physicsTopics) {
     for (const question of topic.mcq) assert.equal(new Set(question.options).size, 4);

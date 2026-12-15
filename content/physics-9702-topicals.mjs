@@ -1,10 +1,12 @@
 // Original FocusED questions mapped to the 2025–2027 Cambridge AS Physics syllabus.
+import { physicalQuantitiesTopic, laterAsTopics } from './physics-9702-as-more.mjs';
+
 export const PHYSICS_TOPICALS_PATH = '/mock-exams/physics-9702';
 export const PHYSICS_SYLLABUS = 'https://www.cambridgeinternational.org/Images/664565-2025-2027-syllabus.pdf';
 export const PHYSICS_OFFICIAL_PAPERS = 'https://www.cambridgeinternational.org/programmes-and-qualifications/cambridge-international-as-and-a-level-physics-9702/past-papers/';
 export const PHYSICS_COURSE = '/exam-prep/a-level?subject=sub_alevel_phys&view=study';
 
-export const physicsTopics = [
+const kinematicsToSolids = [
     {
         "id": "kinematics",
         "title": "Kinematics",
@@ -354,6 +356,9 @@ export const physicsTopics = [
         }
     }
 ];
+
+// Syllabus order: units first, then the original six topics, then the rest of AS.
+export const physicsTopics = [physicalQuantitiesTopic, ...kinematicsToSolids, ...laterAsTopics];
 
 export function filterPhysicsTopics(query, topicId) {
     const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
