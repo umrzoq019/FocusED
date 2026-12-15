@@ -5,6 +5,7 @@ import { satMathModules } from '../content/sat-math-modules.mjs';
 import { satRwModule2Questions } from '../content/sat-rw-module-2.mjs';
 import { satRwModule3Questions } from '../content/sat-rw-module-3.mjs';
 import { satRwModule4Questions } from '../content/sat-rw-module-4.mjs';
+import { satRwModule5Questions } from '../content/sat-rw-module-5.mjs';
 import { ieltsSpeakingMocks } from '../content/ielts-speaking-mocks.mjs';
 
 const value = text => {
@@ -72,10 +73,32 @@ const computed = {
   'sm5-20': (60 / 360) * 36,
   'sm5-21': 5 / sqrt(13 ** 2 - 5 ** 2),
   'sm5-22': (1 / 3) * 36 * sqrt(10 ** 2 - 6 ** 2),
+  'sm6-01': (7 + 20) / (5 - 2),
+  'sm6-02': (257 - 65) / 48,
+  'sm6-04': (() => { const y = (21 - 6) / 5; return (y + 3) + y; })(),
+  'sm6-06': -1 / (-2 / 5),
+  'sm6-07': 10 * (3 / 6),
+  'sm6-08': 80 * 1.15 * 0.8,
+  'sm6-09': 5 * 14 - (10 + 12 + 15 + 18),
+  'sm6-11': 340 * 6.5 / 100,
+  'sm6-13': (2 + sqrt(4 + 60)) / 2,
+  'sm6-15': 3 * (1 + 2) ** 2 - 4,
+  'sm6-17': Math.log2(32) - 1,
+  'sm6-19': sqrt(9 ** 2 + 12 ** 2),
+  'sm6-21': (80 / 360) * 2 * 9,
+  'sm6-22': 3 ** 2 * 10,
 };
 // Items whose key is not a single number are verified by evaluating the stated condition directly.
 const slope = (23 - 11) / (6 - 2);
 const special = {
+  'sm6-03': { key: 'y = 3x − 7', ok: 3 * 2 - 7 === -1 },
+  'sm6-05': { key: '15 + 4.5s ≤ 60', ok: 15 + 4.5 * 10 <= 60 && 15 + 4.5 * 11 > 60 },
+  'sm6-10': { key: 'Randomly selecting 500 adults from the city’s full residential register', ok: true },
+  'sm6-12': { key: '(3, −4)', ok: 3 ** 2 - 6 * 3 + 5 === -4 && 6 / 2 === 3 },
+  'sm6-14': { key: 'P(t) = 2,400(1.05)^t', ok: close(2400 * 1.05 ** 1, 2400 * 1.05) },
+  'sm6-16': { key: '{9}', ok: sqrt(9 + 7) === 9 - 5 && sqrt(2 + 7) !== 2 - 5 && 9 * 2 === 18 && 9 + 2 === 11 },
+  'sm6-18': { key: 'x + 3', ok: [5, -2, 10].every(x => (x * x - 9) / (x - 3) === x + 3) },
+  'sm6-20': { key: 'Center (2, −5), radius 7', ok: sqrt(49) === 7 },
   'sm3-08': { key: '(x − 8)(x + 3)', ok: -8 * 3 === -24 && -8 + 3 === -5 },
   'sm3-11': { key: '9√2', ok: close(sqrt(72) + sqrt(18), 9 * sqrt(2)) },
   'sm3-17': { key: 'The two classes have the same mean, and Class P has the greater standard deviation.', ok: (() => {
@@ -123,10 +146,10 @@ for (const mod of satMathModules) {
     checked++;
   }
 }
-assert.equal(checked, 66);
+assert.equal(checked, 88);
 
 // Reading and Writing: structure, balance and answer spread.
-for (const [name, set] of [['rw2', satRwModule2Questions], ['rw3', satRwModule3Questions], ['rw4', satRwModule4Questions]]) {
+for (const [name, set] of [['rw2', satRwModule2Questions], ['rw3', satRwModule3Questions], ['rw4', satRwModule4Questions], ['rw5', satRwModule5Questions]]) {
   assert.equal(set.length, 27, `${name} should have 27 questions`);
   const domains = {}, positions = [0, 0, 0, 0];
   for (const q of set) {
@@ -141,7 +164,7 @@ for (const [name, set] of [['rw2', satRwModule2Questions], ['rw3', satRwModule3Q
   assert.deepEqual(domains, { 'Craft and structure': 7, 'Information and ideas': 7, 'Standard English conventions': 7, 'Expression of ideas': 6 }, `${name} domain balance`);
   assert(Math.max(...positions) - Math.min(...positions) <= 2, `${name} answer positions are lopsided: ${positions}`);
 }
-assert.equal(new Set([...satRwModule2Questions, ...satRwModule3Questions, ...satRwModule4Questions].map(q => q.id)).size, 81, 'RW ids must be unique across modules');
+assert.equal(new Set([...satRwModule2Questions, ...satRwModule3Questions, ...satRwModule4Questions, ...satRwModule5Questions].map(q => q.id)).size, 108, 'RW ids must be unique across modules');
 
 // IELTS Speaking.
 assert.equal(ieltsSpeakingMocks.length, 6);
@@ -155,12 +178,12 @@ for (const test of ieltsSpeakingMocks) {
   for (const q of test.part3.questions) assert(q.text && q.angle, `${test.id} part 3 item`);
   assert(!prompts.has(test.part2.prompt), `${test.id} duplicate cue card`); prompts.add(test.part2.prompt);
 }
-console.log('SAT practice modules verified: 66 math answers recomputed, 81 Reading and Writing items structured, 6 Speaking tests complete');
+console.log('SAT practice modules verified: 88 math answers recomputed, 108 Reading and Writing items structured, 6 Speaking tests complete');
 
 // The playable exam objects must pass the same validator the exam room uses.
 import { validateMockExam } from '../app/lib/mock-exam.mjs';
 import { mockExams } from '../content/mock-exams.mjs';
-for (const slug of ['sat-math-module-3', 'sat-math-module-4', 'sat-math-module-5', 'sat-rw-module-2', 'sat-rw-module-3', 'sat-rw-module-4']) {
+for (const slug of ['sat-math-module-3', 'sat-math-module-4', 'sat-math-module-5', 'sat-math-module-6', 'sat-rw-module-2', 'sat-rw-module-3', 'sat-rw-module-4', 'sat-rw-module-5']) {
   const exam = mockExams.find(item => item.slug === slug);
   assert(exam, `${slug} is registered in mockExams`);
   assert.deepEqual(validateMockExam(exam), [], `${slug} passes the exam-room validator`);

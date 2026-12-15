@@ -9,6 +9,7 @@ import { publicPageMetadata } from '../lib/public-site.mjs';
 import { UZBEKISTAN_PRACTICE } from '../lib/uzbekistan-assessments.mjs';
 import PracticeSearch from './PracticeSearch';
 import { yadiMocks } from '../../content/yadi-mocks.mjs';
+import { alevelMocks } from '../../content/alevel-pure-mocks.mjs';
 import styles from './mock-exams.module.css';
 
 export const metadata = publicPageMetadata({
@@ -37,7 +38,7 @@ export default function MockExamsPage() {
     <header className={styles.hero}>
       <p className={styles.eyebrow}>THE FOCUSED PRACTICE ROOM</p>
       <h1>Mock exams and diagnostics</h1>
-      <p className={styles.lead}>Practise SAT, IELTS or Uzbekistan school assessments. Work with the clock or without it, then use your results to decide what to study next. No account needed.</p>
+      <p className={styles.lead}>Practise SAT, IELTS, YaDI, A Level Mathematics or Uzbekistan school assessments. Work with the clock or without it, then use your results to decide what to study next. No account needed.</p>
       <div className={styles.actions}><Link className={styles.button} href={UZBEKISTAN_PRACTICE}>Uzbekistan school assessments · Grades 4, 7, 9 and 11</Link></div>
     </header>
     <PracticeSearch index={practiceIndex} />
@@ -74,6 +75,16 @@ export default function MockExamsPage() {
           <li><Link href="/resources/calculators#yadi">Ball hisoblagich</Link><span>189 ballik tizim</span></li>
         </ul>
         <Link className={styles.primary} href={'/mock-exams/' + (yadiMocks.find(exam => exam.minutes >= 180) || yadiMocks[0]).slug}>To‘liq testni boshlash <span aria-hidden="true">→</span></Link>
+      </section>
+      <section id="a-level" className={styles.chooseCard} aria-labelledby="a-level-choice-heading">
+        <p className={styles.eyebrow}>A LEVEL MATHEMATICS</p>
+        <h2 id="a-level-choice-heading">A Level practice sets</h2>
+        <p>Short-answer sets across a whole paper’s topics, each with a worked solution. Your results show which topic to revise first. Equivalent forms such as 3/4 and 0.75 are both accepted.</p>
+        <ul className={styles.parts}>
+          {alevelMocks.map(exam => <li key={exam.slug}><Link href={'/mock-exams/' + exam.slug}>{exam.title.replace('A Level Mathematics · ', '')}</Link><span>{exam.questions.length} questions · {exam.minutes} min · {new Set(exam.questions.map(question => question.domain)).size} topics</span></li>)}
+          <li><Link href="/resources/calculators#a-level">Grade calculator</Link><span>UCAS points and your own grade boundaries</span></li>
+        </ul>
+        <Link className={styles.primary} href={'/mock-exams/' + alevelMocks[0].slug}>Start Pure 1 practice <span aria-hidden="true">→</span></Link>
       </section>
     </div>
     <section id="centres" className={styles.centres} aria-labelledby="centres-heading">

@@ -4,6 +4,7 @@ import { ieltsReadingExpansion } from './ielts-reading-expansion.mjs';
 import { satMathModules } from './sat-math-modules.mjs';
 import { satRwModules } from './sat-rw-modules.mjs';
 import { yadiMocks } from './yadi-mocks.mjs';
+import { alevelMocks } from './alevel-pure-mocks.mjs';
 
 const choice = (id, domain, prompt, options, answer, explanation) => ({ id, domain, prompt, type: 'choice', options, answers: [answer], explanation });
 const numeric = (id, domain, prompt, answer, explanation) => ({ id, domain, prompt, type: 'numeric', answers: [String(answer)], explanation });
@@ -46,5 +47,5 @@ export const satMathMock = {
   ],
 };
 
-export const mockExams = [satMathMock, ...satMathModules, ...satRwModules, ...ieltsReadingMocks, fullIeltsReadingMock, ...ieltsReadingExpansion, ...yadiMocks];
+export const mockExams = [satMathMock, ...satMathModules, ...satRwModules, ...ieltsReadingMocks, fullIeltsReadingMock, ...ieltsReadingExpansion, ...yadiMocks, ...alevelMocks];
 export const findMockExam = slug => mockExams.find(exam => exam.slug === slug);

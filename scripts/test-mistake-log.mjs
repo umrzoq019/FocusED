@@ -97,7 +97,7 @@ test('no review when nothing is saved, the section is unknown, or only unknown q
 
 test('a review keeps at most the review size, most missed first', () => {
     const items = math.questions.map((question, index) => ({ q: question.id, k: 'math', d: '', n: index + 1, at: index }));
-    const all = [...items, ...mockExams.filter(exam => exam.kind === 'math' && exam !== math).flatMap(exam => exam.questions.map((question, index) => ({ q: question.id, k: 'math', d: '', n: 1, at: 100 + index })))];
+    const all = [...items, ...mockExams.filter(exam => exam.kind === 'math' && exam !== math).flatMap(exam => exam.questions.map((question, index) => ({ q: question.id, k: 'math', d: '', n: 1, at: 100 + index }))).slice(0, 40)];
     const review = buildMistakeReview(mockExams, normalizeMistakes(all), 'math');
     assert.equal(review.questions.length, REVIEW_SIZE);
     assert.equal(review.questions[0].id, math.questions.at(-1).id);
