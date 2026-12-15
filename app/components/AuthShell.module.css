@@ -1,0 +1,102 @@
+/* Sign-in and account creation. Wide screens: a brand column and the form.
+   Narrow screens: the form alone, on the page background. */
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--bg-secondary);
+}
+.aside { display: none; }
+.main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 48px 20px;
+}
+.card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  padding: 36px 36px 32px;
+  box-shadow: 0 1px 2px rgba(18, 21, 59, 0.04), 0 18px 40px -28px rgba(18, 21, 59, 0.28);
+}
+.header { margin-bottom: 28px; }
+.cardLogo { display: inline-flex; margin-bottom: 24px; }
+.header h1 {
+  font-size: clamp(1.5rem, 4.4vw, 1.875rem);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+.header p { margin: 8px 0 0; color: var(--text-secondary); font-size: 0.975rem; }
+.footer { width: 100%; max-width: 440px; }
+
+@media (min-width: 980px) {
+  .page { grid-template-columns: minmax(380px, 0.9fr) minmax(0, 1.1fr); }
+  .aside {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 40px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    padding: 40px 56px 44px;
+    background: var(--brand-primary);
+    color: var(--text-on-brand, #fff);
+  }
+  .asideLogo { display: inline-flex; width: fit-content; border-radius: 12px; background: var(--bg-card); padding: 6px 12px 6px 6px; }
+  .asideBody { max-width: 440px; }
+  .asideTitle {
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: clamp(2.4rem, 3.6vw, 3.25rem);
+    line-height: 1.04;
+    letter-spacing: -0.045em;
+    margin: 0 0 36px;
+    color: inherit;
+  }
+  .asideTitle span { display: block; opacity: 0.72; }
+  .points { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+  .points li {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+    font-size: 1.02rem;
+    line-height: 1.5;
+  }
+  .points li :global(svg) {
+    margin-top: 2px;
+    padding: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--text-on-brand, #fff) 18%, transparent);
+  }
+  .exams { margin: 0; font-size: 0.9rem; opacity: 0.8; letter-spacing: 0.01em; }
+  .main { padding: 56px 40px; }
+  .cardLogo { display: none; }
+  .card { padding: 40px 40px 36px; }
+}
+@media (max-width: 520px) {
+  .main { padding: 24px 14px 32px; justify-content: flex-start; }
+  .card { padding: 28px 20px 24px; border-radius: 18px; }
+}
+/* Dark themes: a deep panel with brand-coloured accents instead of a bright slab. */
+@media (min-width: 980px) {
+  :global(html:not([data-theme='light'])) .aside {
+    background: color-mix(in srgb, var(--brand-primary) 14%, var(--bg-primary));
+    color: var(--text-primary);
+    border-right: 1px solid var(--border-light);
+  }
+  :global(html:not([data-theme='light'])) .asideTitle span { color: var(--brand-primary); opacity: 1; }
+  :global(html:not([data-theme='light'])) .points li :global(svg) { color: var(--brand-primary); background: color-mix(in srgb, var(--brand-primary) 18%, transparent); }
+  :global(html:not([data-theme='light'])) .asideLogo { background: transparent; padding: 0; }
+}

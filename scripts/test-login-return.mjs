@@ -106,6 +106,7 @@ function harness({ authenticated = false, destination, screen = 'login' } = {}) 
             if (name.endsWith('/ProviderSignIn')) return boundary('provider-options');
             if (name.endsWith('/AppearanceControls')) return boundary('appearance-controls');
             if (name.endsWith('/Logo')) return boundary('logo');
+            if (name.endsWith('/AuthShell')) return boundary('auth-shell');
             if (name.endsWith('/AppIcons')) return { ProductIcon: 'svg-icon' };
             throw new Error('Unexpected auth screen dependency: ' + name);
         },
@@ -210,7 +211,7 @@ await test('Failed login exposes its error, permits retry, and navigates only af
 
 async function openRegistration(h) {
     h.clickButton(/^Student /); await flush();
-    h.clickButton(/^Continue /); await flush();
+    h.clickButton(/^Continue$/); await flush();
 }
 async function enterRegistration(h) {
     await openRegistration(h);
