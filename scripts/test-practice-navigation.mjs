@@ -153,17 +153,20 @@ test('The hub, SAT centre and IELTS centre have one heading, resolvable anchors 
 
 test('Physics topic search and syllabus filters select matching printable questions', () => {
   assert.deepEqual(filterPhysicsTopics('PROJECTILES', '').map(topic => topic.id), ['kinematics']);
-  assert.deepEqual(filterPhysicsTopics('motion acceleration', '').map(topic => topic.id), ['kinematics']);
+  assert.deepEqual(filterPhysicsTopics('motion acceleration', '').map(topic => topic.id), ['kinematics', 'circular-motion', 'oscillations']);
   assert.deepEqual(filterPhysicsTopics('impulse', 'kinematics'), []);
   assert.deepEqual(filterPhysicsTopics('', 'momentum').map(topic => topic.id), ['momentum']);
-  assert.equal(filterPhysicsTopics('', '').length, 12);
+  assert.equal(filterPhysicsTopics('', '').length, 26);
+  assert.deepEqual(topicals.topicGroups(physicsTopics).map(group => [group.label, group.topics.length]), [['AS Level', 12], ['A Level', 14]]);
+  assert.deepEqual(filterPhysicsTopics('Hubble', '').map(topic => topic.id), ['astronomy-cosmology']);
+  assert.deepEqual(filterPhysicsTopics('time constant', '').map(topic => topic.id), ['capacitance']);
   assert.deepEqual(filterPhysicsTopics('Kirchhoff', '').map(topic => topic.id), ['dc-circuits']);
   assert.deepEqual(filterPhysicsTopics('quarks', '').map(topic => topic.id), ['particle-physics']);
   assert.deepEqual(filterPhysicsTopics('young modulus', '').map(topic => topic.id), ['deformation-of-solids']);
   assert.deepEqual(filterPhysicsTopics('hydrostatic', '').map(topic => topic.id), ['forces-density-pressure']);
   assert.deepEqual(filterPhysicsTopics('efficiency', '').map(topic => topic.id), ['work-energy-power']);
-  const questions = physicsTopics.flatMap(topic => topic.mcq);
-  assert.equal(new Set(questions.map(question => question.id)).size, 30);
+  assert.equal(new Set(physicsTopics.flatMap(topic => topic.mcq).map(question => question.id)).size, 72);
+  const questions = physicsTopics.filter(topic => topic.level === 'AS Level').flatMap(topic => topic.mcq);
   assert.deepEqual(questions.map(question => question.options[question.answer]), [
     'kg m s⁻²', '3.0 ± 0.1 Ω', 'acceleration, momentum, weight',
     '16.7 m s⁻¹', '5.0 m', '500 N', 'The downward contact force that the book exerts on the table', '3.0 N s', '1.5 m s⁻¹',
@@ -181,12 +184,31 @@ const loadTopicals = async () => load(await compile('app/mock-exams/TopicalPract
   '../contexts/AuthContext': {}, '../lib/topicals.mjs': topicals, react: {},
 });
 
+test('A Level Physics topical answers match recomputed values', () => {
+  const q = id => { const item = physicsTopics.flatMap(topic => topic.mcq).find(question => question.id === id); return item.options[item.answer]; };
+  const e = 1.6e-19, h = 6.63e-34, c = 3e8;
+  assert.equal(q('horizontal-string-tension'), Math.round(0.5 * 0.8 * (4 * Math.PI) ** 2) + ' N');
+  assert.equal(q('mixing-water'), (0.2 * 80 + 0.3 * 20) / 0.5 + ' °C');
+  assert.equal(q('melting-time'), Math.round(0.05 * 3.34e5 / 100) + ' s');
+  assert.equal(q('spring-period'), (2 * Math.PI * Math.sqrt(0.1 / 40)).toFixed(2) + ' s');
+  assert.equal(q('discharge-voltage'), (9 * Math.exp(-2)).toFixed(1) + ' V');
+  assert.equal(q('threshold-wavelength'), Math.round(h * c / (4.5 * e) * 1e9) + ' nm');
+  assert.equal(q('time-to-ten-percent'), (Math.log(10) / Math.log(2) * 5).toFixed(1) + ' h');
+  assert.equal(q('muscle-bone-reflection'), ((7.8 - 1.7) ** 2 / (7.8 + 1.7) ** 2).toFixed(2));
+  assert.equal(q('wien-hot-star'), Math.round(2.9e-3 / 1e4 * 1e9) + ' nm');
+  for (const topic of physicsTopics.filter(item => item.level === 'A Level')) {
+    assert.equal(topic.mcq.length, 3);
+    for (const question of topic.mcq) assert.equal(new Set(question.options).size, 4);
+    assert.equal(topicals.topicMarks(topic), 6);
+  }
+});
+
 test('Printed Physics student worksheets omit answers and keep the mark scheme separate', async () => {
   const { TopicalWorksheet } = await loadTopicals();
   const topics = filterPhysicsTopics('projectiles', '');
   const printed = paper => text(TopicalWorksheet({ course: PHYSICS_TOPICAL_COURSE, topics, paper, scheme: false }));
   const scheme = paper => text(TopicalWorksheet({ course: PHYSICS_TOPICAL_COURSE, topics, paper, scheme: true }));
-  assert.match(printed('1'), /Cambridge AS Physics 9702 · Paper 1 style/);
+  assert.match(printed('1'), /Cambridge AS & A Level Physics 9702 · Paper 1 style/);
   assert.match(printed('1'), /What is its speed just before it lands/);
   assert.doesNotMatch(printed('1'), /The time of flight is/);
   assert.match(scheme('1'), /The time of flight is/);

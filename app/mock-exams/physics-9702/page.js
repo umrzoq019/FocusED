@@ -3,8 +3,8 @@ import { publicPageMetadata } from '../../lib/public-site.mjs';
 import TopicalPractice from '../TopicalPractice';
 
 export const metadata = publicPageMetadata({
-    title: 'Cambridge AS Physics 9702 topical practice',
-    description: 'Practice every Cambridge AS Physics 9702 topic, from units and kinematics to particle physics, with original Paper 1 questions, structured Paper 2 practice and printable mark schemes.',
+    title: 'Cambridge AS & A Level Physics 9702 topical practice',
+    description: 'Practice all 26 Cambridge Physics 9702 topics, from units and kinematics to astronomy and cosmology, with original multiple-choice questions, structured practice and printable mark schemes.',
     path: PHYSICS_TOPICALS_PATH,
 });
 

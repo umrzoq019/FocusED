@@ -1,4 +1,4 @@
-// Original FocusED questions for the remaining Cambridge AS Physics 9702 topics
+// Original FocusED questions for the remaining Cambridge Physics 9702 topics
 // (2025–2027 syllabus): units and uncertainty, waves, superposition,
 // electricity, d.c. circuits and particle physics. Numbers are worked to the
 // significant figures shown.
