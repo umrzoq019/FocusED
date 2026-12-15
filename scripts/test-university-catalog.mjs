@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import * as model from '../app/lib/university-workspace.mjs';
 import { catalogParameters, selectCatalog } from '../app/lib/university-catalog.mjs';
+import * as match from '../app/lib/university-match.mjs';
 const require = createRequire(import.meta.url), swc = require('next/dist/build/swc');
 await swc.loadBindings();
 const code = (await swc.transform(readFileSync('app/components/university-catalog.js','utf8'), { filename:'app/components/university-catalog.js', jsc:{parser:{syntax:'ecmascript',jsx:true},transform:{react:{runtime:'automatic'}}},module:{type:'commonjs'} })).code;
@@ -34,6 +35,7 @@ function harness({error=false,pageSize=12,signedIn=true}={}) {
         if(name==='react/jsx-runtime')return{jsx:(type,props,key)=>({type,props,key}),jsxs:(type,props,key)=>({type,props,key})};
         if(name.endsWith('/supabase'))return{supabase:{from:()=>query}};
         if(name.endsWith('/university-workspace.mjs'))return model;
+        if(name.endsWith('/university-match.mjs'))return match;
         if(name.endsWith('/university-major-discovery'))return{__esModule:true,default:'major-discovery'};
         if(name.endsWith('/UniversitySourceDetails'))return{__esModule:true,default:'university-source-details'};
         if(name.endsWith('.module.css'))return{__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})};
@@ -62,5 +64,5 @@ await test('Guests can browse and compare without access to private shortlist co
 });
 await test('Adding a university changes the owned shortlist draft, requiring an explicit save',async()=>{const view=harness();try{await flush();view.click('Add to shortlist');await flush();assert.equal(view.applicant.draft.shortlist.length,1);assert.equal(view.applicant.draft.shortlist[0].universityId,'gamma');assert.deepEqual(view.saves,[]);assert.match(view.text,/unsaved changes/);view.click('Save shortlist');assert.deepEqual(view.saves,['shortlist']);}finally{view.destroy();}});
 await test('Major exploration updates the subject preference without silently persisting or changing profile records',async()=>{const view=harness();try{await flush();const discovery=nodes(view.output).find(node=>node.type==='major-discovery');assert.ok(discovery);discovery.props.onChoose('Computer science');await flush();assert.equal(view.applicant.draft.preferences.subject,'Computer science');assert.deepEqual(view.changes,['preferences']);assert.deepEqual(view.saves,[]);assert.match(view.text,/Save matching preferences/);}finally{view.destroy();}});
-await test('Comparison retains loaded institutions across result pages',async()=>{const view=harness({pageSize:1});try{await flush();view.click('Compare');view.click('Next page');await flush();assert.deepEqual(view.cardNames.filter(name=>!name.startsWith('Compare your choices')),['Alpha University']);view.click('Compare');view.click('Next page');await flush();view.click('Compare');await flush();assert.match(view.text,/Compare your choices \(\s*3\s*\/3\)/);for(const name of ['Alpha University','Beta University','Gamma University'])assert.match(view.text,new RegExp(name));view.click('Details',1);await flush();assert.ok(nodes(view.output).some(node=>node.props?.role==='dialog'));}finally{view.destroy();}});
+await test('Comparison retains loaded institutions across result pages',async()=>{const view=harness({pageSize:1});try{await flush();view.click('Compare');view.click('Next page');await flush();assert.deepEqual(view.cardNames.filter(name=>!name.startsWith('Compare your choices')),['Alpha University']);view.click('Compare');view.click('Next page');await flush();view.click('Compare');await flush();assert.match(view.text,/Compare your choices \(\s*3\s*\/\s*4\s*\)/);for(const name of ['Alpha University','Beta University','Gamma University'])assert.match(view.text,new RegExp(name));view.click('Details',1);await flush();assert.ok(nodes(view.output).some(node=>node.props?.role==='dialog'));}finally{view.destroy();}});
 console.log(`University catalog: ${passed}/${passed} checks passed.`);
