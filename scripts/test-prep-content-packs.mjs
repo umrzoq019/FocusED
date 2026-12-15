@@ -28,6 +28,9 @@ import { CS_9618_QUESTION_BANK_2_PACK } from '../content/alevel-cs-9618-question
 import { CS_9618_A2_QUESTION_BANK_2_PACK } from '../content/alevel-cs-9618-a2-question-bank-2.mjs';
 import { PHYSICS_9702_AS_QUESTION_BANK_2_PACK } from '../content/alevel-physics-9702-as-question-bank-2.mjs';
 import { IGCSE_MATHS_0580_QUESTION_BANK_PACK } from '../content/igcse-maths-0580-question-bank.mjs';
+import { AP_PHYSICS_1_QUESTION_BANK_PACK } from '../content/ap-physics-1-question-bank.mjs';
+import { AP_STATISTICS_QUESTION_BANK_PACK } from '../content/ap-statistics-question-bank.mjs';
+import { AP_CSA_QUESTION_BANK_PACK } from '../content/ap-csa-question-bank.mjs';
 
 const packs = [
     [MECHANICS_PACK, '20261215110000_mechanics_9709_practice.sql', 5],
@@ -57,6 +60,9 @@ const packs = [
     [CS_9618_A2_QUESTION_BANK_2_PACK, '20261217050000_cs_9618_a_level_question_bank_2.sql', 8],
     [PHYSICS_9702_AS_QUESTION_BANK_2_PACK, '20261217060000_physics_9702_as_question_bank_2.sql', 11],
     [IGCSE_MATHS_0580_QUESTION_BANK_PACK, '20261217070000_igcse_maths_0580_question_bank.sql', 9],
+    [AP_PHYSICS_1_QUESTION_BANK_PACK, '20261217080000_ap_physics_1_question_bank.sql', 8],
+    [AP_STATISTICS_QUESTION_BANK_PACK, '20261217081000_ap_statistics_question_bank.sql', 5],
+    [AP_CSA_QUESTION_BANK_PACK, '20261217082000_ap_csa_question_bank.sql', 4],
 ];
 // A unit that already had a lesson in the database may add only flashcards; every other unit,
 // and every unit the pack creates, needs its own lesson and worked questions.

@@ -1,0 +1,70 @@
+// AP Computer Science A had 4 practice questions in each of its 4 units (2025 course framework).
+// Add twelve exam-style Java questions per unit, each with a worked answer. Code answers use line
+// breaks and indentation so they render as code blocks. Every trace was rerun in Java semantics.
+const base = 'focused-international-v1-unit-computer-science-a-';
+const unit = (key, ord, name, slug, questions) => ({ id: base + key, ord, slug, name, questions, cards: [] });
+
+export const AP_CSA_QUESTION_BANK_PACK = {
+    subjectId: 'focused-international-v1-subject-computer-science-a',
+    idPrefix: 'focused-apcsa-bank',
+    questionsOnly: true,
+    summary: 'AP Computer Science A had 4 practice questions per unit. Add twelve Java exam-style questions with worked answers and traces to each of its 4 units.',
+    units: [
+        unit('objects-methods', 1, '1. Using Objects and Methods', 'objects', [
+            ['Evaluate 17 / 5, 17 % 5 and 17.0 / 5 in Java.', '17 / 5 = 3 (integer division truncates), 17 % 5 = 2, and 17.0 / 5 = 3.4 because one operand is a double.'],
+            ['For String s = "computer", evaluate s.length(), s.indexOf("put") and s.substring(3).', 'Indices: c0 o1 m2 p3 u4 t5 e6 r7. length() = 8, indexOf("put") = 3, substring(3) = "puter".'],
+            ['Evaluate Math.abs(-7) + Math.pow(2, 3).', 'Math.abs(-7) = 7 and Math.pow returns a double, 8.0, so the result is the double 15.0.'],
+            ['int x = 7; x += 3; x *= 2; x %= 6; What is x?', 'x becomes 10, then 20, then 20 % 6 = 2.'],
+            ['What is the value of Integer.MAX_VALUE + 1?', 'The int overflows and wraps around to Integer.MIN_VALUE, −2147483648.'],
+            ['Evaluate (int) 3.99 and (int) (3.99 + 0.5).', 'Casting to int truncates: (int) 3.99 = 3. Adding 0.5 first rounds a positive value: (int) 4.49 = 4.'],
+            ['String s = "hello"; s.toUpperCase(); System.out.println(s); What is printed and why?', 'hello. Strings are immutable; toUpperCase returns a new String, which was not stored. Use s = s.toUpperCase();'],
+            ['Why should two String objects be compared with equals rather than ==?', '== compares references (whether both variables refer to the same object). equals compares the characters, which is usually what is meant.'],
+            ['What is the sign of "apple".compareTo("banana"), and what does it mean?', 'Negative, because "apple" comes before "banana" in lexicographic order ("a" is before "b").'],
+            ['String s = null; int n = s.length(); What happens?', 'A NullPointerException is thrown at run time, because a method is called on a reference that refers to no object.'],
+            ['Integer a = 5; int b = a + 2; Explain what happens and give b.', 'a is unboxed to the int 5 for the addition, so b = 7. Assigning 5 to an Integer uses autoboxing.'],
+            ['Evaluate "A" + 1 + 2 and 1 + 2 + "A".', 'Evaluation is left to right. "A" + 1 gives "A1", then "A12". 1 + 2 is 3 (int addition), then "3A".'],
+        ]),
+        unit('selection-iteration', 2, '2. Selection and Iteration', 'loops', [
+            ['How many times is count incremented?\nint count = 0;\nfor (int i = 1; i <= 20; i++)\n  if (i % 3 == 0) count++;', '6, for i = 3, 6, 9, 12, 15 and 18.'],
+            ['int x = 0; What does (x != 0 && 10 / x > 2) evaluate to? Is an exception thrown?', 'false, with no exception. && short-circuits: x != 0 is false, so 10 / x is never evaluated.'],
+            ['What is n after this code?\nint n = 1;\nwhile (n < 100) n *= 3;', 'n takes the values 1, 3, 9, 27, 81, 243; the loop stops when n = 243.'],
+            ['How many asterisks does this print?\nfor (int i = 1; i <= 3; i++)\n  for (int j = 1; j <= i; j++)\n    System.out.print("*");', '1 + 2 + 3 = 6 asterisks.'],
+            ['What goes wrong with for (int i = 0; i <= arr.length; i++) sum += arr[i]; ?', 'An off-by-one error. The last iteration uses arr[arr.length], which throws ArrayIndexOutOfBoundsException. Use i < arr.length.'],
+            ['Write a method that returns the reverse of a String.', 'public static String reverse(String s) {\n    String r = "";\n    for (int i = s.length() - 1; i >= 0; i--) {\n        r += s.substring(i, i + 1);\n    }\n    return r;\n}'],
+            ['Write a method that counts the vowels (a, e, i, o, u) in a lowercase String.', 'public static int countVowels(String s) {\n    int count = 0;\n    for (int i = 0; i < s.length(); i++) {\n        if ("aeiou".indexOf(s.substring(i, i + 1)) >= 0) {\n            count++;\n        }\n    }\n    return count;\n}'],
+            ['Simplify: if (a > b) return true; else return false;', 'return a > b; The boolean expression already has the value to return.'],
+            ['How many times does the body run? for (int k = 10; k > 0; k -= 3)', '4 times, for k = 10, 7, 4 and 1.'],
+            ['Trace the digit sum of 4729.\nint n = 4729, sum = 0;\nwhile (n > 0) { sum += n % 10; n /= 10; }', 'sum gains 9, 2, 7, 4 as n goes 4729 → 472 → 47 → 4 → 0. Final sum = 22.'],
+            ['Write a method isPrime(int n) for n ≥ 2.', 'public static boolean isPrime(int n) {\n    for (int d = 2; d * d <= n; d++) {\n        if (n % d == 0) {\n            return false;\n        }\n    }\n    return true;\n}'],
+            ['For x = 4 and y = 2, evaluate !(x > 5) && y < 3.', 'x > 5 is false, so !(x > 5) is true; y < 3 is true. Result: true.'],
+        ]),
+        unit('class-creation', 3, '3. Class Creation', 'classes', [
+            ['Write a class BankAccount with a private balance, a constructor, deposit (ignoring non-positive amounts) and getBalance.', 'public class BankAccount {\n    private double balance;\n\n    public BankAccount(double initial) {\n        balance = initial;\n    }\n\n    public void deposit(double amount) {\n        if (amount > 0) {\n            balance += amount;\n        }\n    }\n\n    public double getBalance() {\n        return balance;\n    }\n}'],
+            ['Why are instance variables usually declared private?', 'Encapsulation: other classes can change the data only through methods, which can check values (for example, reject a negative deposit) and keep the object valid.'],
+            ['When must the keyword this be used in a constructor?', 'When a parameter has the same name as an instance variable: this.name = name; assigns the parameter to the field. Without this, name = name assigns the parameter to itself.'],
+            ['Write the parts of a class that count how many objects of it have been created.', 'public class Ticket {\n    private static int count = 0;\n\n    public Ticket() {\n        count++;\n    }\n\n    public static int getCount() {\n        return count;\n    }\n}'],
+            ['Write a toString method for a class Point with int fields x and y that returns "(x, y)".', 'public String toString() {\n    return "(" + x + ", " + y + ")";\n}'],
+            ['Distinguish an accessor method from a mutator method.', 'An accessor returns information about the object without changing it (getBalance). A mutator changes the object’s state, often with a void return type (deposit).'],
+            ['A class has int area(int side) and int area(int length, int width). What is this called, and how does Java choose?', 'Method overloading. Java chooses by the number and types of the arguments in the call.'],
+            ['A class has field int total. A method declares int total = 5; and then returns total. Which total is returned?', 'The local variable (5). It shadows the instance variable inside that method; this.total would refer to the field.'],
+            ['What is printed?\nstatic void inc(int n) { n++; }\nint a = 5;\ninc(a);\nSystem.out.println(a);', '5. Java passes a copy of the primitive value, so changing n does not affect a.'],
+            ['A method receives a BankAccount parameter acct and calls acct.deposit(50). Is the caller’s object changed?', 'Yes. The parameter holds a copy of the reference, which refers to the same object, so the deposit changes the caller’s account.'],
+            ['What are the default values of an uninitialised int instance variable and a String instance variable?', 'int defaults to 0 and an object reference such as String defaults to null.'],
+            ['Write an equals-style method sameLocation(Point other) for Point (fields x and y).', 'public boolean sameLocation(Point other) {\n    return x == other.x && y == other.y;\n}'],
+        ]),
+        unit('data-collections', 4, '4. Data Collections', 'collections', [
+            ['ArrayList<Integer> list holds [3, 8, 5]. After list.add(1, 7); list.remove(0); what are its contents and size?', 'add(1, 7) gives [3, 7, 8, 5]; remove(0) gives [7, 8, 5]. Size 3.'],
+            ['Why can this skip elements, and how is it fixed?\nfor (int i = 0; i < list.size(); i++)\n  if (list.get(i) < 0) list.remove(i);', 'After a removal the next element shifts into index i, then i++ skips it. Loop from the end (i = list.size() − 1 down to 0), or only increment i when nothing is removed.'],
+            ['Binary search for 23 in [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]. List the indices checked.', 'mid = 4 (16 < 23, low = 5); mid = 7 (56 > 23, high = 6); mid = 5 (23, found). Three elements are checked.'],
+            ['What is the maximum number of elements binary search checks in a sorted array of 1000 elements?', 'About log₂ 1000, so at most 10, because 2¹⁰ = 1024 > 1000.'],
+            ['Show the array after each pass of insertion sort on [5, 2, 4, 1].', '[2, 5, 4, 1], then [2, 4, 5, 1], then [1, 2, 4, 5].'],
+            ['Given int f(int n) { if (n <= 1) return 1; return n * f(n - 1); } find f(5).', 'f(5) = 5 × 4 × 3 × 2 × 1 = 120. The base case n ≤ 1 stops the recursion.'],
+            ['Given int mystery(int n) { if (n == 0) return 0; return n % 10 + mystery(n / 10); } find mystery(352).', '2 + mystery(35) = 2 + 5 + mystery(3) = 2 + 5 + 3 + mystery(0) = 10. It sums the digits.'],
+            ['Write code that prints the sum of each row of int[][] grid.', 'for (int r = 0; r < grid.length; r++) {\n    int sum = 0;\n    for (int c = 0; c < grid[r].length; c++) {\n        sum += grid[r][c];\n    }\n    System.out.println(sum);\n}'],
+            ['Does for (int x : arr) x *= 2; double the values in int[] arr? Explain.', 'No. x is a copy of each element, so changing it does not change the array. Use an indexed loop: arr[i] *= 2.'],
+            ['Write a method that counts how many times target appears in an int array.', 'public static int countOf(int[] arr, int target) {\n    int count = 0;\n    for (int value : arr) {\n        if (value == target) {\n            count++;\n        }\n    }\n    return count;\n}'],
+            ['int[][] m = new int[3][4]; Find m.length and m[0].length, and the value of m[2][3].', 'm.length = 3 rows, m[0].length = 4 columns, and m[2][3] = 0 (the default int value).'],
+            ['Compare linear and binary search: worst-case checks for n elements and requirements.', 'Linear search checks up to n elements and works on any array. Binary search checks about log₂ n elements but requires a sorted array.'],
+        ]),
+    ],
+};
