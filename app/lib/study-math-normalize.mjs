@@ -154,6 +154,11 @@ export function studyMathLiteralSpans(source) {
 }
 
 /** Find only bounded algebra-like spans; prose, code, URLs and prices stay text. */
+const greekWord=/(?:^|[^A-Za-z])(?:sqrt|theta|alpha|beta|gamma|delta|lambda|mu|pi|sigma|omega|phi|rho|tau|epsilon)(?![A-Za-z])/i;
+export function needsTypesetting(raw) {
+    return /[\/^_√\\]/.test(raw) || greekWord.test(raw);
+}
+
 export function splitLegacyStudyMath(source) {
     const segments=[];let cursor=0,index=0;
     // Protect complete non-mathematical tokens, rather than only rejecting a
@@ -178,7 +183,9 @@ export function splitLegacyStudyMath(source) {
         }
         let raw=source.slice(start,end).trimEnd();
         while(raw&&/[+*/=^_<>−×·÷≤≥≠±-]$/.test(raw))raw=raw.slice(0,-1).trimEnd();
-        const tex=looksMathematical(raw)?legacyMathToTex(raw):null;
+        // Unicode arithmetic such as "0.156² ÷ (0.020 × 0.020) = 60.8" already reads correctly in the
+        // body font; typesetting it would switch typeface mid-sentence. Only typeset what needs it.
+        const tex=looksMathematical(raw)&&needsTypesetting(raw)?legacyMathToTex(raw):null;
         if(tex){if(start>cursor)segments.push({type:'text',text:source.slice(cursor,start)});segments.push({type:'math',text:tex,raw,display:false});cursor=start+raw.length;index=cursor;}
         else {const word=source.slice(index).match(/^[A-Za-z]+/);index+=word?.[0].length||1;}
     }
