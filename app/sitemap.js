@@ -14,6 +14,7 @@ export default function sitemap() {
     ];
     return [
         { url: origin + '/mock-exams/physics-9702' },
+        { url: origin + '/mock-exams/cs-9618' },
         { url: origin + UZBEKISTAN_PRACTICE },
         ...Object.keys(assessmentTracks).map(grade => ({ url: origin + assessmentHref(grade) })),
         ...publicPaths.map(path => ({ url: origin + path })),
