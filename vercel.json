@@ -19,6 +19,21 @@
       "schedule": "0 18 * * *",
       "timezone": "Asia/Tashkent",
       "function": "api/cron/telegram-daily"
+    },
+    "telegram-question-10": {
+      "schedule": "2 10 * * *",
+      "timezone": "Asia/Tashkent",
+      "function": "api/cron/telegram-daily"
+    },
+    "telegram-question-16": {
+      "schedule": "2 16 * * *",
+      "timezone": "Asia/Tashkent",
+      "function": "api/cron/telegram-daily"
+    },
+    "telegram-question-21": {
+      "schedule": "2 21 * * *",
+      "timezone": "Asia/Tashkent",
+      "function": "api/cron/telegram-daily"
     }
   }
 }

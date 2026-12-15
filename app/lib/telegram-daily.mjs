@@ -8,7 +8,8 @@ import { dailyIndex, dayNumber } from './quick-question.mjs';
 import { FOCUSED_SOCIAL_LINKS } from './social-links.mjs';
 
 export const channelUrl = FOCUSED_SOCIAL_LINKS.find(link => link.id === 'channel').href;
-const chatId = '@' + new URL(channelUrl).pathname.slice(1);
+export const channelChatId = '@' + new URL(channelUrl).pathname.slice(1);
+const chatId = channelChatId;
 const pending = 'pending';
 
 const englishQuestions = [satRwModule2Questions, satRwModule3Questions, satRwModule4Questions]

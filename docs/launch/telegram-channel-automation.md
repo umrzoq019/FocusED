@@ -1,0 +1,77 @@
+# Telegram: study library, question rotation and publishing bot
+
+FocusED runs two Telegram bots from the Vercel app, both as webhooks, so they
+are always on and cost nothing.
+
+## @focused_edu_bot (official study bot)
+
+- `/library`, `/quiz`, `/search` and plain typed topics browse the public
+  preparation content (subjects, units, lessons, practice questions) inside
+  the chat. Navigation edits one message in place; questions open as new
+  messages with a "Show the answer" button.
+- The Mini App (`/telegram`) is still one tap away on every screen.
+- Channel posts in `@focused019`, English only:
+  - SAT quiz polls at 13:00 and 18:00 Tashkent (unchanged).
+  - A practice question with a spoiler answer at 10:00, 16:00 and 21:00.
+    `next_channel_question()` picks a random English subject, then an
+    unposted question; `telegram_question_posts` records every post, so no
+    question repeats. New questions join the rotation automatically, and it
+    stops when the bank is empty.
+  - Slots are claimed in `system_settings`. The Vercel schedules
+    `telegram-question-*` and the pg_cron tick can both fire; only one posts.
+
+## @fclaudeautomationbot (publishing bot)
+
+Only Telegram user ids in `TELEGRAM_AUTOMATION_ADMIN_IDS` can use it.
+
+- Send any text, or a photo with a caption: you get an exact preview and
+  buttons to publish now, schedule (next 10:00 / 18:00) or cancel.
+- Up to three link buttons: put `[Label](https://…)` lines at the end.
+- `/schedule 12 2026-12-20 18:00`, `/queue`, `/cancel 12`, `/stats`,
+  `/quiznow`.
+- Posts that look Uzbek or use Cyrillic are refused: the channel is English
+  only.
+- Scheduled posts are published by `/api/telegram/tick`, called every five
+  minutes by the Supabase pg_cron job `focused-telegram-tick`. The tick also
+  points the bot's webhook at production if it ever drifts.
+
+## Release announcements with a screenshot
+
+`.github/workflows/announce-update.yml` runs on every push to `main`. If the
+merged pull request's body contains this block, it waits for the Vercel
+production deployment, screenshots the page and posts it to the channel
+through the publishing bot:
+
+```
+<!-- telegram-announce
+path: /exam-prep/igcse
+---
+IGCSE Biology now covers all seven units, with lessons and worked answers.
+-->
+```
+
+The workflow proves who it is with a GitHub OIDC token (no stored secret);
+`/api/telegram/announce` accepts only this workflow on `main`, bound to the
+commit, once per commit.
+
+## Settings
+
+Vercel (Production, Sensitive):
+
+| Variable | Value |
+| --- | --- |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` | official bot (already set) |
+| `TELEGRAM_AUTOMATION_BOT_TOKEN` | publishing bot token from BotFather |
+| `TELEGRAM_AUTOMATION_WEBHOOK_SECRET` | 32+ random letters, digits, `-` or `_` |
+| `TELEGRAM_AUTOMATION_ADMIN_IDS` | comma-separated Telegram user ids |
+| `TELEGRAM_TICK_SECRET` | 32+ random characters |
+
+Supabase SQL editor, once, with the same value as `TELEGRAM_TICK_SECRET`:
+
+```sql
+select vault.create_secret('<the TELEGRAM_TICK_SECRET value>', 'telegram_tick_secret');
+```
+
+After a redeploy, the first tick registers the publishing bot's webhook and
+commands. Update the official bot's command list with
+`node scripts/setup-study-bot.mjs --apply` (needs `TELEGRAM_BOT_TOKEN`).
