@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import 'katex/dist/katex.min.css';
 import { splitStudyMath, renderStudyMath } from '../lib/study-math.mjs';
 import styles from './learn.module.css';
 

@@ -134,7 +134,7 @@ test('Actual visual components render semantic SVG and MathML while escaping aut
     async function load(name,math){
         const module={exports:{}};
         const {code}=await swc.transform(readFileSync('app/components/'+name+'.js','utf8'),{filename:name+'.js',jsc:{parser:{syntax:'ecmascript',jsx:true},transform:{react:{runtime:'automatic'}}},module:{type:'commonjs'}});
-        vm.runInNewContext(code,{module,exports:module.exports,require:source=>source.endsWith('study-math.mjs')?{renderStudyMath,splitStudyMathText}:source.endsWith('lesson-visuals.mjs')?visuals:source.endsWith('/StudyMath')||source==='./StudyMath'?math:source.endsWith('.module.css')?{__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})}:require(source)});
+        vm.runInNewContext(code,{module,exports:module.exports,require:source=>source.endsWith('study-math.mjs')?{renderStudyMath,splitStudyMathText}:source.endsWith('lesson-visuals.mjs')?visuals:source.endsWith('/StudyMath')||source==='./StudyMath'?math:source.endsWith('.css')&&!source.endsWith('.module.css')?{}:source.endsWith('.module.css')?{__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})}:require(source)});
         return module.exports;
     }
     const math=await load('StudyMath'),component=(await load('LessonVisual',math)).default;
