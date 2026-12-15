@@ -7,6 +7,7 @@ import { IGCSE_CHEMISTRY_91_PACK } from '../content/igcse-chemistry-91-practice.
 import { IGCSE_BIOLOGY_91_PACK } from '../content/igcse-biology-91-practice.mjs';
 import { BIOLOGY_9700_AS_PACK } from '../content/alevel-biology-9700-as-practice.mjs';
 import { BIOLOGY_9700_A2_PACK } from '../content/alevel-biology-9700-a2-practice.mjs';
+import { PHYSICS_9702_AS_LESSONS_PACK } from '../content/alevel-physics-9702-as-lessons.mjs';
 
 const packs = [
     [MECHANICS_PACK, '20261215110000_mechanics_9709_practice.sql', 5],
@@ -15,6 +16,7 @@ const packs = [
     [IGCSE_BIOLOGY_91_PACK, '20261215130100_igcse_biology_91_practice.sql', 7],
     [BIOLOGY_9700_AS_PACK, '20261215140000_biology_9700_as_practice.sql', 8],
     [BIOLOGY_9700_A2_PACK, '20261215150000_biology_9700_a2_practice.sql', 8],
+    [PHYSICS_9702_AS_LESSONS_PACK, '20261216110000_physics_9702_as_lessons.sql', 11],
 ];
 // A unit that already had a lesson in the database may add only flashcards; every other unit,
 // and every unit the pack creates, needs its own lesson and worked questions.
