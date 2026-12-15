@@ -1,5 +1,6 @@
 // Original FocusED questions mapped to the 2025–2027 Cambridge AS Physics syllabus.
 import { physicalQuantitiesTopic, laterAsTopics } from './physics-9702-as-more.mjs';
+import { filterTopics } from '../app/lib/topicals.mjs';
 
 export const PHYSICS_TOPICALS_PATH = '/mock-exams/physics-9702';
 export const PHYSICS_SYLLABUS = 'https://www.cambridgeinternational.org/Images/664565-2025-2027-syllabus.pdf';
@@ -361,9 +362,21 @@ const kinematicsToSolids = [
 export const physicsTopics = [physicalQuantitiesTopic, ...kinematicsToSolids, ...laterAsTopics];
 
 export function filterPhysicsTopics(query, topicId) {
-    const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-    return physicsTopics.filter(topic => {
-        const searchText = (topic.title + ' ' + topic.keywords).toLowerCase();
-        return (!topicId || topic.id === topicId) && terms.every(term => searchText.includes(term));
-    });
+    return filterTopics(physicsTopics, query, topicId);
 }
+
+// Page settings for app/mock-exams/TopicalPractice.js.
+export const PHYSICS_TOPICAL_COURSE = {
+    id: 'physics-9702',
+    heading: 'Cambridge AS Physics topical practice',
+    sheetTitle: 'Cambridge AS Physics 9702',
+    summary: `9702 · ${physicsTopics.length} AS Physics topics. Choose Paper 1 for instant feedback or Paper 2 to mark your working.`,
+    searchPlaceholder: 'e.g. projectiles or impulse',
+    papers: { 1: { label: 'Paper 1 · Multiple choice', sheet: 'Paper 1 style' }, 2: { label: 'Paper 2 · Structured questions', sheet: 'Paper 2 style' } },
+    courseHref: PHYSICS_COURSE,
+    courseLabel: 'Cambridge AS Physics lessons',
+    footer: 'Original FocusED questions for every AS topic. Use Cambridge resources for official papers.',
+    syllabus: PHYSICS_SYLLABUS,
+    officialPapers: PHYSICS_OFFICIAL_PAPERS,
+    topics: physicsTopics,
+};

@@ -45,3 +45,6 @@
     .sheet :is(ol,ul) { padding-inline-start: 26px; }
     .answerLines { min-height: 28mm; border-bottom: 1px solid #555; }
 }
+.code { margin: 8px 0 12px; padding: 12px 14px; overflow-x: auto; background: var(--bg-secondary); border: 1px solid var(--border-default); border-radius: 8px; font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: .88rem; line-height: 1.55; white-space: pre; tab-size: 4; }
+.level { margin: 40px 0 0; padding-top: 14px; border-top: 1px solid var(--border-default); font-size: 1.05rem; color: var(--text-secondary); }
+@media print { .sheet .code { white-space: pre-wrap; border: 1px solid #999; background: white; } }

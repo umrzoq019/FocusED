@@ -7,7 +7,9 @@ import { mockExams, findMockExam } from '../content/mock-exams.mjs';
 import { ieltsWritingMocks } from '../content/ielts-writing-mocks.mjs';
 import { ieltsSpeakingMocks } from '../content/ielts-speaking-mocks.mjs';
 import * as physics from '../content/physics-9702-topicals.mjs';
-import { filterPhysicsTopics, physicsTopics, PHYSICS_TOPICALS_PATH } from '../content/physics-9702-topicals.mjs';
+import { filterPhysicsTopics, physicsTopics, PHYSICS_TOPICALS_PATH, PHYSICS_TOPICAL_COURSE } from '../content/physics-9702-topicals.mjs';
+import { csTopics, filterCsTopics, CS_TOPICALS_PATH, CS_TOPICAL_COURSE } from '../content/cs-9618-topicals.mjs';
+import * as topicals from '../app/lib/topicals.mjs';
 import { practiceStarterHref, practiceStarters } from '../content/practice-starters.mjs';
 import { allDrills, drillHref } from '../app/lib/sat-drill.mjs';
 import { SAT_MODULE_MANIFEST } from '../content/sat-module-manifest.mjs';
@@ -86,6 +88,7 @@ function routeExists(href) {
   if (path === '/mock-exams/sat/adaptive') return existsSync('app/mock-exams/sat/adaptive/page.js');
   if (SAT_ROUTES.has(path)) return true;
   if (path === PHYSICS_TOPICALS_PATH) return existsSync('app/mock-exams/physics-9702/page.js');
+  if (path === CS_TOPICALS_PATH) return existsSync('app/mock-exams/cs-9618/page.js');
   if (path === UZBEKISTAN_PRACTICE) return existsSync('app/mock-exams/uzbekistan/page.js');
   if (path === '/resources/calculators') return existsSync('app/resources/calculators/page.js');
   if (path === '/exam-creator') return existsSync('app/exam-creator/page.js');
@@ -174,15 +177,16 @@ test('Physics topic search and syllabus filters select matching printable questi
   }
 });
 
+const loadTopicals = async () => load(await compile('app/mock-exams/TopicalPractice.js'), {
+  '../contexts/AuthContext': {}, '../lib/topicals.mjs': topicals, react: {},
+});
+
 test('Printed Physics student worksheets omit answers and keep the mark scheme separate', async () => {
-  const { PhysicsWorksheet } = load(await compile('app/mock-exams/physics-9702/PhysicsTopicals.js'), {
-    '../../contexts/AuthContext': {},
-    '../../../content/physics-9702-topicals.mjs': physics,
-    react: {},
-  });
+  const { TopicalWorksheet } = await loadTopicals();
   const topics = filterPhysicsTopics('projectiles', '');
-  const printed = paper => text(PhysicsWorksheet({ topics, paper, scheme: false }));
-  const scheme = paper => text(PhysicsWorksheet({ topics, paper, scheme: true }));
+  const printed = paper => text(TopicalWorksheet({ course: PHYSICS_TOPICAL_COURSE, topics, paper, scheme: false }));
+  const scheme = paper => text(TopicalWorksheet({ course: PHYSICS_TOPICAL_COURSE, topics, paper, scheme: true }));
+  assert.match(printed('1'), /Cambridge AS Physics 9702 · Paper 1 style/);
   assert.match(printed('1'), /What is its speed just before it lands/);
   assert.doesNotMatch(printed('1'), /The time of flight is/);
   assert.match(scheme('1'), /The time of flight is/);
@@ -190,6 +194,39 @@ test('Printed Physics student worksheets omit answers and keep the mark scheme s
   assert.doesNotMatch(printed('2'), /0\.606 s/);
   assert.match(scheme('2'), /0\.606 s/);
   assert.doesNotMatch(printed('2'), /Trolley A/);
+});
+
+test('Computer Science 9618 topicals cover every syllabus chapter with checked answers and code', async () => {
+  assert.equal(csTopics.length, 20);
+  assert.deepEqual(csTopics.map(topic => Number(topic.title.split(' ')[0])), Array.from({ length: 20 }, (_, i) => i + 1));
+  assert.deepEqual(topicals.topicGroups(csTopics).map(group => [group.label, group.topics.length]), [['AS Level', 12], ['A Level', 8]]);
+  const questions = csTopics.flatMap(topic => topic.mcq);
+  assert.equal(new Set(questions.map(question => question.id)).size, 60);
+  for (const topic of csTopics) {
+    for (const question of topic.mcq) assert.equal(new Set(question.options).size, 4);
+    assert.equal(topicals.topicMarks(topic), 6);
+  }
+  const answer = id => { const q = questions.find(question => question.id === id); return q.options[q.answer]; };
+  assert.equal(answer('trace-odd-total'), String([1, 2, 3, 4, 5].filter(n => n % 2).reduce((a, b) => a + b)));
+  let x = 1; do x *= 3; while (!(x > 50));
+  assert.equal(answer('repeat-until'), String(x));
+  const f = n => n <= 1 ? 1 : n + f(n - 2);
+  assert.equal(answer('recursion-trace'), String(f(7)));
+  assert.equal(answer('mid-function'), '"' + 'Cambridge'.substr(2, 4) + '"');
+  assert.equal(answer('twos-complement-value'), '−' + (256 - 0b10110110));
+  assert.equal(answer('sjf-waiting'), ((0 + 3 + 8) / 3).toFixed(2) + ' ms');
+  assert.equal(answer('page-offset'), `Page ${Math.floor(9000 / 4096)}, offset ${9000 % 4096}`);
+  assert.equal(answer('pipeline-cycles'), String(4 + 20 - 1));
+  assert.match(csTopics.find(topic => topic.id === 'security-integrity').structured.parts[0].points[1], new RegExp(String((120 + 200 + 75) % 256)));
+  assert.deepEqual(filterCsTopics('recursion', '').map(topic => topic.id), ['computational-thinking']);
+  assert.deepEqual(filterCsTopics('SQL', '').map(topic => topic.id), ['databases']);
+  assert.deepEqual(filterCsTopics('', 'hardware').map(topic => topic.id), ['hardware']);
+  const { TopicalWorksheet } = await loadTopicals();
+  const topics = filterCsTopics('', 'algorithm-design');
+  const sheet = scheme => nodes(TopicalWorksheet({ course: CS_TOPICAL_COURSE, topics, paper: '1', scheme }));
+  assert.ok(sheet(false).some(node => typeof node.type === 'function' && /UNTIL X > 50/.test(node.props.children || '')));
+  assert.doesNotMatch(text(sheet(false)), /De Morgan/);
+  assert.match(text(sheet(true)), /De Morgan/);
 });
 
 test('Skills checks cover their stated scope and offer real follow-up practice', () => {
