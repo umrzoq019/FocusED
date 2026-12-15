@@ -1,5 +1,6 @@
 // Writes the migration for a content pack in content/*.mjs: subject name, unit order, one lesson
-// per unit, worked questions and public flashcards. Units marked `create` are inserted first.
+// per unit, worked questions and public flashcards. Units marked `create` are inserted first. A unit's
+// `ord` keeps its place when a pack covers only part of a subject; otherwise packs set the order.
 // Row ids are stable and inserts skip existing rows, so applying the output twice changes nothing.
 // Usage: node scripts/build-prep-pack-sql.mjs content/<file>.mjs <EXPORT_NAME>
 import { pathToFileURL } from 'node:url';
@@ -18,9 +19,9 @@ export function packSql(pack) {
             '  and not exists (select 1 from public.prep_flashcards f where f.unit_id = u.id);');
     }
     const created = pack.units.map((unit, index) => [unit, index]).filter(([unit]) => unit.create)
-        .map(([unit, index]) => `  (${q(unit.id)}, ${q(pack.subjectId)}, ${q(unit.name)}, ${index + 1})`);
+        .map(([unit, index]) => `  (${q(unit.id)}, ${q(pack.subjectId)}, ${q(unit.name)}, ${unit.ord ?? index + 1})`);
     if (created.length) lines.push('insert into public.prep_units (id, subject_id, name, ord) values', created.join(',\n'), 'on conflict (id) do nothing;');
-    pack.units.forEach((unit, index) => lines.push(`update public.prep_units set ord = ${index + 1}, name = ${q(unit.name)} where id = ${q(unit.id)} and subject_id = ${q(pack.subjectId)};`));
+    pack.units.forEach((unit, index) => lines.push(`update public.prep_units set ord = ${unit.ord ?? index + 1}, name = ${q(unit.name)} where id = ${q(unit.id)} and subject_id = ${q(pack.subjectId)};`));
     const materials = pack.units.filter((unit) => unit.lesson).map((unit) => `  (${q(`${pack.idPrefix}-lesson-${unit.slug}`)}, ${q(unit.id)}, ${q(`Lesson: ${unit.name}`)}, 'Text', ${q(unit.lesson)}, 1)`);
     if (materials.length) lines.push('insert into public.prep_materials (id, unit_id, title, type, url, sort_order) values', materials.join(',\n'), 'on conflict (id) do nothing;');
     const questions = pack.units.flatMap((unit) => unit.questions.map(([question, answer], i) => `  (${q(`${pack.idPrefix}-question-${unit.slug}-${pad(i + 1)}`)}, ${q(unit.id)}, ${q(question)}, ${q(answer)})`));
