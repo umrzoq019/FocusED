@@ -23,7 +23,7 @@ export function packSql(pack) {
     if (created.length) lines.push('insert into public.prep_units (id, subject_id, name, ord) values', created.join(',\n'), 'on conflict (id) do nothing;');
     pack.units.forEach((unit, index) => lines.push(`update public.prep_units set ord = ${unit.ord ?? index + 1}, name = ${q(unit.name)} where id = ${q(unit.id)} and subject_id = ${q(pack.subjectId)};`));
     (pack.renameUnits || []).forEach(([id, name]) => lines.push(`update public.prep_units set name = ${q(name)} where id = ${q(id)} and subject_id = ${q(pack.subjectId)};`));
-    const materials = pack.units.filter((unit) => unit.lesson).map((unit) => `  (${q(`${pack.idPrefix}-lesson-${unit.slug}`)}, ${q(unit.id)}, ${q(`Lesson: ${unit.name}`)}, 'Text', ${q(unit.lesson)}, 1)`);
+    const materials = pack.units.filter((unit) => unit.lesson).map((unit) => `  (${q(`${pack.idPrefix}-lesson-${unit.slug}`)}, ${q(unit.id)}, ${q(unit.lessonTitle ?? `Lesson: ${unit.name}`)}, 'Text', ${q(unit.lesson)}, ${unit.sortOrder ?? pack.lessonSortOrder ?? 1})`);
     if (materials.length) lines.push('insert into public.prep_materials (id, unit_id, title, type, url, sort_order) values', materials.join(',\n'), 'on conflict (id) do nothing;');
     const questions = pack.units.flatMap((unit) => unit.questions.map(([question, answer], i) => `  (${q(`${pack.idPrefix}-question-${unit.slug}-${pad(i + 1)}`)}, ${q(unit.id)}, ${q(question)}, ${q(answer)})`));
     lines.push('insert into public.prep_questions (id, unit_id, question, answer) values', questions.join(',\n'), 'on conflict (id) do nothing;');

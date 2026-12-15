@@ -9,6 +9,7 @@ import { BIOLOGY_9700_AS_PACK } from '../content/alevel-biology-9700-as-practice
 import { BIOLOGY_9700_A2_PACK } from '../content/alevel-biology-9700-a2-practice.mjs';
 import { PHYSICS_9702_AS_LESSONS_PACK } from '../content/alevel-physics-9702-as-lessons.mjs';
 import { PHYSICS_9702_A2_PACK } from '../content/alevel-physics-9702-a2-lessons.mjs';
+import { CS_9618_EXAM_PRACTICE_PACK } from '../content/alevel-cs-9618-exam-practice.mjs';
 
 const packs = [
     [MECHANICS_PACK, '20261215110000_mechanics_9709_practice.sql', 5],
@@ -19,6 +20,7 @@ const packs = [
     [BIOLOGY_9700_A2_PACK, '20261215150000_biology_9700_a2_practice.sql', 8],
     [PHYSICS_9702_AS_LESSONS_PACK, '20261216110000_physics_9702_as_lessons.sql', 11],
     [PHYSICS_9702_A2_PACK, '20261216120000_physics_9702_a_level_units.sql', 14],
+    [CS_9618_EXAM_PRACTICE_PACK, '20261216130000_cs_9618_exam_practice.sql', 19],
 ];
 // A unit that already had a lesson in the database may add only flashcards; every other unit,
 // and every unit the pack creates, needs its own lesson and worked questions.
