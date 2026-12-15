@@ -37,6 +37,22 @@ export function zoneOf({ rank, count, score, tier }) {
     if (demote && rank > count - demote && clampTier(tier) > 0) return 'demote';
     return 'stay';
 }
+/**
+ * AI credit prizes for a league's final standings. Bronze pays the top three
+ * 30 / 20 / 10; every league above pays one more place and starts 10 higher
+ * (Silver 40 / 30 / 20 / 10 ... Diamond 70 down to 10). A prize, like
+ * promotion, needs at least half the questions right.
+ */
+export function leaguePrizes(tier) {
+    const places = clampTier(tier) + 3;
+    return Array.from({ length: places }, (_, index) => (places - index) * 10);
+}
+export function prizeFor({ tier, rank, score }) {
+    if (!Number.isInteger(rank) || rank < 1 || !(Number(score) >= PROMOTION_MIN_SCORE)) return 0;
+    return leaguePrizes(tier)[rank - 1] || 0;
+}
+export const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+
 export const zoneChange = zone => zone === 'promote' ? 1 : zone === 'demote' ? -1 : 0;
 
 export const previousWeek = week => contestWeek(week.startsAt - 1);
@@ -52,7 +68,7 @@ export function weekStreak(finishedKeys, week = contestWeek()) {
 /** Rank finished entries of one league and attach XP and zone. */
 export function rankLeague(entries, tier) {
     const rows = [...entries].sort((a, b) => b.score - a.score || a.seconds - b.seconds || String(a.submitted_at).localeCompare(String(b.submitted_at)));
-    return rows.map((row, index) => ({ ...row, rank: index + 1, xp: contestXp(row.score, row.seconds), zone: zoneOf({ rank: index + 1, count: rows.length, score: row.score, tier }) }));
+    return rows.map((row, index) => ({ ...row, rank: index + 1, xp: contestXp(row.score, row.seconds), zone: zoneOf({ rank: index + 1, count: rows.length, score: row.score, tier }), prize: prizeFor({ tier, rank: index + 1, score: row.score }) }));
 }
 
 /** Time left in the week as "3d 4h" or "5h 20m". */

@@ -16,10 +16,13 @@ export function effectiveAICredits(profile, row, now = new Date(), monthlyAllowa
     if (profile?.role === 'admin' || profile?.is_premium || monthlyAllowance < 0) return { balance: null, unlimited: true };
     const monthStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1);
     const reset = row?.last_reset_date ? new Date(row.last_reset_date).getTime() : null;
-    if (!row || reset !== null && Number.isFinite(reset) && reset < monthStart) return { balance: monthlyAllowance, unlimited: false };
-    const balance = Number(row.credits);
-    if (!Number.isSafeInteger(balance) || balance < 0 || row.credits === null || row.credits === undefined) throw new Error('Invalid AI credit balance');
-    return { balance, unlimited: false };
+    // Prize credits (weekly contest) do not reset; they are spent after the monthly credits.
+    const bonus = row?.bonus_credits === undefined || row?.bonus_credits === null ? 0 : Number(row.bonus_credits);
+    if (!Number.isSafeInteger(bonus) || bonus < 0) throw new Error('Invalid AI credit balance');
+    if (!row || reset !== null && Number.isFinite(reset) && reset < monthStart) return { balance: monthlyAllowance + bonus, bonus, unlimited: false };
+    const monthly = Number(row.credits);
+    if (!Number.isSafeInteger(monthly) || monthly < 0 || row.credits === null || row.credits === undefined) throw new Error('Invalid AI credit balance');
+    return { balance: monthly + bonus, bonus, unlimited: false };
 }
 
 export function isAICreditRequest(url) {

@@ -29,7 +29,11 @@ test('Costs retain the actual debit policy, with difficulty-specific prices and 
 });
 test('Balances retain zero and actual allocations, using only the existing monthly reset and exemptions', () => {
     const now=new Date('2026-11-07T00:00:00Z'),current='2026-11-01T00:00:00Z';
-    assert.deepEqual(policy.effectiveAICredits({}, {credits:0,last_reset_date:current},now),{balance:0,unlimited:false});
+    assert.deepEqual(policy.effectiveAICredits({}, {credits:0,last_reset_date:current},now),{balance:0,bonus:0,unlimited:false});
+    // Weekly contest prize credits add to the balance and survive the monthly reset.
+    assert.deepEqual(policy.effectiveAICredits({}, {credits:4,bonus_credits:30,last_reset_date:current},now),{balance:34,bonus:30,unlimited:false});
+    assert.deepEqual(policy.effectiveAICredits({}, {credits:0,bonus_credits:20,last_reset_date:'2026-10-31T23:59:59Z'},now),{balance:50,bonus:20,unlimited:false});
+    assert.throws(()=>policy.effectiveAICredits({}, {credits:4,bonus_credits:-1,last_reset_date:current},now));
     assert.equal(policy.effectiveAICredits({}, {credits:817,last_reset_date:current},now).balance,817);
     assert.equal(policy.effectiveAICredits({}, {credits:817,last_reset_date:'2026-10-31T23:59:59Z'},now).balance,30);
     assert.equal(policy.effectiveAICredits({},null,now).balance,30);
@@ -38,7 +42,7 @@ test('Balances retain zero and actual allocations, using only the existing month
 });
 test('Balance endpoint scopes to the authenticated profile and never caches account information', async () => {
     const h=balanceRoute({row:{credits:0,last_reset_date:new Date().toISOString()}}),response=await h.get();
-    assert.equal(response.status,200);assert.deepEqual(await response.json(),{balance:0,unlimited:false});
+    assert.equal(response.status,200);assert.deepEqual(await response.json(),{balance:0,bonus:0,unlimited:false});
     const read=h.calls.find(call=>call.table==='user_credits');assert.deepEqual(read.filter,['user_id','me']);assert.equal(response.headers.get('cache-control'),'no-store');
 });
 test('Balance read failures stay unavailable instead of inventing an allowance; unlimited users need no balance query',async()=>{
@@ -49,7 +53,7 @@ test('Balance read failures stay unavailable instead of inventing an allowance; 
 test('A monthly allowance of -1 reports unlimited without reading any balance; positive amounts reset to the configured value',async()=>{
     const h=balanceRoute({monthly:-1,row:{credits:0,last_reset_date:new Date().toISOString()}}),response=await h.get();
     assert.deepEqual(await response.json(),{balance:null,unlimited:true});assert.equal(h.calls.some(call=>call.table==='user_credits'),false);
-    const stale=balanceRoute({monthly:75,row:{credits:1,last_reset_date:'2020-01-01T00:00:00Z'}});assert.deepEqual(await (await stale.get()).json(),{balance:75,unlimited:false});
+    const stale=balanceRoute({monthly:75,row:{credits:1,last_reset_date:'2020-01-01T00:00:00Z'}});assert.deepEqual(await (await stale.get()).json(),{balance:75,bonus:0,unlimited:false});
     assert.deepEqual(policy.effectiveAICredits({},null,new Date(),-1),{balance:null,unlimited:true});
     assert.equal(policy.effectiveAICredits({},null,new Date(),12).balance,12);
 });

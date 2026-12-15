@@ -5,7 +5,7 @@ import {
   CONTEST_MINUTES, CONTEST_SIZE, cleanContestAnswers, contestManifest, contestTiming, contestWeek, parseContestRows,
   publicContestName, publicContestQuestion,
 } from '../../lib/weekly-contest.mjs';
-import { LEAGUES, clampTier, contestXp, leagueZones, rankLeague, weekStreak, zoneChange, zoneOf } from '../../lib/contest-league.mjs';
+import { LEAGUES, clampTier, contestXp, leaguePrizes, leagueZones, previousWeek, prizeFor, rankLeague, weekStreak, zoneChange, zoneOf } from '../../lib/contest-league.mjs';
 import { satAnswerCorrect } from '../../lib/sat-module.mjs';
 
 export const dynamic = 'force-dynamic';
@@ -46,16 +46,27 @@ async function resolveLeague(admin, userId, week) {
   return { tier, lastChange: change };
 }
 
+// Pays last week's league prizes to every winner (idempotent in the database),
+// then returns this learner's prize from last week, if any.
+async function lastWeekPrize(admin, userId, week) {
+  const last = previousWeek(week).key;
+  const { error } = await admin.rpc('award_contest_prizes', { from_week: last, before_week: week.key });
+  if (error) return null;
+  const { data } = await admin.from('contest_rewards').select('week_key,tier,place,credits').eq('user_id', userId).eq('week_key', last).maybeSingle();
+  return data ? { week: data.week_key, tier: data.tier, place: data.place, credits: data.credits } : null;
+}
+
 async function leagueBoard(admin, week, tier, userId) {
   const { data, error } = await entries(admin).select(COLUMNS).eq('week_key', week.key).eq('tier', tier).not('submitted_at', 'is', null).limit(2000);
   if (error) return null;
   const ranked = rankLeague(data || [], tier);
   const mine = ranked.find(row => row.user_id === userId) || null;
   return {
-    leaderboard: ranked.slice(0, 30).map(({ rank, display_name, score, seconds, xp, zone, user_id }) => ({ rank, name: display_name, score, seconds, xp, zone, you: user_id === userId })),
+    leaderboard: ranked.slice(0, 30).map(({ rank, display_name, score, seconds, xp, zone, prize, user_id }) => ({ rank, name: display_name, score, seconds, xp, zone, prize, you: user_id === userId })),
     participants: ranked.length,
     zones: leagueZones(ranked.length),
-    me: mine && { rank: mine.rank, score: mine.score, seconds: mine.seconds, xp: mine.xp, zone: mine.zone },
+    prizes: leaguePrizes(tier),
+    me: mine && { rank: mine.rank, score: mine.score, seconds: mine.seconds, xp: mine.xp, zone: mine.zone, prize: mine.prize },
   };
 }
 
@@ -77,10 +88,10 @@ export async function GET(req) {
     const league = await resolveLeague(auth.admin, userId, week);
     const { data: entry } = await ownEntry(auth.admin, week.key, userId);
     const tier = entry ? clampTier(entry.tier) : league.tier;
-    const [board, streak] = await Promise.all([leagueBoard(auth.admin, week, tier, userId), streakOf(auth.admin, userId, week)]);
+    const [board, streak, lastPrize] = await Promise.all([leagueBoard(auth.admin, week, tier, userId), streakOf(auth.admin, userId, week), lastWeekPrize(auth.admin, userId, week)]);
     if (!board) return unavailable();
     return NextResponse.json({ success: true, week: { key: week.key, endsAt: week.endsAt }, size: CONTEST_SIZE, minutes: CONTEST_MINUTES,
-      state: entry?.submitted_at ? 'done' : entry ? 'started' : 'open', league: { tier, lastChange: league.lastChange, leagues: LEAGUES }, streak, ...board }, { headers: noStore });
+      state: entry?.submitted_at ? 'done' : entry ? 'started' : 'open', league: { tier, lastChange: league.lastChange, leagues: LEAGUES }, streak, lastPrize, ...board }, { headers: noStore });
   } catch (error) { return error?.message === 'league' ? unavailable() : authErrorResponse(error); }
 }
 
@@ -147,6 +158,7 @@ export async function POST(req) {
       const [board, streak] = await Promise.all([leagueBoard(auth.admin, week, tier, userId), streakOf(auth.admin, userId, week)]);
       return NextResponse.json({ success: true, late: timing.late, score, total: CONTEST_SIZE, seconds: timing.seconds, xp: contestXp(score, timing.seconds), streak,
         zone: board?.me ? zoneOf({ rank: board.me.rank, count: board.participants, score, tier }) : 'stay',
+        prize: board?.me ? prizeFor({ tier, rank: board.me.rank, score }) : 0,
         review: questions.map(question => ({ id: question.id, correct: question.correct, explanation: question.explanation, yours: counted.get(question.id)?.answer || '', right: Boolean(counted.get(question.id)?.correct) })), ...(board || {}) });
     }
     return NextResponse.json({ success: false, error: 'Unknown action.' }, { status: 400 });
