@@ -35,6 +35,18 @@ export default function UpdatesPage() {
                 </div>
                 <p className={styles.videoNote}>English narration and subtitles. Choose a chapter or watch at your own pace.</p>
             </article>
+            <article className={styles.changeCard} style={{marginBottom:28,padding:24,border:'1px solid var(--border-light)',borderRadius:14}} aria-labelledby="december-update-title">
+                <div className={styles.meta}><time dateTime="2026-12-15">15 December 2026</time><span>Practice &amp; classrooms</span></div>
+                <h2 id="december-update-title">Practice that follows your goal, and clearer class progress</h2>
+                <ul style={{margin:'12px 0 16px',paddingLeft:20,lineHeight:1.7}}>
+                    <li>The daily question now comes from the exam you are preparing for: SAT Math or Reading and Writing, IELTS reading, YaDI in Uzbek, or maths for IGCSE, A Level, AP and IB.</li>
+                    <li>After a practice test with mistakes, <strong>Drill my weak topics</strong> opens the FocusED AI coach on the topics you missed.</li>
+                    <li>Weekly league: 1 XP for each question right on the first try. Answers given with AI help earn no XP. Joining is your choice.</li>
+                    <li>Teachers see each class&apos;s latest average, who handed in, who practiced this week and who needs attention, and can copy an invite link.</li>
+                    <li>New students set a goal in two short steps before their first plan.</li>
+                </ul>
+                <Link href="/dashboard">Open your dashboard</Link>
+            </article>
             <article className={styles.changeCard} style={{marginBottom:28,padding:24,border:'1px solid var(--border-light)',borderRadius:14}}><div className={styles.meta}><time dateTime="2026-10-20">20 October 2026</time><span>Study &amp; Telegram</span></div><h2><Link href="/updates/computer-science-and-telegram">Computer Science, clearer study tools, and FocusED in Telegram</Link></h2><p>Follow the expanded Computer Science route, use course-by-course flashcards, open the paper checker directly and take your learning workspace into Telegram.</p><Link href="/updates/computer-science-and-telegram">Read the update →</Link></article>
             <article className={styles.featured} aria-labelledby="release-title">
                 <div className={styles.featuredCopy}>
