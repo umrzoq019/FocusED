@@ -1,0 +1,95 @@
+// Second exam-style bank for Cambridge 9618 Computer Science A Level units 13 to 20, which had 14
+// to 16 practice questions each. Eight new questions per unit, answered in mark-scheme points.
+// Floating-point questions use an 8-bit two's complement mantissa and a 4-bit two's complement
+// exponent. Numeric answers were recomputed.
+const base = 'focused-international-v1-unit-cambridge-9618-information-representation-';
+const unit = (key, ord, slug, name, questions) => ({ id: base + key, ord, slug, name, questions, cards: [] });
+
+export const CS_9618_A2_QUESTION_BANK_2_PACK = {
+    subjectId: 'focused-international-v1-subject-cambridge-9618-information-representation',
+    idPrefix: 'focused-9618a2-bank2',
+    questionsOnly: true,
+    summary: 'Cambridge 9618 Computer Science A Level units 13 to 20 had 14 to 16 practice questions each. Add eight exam-style questions with mark-scheme answers to each.',
+    units: [
+        unit('further-data-representation', 15, 'further-data-representation', '13. Further data representation', [
+            ['Find the denary value of mantissa 0.1100000 and exponent 0011.', 'Mantissa 0.11 = 0.5 + 0.25 = 0.75. Exponent 0011 = 3. Value = 0.75 × 2³ = 6.'],
+            ['Find the denary value of mantissa 1.1000000 and exponent 0010.', 'Mantissa 1.1 = −1 + 0.5 = −0.5. Exponent = 2. Value = −0.5 × 2² = −2.'],
+            ['What is the largest positive number that can be stored with an 8-bit mantissa and a 4-bit exponent?', 'Largest mantissa 0.1111111 = 127/128; largest exponent 0111 = 7. Value = 127/128 × 2⁷ = 127.'],
+            ['What is the smallest positive normalised number in the same format?', 'Smallest normalised positive mantissa 0.1000000 = 0.5; most negative exponent 1000 = −8. Value = 0.5 × 2⁻⁸ = 2⁻⁹ = 0.001953125.'],
+            ['Explain overflow and underflow in floating-point arithmetic.', 'Overflow: a result is too large in magnitude for the exponent to represent. Underflow: a result is too close to zero to represent, so it is stored as zero, losing precision.'],
+            ['Why are floating-point numbers normalised?', 'Normalising (positive mantissas start 0.1, negative 1.0) uses every mantissa bit for significant figures, giving the greatest precision, and gives each number a single representation.'],
+            ['Distinguish between composite and non-composite user-defined data types, with an example of each.', 'A non-composite type is defined without referring to other types, such as an enumerated type TDay = (Mon, Tue, Wed) or a pointer type TIntPointer = ^INTEGER. A composite type is built from other types, such as a record, set or class.'],
+            ['Compare serial, sequential and random file organisation.', 'Serial: records are stored in the order they arrive, with no ordering. Sequential: records are stored in order of a key field. Random: a hashing algorithm on the key gives each record\'s address, so it can be accessed directly.'],
+        ]),
+        unit('communication-technologies', 16, 'communication-technologies', '14. Communication and internet technologies', [
+            ['State the purpose of HTTP and of FTP.', 'HTTP transfers web pages and their resources between a web server and a browser. FTP transfers files between a client and a server, for example to upload a website.'],
+            ['Why are network protocols organised in layers?', 'Each layer has a specific job and only needs to communicate with the layers above and below it, so one layer can be changed without affecting the others, and hardware and software from different makers can work together.'],
+            ['Describe how packets travel across the internet using packet switching.', 'The data is split into packets, each with a header holding the source and destination IP addresses and a sequence number. Routers use routing tables to send each packet on the best available route, so packets may take different routes and arrive out of order; they are reassembled in sequence at the destination.'],
+            ['How does IMAP differ from POP3 for receiving email?', 'POP3 downloads messages to one device and usually deletes them from the server. IMAP keeps messages on the server and synchronises them, so the same mailbox can be viewed on several devices.'],
+            ['How does TCP make delivery reliable?', 'It numbers segments so they can be put back in order, the receiver acknowledges each segment, and segments that are not acknowledged before a timeout are retransmitted.'],
+            ['Describe the role of the link layer in TCP/IP.', 'It puts packets into frames with the MAC addresses of the sending and receiving devices on the local network, and passes them to the physical hardware for transmission.'],
+            ['Why does a packet header contain a hop limit (time to live)?', 'Each router reduces it by one; when it reaches zero the packet is discarded. This stops packets that cannot be delivered from circulating forever and using up bandwidth.'],
+            ['Give two items in a packet header other than the IP addresses.', 'Any two: sequence number, packet length, hop limit, protocol identifier, checksum.'],
+        ]),
+        unit('further-hardware', 17, 'further-hardware', '15. Further hardware', [
+            ['Describe a MIMD architecture and give an example.', 'Multiple instruction, multiple data: several processors each run different instructions on different data at the same time. Example: a multicore processor in a desktop computer.'],
+            ['Describe a SISD architecture.', 'Single instruction, single data: one processor executes one instruction on one data item at a time, as in a simple Von Neumann computer.'],
+            ['What is a massively parallel computer?', 'A computer with a very large number of processors, each with its own memory, linked by a network and working on parts of the same problem at once, such as weather forecasting.'],
+            ['Why is RISC well suited to pipelining?', 'RISC instructions are simple, of fixed length and usually take one clock cycle, so each stage takes the same time and instructions move evenly through the pipeline.'],
+            ['How does a pipelined processor deal with an interrupt?', 'The instructions already in the pipeline are completed (or the pipeline is flushed), and the register contents are saved, before the interrupt service routine is loaded into the pipeline.'],
+            ['Give the outputs of an SR flip-flop for each combination of S and R.', 'S = 1, R = 0: Q is set to 1. S = 0, R = 1: Q is reset to 0. S = 0, R = 0: Q keeps its previous value. S = 1, R = 1: invalid, because Q and Q̄ would be equal.'],
+            ['Use a Karnaugh map to simplify X = Ā.B̄.C + Ā.B.C + A.B̄.C + A.B.C.', 'All four terms lie in the C = 1 row, forming one group of four, in which A and B change. So X = C.'],
+            ['Use De Morgan\'s laws to simplify NOT(NOT A AND NOT B).', 'NOT(NOT A AND NOT B) = NOT(NOT A) OR NOT(NOT B) = A OR B.'],
+        ]),
+        unit('further-system-software', 18, 'further-system-software', '16. Further system software', [
+            ['Describe what happens during lexical analysis.', 'Whitespace and comments are removed, the source code is split into tokens such as keywords, identifiers and operators, and identifiers are added to the symbol table.'],
+            ['Explain code optimisation and give an example.', 'The compiler changes the code so it runs faster or uses less memory without changing what it does, for example removing code that is never executed, or calculating a constant expression once instead of on every pass of a loop.'],
+            ['Write BNF rules defining <digit> and an <integer> of one or more digits.', '<digit> ::= 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9\n<integer> ::= <digit> | <digit><integer>'],
+            ['Convert the reverse Polish expression A B C * + to infix.', 'B and C are multiplied first, then the result is added to A: A + B * C.'],
+            ['Evaluate the reverse Polish expression 5 1 2 + 4 * + 3 − using a stack.', '1 + 2 = 3; 3 × 4 = 12; 5 + 12 = 17; 17 − 3 = 14.'],
+            ['Jobs A (6 ms), B (2 ms) and C (4 ms) all arrive at time 0. Find the average waiting time with shortest job first.', 'Order B, C, A. Waiting times 0, 2 and 6 ms, so the average is 8 ÷ 3 = 2.67 ms.'],
+            ['Describe the running, ready and blocked process states and how a process moves between them.', 'Running: using the processor. Ready: waiting for its turn on the processor. Blocked: waiting for an event such as input. Ready → running when the scheduler chooses it; running → ready when its time slice ends; running → blocked when it waits for I/O; blocked → ready when the event happens.'],
+            ['What is a page fault, and how is it handled?', 'A page fault occurs when a process accesses a page that is not in main memory. The OS finds the page on disk, loads it into a free frame (replacing a page if memory is full, using an algorithm such as least recently used), updates the page table and restarts the instruction.'],
+        ]),
+        unit('advanced-security', 19, 'advanced-security', '17. Security', [
+            ['Alice sends Bob a message that must be confidential and signed. Which key is used at each step?', 'Alice signs the message digest with her private key and encrypts the message with Bob\'s public key. Bob decrypts with his private key and checks the signature with Alice\'s public key.'],
+            ['Define plaintext, ciphertext and key.', 'Plaintext is the original readable data. Ciphertext is the encrypted, unreadable form. The key is the value used by the encryption algorithm to turn one into the other.'],
+            ['Why does increasing the key length make encryption more secure?', 'Each extra bit doubles the number of possible keys, so a brute-force attack takes much longer: a 128-bit key has 2¹²⁸ ≈ 3.4 × 10³⁸ possibilities.'],
+            ['How do digital certificates help prevent a man-in-the-middle attack?', 'The server\'s public key comes in a certificate signed by a trusted certificate authority. The browser checks the signature and the domain name, so an attacker cannot substitute their own public key without the browser detecting it.'],
+            ['What three things does TLS provide, and give two places it is used?', 'Encryption (confidentiality), authentication of the server, and integrity checks on the data. It is used in HTTPS web browsing, email and online banking.'],
+            ['Compare symmetric and asymmetric encryption.', 'Symmetric uses one shared key, so it is fast, but the key must be distributed securely. Asymmetric uses a public and private key pair, so no secret key has to be shared, but it is much slower.'],
+            ['Why does a digital signature alone not keep a message secret?', 'The signature is made with the sender\'s private key and checked with the public key, which anyone can have; the message itself is not encrypted, so anyone can read it.'],
+            ['What should happen when a browser receives an expired or self-signed certificate?', 'The browser cannot confirm the server\'s identity, so it warns the user that the connection may not be secure; the user should not enter personal data.'],
+        ]),
+        unit('artificial-intelligence', 20, 'artificial-intelligence', '18. Artificial intelligence', [
+            ['How are graphs used in artificial intelligence?', 'Nodes represent states or places and weighted edges represent the cost of moving between them, so search algorithms such as Dijkstra\'s and A* can find the lowest-cost route.'],
+            ['In A*, node P has g = 4 and h = 3, and node Q has g = 2 and h = 6. Which is expanded first?', 'f = g + h: P has 7 and Q has 8, so P, with the lower f, is expanded first.'],
+            ['Describe the structure of an artificial neural network.', 'An input layer, one or more hidden layers and an output layer of nodes. Each connection has a weight; each node sums its weighted inputs and passes the result through an activation function to the next layer.'],
+            ['How does machine learning differ from traditional programming?', 'In traditional programming the programmer writes the rules. In machine learning the system learns patterns or rules from data and improves its performance with experience.'],
+            ['Why is data split into training and test sets?', 'The model learns from the training data and is then evaluated on test data it has not seen, to check that it generalises and has not just memorised the training data (overfitting).'],
+            ['What is a heuristic in A*, and what condition makes A* find the shortest path?', 'A heuristic is an estimate of the cost from a node to the goal, such as straight-line distance. If it never overestimates the true cost (it is admissible), A* finds the shortest path.'],
+            ['What is overfitting?', 'A model fits the training data too closely, including its noise, so it performs well on training data but badly on new data.'],
+            ['Give three applications of artificial intelligence.', 'Any three: image and face recognition, speech recognition and natural language processing, recommendation systems, medical diagnosis, self-driving vehicles, fraud detection.'],
+        ]),
+        unit('advanced-algorithms', 21, 'advanced-algorithms', '19. Computational thinking and problem-solving', [
+            ['Give the in-order traversal of the binary search tree built by inserting 50, 30, 70, 20, 40, 60.', '20, 30, 40, 50, 60, 70. In-order traversal of a binary search tree outputs the values in ascending order.'],
+            ['State the best-case and worst-case time complexity of insertion sort, and the complexity of a linear search.', 'Insertion sort: O(n) in the best case (already sorted) and O(n²) in the worst case. Linear search: O(n).'],
+            ['Describe how a stack can be implemented using an array.', 'An array holds the items and a TopPointer holds the index of the top item. To push, check the stack is not full, increment TopPointer and store the item. To pop, check it is not empty, return the item at TopPointer and decrement it.'],
+            ['Describe how to search a linked list for an item.', 'Start at the node given by the head pointer. Compare its data with the item; if they match, stop. Otherwise follow its pointer to the next node, repeating until the item is found or a null pointer shows the end of the list.'],
+            ['Write a recursive function SumTo(N) that returns 1 + 2 + … + N.', 'FUNCTION SumTo(N : INTEGER) RETURNS INTEGER\n    IF N = 1 THEN\n        RETURN 1\n    ELSE\n        RETURN N + SumTo(N - 1)\n    ENDIF\nENDFUNCTION'],
+            ['What is a dictionary abstract data type?', 'A collection of key–value pairs in which each key is unique and is used to look up its value, for example a word and its definition.'],
+            ['Trace a binary search for 5 in [3, 7, 12, 18, 24, 31, 42] (indices 1 to 7).', 'Mid = 4 (18): 5 < 18, so High = 3. Mid = 2 (7): 5 < 7, so High = 1. Mid = 1 (3): 5 > 3, so Low = 2. Low > High, so 5 is not found after 3 comparisons.'],
+            ['Compare a hash table and a binary search tree for looking up a key.', 'A hash table finds a key in close to constant time, but cannot list keys in order and needs collision handling. A balanced binary search tree takes O(log n) time but keeps the keys in order, so an in-order traversal lists them sorted.'],
+        ]),
+        unit('further-programming', 22, 'further-programming', '20. Further programming', [
+            ['With the Prolog facts likes(ali, chess). likes(sara, chess). likes(ali, tennis)., what does the query likes(X, chess) return?', 'X = ali; X = sara. Prolog finds every fact that matches the goal.'],
+            ['Write a Prolog rule sibling(X, Y) using parent(P, C) facts.', 'sibling(X, Y) :- parent(P, X), parent(P, Y), X \\= Y.\nThey share a parent and are not the same person.'],
+            ['Explain method overriding, with an example.', 'A subclass redefines a method inherited from its superclass with the same name. For example, Shape has an Area() method, and Circle overrides Area() to return πr². Calling Area() on any shape runs the version for its own class (polymorphism).'],
+            ['Why are attributes usually declared private?', 'Private attributes can only be changed through the class\'s methods, which can validate the new values. This is encapsulation: it protects the data and lets the internal design change without affecting other code.'],
+            ['Write the outline of a class Book with private attributes Title and Pages, a constructor, and a getter for Title.', 'CLASS Book\n    PRIVATE Title : STRING\n    PRIVATE Pages : INTEGER\n    PUBLIC PROCEDURE NEW(T : STRING, P : INTEGER)\n        Title ← T\n        Pages ← P\n    ENDPROCEDURE\n    PUBLIC FUNCTION GetTitle() RETURNS STRING\n        RETURN Title\n    ENDFUNCTION\nENDCLASS'],
+            ['Name and describe four programming paradigms.', 'Low-level: assembly language using processor instructions directly. Imperative (procedural): a sequence of statements and procedures that change the program state. Object-oriented: objects that combine data and methods, with classes and inheritance. Declarative: facts and rules describe the problem, and the system finds the solution, as in Prolog.'],
+            ['How is a new record added to a sequential file?', 'Records are copied from the old file to a new file in key order until the correct position is reached, the new record is written, and the remaining records are copied. The new file then replaces the old one.'],
+            ['Why does a random-access file use a hashing algorithm, and how can collisions be handled?', 'Hashing the key gives the record\'s address, so it can be read or written directly without searching. If two keys give the same address, the record can be stored in the next free location (open addressing) or in an overflow area.'],
+        ]),
+    ],
+};
