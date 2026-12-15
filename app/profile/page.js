@@ -107,7 +107,7 @@ export default function ProfilePage() {
                     </div>
 
                     <div style={{ padding: '0 var(--space-2xl) var(--space-2xl)', marginTop: '-60px', position: 'relative' }}>
-                        <div className="avatar avatar-xl float-slow" style={{ background: 'var(--bg-primary)', padding: '6px', margin: '0 auto var(--space-md)', width: '120px', height: '120px', boxShadow: 'var(--shadow-lg)' }}>
+                        <div className="avatar avatar-xl" style={{ background: 'var(--bg-primary)', padding: '6px', margin: '0 auto var(--space-md)', width: '120px', height: '120px', boxShadow: 'var(--shadow-lg)' }}>
                             <div style={{ background: 'var(--brand-gradient)', width: '100%', height: '100%', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.5rem', overflow: 'hidden', color: 'white' }}>
                                 {user.avatar && user.avatar.startsWith('http') ? (
                                     <img src={user.avatar} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
