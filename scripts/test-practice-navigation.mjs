@@ -20,6 +20,7 @@ import { COURSE_PREP_LINKS } from '../app/lib/prep-course-links.mjs';
 import { mockResults } from '../app/lib/mock-exam.mjs';
 import { UZBEKISTAN_PRACTICE } from '../app/lib/uzbekistan-assessments.mjs';
 import { yadiMocks } from '../content/yadi-mocks.mjs';
+import { alevelMocks } from '../content/alevel-pure-mocks.mjs';
 
 const require = createRequire(import.meta.url);
 const swc = require('next/dist/build/swc');
@@ -55,6 +56,7 @@ function load(code, extra = {}) {
       if (name.endsWith('public-site.mjs')) return { publicPageMetadata: value => value };
       if (name.endsWith('uzbekistan-assessments.mjs')) return { UZBEKISTAN_PRACTICE };
       if (name.endsWith('yadi-mocks.mjs')) return { yadiMocks };
+      if (name.endsWith('alevel-pure-mocks.mjs')) return { alevelMocks };
       throw new Error('Unexpected dependency: ' + name);
     },
   });

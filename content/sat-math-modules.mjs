@@ -1,4 +1,5 @@
 import { satMathModule5 } from './sat-math-module-5.mjs';
+import { satMathModule6 } from './sat-math-module-6.mjs';
 const choice = (id, domain, prompt, options, answer, explanation) => ({ id, domain, prompt, type: 'choice', options, answers: [answer], explanation });
 const numeric = (id, domain, prompt, answer, explanation) => ({ id, domain, prompt, type: 'numeric', answers: [String(answer)], explanation });
 
@@ -85,4 +86,4 @@ const module4 = {
   ],
 };
 
-export const satMathModules = [module3, module4, satMathModule5];
+export const satMathModules = [module3, module4, satMathModule5, satMathModule6];

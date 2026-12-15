@@ -270,7 +270,6 @@
 
 /* Practice hub: choose an exam, then open its centre. */
 .chooser { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.chooser > .chooseCard:nth-child(3) { grid-column: 1 / -1; }
 .chooseCard { display: flex; flex-direction: column; padding: 32px; border: 1px solid var(--border-default); background: var(--bg-card); border-radius: 16px; scroll-margin-top: 100px; }
 .chooseCard h2 { font-size: 28px; line-height: 1.25; margin: 4px 0 14px; }
 .chooseCard > p:not(.eyebrow) { color: var(--text-secondary); font-size: 15px; line-height: 1.8; margin: 0 0 22px; }
