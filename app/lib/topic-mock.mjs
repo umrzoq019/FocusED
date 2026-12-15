@@ -10,7 +10,7 @@ export function buildTopicMock({ unit, subject, questions, minutes = 20, maxQues
     title: unit.name + (maxQuestions ? ' · ' + available.length + '-question drill' : ' · Topic practice'),
     qualification: subject?.name || 'Course topic', kind: 'topic', minutes,
     authorLabel: 'Published course questions',
-    description: 'Practise the current questions from this course topic in a timed or untimed workspace.',
+    description: 'Practice the current questions from this course topic in a timed or untimed workspace.',
     scope: 'Topic practice from the live course library. This is not a structured full mock or an official examination. Written responses require self-review; no automatic score is assigned.',
     resultNote: 'Compare your working with each published solution, then mark what you understand or want to revisit. These are self-review decisions, not examination marks.',
     originHref: '/exam-prep', originLabel: 'Back to course preparation',

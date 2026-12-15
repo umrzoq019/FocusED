@@ -49,6 +49,7 @@ function harness({ page = 'tutor', telegram = false, membership = true, manualSt
             if (name.endsWith('/AICost')) return { __esModule: true, default: 'ai-cost' };
             if (name.endsWith('/focused-ai.mjs')) return { FOCUSED_AI_MODES: ['tutor', 'explain', 'hint', 'grader', 'coach'], FOCUSED_AI_MODE_COPY: { en: { tutor: 'Tutor', explain: 'Question explainer', hint: 'Hint only', grader: 'Writing grader', coach: 'Weakness coach' } }, openingQuestion: () => 'Explain this question step by step.' };
             if (name.endsWith('/focused-ai-client.mjs')) return { FOCUSED_AI_EVENT: 'focused-ai:ask', markFocusedAIListening() {}, localStudyRecord: () => ({ recall: [], attempts: [] }), takePendingAsk: () => null };
+            if (String(name).endsWith('ui-locale.mjs')) return { uiLocale: () => 'en-GB' };
             throw new Error('Unexpected UI import ' + name);
         },
     });

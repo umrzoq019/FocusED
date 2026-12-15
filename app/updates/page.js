@@ -7,7 +7,7 @@ export const metadata = {
     title: 'Platform updates',
     description: 'See what is new in FocusED: clearer study lessons, original topic practice, connected assessments, university planning and community.',
     alternates: { canonical: '/updates' },
-    openGraph: { title: 'A clearer way to study | FocusED', description: 'Explore the latest FocusED learning workspace.', url: '/updates', type: 'website', images: [{ url: '/updates/opengraph-image', width: 1200, height: 630, alt: 'FocusED: a clearer way to study, practise and plan your next step' }] },
+    openGraph: { title: 'A clearer way to study | FocusED', description: 'Explore the latest FocusED learning workspace.', url: '/updates', type: 'website', images: [{ url: '/updates/opengraph-image', width: 1200, height: 630, alt: 'FocusED: a clearer way to study, practice and plan your next step' }] },
     twitter: { card: 'summary_large_image', title: 'A clearer way to study | FocusED', description: 'Explore the latest FocusED learning workspace.', images: ['/updates/opengraph-image'] },
 };
 
@@ -43,9 +43,9 @@ export default function UpdatesPage() {
                     <p>Go from understanding an idea to trying it yourself. Explore the new study reader, deeper existing preparation topics and the tools that connect study with classrooms and university preparation.</p>
                     <Link href="/updates/focused-learning-workspace" className={styles.primaryButton}>Read the update<ProductIcon name="arrowRight" size={18} /></Link>
                 </div>
-                <div className={styles.studyPath} aria-label="A study session: read, examine an example, then practise">
+                <div className={styles.studyPath} aria-label="A study session: read, examine an example, then practice">
                     <p className={styles.eyebrow}>One topic. A clear next step.</p>
-                    {[['01', 'Read', 'Understand the idea'], ['02', 'Examples & models', 'See the reasoning'], ['03', 'Recall & practise', 'Try it, then review']].map(([number, title, detail]) => <div className={styles.pathStep} key={number}><span>{number}</span><div><strong>{title}</strong><p>{detail}</p></div><ProductIcon name={number === '03' ? 'checkCircle' : 'arrowRight'} size={20} /></div>)}
+                    {[['01', 'Read', 'Understand the idea'], ['02', 'Examples & models', 'See the reasoning'], ['03', 'Recall & practice', 'Try it, then review']].map(([number, title, detail]) => <div className={styles.pathStep} key={number}><span>{number}</span><div><strong>{title}</strong><p>{detail}</p></div><ProductIcon name={number === '03' ? 'checkCircle' : 'arrowRight'} size={20} /></div>)}
                     <span className={styles.pathFooter}>A-level Mathematics · IELTS · AP Calculus AB/BC</span>
                 </div>
             </article>

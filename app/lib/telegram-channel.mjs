@@ -23,7 +23,7 @@ export function questionPostPayload(row) {
     const text = `<b>${escapeHtml(row.subject_name)}</b>\n${escapeHtml(row.unit_name)}\n\n${escapeHtml(row.question.trim())}\n\n<b>Worked answer</b> (tap to reveal)\n<tg-spoiler>${escapeHtml(row.answer.trim())}</tg-spoiler>`;
     return {
         chat_id: channelChatId, text, parse_mode: 'HTML', link_preview_options: { is_disabled: true },
-        reply_markup: { inline_keyboard: [[{ text: 'Practise this topic', url: FOCUSED_ORIGIN + (href || '/exam-prep') }], [{ text: 'More questions in the bot', url: `https://t.me/${FOCUSED_BOT_USERNAME}?start=quiz` }]] },
+        reply_markup: { inline_keyboard: [[{ text: 'Practice this topic', url: FOCUSED_ORIGIN + (href || '/exam-prep') }], [{ text: 'More questions in the bot', url: `https://t.me/${FOCUSED_BOT_USERNAME}?start=quiz` }]] },
     };
 }
 

@@ -108,6 +108,7 @@ function harness({ authenticated = false, destination, screen = 'login' } = {}) 
             if (name.endsWith('/Logo')) return boundary('logo');
             if (name.endsWith('/AuthShell')) return boundary('auth-shell');
             if (name.endsWith('/AppIcons')) return { ProductIcon: 'svg-icon' };
+            if (String(name).endsWith('ui-locale.mjs')) return { uiLocale: () => 'en-GB' };
             throw new Error('Unexpected auth screen dependency: ' + name);
         },
     });

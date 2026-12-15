@@ -1,5 +1,5 @@
 'use client';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
@@ -24,6 +24,13 @@ export default function AppFrame({ children }) {
     const mustSignIn = appPage && !isGuestPreparationRoute(pathname) && !user;
     const adminDenied = isAdminRoute(pathname) && user && (user.role !== 'admin' || user.disabledAt);
     const pageHasFooter = pathname === '/' || pathname === '/updates' || pathname.startsWith('/updates/');
+    // Switching between the public and workspace shells swaps the whole page, so the browser
+    // can keep the old scroll position (signing in used to land on the dashboard's footer).
+    const previousShell = useRef(workspaceShell);
+    useEffect(() => {
+        if (previousShell.current !== workspaceShell && !window.location.hash) window.scrollTo(0, 0);
+        previousShell.current = workspaceShell;
+    }, [workspaceShell, pathname]);
     useEffect(() => {
         if (authLoading) return;
         if (mustSignIn) {

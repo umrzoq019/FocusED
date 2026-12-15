@@ -1,4 +1,5 @@
 'use client';
+import { uiLocale } from '../lib/ui-locale.mjs';
 import { useCommunityLocale } from '../lib/community-locale';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -8,7 +9,7 @@ import { IdentityButton, PublicProfile, profileName } from '../components/Commun
 import CommunityDialog from '../components/CommunityDialog';
 import styles from '../components/community.module.css';
 
-function time(value) { return new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }); }
+function time(value) { return new Date(value).toLocaleString(uiLocale(), { dateStyle: 'medium', timeStyle: 'short' }); }
 export default function CommunityPage() {
   const c = useCommunityLocale();
   const { user } = useAuth();

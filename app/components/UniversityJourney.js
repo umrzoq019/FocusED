@@ -1,4 +1,5 @@
 'use client';
+import { uiLocale } from '../lib/ui-locale.mjs';
 import AICost from './AICost';
 import { authFetch } from '../lib/api-client';
 import { useState, useEffect, useMemo, useRef } from 'react';
@@ -131,7 +132,7 @@ export default function UniversityJourney({ onDraftStateChange } = {}) {
             setJourney(saved);
             setIsDirty(false);
             setSaveNotice(result.warning || 'Your university plan is saved.');
-            setLastSaved(new Date().toLocaleTimeString());
+            setLastSaved(new Date().toLocaleTimeString(uiLocale()));
             return true;
         } catch (e) {
             if (active()) setSaveError(e.message || 'Your university plan could not be saved.');

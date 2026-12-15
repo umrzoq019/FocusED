@@ -10,7 +10,7 @@ export const assessmentTracks = {
     },
     7: {
         title: tr('Grade 7 reasoning and interests', '7-sinf mantiqiy fikrlash va qiziqishlar', 'Мышление и интересы в 7-м классе'),
-        description: tr('Practise data interpretation, planning, spatial thinking and logical reasoning. Reflect on the activities that interest you.', 'Ma’lumotlarni tahlil qilish, rejalash, fazoviy va mantiqiy fikrlashni mashq qiling. Sizni qiziqtirgan faoliyat haqida o‘ylab ko‘ring.', 'Попрактикуйтесь в анализе данных, планировании, пространственном и логическом мышлении. Подумайте, какие занятия вам интересны.'),
+        description: tr('Practice data interpretation, planning, spatial thinking and logical reasoning. Reflect on the activities that interest you.', 'Ma’lumotlarni tahlil qilish, rejalash, fazoviy va mantiqiy fikrlashni mashq qiling. Sizni qiziqtirgan faoliyat haqida o‘ylab ko‘ring.', 'Попрактикуйтесь в анализе данных, планировании, пространственном и логическом мышлении. Подумайте, какие занятия вам интересны.'),
     },
     9: {
         title: tr('Grade 9 Basic State Exam readiness', '9-sinf asosiy davlat imtihoniga tayyorgarlik', 'Подготовка к основному госэкзамену в 9-м классе'),

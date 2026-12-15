@@ -10,7 +10,7 @@ export const metadata = {
     title,
     description,
     alternates: { canonical: articleURL },
-    openGraph: { title, description, type: 'article', url: articleURL, publishedTime: '2026-10-15', authors: ['FocusED'], images: [{ url: '/updates/opengraph-image', width: 1200, height: 630, alt: 'FocusED: a clearer way to study, practise and plan your next step' }] },
+    openGraph: { title, description, type: 'article', url: articleURL, publishedTime: '2026-10-15', authors: ['FocusED'], images: [{ url: '/updates/opengraph-image', width: 1200, height: 630, alt: 'FocusED: a clearer way to study, practice and plan your next step' }] },
     twitter: { card: 'summary_large_image', title, description, images: ['/updates/opengraph-image'] },
 };
 
@@ -55,7 +55,7 @@ export default function LearningWorkspaceArticle() {
                             <ol>
                                 <li><strong>Read:</strong> study the explanation and identify the idea or method you need to understand.</li>
                                 <li><strong>Examples &amp; models:</strong> follow a worked solution or model response and ask why each step is there.</li>
-                                <li><strong>Recall &amp; practise:</strong> try an answer, compare your reasoning and decide what needs another attempt.</li>
+                                <li><strong>Recall &amp; practice:</strong> try an answer, compare your reasoning and decide what needs another attempt.</li>
                             </ol>
                             <p>Mathematical notation is typeset. Course navigation connects lessons to their existing preparation topics. A selected subject, unit and view can be revisited through its link, and switching to the official-paper view keeps your practice draft in place.</p>
                             <div className={styles.studyExample}>

@@ -221,13 +221,13 @@ async function nativeBrowser() {
     await page.goto(origin+subjectHref,{waitUntil:'domcontentloaded'});
     await check('Topic rows offer distinct study, practice and worksheet actions',async()=>{
         await page.getByRole('button',{name:'Study: '+nativeScope.unit.name,exact:true}).waitFor();
-        assert.equal(await page.getByRole('button',{name:'Practise: '+nativeScope.unit.name,exact:true}).count(),1);
+        assert.equal(await page.getByRole('button',{name:'Practice: '+nativeScope.unit.name,exact:true}).count(),1);
         const href=await page.getByRole('link',{name:'Create worksheet: '+nativeScope.unit.name,exact:true}).getAttribute('href');
         const target=unwrapStudyDestination(href);
         assert.equal(target.searchParams.get('studyType'),nativeScope.type); assert.equal(target.searchParams.get('studySubject'),nativeScope.subject.id); assert.equal(target.searchParams.get('studyUnit'),nativeScope.unit.id);
     });
     await check('Direct topic practice and reload retain the exact qualification, subject and unit',async()=>{
-        await page.getByRole('button',{name:'Practise: '+nativeScope.unit.name,exact:true}).click();
+        await page.getByRole('button',{name:'Practice: '+nativeScope.unit.name,exact:true}).click();
         await page.getByRole('heading',{name:'Question 1',exact:true}).waitFor(); await assertUnitLocation('practice');
         assert.ok((await page.getByRole('navigation',{name:'Preparation',exact:true}).innerText()).includes(nativeScope.unit.name),'Current unit is absent from the breadcrumb.');
         await page.reload({waitUntil:'domcontentloaded'}); await page.getByRole('heading',{name:'Question 1',exact:true}).waitFor(); await assertUnitLocation('practice');
@@ -245,7 +245,7 @@ async function nativeBrowser() {
     });
     const firstDraft='Study entry QA: explain the representation and show the working.',secondDraft='Study entry QA: this partial answer must remain editable.';
     await check('Partial practice review reports honest self-check counts and preserves unfinished answers',async()=>{
-        await modes().getByRole('button',{name:'Practise',exact:true}).click(); await currentAnswer().waitFor();
+        await modes().getByRole('button',{name:'Practice',exact:true}).click(); await currentAnswer().waitFor();
         await currentAnswer().fill(firstDraft); await page.getByRole('button',{name:'Compare with solution',exact:true}).click(); await page.getByRole('button',{name:'↻ Revisit this question',exact:true}).click();
         await page.getByRole('button',{name:'Next question →',exact:true}).click(); await currentAnswer().fill(secondDraft);
         await page.getByRole('button',{name:'Review this practice',exact:true}).click(); await review().getByRole('heading',{name:'Your practice review',exact:true}).waitFor();
@@ -309,7 +309,7 @@ async function nativeBrowser() {
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)); await screenshot('paper-filters-mobile');
     });
     await check('Mobile topic actions remain reachable without horizontal overflow',async()=>{
-        await page.goto(origin+subjectHref,{waitUntil:'domcontentloaded'}); await page.getByRole('button',{name:'Practise: '+nativeScope.unit.name,exact:true}).waitFor();
+        await page.goto(origin+subjectHref,{waitUntil:'domcontentloaded'}); await page.getByRole('button',{name:'Practice: '+nativeScope.unit.name,exact:true}).waitFor();
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)); await screenshot('topics-mobile');
     });
     await page.setViewportSize({width:1365,height:900});

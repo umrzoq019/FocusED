@@ -11,7 +11,7 @@ export const SOURCES=[
     {key:'preparation',title:'IELTS: Writing assessment explanations and preparation resources',href:'https://ielts.org/take-a-test/preparation-resources/writing-test-resources'},
 ];
 export const INTRODUCTION=[
-    'A useful essay starts with a decision: what exactly must this answer explain, and what position will it defend? This guide takes one original discussion question from a short plan to a complete response. Use it to practise developing an argument that a reader can follow.',
+    'A useful essay starts with a decision: what exactly must this answer explain, and what position will it defend? This guide takes one original discussion question from a short plan to a complete response. Use it to practice developing an argument that a reader can follow.',
     'Try making your own plan before reading the example. The timetable and paragraph pattern are FocusED practice suggestions, not compulsory IELTS rules. The model is illustrative and unscored; it has not been awarded an examiner band. Reading or copying it cannot predict your result.',
 ];
 export const CRITERIA=[
@@ -50,7 +50,7 @@ export const ANNOTATIONS=[
 ];
 export const MISTAKES=[
     ['Discussing only your preferred view','Give the other view a reasoned explanation before weighing it. Merely mentioning that some people disagree does not explain their argument.'],
-    ['Adding examples without explaining them','After describing a project, identify the skill it practises and why that benefit matters to the school-timetable decision. Make the connection explicit.'],
+    ['Adding examples without explaining them','After describing a project, identify the skill it practices and why that benefit matters to the school-timetable decision. Make the connection explicit.'],
     ['Replacing reasoning with impressive vocabulary','“Academic lessons facilitate everything” is vague. “Guided practice helps teachers identify misunderstandings” states a clearer mechanism with ordinary, accurate words.'],
     ['Using absolute claims you cannot defend','“All pupils learn better outside school” overreaches. Say which pupils, activities or conditions your reason concerns, and acknowledge a relevant limitation.'],
     ['Inventing research to sound persuasive','Use a clearly hypothetical example, as the model does, or relevant experience. Do not attribute a made-up statistic to a university or research organisation.'],

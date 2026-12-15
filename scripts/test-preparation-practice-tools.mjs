@@ -32,6 +32,7 @@ function harness(initial = {}) {
         if (name.endsWith('/preparation-practice-copy.mjs')) return { preparationPracticeCopy };
         if (name.endsWith('/practice-entry-copy.mjs')) return { practiceEntryCopy };
         if (name.endsWith('.css')) return { __esModule: true, default: {} };
+        if (String(name).endsWith('ui-locale.mjs')) return { uiLocale: () => 'en-GB' };
         throw new Error('Unexpected dependency ' + name);
     } });
     function render() { cursor = 0; tree = module.exports.default(props); for (const effect of effects.splice(0)) effect(); }
@@ -62,7 +63,7 @@ test('Hiding and reopening practice retain the mounted exam instance for its run
     }
 });
 
-test('Legacy listening Practise links open the same lab, while topic/view changes never discard it', async () => {
+test('Legacy listening Practice links open the same lab, while topic/view changes never discard it', async () => {
     const h = harness({ examType: 'ielts', autoOpenListening: true }); await flush();
     assert.equal(h.labs[0].type, 'listening-lab'); assert.equal(h.panel.props.hidden, false);
     h.update({ autoOpenListening: false }); await flush();

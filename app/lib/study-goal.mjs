@@ -1,5 +1,5 @@
 // A learner's study goal (which exam, when, how long a day) and the three-part plan for today it produces:
-// learn one concept, practise, then review. Saved in this browser per account. Pure functions, so the rules are testable.
+// learn one concept, practice, then review. Saved in this browser per account. Pure functions, so the rules are testable.
 import { ATLAS_EXAMS, conceptHref, conceptsForExam } from '../../content/knowledge-atlas.mjs';
 import { daysUntil, parseTestDate } from './sat-plan.mjs';
 
@@ -95,7 +95,7 @@ export function todayPlan(goal, { now = new Date(), reviewCount = 0 } = {}) {
     const finalWeek = days !== null && days >= 0 && days <= 7;
     return [
         concept && { key: 'learn', minutes: round(goal.minutes * .4), href: conceptHref(concept, goal.exam), concept: concept.name, detail: concept.can, lesson: Boolean(concept.guide) },
-        { key: finalWeek ? 'timed' : 'practise', minutes: round(goal.minutes * .4), href: PRACTICE_HREF[goal.exam] },
+        { key: finalWeek ? 'timed' : 'practice', minutes: round(goal.minutes * .4), href: PRACTICE_HREF[goal.exam] },
         { key: reviewCount > 0 ? 'mistakes' : 'cards', minutes: round(goal.minutes * .2), href: reviewCount > 0 ? '/mistake-log' : '/flashcards', count: reviewCount },
     ].filter(Boolean);
 }

@@ -3,7 +3,7 @@ import { ieltsSpeakingMocks } from '../../../content/ielts-speaking-mocks.mjs';
 import { publicPageMetadata } from '../../lib/public-site.mjs';
 import styles from './speaking.module.css';
 
-export const metadata = publicPageMetadata({ title: 'IELTS Academic Speaking practice', description: 'Practise one IELTS Speaking part or a full mock with original questions, cue cards, timers, private playback and a four-criteria self-check.', path: '/mock-exams/speaking' });
+export const metadata = publicPageMetadata({ title: 'IELTS Academic Speaking practice', description: 'Practice one IELTS Speaking part or a full mock with original questions, cue cards, timers, private playback and a four-criteria self-check.', path: '/mock-exams/speaking' });
 
 export default function SpeakingTestsPage() {
     return <div className={styles.page} lang="en">
@@ -19,7 +19,7 @@ export default function SpeakingTestsPage() {
                 <Link className={styles.primary} href={'/mock-exams/speaking/' + ieltsSpeakingMocks[0].id}>Choose a practice mode →</Link>
             </div>
             <ul className={styles.sessionFacts}>
-                <li><strong>Practise one part</strong><span>Interview, cue card or discussion</span></li>
+                <li><strong>Practice one part</strong><span>Interview, cue card or discussion</span></li>
                 <li><strong>Rehearse the full mock</strong><span>All three parts in order</span></li>
                 <li><strong>Keep your audio private</strong><span>Optional recording stays in this tab</span></li>
             </ul>

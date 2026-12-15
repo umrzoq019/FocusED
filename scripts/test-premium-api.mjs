@@ -27,6 +27,7 @@ async function load(file, imports = {}, globals = {}) {
         if (name === 'next/server') return { NextResponse };
         if (name.endsWith('/monetization.mjs')) return plans;
         if (name.endsWith('/focused-ai.mjs')) return focusedAI;
+        if (String(name).endsWith('ui-locale.mjs')) return { uiLocale: () => 'en-GB' };
         throw new Error('Unexpected test import: ' + name);
     }, ...globals });
     return module.exports;

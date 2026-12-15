@@ -90,7 +90,7 @@ export function openingQuestion(mode, context, language = 'en') {
     const uz = language === 'uz', ru = language === 'ru';
     if (mode === 'hint') return uz ? 'Javobni aytmasdan, shu savol uchun maslahat bering.' : ru ? 'Дайте подсказку к этому вопросу, не называя ответ.' : 'Give me a hint for this question without telling me the answer.';
     if (mode === 'grader') return uz ? 'Yozganimni baholang va qanday yaxshilashni ayting.' : ru ? 'Оцените мой текст и скажите, как его улучшить.' : 'Grade my writing and tell me how to improve it.';
-    if (mode === 'coach') return uz ? 'Natijalarimga qarab nimani mashq qilishim kerak?' : ru ? 'Что мне тренировать дальше, судя по моим результатам?' : 'Based on my results, what should I practise next?';
+    if (mode === 'coach') return uz ? 'Natijalarimga qarab nimani mashq qilishim kerak?' : ru ? 'Что мне тренировать дальше, судя по моим результатам?' : 'Based on my results, what should I practice next?';
     if (context?.selected && context?.correct && context.selected.trim().toLowerCase() !== context.correct.trim().toLowerCase()) {
         return uz ? 'Javobim nega noto‘g‘ri va to‘g‘risi qanday topiladi?' : ru ? 'Почему мой ответ неверный и как найти правильный?' : 'Why is my answer wrong, and how do I get the right one?';
     }

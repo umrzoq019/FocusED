@@ -15,7 +15,7 @@ export default async function RecallDrillPage({ params, searchParams }) {
         slug: 'recall-' + kind + '-' + encodeURIComponent(domain),
         title: domain + ' · ' + rows.length + '-question drill',
         kind, qualification: rows[0].exam.qualification, minutes: 10,
-        description: 'Practise the same skill with questions from the published FocusED bank.',
+        description: 'Practice the same skill with questions from the published FocusED bank.',
         scope: 'This targeted drill gives feedback and raw marks after submission.',
         instructions: ['Answer each question before opening the worked solutions.'],
         originHref: '/mistake-log', originLabel: 'Mistake log',

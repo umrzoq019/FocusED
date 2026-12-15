@@ -85,6 +85,7 @@ function uiHarness({ checker = false, assessment = null, language = 'en', role =
             if (name.endsWith('/AssessmentViewSync')) return { __esModule: true, default: 'assessment-view-sync' };
             if (name.endsWith('.module.css')) return { __esModule: true, default: new Proxy({}, { get: (_, key) => String(key) }) };
             if (name.endsWith('/AICost')) return { __esModule: true, default: 'ai-cost' };
+            if (name.endsWith('ui-locale.mjs')) return { uiLocale: () => 'en-GB' };
             throw new Error('Unexpected exam workspace dependency ' + name);
         },
     });

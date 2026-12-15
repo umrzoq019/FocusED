@@ -1,4 +1,5 @@
 'use client';
+import { uiLocale } from '../../../../lib/ui-locale.mjs';
 import AICost from '../../../../components/AICost';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
@@ -160,7 +161,7 @@ export default function SummativePage() {
         </> : <div className="card" style={{ padding: '32px' }}>
             <p style={{ color: 'var(--text-secondary)', marginBottom: '20px' }}>{exam.questions?.length ? `${exam.questions.length} questions. Your draft is saved on this device. Resuming keeps the original timer.` : 'Upload your scanned work. Your teacher can review and grade the submission.'}</p>
             {exam.proctoring && <p style={{ marginBottom: '20px' }}>Exam window changes are recorded for teacher review. Keep this page open while taking the assessment.</p>}
-            <p>Opens: {exam.available_from ? new Date(exam.available_from).toLocaleString() : 'Now'} · Closes: {exam.available_until ? new Date(exam.available_until).toLocaleString() : 'No scheduled close'}</p>
+            <p>Opens: {exam.available_from ? new Date(exam.available_from).toLocaleString(uiLocale()) : 'Now'} · Closes: {exam.available_until ? new Date(exam.available_until).toLocaleString(uiLocale()) : 'No scheduled close'}</p>
             {submitted ? <div style={{ marginTop: '24px' }}><strong>Submission saved{paper?.mark == null ? ' — awaiting review' : ''}.</strong><p style={{ margin: '12px 0' }}>{visible ? 'Your available feedback can be viewed below.' : 'Results will be available when the teacher releases them or the scheduled result window opens.'}</p><Link href={`/classroom/${classId}/summative/${summativeId}/student/${user.id}`} className="btn btn-primary">View my paper</Link></div> : upcoming ? <p style={{ marginTop: '24px' }}>This assessment has not opened yet.</p> : closed || seconds === 0 ? <p style={{ marginTop: '24px', color: 'var(--color-red)' }}>The assessment window has closed. Contact your teacher if you need access.</p> : exam.questions?.length ? <button className="btn btn-primary btn-lg" style={{ marginTop: '24px' }} disabled={busy} onClick={start}>{busy ? 'Opening…' : currentPaper.started_at ? 'Resume assessment' : 'Start assessment'}</button> : <Link href={`/classroom/${classId}/summative/${summativeId}/student/${user.id}`} className="btn btn-primary" style={{ marginTop: '24px' }}>Upload my paper</Link>}
         </div>}
     </div></div>;

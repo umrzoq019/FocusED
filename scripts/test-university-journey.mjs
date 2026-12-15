@@ -157,6 +157,7 @@ function providerHarness(initialUser = learner, initialPath = '/university') {
             if (name.endsWith('/scoped-read-cache.mjs')) return scopedReadCache;
             if (name.endsWith('/classroom-controls.mjs')) return classroomControls;
             if (name.endsWith('/api-client')) return { apiRequest: () => { throw new Error('Unexpected API call'); }, authFetch: () => { throw new Error('Unexpected API call'); } };
+            if (String(name).endsWith('ui-locale.mjs')) return { uiLocale: () => 'en-GB' };
             throw new Error('Unexpected provider dependency: ' + name);
         },
     });
@@ -200,6 +201,7 @@ function journeyHarness({ initialJourney = baseJourney(), onSave = async draft =
             if (name.endsWith('/api-client')) return { authFetch: async (url, options) => { requests.push({ url, body: JSON.parse(options.body) }); if (!onRecommend) throw new Error('Unexpected AI request'); return onRecommend(url, options); } };
             if (name.endsWith('/AppIcons')) return { ProductIcon: 'svg-icon' };
             if(name.endsWith('/AICost'))return{__esModule:true,default:'ai-cost'};
+            if (String(name).endsWith('ui-locale.mjs')) return { uiLocale: () => 'en-GB' };
             throw new Error('Unexpected journey dependency: ' + name);
         },
     });

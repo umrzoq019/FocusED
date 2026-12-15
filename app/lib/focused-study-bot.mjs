@@ -3,7 +3,7 @@
 export const FOCUSED_ORIGIN = 'https://focused-edu.vercel.app';
 export const FOCUSED_BOT_USERNAME = 'focused_edu_bot';
 export const STUDY_BOT_COMMANDS = [
-    ['start', 'Open FocusED'], ['library', 'Read lessons and practise questions in chat'],
+    ['start', 'Open FocusED'], ['library', 'Read lessons and practice questions in chat'],
     ['quiz', 'Get a random practice question'], ['search', 'Find a subject or topic'],
     ['app', 'Open the full FocusED learning workspace'],
     ['courses', 'Your courses and progress'], ['creator', 'Create a chapter-scoped exam'],
@@ -99,13 +99,13 @@ export function dispatchStudyUpdate(update, { botUsername = FOCUSED_BOT_USERNAME
         case 'courses': return [appReply(chatId, '/courses', uz ? 'Kurslarim' : 'My courses', uz)];
         case 'creator': return [appReply(chatId, '/exam-creator', uz ? 'Imtihon yaratish' : 'Create an exam', uz)];
         case 'checker': return [appReply(chatId, '/exam-creator?view=checker', uz ? 'Ishni tekshirish' : 'Check a paper', uz)];
-        case 'speaking': return [send(chatId, uz ? 'IELTS Speaking mashqini oching. Ovozli fikr-mulohaza uchun FocusED akkauntingizga kiring.' : 'Choose an IELTS Speaking mock or practise one part. Sign in on FocusED for optional feedback on a recording.', appLinks([[uz ? 'Speaking mashqi' : 'Open Speaking practice', '/mock-exams/speaking']]))];
+        case 'speaking': return [send(chatId, uz ? 'IELTS Speaking mashqini oching. Ovozli fikr-mulohaza uchun FocusED akkauntingizga kiring.' : 'Choose an IELTS Speaking mock or practice one part. Sign in on FocusED for optional feedback on a recording.', appLinks([[uz ? 'Speaking mashqi' : 'Open Speaking practice', '/mock-exams/speaking']]))];
         case 'university': return [appReply(chatId, '/university', uz ? 'Universitetlar' : 'University hub', uz)];
         case 'community': return [appReply(chatId, '/community', uz ? 'Hamjamiyat' : 'Community', uz)];
         case 'messages': return [appReply(chatId, '/messages', uz ? 'Xabarlar' : 'Messages', uz)];
         case 'help': return [send(chatId, HELP)];
         case 'site': return [send(chatId, 'Open FocusED: ' + FOCUSED_ORIGIN + '/', links([['Open FocusED', '/']]))];
-        case 'study': return [send(chatId, 'Choose one topic: read the explanation, follow a worked example, then practise and review. Coverage varies across courses. Original practice and publisher-hosted official resources have separate labels.', links([['Explore preparation', '/exam-prep'], ['AS / A level', '/exam-prep/a-level'], ['IELTS', '/exam-prep/ielts'], ['AP', '/exam-prep/ap']]))];
+        case 'study': return [send(chatId, 'Choose one topic: read the explanation, follow a worked example, then practice and review. Coverage varies across courses. Original practice and publisher-hosted official resources have separate labels.', links([['Explore preparation', '/exam-prep'], ['AS / A level', '/exam-prep/a-level'], ['IELTS', '/exam-prep/ielts'], ['AP', '/exam-prep/ap']]))];
         case 'practice': {
             const parts = args.toLowerCase().split(/\s+/);
             if (!args) return [practiceMenu(chatId)];

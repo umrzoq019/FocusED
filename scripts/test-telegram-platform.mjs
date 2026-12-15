@@ -70,7 +70,7 @@ await test('Lesson markdown becomes readable plain text and long text pages clea
     assert.ok(pages.length > 3 && pages.every(page => page.length <= 1000));
 });
 await test('English-only check blocks Cyrillic and Uzbek, keeps ordinary English', () => {
-    assert.equal(englishOnlyProblem('New IGCSE Biology lessons are live. Practise enzymes and transport today: https://focused-edu.vercel.app'), null);
+    assert.equal(englishOnlyProblem('New IGCSE Biology lessons are live. Practice enzymes and transport today: https://focused-edu.vercel.app'), null);
     assert.equal(englishOnlyProblem('Bring your calculator; we have a quiz at 6 pm.'), null);
     assert.match(englishOnlyProblem('Новые уроки'), /Cyrillic/);
     assert.match(englishOnlyProblem('Yangi darslar va mashqlar endi mavjud'), /Uzbek/);

@@ -73,19 +73,21 @@ export default function ProviderSignIn({ mode = 'login', role = 'student', schoo
         } catch (failure) { if (expected === generation.current) setError(failure.message || 'Verification failed. Request another code if it expired.'); }
         finally { if (expected === generation.current) setBusy(false); }
     };
+    // Only offer sign-in methods that work today: a disabled button reads as an unfinished product.
+    const enabled = ['google', 'github', 'apple'].filter(provider => settings?.providers?.[provider]);
+    if (!loading && settings && !enabled.length && !settings.phone) return null;
+    if (!loading && !settings && !error) return null;
+    const label = { google: 'Google', github: 'GitHub', apple: 'Apple' };
     return <section className={styles.panel} aria-label={copy.options}>
         <div className={styles.divider}>{copy.options}</div>
-        {loading ? <p role="status">{copy.checking}</p> : <>
-            <div className={styles.providers}>
-                <button type="button" className="btn btn-outline" disabled={busy || !settings?.providers?.google || mode === 'signup' && role !== 'student'} onClick={() => oauth('google')}><span className={styles.google}>G</span> Google</button>
-                {['github', 'apple'].filter(provider => settings?.providers?.[provider]).map(provider => <button key={provider} type="button" className="btn btn-outline" disabled={busy || mode === 'signup' && role !== 'student'} onClick={() => oauth(provider)}>{provider === 'github' ? 'GitHub' : 'Apple'}</button>)}
-            </div>
-            {settings && !settings.providers.google && <small>{copy.googlePending}</small>}
-            {mode === 'signup' && role !== 'student' && <small>Use email registration for a teacher or parent account. Google registration creates a student profile.</small>}
-            <details className={styles.phone}>
+        {loading ? <p role="status">{copy.checking}</p> : settings && <>
+            {enabled.length > 0 && <div className={styles.providers}>
+                {enabled.map(provider => <button key={provider} type="button" className="btn btn-outline" disabled={busy || mode === 'signup' && role !== 'student'} onClick={() => oauth(provider)}>{provider === 'google' && <span className={styles.google}>G</span>} {label[provider]}</button>)}
+            </div>}
+            {enabled.length > 0 && mode === 'signup' && role !== 'student' && <small>Use email registration for a teacher or parent account. Google registration creates a student profile.</small>}
+            {settings.phone && <details className={styles.phone}>
                 <summary>{ui.auth.usePhone}</summary>
-                {settings?.phone ? <>
-                    <form onSubmit={sendCode} className={styles.form}>
+                <form onSubmit={sendCode} className={styles.form}>
                         <label htmlFor="auth-phone">Phone number with country code</label>
                         <input id="auth-phone" className="input" type="tel" autoComplete="tel" placeholder="+998 90 123 45 67" maxLength={30} value={phone} onChange={event => { setPhone(event.target.value); setSentPhone(''); setCode(''); }} disabled={busy} required />
                         <button className="btn btn-outline" disabled={busy || clock < resendAt}>{busy ? 'Working…' : clock < resendAt ? `Request again in ${Math.ceil((resendAt - clock) / 1000)}s` : sentPhone ? 'Request another code' : 'Request SMS code'}</button>
@@ -95,8 +97,7 @@ export default function ProviderSignIn({ mode = 'login', role = 'student', schoo
                         <input id="auth-sms-code" className="input" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={event => setCode(event.target.value)} disabled={busy} required />
                         <button className="btn btn-primary" disabled={busy}>Verify and {mode === 'signup' ? 'create account' : 'sign in'}</button>
                     </form>}
-                </> : <p>{copy.phonePending}</p>}
-            </details>
+            </details>}
         </>}
         {notice && <p className={styles.notice} role="status">{notice}</p>}
         {error && <p className={styles.error} role="alert">{error}{!settings && <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setError(''); setRetry(value => value + 1); }}>Retry</button>}</p>}

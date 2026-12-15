@@ -1,4 +1,5 @@
 'use client';
+import { uiLocale } from '../lib/ui-locale.mjs';
 import { useAuth } from '../contexts/AuthContext';
 import { useData } from '../contexts/DataContext';
 import { useRouter } from 'next/navigation';
@@ -216,7 +217,7 @@ export default function MessagesPage() {
                                         </div>
                                     </div>
                                     <span style={{ fontSize: '0.65rem', color: 'var(--text-tertiary)' }}>
-                                        {new Date(conv.lastMessage?.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                        {new Date(conv.lastMessage?.timestamp).toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' })}
                                     </span>
                                 </button>
                             ))
@@ -283,7 +284,7 @@ export default function MessagesPage() {
                                                     )}
                                                 </div>
                                                 <div className="chat-time" style={{ textAlign: msg.fromId === user.id ? 'right' : 'left', marginTop: '2px' }}>
-                                                    {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                    {new Date(msg.timestamp).toLocaleTimeString(uiLocale(), { hour: '2-digit', minute: '2-digit' })}
                                                     {(msg.pending || msg.pendingOperation) && <span role="status"> · {msg.pending ? 'Sending…' : 'Saving…'}</span>}
                                                 </div>
                                             </div>

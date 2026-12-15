@@ -6,15 +6,15 @@ export function publicPageMetadata({ title, description, path }) {
         title,
         description,
         alternates: { canonical: SITE_ORIGIN + path },
-        openGraph: { title: `${title} | FocusED`, description, url: SITE_ORIGIN + path, siteName: 'FocusED', type: 'website', images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'FocusED — Understand. Practise. Move forward.' }] },
+        openGraph: { title: `${title} | FocusED`, description, url: SITE_ORIGIN + path, siteName: 'FocusED', type: 'website', images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'FocusED — Understand. Practice. Move forward.' }] },
         twitter: { card: 'summary_large_image', title: `${title} | FocusED`, description, images: ['/opengraph-image'] },
     };
 }
 
 export const qualificationPages = {
     'a-level': { title: 'AS & A level preparation', description: 'Explore AS and A level subject units, worked examples, original topic practice and official-resource links. Inspect available coverage before starting.' },
-    ielts: { title: 'IELTS Academic preparation', description: 'Practise IELTS Academic reading, writing, speaking and listening skills with explanations, text drills and original practice. Check each resource for its format.' },
-    ap: { title: 'AP exam preparation', description: 'Explore available AP subject units, including Calculus AB and BC. Learn from worked examples, practise by topic and find official AP resources.' },
+    ielts: { title: 'IELTS Academic preparation', description: 'Practice IELTS Academic reading, writing, speaking and listening skills with explanations, text drills and original practice. Check each resource for its format.' },
+    ap: { title: 'AP exam preparation', description: 'Explore available AP subject units, including Calculus AB and BC. Learn from worked examples, practice by topic and find official AP resources.' },
     sat: { title: 'Digital SAT preparation', description: 'Find Digital SAT preparation subjects and topics. Develop mathematical reasoning and Reading and Writing skills with available original practice.' },
     igcse: { title: 'IGCSE preparation', description: 'Browse available IGCSE subject units, explanations, topic practice and official-resource links. Choose the materials that match your qualification.' },
     ib: { title: 'IB preparation', description: 'Browse the current IB preparation catalog on FocusED and check available subjects, topics and resources before planning your study.' },

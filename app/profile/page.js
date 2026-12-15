@@ -1,4 +1,5 @@
 'use client';
+import { uiLocale } from '../lib/ui-locale.mjs';
 import { ProductIcon } from '../components/AppIcons';
 import ParentAccessRequests from '../components/ParentAccessRequests';
 import ProfileCommunity from '../components/ProfileCommunity';
@@ -240,7 +241,7 @@ export default function ProfilePage() {
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', padding: 'var(--space-sm) 0' }}>
                             <span style={{ color: 'var(--text-secondary)' }}>{t.memberSince}</span>
-                            <span>{new Date(user.createdAt).toLocaleDateString()}</span>
+                            <span>{new Date(user.createdAt).toLocaleDateString(uiLocale())}</span>
                         </div>
                     </div>
                 </div>

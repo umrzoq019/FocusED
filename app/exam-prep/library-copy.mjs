@@ -1,8 +1,8 @@
 export const libraryCopy={
  en:{
-  eyebrow:'Your preparation library',title:'Understand it. Practise it. Be ready.',introduction:'Build a method in a lesson, apply it to a topic, then put it to the test with official papers.',browseCourses:'Browse courses',
+  eyebrow:'Your preparation library',title:'Understand it. Practice it. Be ready.',introduction:'Build a method in a lesson, apply it to a topic, then put it to the test with official papers.',browseCourses:'Browse courses',
   guestStart:'You can browse the library as a guest. ',createAccount:'Create an account',guestEnd:' to save your study progress.',find:'Find an exam or subject',searchPlaceholder:'Search SAT, Physics, IELTS…',
-  steps:[['Learn the method','Readable lessons, clear mathematics and worked examples.'],['Practise by topic','Write an answer, compare the solution and flag what needs another look.'],['Try an official paper','Released papers and official samples with their answer resources.']],
+  steps:[['Learn the method','Readable lessons, clear mathematics and worked examples.'],['Practice by topic','Write an answer, compare the solution and flag what needs another look.'],['Try an official paper','Released papers and official samples with their answer resources.']],
   loadingLibrary:'Loading the preparation library…',choose:'Choose your preparation',moreQualifications:'More qualifications',otherRoutes:'Other preparation routes',noMatching:'No matching preparation route. Try another subject or exam.',noSubjects:'No subjects published yet.',
   subjects:'{count} subjects',topics:'{count} topics',resources:'{count} study resources',papers:'{count} official papers / samples',explore:'Explore preparation',
   checkerTitle:'Review a practice paper',checkerDescription:'Use a mark scheme with typed answers or files. Objective answers can be checked directly; AI feedback is provisional and needs review.',closeChecker:'Close paper checker',openChecker:'Open paper checker',createPaper:'Create a paper',loadingChecker:'Loading paper checker…',

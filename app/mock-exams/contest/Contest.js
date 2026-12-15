@@ -1,4 +1,5 @@
 'use client';
+import { uiLocale } from '../../lib/ui-locale.mjs';
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -66,7 +67,7 @@ function HowXp() {
   </section>;
 }
 
-const shortDate = value => new Date(value).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+const shortDate = value => new Date(value).toLocaleDateString(uiLocale(), { day: 'numeric', month: 'short' });
 function contestTiming(contest) {
   if (contest.state === 'upcoming') return `Starts ${shortDate(contest.startsAt)} · runs until ${shortDate(contest.endsAt)}`;
   if (contest.state === 'live') return `Live · ends in ${timeLeft(Date.parse(contest.endsAt))}`;
