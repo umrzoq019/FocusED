@@ -65,7 +65,7 @@ export default function DashboardPage() {
     return <div className={styles.page}>
         <header className={styles.header}>
             <div><p className={styles.kicker}>FocusED · {parent ? copy.familyWorkspace : teaching ? copy.teachingWorkspace : copy.learningWorkspace}</p><h1>{text('welcome', { name: user.firstName || user.username })}</h1><p>{greeting || (parent ? copy.familyIntro : teaching ? copy.teachingIntro : copy.intro)}</p></div>
-            {ready && allowed(primaryPath) && <Link className="btn btn-outline" href={primaryPath}>{primaryLabel} <span aria-hidden="true">→</span></Link>}
+            {ready && allowed(primaryPath) && (teaching || parent || primaryCourse) && <Link className="btn btn-outline" href={primaryPath}>{primaryLabel} <span aria-hidden="true">→</span></Link>}
         </header>
         {announcement && <div className={styles.announcement} role="status">{announcement}</div>}
         {!parent && !teaching && <TodayPlan />}
@@ -87,10 +87,10 @@ export default function DashboardPage() {
             <section className={`${styles.panel} ${styles.help}`}><h2>{copy.help}</h2><p className={styles.detail}>{copy.helpDetail}</p><Link href="/contact">{copy.contact} <span aria-hidden="true">→</span></Link></section>
         </div>
         {!parent && <>
-            <div className={styles.summary} aria-label={copy.learningWorkspace}>{[
+            {(!ready || minutes || questions || enrollments.length || classes.length) ? <div className={styles.summary} aria-label={copy.learningWorkspace}>{[
                 [copy.studyTime, minutes >= 60 ? (minutes / 60).toFixed(1) + ' ' + copy.hourUnit : minutes + ' ' + copy.minuteUnit],
                 [copy.questions, questions], [copy.courseCount, enrollments.length], [copy.classCount, classes.length],
-            ].map(([label, value]) => <div key={label}><strong>{ready ? value : '…'}</strong><span>{label}</span></div>)}<Link href="/study-archive">{copy.archive} ↗</Link></div>
+            ].map(([label, value]) => <div key={label}><strong>{ready ? value : '…'}</strong><span>{label}</span></div>)}<Link href="/study-archive">{copy.archive} ↗</Link></div> : null}
             {!!tools.length && <section aria-labelledby="dashboard-tools-title"><h2 className={styles.toolsTitle} id="dashboard-tools-title">{copy.tools}</h2><div className={styles.tools}>{tools.map(([href, number, title, description]) => <Link className={styles.tool} href={href} key={href}><span className={styles.pathIcon} aria-hidden="true">{number}</span><div><h3>{title}</h3><p>{description}</p></div><span className={styles.toolArrow} aria-hidden="true">↗</span></Link>)}</div></section>}
         </>}
     </div>;
