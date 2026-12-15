@@ -34,7 +34,7 @@ test('Preference sorting uses documented country/subject criteria without inferr
     assert.deepEqual(selectCatalog(rows,[],options('sort=fit&preferredCountries=USA&preferredSubject=CS')).ids,['us','uk']);
 });
 test('Bounded inputs reject invalid pagination, sorts and overlarge comparisons',()=>{
-    for(const query of ['page=0','pageSize=25','page=-1','page=NaN','sort=salary','ids=a,b,c,d','ids=a%29.or%28','query='+('a'.repeat(101))])assert.throws(()=>options(query));
+    for(const query of ['page=0','pageSize=25','page=-1','page=NaN','sort=salary','ids=a,b,c,d,e','sat=1700','sat=abc','band=reach','sat=1400&band=maybe','ids=a%29.or%28','query='+('a'.repeat(101))])assert.throws(()=>options(query));
     assert.equal(options('query=%25%28%29%22').query,'%()"');
 });
 test('QS expansion has 72 distinct sourced ranks and preserves tied positions',()=>{
