@@ -14,6 +14,17 @@ const nextConfig = {
     cssChunking: false,
   },
 
+  // Common guesses for public pages lead to the real page instead of a 404.
+  async redirects() {
+    const to = (destination, ...sources) => sources.map(source => ({ source, destination, permanent: true }));
+    return [
+      ...to('/university', '/university-hub', '/uni-hub', '/universities'),
+      ...to('/register', '/signup', '/sign-up'),
+      ...to('/login', '/signin', '/sign-in'),
+      ...to('/mock-exams', '/practice'),
+    ];
+  },
+
   async headers() {
     return [
       {
