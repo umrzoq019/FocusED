@@ -91,6 +91,12 @@ export function mockResults(exam, attempt) {
     const group = result.byDomain[question.domain] ||= { total: 0, correct: 0, scored: 0 };
     group.total++; group.correct += Number(correct); group.scored += Number(!manual);
   }
+  // Weighted exams (YaDI) report points: each question carries its own weight.
+  if (exam.weighted) {
+    const round = value => Math.round(value * 10) / 10;
+    result.points = round(exam.questions.reduce((sum, question) => sum + (mockAnswerCorrect(question, attempt.answers[question.id]) ? Number(question.points) || 0 : 0), 0));
+    result.maxPoints = round(exam.questions.reduce((sum, question) => sum + (Number(question.points) || 0), 0));
+  }
   return { ...result, unanswered: result.total - result.answered };
 }
 

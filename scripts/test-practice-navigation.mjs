@@ -19,6 +19,7 @@ import { interfaceCopy } from '../app/locales/interface.mjs';
 import { COURSE_PREP_LINKS } from '../app/lib/prep-course-links.mjs';
 import { mockResults } from '../app/lib/mock-exam.mjs';
 import { UZBEKISTAN_PRACTICE } from '../app/lib/uzbekistan-assessments.mjs';
+import { yadiMocks } from '../content/yadi-mocks.mjs';
 
 const require = createRequire(import.meta.url);
 const swc = require('next/dist/build/swc');
@@ -53,6 +54,7 @@ function load(code, extra = {}) {
       if (name.endsWith('PracticeSearch')) return { __esModule: true, default: 'practice-search' };
       if (name.endsWith('public-site.mjs')) return { publicPageMetadata: value => value };
       if (name.endsWith('uzbekistan-assessments.mjs')) return { UZBEKISTAN_PRACTICE };
+      if (name.endsWith('yadi-mocks.mjs')) return { yadiMocks };
       throw new Error('Unexpected dependency: ' + name);
     },
   });
@@ -81,6 +83,7 @@ function routeExists(href) {
   if (SAT_ROUTES.has(path)) return true;
   if (path === PHYSICS_TOPICALS_PATH) return existsSync('app/mock-exams/physics-9702/page.js');
   if (path === UZBEKISTAN_PRACTICE) return existsSync('app/mock-exams/uzbekistan/page.js');
+  if (path === '/resources/calculators') return existsSync('app/resources/calculators/page.js');
   if (path === '/exam-creator') return existsSync('app/exam-creator/page.js');
   if (path === '/' && url.hash === '#checker-title') {
     return readFileSync('app/HomePage.js', 'utf8').includes('id="checker-title"');
@@ -117,7 +120,7 @@ test('Practice is reachable from the desktop navigation, the mobile menu and the
 });
 
 test('The hub, SAT centre and IELTS centre have one heading, resolvable anchors and only working links', async () => {
-  for (const [file, expectedIds] of [['app/mock-exams/page.js', ['sat', 'ielts', 'full-reading', 'ielts-listening', 'ielts-speaking', 'topic-practice', 'centres']], ['app/mock-exams/sat/page.js', ['reading-writing', 'math']], ['app/mock-exams/ielts/page.js', ['reading', 'listening', 'writing', 'speaking']]]) {
+  for (const [file, expectedIds] of [['app/mock-exams/page.js', ['sat', 'ielts', 'yadi', 'full-reading', 'ielts-listening', 'ielts-speaking', 'topic-practice', 'centres']], ['app/mock-exams/sat/page.js', ['reading-writing', 'math']], ['app/mock-exams/ielts/page.js', ['reading', 'listening', 'writing', 'speaking']]]) {
     const tree = nodes(load(await compile(file)).default({}));
     assert.equal(tree.filter(node => node.type === 'h1').length, 1, file + ': one h1');
     assert.equal(tree.filter(node => node.type === 'main').length, 0, file + ': the shell owns main');
