@@ -145,7 +145,7 @@ export function assessUniversityFit(university, preferences = {}, facts = []) {
         questions.push(reason); criteria.push({ key: 'entryYear', status: 'unknown', reason });
     }
     if (!criteria.length) questions.push('Add your preferences to see reasons for a match');
-    return { matches, questions, criteria, conflicts: criteria.filter(row => row.status === 'mismatch').length, unknowns: criteria.filter(row => row.status === 'unknown').length, label: matches.length ? `${matches.length} preference ${matches.length === 1 ? 'match' : 'matches'}` : 'Fit needs review' };
+    return { matches, questions, criteria, conflicts: criteria.filter(row => row.status === 'mismatch').length, unknowns: criteria.filter(row => row.status === 'unknown').length, label: !criteria.length ? '' : matches.length ? `${matches.length} preference ${matches.length === 1 ? 'match' : 'matches'}` : criteria.filter(row => row.status === 'mismatch').length ? 'Differs from your preferences' : 'Check details' };
 }
 export function latestUniversityFacts(rows, universityId) {
     const found = new Map();

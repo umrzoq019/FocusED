@@ -18,3 +18,4 @@
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 12px; }
 .actions a { font-weight: 600; }
 .back { margin-top: 10px !important; font-size: 0.82rem; color: var(--text-secondary); }
+.passage { margin: 0 0 12px; padding: 12px 14px; border-left: 3px solid var(--border-default); background: var(--bg-secondary); border-radius: 0 8px 8px 0; font-size: .88rem; line-height: 1.65; color: var(--text-primary); white-space: pre-line; }
