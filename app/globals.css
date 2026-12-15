@@ -3377,33 +3377,6 @@ h1 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.03em
 .card, .card-static { border-color: var(--border-light); }
 @media (prefers-reduced-motion: reduce) { .btn-primary, .btn-primary:hover, .btn-primary:active { transform: none; } }
 
-/* Sign-in and registration: graph paper behind a single answer sheet.
-   The pages keep their scoped layout; these rules only change the surface. */
-html .auth-page {
-  background-color: var(--bg-primary);
-  background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px);
-  background-size: 28px 28px;
-}
-html .auth-page .auth-container {
-  position: relative;
-  background: var(--bg-card);
-  border: 1px solid var(--border-default);
-  border-top: 3px solid var(--ink);
-  border-radius: 6px 6px 18px 18px;
-  box-shadow: var(--shadow-sheet);
-  backdrop-filter: none;
-}
-html .auth-page .auth-container::before {
-  content: ''; position: absolute; top: 0; bottom: 0; left: 22px; width: 1.5px; background: var(--mark); opacity: .45; pointer-events: none;
-}
-html .auth-page .auth-header h1 { font-size: clamp(1.3rem, 5.6vw, 1.75rem); letter-spacing: -0.035em; }
-html .auth-page .auth-switch a { color: var(--brand-primary); }
-@media (max-width: 560px) {
-  html .auth-page { padding: 16px; }
-  html .auth-page .auth-container { padding: 28px 20px 28px 36px; }
-  html .auth-page .auth-container::before { left: 18px; }
-}
-
 /* Workspace sidebar: plain sentence-case group names, and one solid pill for "you are here". */
 .nav-item { border-radius: 999px; padding: 8px 14px; font-weight: 550; }
 .nav-item:hover { background: var(--bg-muted); color: var(--text-primary); }

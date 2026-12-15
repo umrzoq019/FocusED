@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import ProviderSignIn from '../components/ProviderSignIn';
 import AppearanceControls from '../components/AppearanceControls';
-import Logo from '../components/Logo';
+import AuthShell from '../components/AuthShell';
 import { ProductIcon } from '../components/AppIcons';
 import { useLanguage } from '../contexts/LanguageContext';
 import { authCopy, signupEmailNotice } from '../locales/auth.mjs';
@@ -71,64 +71,52 @@ export default function RegisterPage() {
     setBusy(false);
   };
 
+  const roles = [['student', 'graduation'], ['teacher', 'book'], ['parent', 'users']];
   return (
-    <div className="auth-page">
-      <div className="auth-container animate-scaleIn">
-        <div className="auth-header">
-          <Link href="/" aria-label="FocusED home"><Logo size={40} /></Link>
-          <h1>{ui.auth.signUp}</h1>
-          <p>{ui.auth.title}</p>
-        </div>
-
+    <AuthShell title={ui.auth.signUp} subtitle={step === 1 ? copy.choose : ui.auth.title} footer={<AppearanceControls showLabels />}>
         {step === 1 && (
-          <div className="role-selection animate-fadeInUp">
-            <h2 style={{ marginBottom: 'var(--space-lg)', textAlign: 'center', fontSize: '1.25rem', fontWeight: 500 }}>{copy.choose}</h2>
-            <div className="role-cards">
-              <button
-                className={`role-card glass-card ${role === 'student' ? 'selected' : ''}`}
-                onClick={() => setRole('student')}
-              >
-                <span className="role-icon"><ProductIcon name="graduation" size={30} /></span>
-                <span className="role-label">{copy.student}</span>
-                <span className="role-desc">{copy.studentHelp}</span>
-              </button>
-              <button
-                className={`role-card glass-card ${role === 'teacher' ? 'selected' : ''}`}
-                onClick={() => setRole('teacher')}
-              >
-                <span className="role-icon"><ProductIcon name="book" size={30} /></span>
-                <span className="role-label">{copy.teacher}</span>
-                <span className="role-desc">{copy.teacherHelp}</span>
-              </button>
-              <button
-                className={`role-card glass-card ${role === 'parent' ? 'selected' : ''}`}
-                onClick={() => setRole('parent')}
-              >
-                <span className="role-icon"><ProductIcon name="users" size={30} /></span>
-                <span className="role-label">{copy.parent}</span>
-                <span className="role-desc">{copy.parentHelp}</span>
-              </button>
+          <div className="role-selection">
+            <div className="role-list" role="radiogroup" aria-label={copy.choose}>
+              {roles.map(([value, icon]) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={role === value}
+                  className={`role-option ${role === value ? 'selected' : ''}`}
+                  onClick={() => setRole(value)}
+                >
+                  <span className="role-icon"><ProductIcon name={icon} size={22} /></span>
+                  <span className="role-text">
+                    <span className="role-label">{copy[value]}</span>
+                    <span className="role-desc">{copy[value + 'Help']}</span>
+                  </span>
+                  <span className="role-dot" aria-hidden="true" />
+                </button>
+              ))}
             </div>
             <button
               className="btn btn-primary btn-lg w-full"
               disabled={!role}
               onClick={() => setStep(2)}
-              style={{ marginTop: 'var(--space-xl)' }}
             >
-              {copy.continue} →
+              {copy.continue}
             </button>
+            <p className="auth-switch">
+              {ui.auth.haveAccount} <Link href={loginHref}>{ui.auth.signIn}</Link>
+            </p>
           </div>
         )}
 
         {step === 2 && (
-          <form onSubmit={handleSubmit} className="auth-form animate-fadeInUp">
+          <form onSubmit={handleSubmit} className="auth-form">
             <button type="button" className="selected-role" onClick={() => setStep(1)}>
-              <ProductIcon name={role === 'student' ? 'graduation' : role === 'teacher' ? 'book' : 'users'} size={22} />
+              <ProductIcon name={role === 'student' ? 'graduation' : role === 'teacher' ? 'book' : 'users'} size={20} />
               <span>{copy[role]}</span>
               <span className="change-link">{copy.change}</span>
             </button>
 
-            {globalError && <div className="form-error" style={{ padding: '12px', background: 'rgba(255,107,107,0.1)', borderRadius: 'var(--radius-md)', marginBottom: 'var(--space-md)' }}><ProductIcon name="warning" size={16} /> {globalError}</div>}
+            {globalError && <div className="form-error auth-alert" role="alert"><ProductIcon name="warning" size={16} /> {globalError}</div>}
 
             <div className="form-row">
               <div className="form-group">
@@ -183,107 +171,40 @@ export default function RegisterPage() {
           </form>
         )}
         {step === 2 && <ProviderSignIn mode="signup" role={role} schoolName={form.schoolName} />}
-        <AppearanceControls showLabels />
-      </div>
       <style jsx>{`
-        .auth-page {
-          min-height: calc(100vh - var(--navbar-height));
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: var(--space-xl);
+        .role-selection { display: flex; flex-direction: column; gap: 20px; }
+        .role-list { display: grid; gap: 10px; }
+        .role-option {
+          display: grid; grid-template-columns: 40px minmax(0, 1fr) 20px; align-items: center; gap: 14px;
+          width: 100%; padding: 14px 16px; text-align: left; cursor: pointer;
+          font: inherit; color: var(--text-primary);
+          background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 14px;
+          transition: border-color .15s ease, background-color .15s ease;
         }
-        .auth-container {
-          width: 100%;
-          max-width: 480px;
-          background: var(--bg-card);
-          backdrop-filter: blur(20px);
-          border: 1px solid var(--border-subtle);
-          border-radius: var(--radius-xl);
-          padding: var(--space-2xl);
-        }
-        .auth-header {
-          text-align: center;
-          margin-bottom: var(--space-xl);
-        }
-        .auth-header h1 {
-          font-size: 2rem;
-          margin-bottom: var(--space-sm);
-        }
-        .auth-header p {
-          color: var(--text-secondary);
-          font-size: 0.95rem;
-        }
-        .role-cards {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: var(--space-md);
-        }
-        .role-card {
-          padding: var(--space-xl) var(--space-md);
-          text-align: center;
-          cursor: pointer;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: var(--space-sm);
-          border: 2px solid transparent;
-          font-family: var(--font-body);
-          color: var(--text-primary);
-          transition: all var(--transition-base);
-        }
-        .role-card.selected {
-          border-color: var(--accent-blue);
-          background: rgba(79, 142, 247, 0.08);
-          box-shadow: var(--shadow-glow-blue);
-        }
-        .role-icon { font-size: 2.5rem; }
-        .role-label { font-weight: 700; font-size: 1.1rem; }
-        .role-desc { font-size: 0.8rem; color: var(--text-tertiary); }
-        .auth-form {
-          display: flex;
-          flex-direction: column;
-          gap: var(--space-md);
-        }
-        .form-row {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: var(--space-md);
-        }
+        .role-option:hover { border-color: var(--border-default); }
+        .role-option.selected { border-color: var(--brand-primary); background: var(--brand-primary-bg); }
+        .role-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--bg-muted, var(--bg-secondary)); color: var(--brand-primary); }
+        .role-option.selected .role-icon { background: var(--brand-primary); color: var(--text-on-brand, #fff); }
+        .role-text { display: grid; gap: 2px; min-width: 0; }
+        .role-label { font-weight: 650; font-size: 1rem; }
+        .role-desc { font-size: 0.875rem; line-height: 1.4; color: var(--text-secondary); }
+        .role-dot { width: 20px; height: 20px; border-radius: 999px; border: 1.5px solid var(--border-default); }
+        .role-option.selected .role-dot { border: 6px solid var(--brand-primary); }
+        .auth-form { display: flex; flex-direction: column; gap: 18px; }
+        .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
         .form-group, .form-input { min-width: 0; }
         .selected-role {
-          display: flex;
-          align-items: center;
-          gap: var(--space-sm);
-          padding: var(--space-sm) var(--space-md);
-          background: var(--bg-glass-strong);
-          border-radius: var(--radius-md);
-          cursor: pointer;
-          font-weight: 600;
-          margin-bottom: var(--space-sm);
+          display: flex; align-items: center; gap: 10px; width: 100%;
+          padding: 10px 14px; font: inherit; font-weight: 600; color: var(--text-primary); cursor: pointer;
+          background: var(--brand-primary-bg); border: 1px solid transparent; border-radius: 12px;
         }
-        .change-link {
-          margin-left: auto;
-          font-size: 0.8rem;
-          color: var(--accent-blue);
-          font-weight: 500;
-        }
-        .auth-switch {
-          text-align: center;
-          font-size: 0.9rem;
-          color: var(--text-secondary);
-          margin-top: var(--space-sm);
-        }
-        .auth-switch a {
-          color: var(--accent-blue);
-          font-weight: 600;
-        }
-        @media (max-width: 520px) {
-          .auth-page { padding: var(--space-md); }
-          .auth-container { padding: var(--space-lg); }
-          .form-row { grid-template-columns: minmax(0, 1fr); }
-        }
+        .selected-role :global(svg) { color: var(--brand-primary); }
+        .change-link { margin-left: auto; font-size: 0.875rem; color: var(--brand-primary); font-weight: 550; }
+        .auth-alert { padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--error) 9%, transparent); }
+        .auth-switch { margin: 4px 0 0; text-align: center; font-size: 0.925rem; color: var(--text-secondary); }
+        .auth-switch :global(a) { color: var(--brand-primary); font-weight: 650; }
+        @media (max-width: 520px) { .form-row { grid-template-columns: minmax(0, 1fr); } }
       `}</style>
-    </div>
+    </AuthShell>
   );
 }
