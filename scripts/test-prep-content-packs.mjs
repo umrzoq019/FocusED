@@ -31,6 +31,8 @@ import { IGCSE_MATHS_0580_QUESTION_BANK_PACK } from '../content/igcse-maths-0580
 import { AP_PHYSICS_1_QUESTION_BANK_PACK } from '../content/ap-physics-1-question-bank.mjs';
 import { AP_STATISTICS_QUESTION_BANK_PACK } from '../content/ap-statistics-question-bank.mjs';
 import { AP_CSA_QUESTION_BANK_PACK } from '../content/ap-csa-question-bank.mjs';
+import { IGCSE_BIOLOGY_91_QUESTION_BANK_PACK } from '../content/igcse-biology-91-question-bank.mjs';
+import { IGCSE_CHEMISTRY_91_QUESTION_BANK_PACK } from '../content/igcse-chemistry-91-question-bank.mjs';
 
 const packs = [
     [MECHANICS_PACK, '20261215110000_mechanics_9709_practice.sql', 5],
@@ -63,6 +65,8 @@ const packs = [
     [AP_PHYSICS_1_QUESTION_BANK_PACK, '20261217080000_ap_physics_1_question_bank.sql', 8],
     [AP_STATISTICS_QUESTION_BANK_PACK, '20261217081000_ap_statistics_question_bank.sql', 5],
     [AP_CSA_QUESTION_BANK_PACK, '20261217082000_ap_csa_question_bank.sql', 4],
+    [IGCSE_BIOLOGY_91_QUESTION_BANK_PACK, '20261217090000_igcse_biology_91_question_bank.sql', 7],
+    [IGCSE_CHEMISTRY_91_QUESTION_BANK_PACK, '20261217091000_igcse_chemistry_91_question_bank.sql', 6],
 ];
 // A unit that already had a lesson in the database may add only flashcards; every other unit,
 // and every unit the pack creates, needs its own lesson and worked questions.
