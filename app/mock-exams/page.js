@@ -8,6 +8,7 @@ import { buildPracticeIndex } from '../lib/practice-search.mjs';
 import { publicPageMetadata } from '../lib/public-site.mjs';
 import { UZBEKISTAN_PRACTICE } from '../lib/uzbekistan-assessments.mjs';
 import PracticeSearch from './PracticeSearch';
+import { yadiMocks } from '../../content/yadi-mocks.mjs';
 import styles from './mock-exams.module.css';
 
 export const metadata = publicPageMetadata({
@@ -63,6 +64,16 @@ export default function MockExamsPage() {
           <li id="ielts-speaking"><Link href="/mock-exams/ielts#speaking">Speaking</Link><span>{plural(ieltsSpeakingMocks.length, 'test')} · private recording</span></li>
         </ul>
         <Link className={styles.primary} href="/mock-exams/ielts">Open the IELTS centre <span aria-hidden="true">→</span></Link>
+      </section>
+      <section id="yadi" className={styles.chooseCard} aria-labelledby="yadi-choice-heading" lang="uz">
+        <p className={styles.eyebrow}>YaDI · DTM</p>
+        <h2 id="yadi-choice-heading">Yagona Davlat Imtihoni</h2>
+        <p>Majburiy fanlar bloki: ona tili va adabiyot, matematika va O‘zbekiston tarixi. Natija YaDI vaznlari bo‘yicha ballda chiqadi, har bir savol izohi bilan.</p>
+        <ul className={styles.parts}>
+          {yadiMocks.map(exam => <li key={exam.slug}><Link href={'/mock-exams/' + exam.slug}>{exam.title.replace('YaDI · ', '')}</Link><span>{exam.questions.length} ta savol · {exam.minutes} daqiqa · {Math.round(exam.questions.reduce((sum, question) => sum + question.points, 0) * 10) / 10} ball</span></li>)}
+          <li><Link href="/resources/calculators#yadi">Ball hisoblagich</Link><span>189 ballik tizim</span></li>
+        </ul>
+        <Link className={styles.primary} href={'/mock-exams/' + yadiMocks[0].slug}>Testni boshlash <span aria-hidden="true">→</span></Link>
       </section>
     </div>
     <section id="centres" className={styles.centres} aria-labelledby="centres-heading">
