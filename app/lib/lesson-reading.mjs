@@ -294,3 +294,17 @@ export function lessonRecallCards(document) {
     });
     return cards;
 }
+
+// Many lessons open with a heading that repeats the material title already shown above the
+// reader ("Lesson: 2. Kinematics" over "# Kinematics"). Drop that one heading; keep everything else.
+const titleKey = (value) => String(value || '').toLowerCase().replace(/^lesson\s*:\s*/u, '')
+    .replace(/^\d+(?:\.\d+)*\.?\s+/u, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+export function withoutRepeatedTitle(document, title) {
+    const first = document?.blocks?.[0];
+    const key = titleKey(title);
+    if (!key || first?.type !== 'heading' || titleKey(first.text) !== key) return document;
+    const blocks = document.blocks.slice(1);
+    const outline = document.outline.filter((row) => row.blockIndex !== 0).map((row) => ({ ...row, blockIndex: row.blockIndex - 1 }));
+    return { ...document, blocks, outline };
+}

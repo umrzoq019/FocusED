@@ -403,3 +403,17 @@ test('Actual recall controls preserve per-question working, invalidate edits and
     props={...props,content:source.replace('x=2.','x=two.')};render();await flush();button('Recall & practice2').props.onClick();await flush();assert.equal(working().props.value,'');
     assert.ok(!JSON.stringify(snapshots.slice(-2)).includes('A stale private answer'));
 });
+
+test('a leading heading that repeats the material title is dropped once', () => {
+    const { parseLessonContent, withoutRepeatedTitle } = lessonReading;
+    const source = '# Kinematics\n\n## Definitions\nVelocity is the rate of change of displacement.\n\n## Graphs\nGradient of s–t is velocity.';
+    const parsed = parseLessonContent(source);
+    const shown = withoutRepeatedTitle(parsed, 'Lesson: 2. Kinematics');
+    assert.equal(shown.blocks.length, parsed.blocks.length - 1);
+    assert.equal(shown.blocks[0].text, 'Definitions');
+    assert.deepEqual(shown.outline.map((row) => row.label), ['Definitions', 'Graphs']);
+    shown.outline.forEach((row) => assert.equal(shown.blocks[row.blockIndex].anchor, row.anchor));
+    assert.equal(withoutRepeatedTitle(parsed, 'Exam practice: kinematics'), parsed);
+    assert.equal(withoutRepeatedTitle(parseLessonContent(source.replace('# Kinematics', '# Deeper study: kinematics')), 'Deeper study: Kinematics').blocks[0].text, 'Definitions');
+    assert.equal(withoutRepeatedTitle(parsed, ''), parsed);
+});
