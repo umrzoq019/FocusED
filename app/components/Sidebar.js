@@ -79,70 +79,53 @@ export default function Sidebar() {
     const sections = [];
     const practiceEntries = practiceNavItems(user.role, selectedFocus.id).map(entry => ({ icon: PRACTICE_ICONS[entry.key], label: entry.key, href: entry.href }));
     
-    // Core Section
-    sections.push({
-        label: 'CORE',
-        items: [
-            { icon: IconDashboard, label: 'Dashboard', href: '/dashboard' },
-            ...(user.role !== 'parent' ? [{ icon: IconUni, label: ui.nav.university, href: '/university' }] : []),
-            ...(user.role === 'admin' ? [{ icon: IconAdmin, label: 'Admin Hub', href: '/admin' }] : []),
-            ...(user.role === 'parent' ? [{ icon: IconParent, label: 'Parent Portal', href: '/parent' }] : []),
-        ]
-    });
-
-    // Learning Section (Hidden from parents, adjusted for teachers)
-    if (user.role !== 'parent') {
-        sections.push({
-            label: user.role === 'teacher' ? 'TEACHING' : 'LEARNING',
-            items: [
-                { icon: IconCourses, label: 'My Courses', href: '/courses' },
-                { icon: IconClasses, label: 'Classrooms', href: '/classes' },
-                { icon: IconCreator, label: 'Exam Creator', href: '/exam-creator' },
-                { icon: IconCreator, label: focusCopy.checker, href: '/exam-creator?view=checker', isChecker: true },
-                { icon: IconPrep, label: 'Exam Prep', href: '/exam-prep' },
-                ...practiceEntries,
-                ...(user.role !== 'teacher' ? [
-                    { icon: IconStudyPlans, label: 'Study Plans', href: '/study-plans' },
-                    { icon: IconFlashcards, label: 'Flashcards', href: '/flashcards' },
-                ] : []),
-                ...(['all', 'ielts'].includes(selectedFocus.id) ? [{ icon: IconPrep, label: 'IELTS Speaking', href: '/mock-exams/speaking' }] : []),
-                { icon: IconStudyRoom, label: 'Study Room', href: '/study-room' },
-                { icon: IconNotes, label: 'Notes', href: '/notes' },
-                { icon: IconAI, label: 'AI Assistant', href: '/assistant' },
-            ]
-        });
-
-        sections.push({
-            label: 'SOCIAL',
-            items: [
-                { icon: IconMessages, label: ui.nav.community, href: '/community' },
-                { icon: IconNotes, label: ui.nav.notices, href: '/notices' },
-                { icon: IconMessages, label: 'Messages', href: '/messages' },
-            ]
-        });
-
-        sections.push({
-            label: 'PROGRESS',
-            items: [
-                { icon: IconMetrics, label: 'My Metrics', href: '/metrics', tag: 'New' },
-                { icon: IconStudyArchive, label: 'Archive', href: '/study-archive' },
-                ...(user.role !== 'teacher' ? [{ icon: IconMistakeLog, label: 'Mistake Log', href: '/mistake-log' }] : []),
-            ]
-        });
+    // Grouped by what a learner is trying to do, so a newcomer can find the next step without
+    // reading every link: study the material, practise it, see progress, work with others, plan ahead.
+    const teacher = user.role === 'teacher', parent = user.role === 'parent', learner = !teacher && !parent;
+    const checker = { icon: IconCreator, label: focusCopy.checker, href: '/exam-creator?view=checker', isChecker: true };
+    const creator = { icon: IconCreator, label: 'Exam Creator', href: '/exam-creator' };
+    sections.push({ label: '', items: [
+        { icon: IconDashboard, label: 'Dashboard', href: '/dashboard' },
+        ...(parent ? [{ icon: IconParent, label: 'Parent Portal', href: '/parent' }] : []),
+        ...(user.role === 'admin' ? [{ icon: IconAdmin, label: 'Admin Hub', href: '/admin' }] : []),
+    ] });
+    if (teacher) sections.push({ label: 'TEACHING', items: [
+        { icon: IconClasses, label: 'Classrooms', href: '/classes' }, creator, checker,
+        { icon: IconCourses, label: 'My Courses', href: '/courses' },
+    ] });
+    if (!parent) {
+        sections.push({ label: 'STUDY', items: [
+            { icon: IconPrep, label: 'Exam Prep', href: '/exam-prep' },
+            ...(learner ? [{ icon: IconCourses, label: 'My Courses', href: '/courses' }, { icon: IconStudyPlans, label: 'Study Plans', href: '/study-plans' }, { icon: IconFlashcards, label: 'Flashcards', href: '/flashcards' }] : []),
+            { icon: IconNotes, label: 'Notes', href: '/notes' },
+            { icon: IconAI, label: 'AI Assistant', href: '/assistant' },
+        ] });
+        sections.push({ label: 'PRACTISE', items: [
+            ...practiceEntries,
+            ...(['all', 'ielts'].includes(selectedFocus.id) ? [{ icon: IconPrep, label: 'IELTS Speaking', href: '/mock-exams/speaking' }] : []),
+            ...(learner ? [{ icon: IconMistakeLog, label: 'Mistake Log', href: '/mistake-log' }, creator, checker] : []),
+        ] });
+        sections.push({ label: 'PROGRESS', items: [
+            { icon: IconMetrics, label: 'My Metrics', href: '/metrics' },
+            { icon: IconStudyArchive, label: 'Archive', href: '/study-archive' },
+        ] });
     }
+    sections.push({ label: 'TOGETHER', items: [
+        ...(learner ? [{ icon: IconClasses, label: 'Classrooms', href: '/classes' }] : []),
+        ...(!parent ? [{ icon: IconStudyRoom, label: 'Study Room', href: '/study-room' }] : []),
+        { icon: IconMessages, label: ui.nav.community, href: '/community' },
+        { icon: IconMessages, label: 'Messages', href: '/messages' },
+        { icon: IconNotes, label: ui.nav.notices, href: '/notices' },
+    ] });
+    if (!parent) sections.push({ label: 'AHEAD', items: [{ icon: IconUni, label: ui.nav.university, href: '/university' }] });
+    sections.push({ label: 'HELP', items: [
+        { icon: IconHelp, label: 'Help', href: '/help', helpKey: true },
+        { icon: IconNotes, label: ui.nav.contact, href: '/contact' },
+        { icon: IconPremiumStar, label: 'Premium', href: '/premium', isPremium: true },
+    ] });
 
-    sections.push({
-        label: 'SETTINGS',
-        items: [
-            { icon: IconNotes, label: ui.nav.contact, href: '/contact' },
-            { icon: IconHelp, label: 'Help', href: '/help', helpKey: true },
-            { icon: IconPremiumStar, label: 'Premium', href: '/premium', isPremium: true },
-        ]
-    });
-
-    if (user.role === 'parent') sections.push({ label: 'SOCIAL', items: [{ icon: IconMessages, label: ui.nav.community, href: '/community' }, { icon: IconNotes, label: ui.nav.notices, href: '/notices' }, { icon: IconMessages, label: labels.messages, href: '/messages' }] });
     const routeLabels = { '/dashboard': labels.dashboard, '/parent': labels.parent, '/courses': labels.courses, '/classes': labels.classes, '/exam-creator': labels.creator, '/exam-prep': labels.prep, '/study-plans': labels.plans, '/flashcards': labels.cards, '/study-room': labels.study, '/notes': labels.notes, '/assistant': labels.assistant, '/messages': labels.messages, '/metrics': labels.metrics, '/study-archive': labels.archive, '/mistake-log': labels.mistakes, '/premium': labels.premium, '/admin': ui.nav.admin, '/mock-exams': labels.practice, '/mock-exams/sat': labels.skills, '/mock-exams/report': labels.reports, '/help': labels.help };
-    const sectionLabels = { CORE: labels.core, LEARNING: labels.learning, TEACHING: labels.teaching, SOCIAL: labels.social, PROGRESS: labels.progress, SETTINGS: labels.settings };
+    const sectionLabels = { TEACHING: labels.teaching, STUDY: labels.groupStudy, PRACTISE: labels.groupPractise, PROGRESS: labels.progress, TOGETHER: labels.groupTogether, AHEAD: labels.groupAhead, HELP: labels.help };
     sections.forEach(section => { section.label = sectionLabels[section.label] || section.label; section.items.forEach(item => { item.label = routeLabels[item.href] || item.label; }); });
     const visibleHrefs = sections.flatMap(section => section.items.filter(item => canAccess(user, rolePermissions, item.href)).map(item => item.href));
     const currentHref = activeNavHref(pathname, visibleHrefs.filter(href => !href.includes('?')));
@@ -182,8 +165,8 @@ export default function Sidebar() {
 
             <nav className="sidebar-nav">
                 {sections.map((section, si) => (
-                    <div key={section.label} className="sidebar-section">
-                        {isOpen && (
+                    <div key={section.label || 'start'} className="sidebar-section">
+                        {isOpen && section.label && (
                             <p className="sidebar-section-label">{section.label}</p>
                         )}
                         {!isOpen && si > 0 && <div className="sidebar-divider" />}
@@ -200,7 +183,7 @@ export default function Sidebar() {
                                     className={`nav-item ${isActive ? 'active' : ''} ${item.isPremium ? 'nav-item-premium' : ''} ${item.isChecker ? focusStyles.checker : ''}`}
                                 >
                                     <span className="nav-icon">
-                                        <Icon size={20} color={isActive ? "var(--brand-primary)" : "currentColor"} />
+                                        <Icon size={20} color="currentColor" />
                                     </span>
                                     {isOpen && (
                                         <>

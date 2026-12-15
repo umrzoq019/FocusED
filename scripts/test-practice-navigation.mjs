@@ -62,7 +62,7 @@ const stub = name => ({ __esModule: true, default: name });
 
 async function renderShell(file, language = 'en') {
   const exports = load(await compile(file), {
-    react: { useEffect() {}, useRef: () => ({ current: null }), useState: initial => [initial, () => {}] },
+    react: { useEffect() {}, useLayoutEffect() {}, useRef: () => ({ current: null }), useState: initial => [initial, () => {}] },
     'next/navigation': { usePathname: () => '/' },
     '../contexts/AuthContext': { useAuth: () => ({ user: null, isAuthenticated: false, logout() {} }) },
     '../contexts/LanguageContext': { useLanguage: () => ({ language, ui: interfaceCopy[language] || interfaceCopy.en, t: { logout: 'Log out' } }) },
