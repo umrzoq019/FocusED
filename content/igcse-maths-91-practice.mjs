@@ -1,0 +1,211 @@
+// Practice for the IGCSE Mathematics (9-1) units, which had no questions or flashcards.
+// Short questions with a worked answer, matching the 0580 practice style. Exchange rates are
+// stated inside each question, so no answer depends on a live rate.
+export const IGCSE_MATHS_91_SUBJECT = 'sub_1772034774341dxvc8y';
+
+export const IGCSE_MATHS_91_UNITS = [
+    { id: 'unit_1772083540331l0fv3u', slug: 'types-of-numbers', name: 'Types of Numbers, and basic number skills',
+        questions: [
+            ['From {−3, 0, 2/5, √9, π, 7}, list the integers, the rational numbers and the irrational numbers.', 'Integers: −3, 0, √9 (= 3), 7. Rational: −3, 0, 2/5, √9, 7. Irrational: π.'],
+            ['Write 0.363636… as a fraction in its simplest form.', 'Let x = 0.3636…; 100x = 36.3636…; 99x = 36, so x = 36/99 = 4/11.'],
+            ['List all the factors of 36 and its first four multiples.', 'Factors: 1, 2, 3, 4, 6, 9, 12, 18, 36. Multiples: 36, 72, 108, 144.'],
+            ['Which of 51, 53 and 57 are prime?', 'Only 53. 51 = 3 × 17 and 57 = 3 × 19.'],
+        ],
+        cards: [
+            ['What is a rational number?', 'A number that can be written as a/b with integers a and b, b ≠ 0. Terminating and recurring decimals are rational.'],
+            ['Is 1 a prime number?', 'No. A prime has exactly two factors; 1 has only one.'],
+            ['What is the reciprocal of 2/3?', '3/2. A number multiplied by its reciprocal gives 1.'],
+        ] },
+    { id: 'unit_1772083553371o3wm81', slug: 'operations', name: 'Operations with Numbers and decimals',
+        questions: [
+            ['Work out 3 + 4 × (6 − 2)².', 'Brackets: 4. Power: 16. Multiply: 64. Add: 67.'],
+            ['Calculate 2.4 × 0.35 without a calculator.', '24 × 35 = 840. There are 3 decimal places in total, so 0.840 = 0.84.'],
+            ['Calculate 7.2 ÷ 0.08.', 'Multiply both by 100: 720 ÷ 8 = 90.'],
+            ['Work out −6 × −3 − 12 ÷ −4.', '(−6) × (−3) = 18 and 12 ÷ (−4) = −3, so 18 − (−3) = 21.'],
+        ],
+        cards: [
+            ['In what order are operations done?', 'Brackets, then powers, then × and ÷ from left to right, then + and − from left to right.'],
+            ['How do you divide by a decimal?', 'Multiply both numbers by the same power of 10 so the divisor is a whole number.'],
+            ['What is a negative number times a negative number?', 'A positive number.'],
+        ] },
+    { id: 'unit_17720835560544jy59s', slug: 'sets', name: 'Sets',
+        questions: [
+            ['ξ = {1, 2, …, 10}, A = {even numbers}, B = {multiples of 3}. List A ∩ B and A ∪ B.', 'A = {2, 4, 6, 8, 10}, B = {3, 6, 9}. A ∩ B = {6}. A ∪ B = {2, 3, 4, 6, 8, 9, 10}.'],
+            ['With the same sets, find n(A′).', 'A′ = {1, 3, 5, 7, 9}, so n(A′) = 5.'],
+            ['In a class of 30, 18 study French, 15 study Spanish and 6 study both. How many study neither?', '18 + 15 − 6 = 27 study at least one, so 30 − 27 = 3 study neither.'],
+            ['With the same sets, list the elements of B ∩ A′.', 'Elements in B but not in A: {3, 9}.'],
+        ],
+        cards: [
+            ['What does A ∩ B mean?', 'The intersection: elements in both A and B.'],
+            ['What does A ∪ B mean?', 'The union: elements in A, in B, or in both.'],
+            ['What does A′ mean?', 'The complement: elements of the universal set ξ that are not in A.'],
+        ] },
+    { id: 'unit_1772083562250f4sai5', slug: 'prime-factors', name: 'Prime Factors',
+        questions: [
+            ['Write 360 as a product of prime factors in index form.', '360 = 2³ × 3² × 5.'],
+            ['Find the HCF and LCM of 84 and 120.', '84 = 2² × 3 × 7 and 120 = 2³ × 3 × 5. HCF = 2² × 3 = 12. LCM = 2³ × 3 × 5 × 7 = 840.'],
+            ['Buses leave every 12 minutes and every 18 minutes. Both leave at 09:00. When do they next leave together?', 'LCM(12, 18) = 36, so at 09:36.'],
+            ['What is the smallest whole number you can multiply 72 by to make a square number?', '72 = 2³ × 3². One more 2 makes every index even: 72 × 2 = 144 = 12². The answer is 2.'],
+        ],
+        cards: [
+            ['How do you find the HCF from prime factors?', 'Multiply the common primes, each to its lowest power.'],
+            ['How do you find the LCM from prime factors?', 'Multiply every prime that appears, each to its highest power.'],
+            ['How can you tell a square number from its prime factors?', 'Every index is even.'],
+        ] },
+    { id: 'unit_1772083571036tr7njh', slug: 'powers-roots-standard-form', name: 'Powers, Roots and Standard Form',
+        questions: [
+            ['Simplify 2⁵ × 2³ ÷ 2⁴.', '2^(5 + 3 − 4) = 2⁴ = 16.'],
+            ['Evaluate 16^(−1/2) and 8^(2/3).', '16^(−1/2) = 1/√16 = 1/4. 8^(2/3) = (∛8)² = 2² = 4.'],
+            ['Write 0.000405 and 3 200 000 in standard form.', '4.05 × 10⁻⁴ and 3.2 × 10⁶.'],
+            ['Calculate (3 × 10⁵) × (4 × 10⁻²). Give your answer in standard form.', '3 × 4 = 12 and 10⁵ × 10⁻² = 10³, so 12 × 10³ = 1.2 × 10⁴.'],
+        ],
+        cards: [
+            ['What is a⁰?', '1, for any a ≠ 0.'],
+            ['What is a⁻ⁿ?', '1/aⁿ.'],
+            ['What is a^(m/n)?', 'The nth root of a, raised to the power m.'],
+        ] },
+    { id: 'unit_1772083582900w04oz1', slug: 'fractions', name: 'Fractions and Operations with Fractions',
+        questions: [
+            ['Work out 2/3 + 3/4.', '8/12 + 9/12 = 17/12 = 1 5/12.'],
+            ['Work out 2 1/2 × 1 1/5.', '5/2 × 6/5 = 30/10 = 3.'],
+            ['Work out 3/4 ÷ 9/10.', '3/4 × 10/9 = 30/36 = 5/6.'],
+            ['Find 3/8 of 56.', '56 ÷ 8 = 7 and 7 × 3 = 21.'],
+        ],
+        cards: [
+            ['How do you add or subtract fractions?', 'Rewrite them over a common denominator, then add or subtract the numerators.'],
+            ['How do you divide by a fraction?', 'Multiply by its reciprocal.'],
+            ['What do you do with mixed numbers before multiplying or dividing?', 'Change them into improper fractions.'],
+        ] },
+    { id: 'unit_1772083586454euwhjv', slug: 'percentages', name: 'Percentages',
+        questions: [
+            ['Increase 80 by 15%.', '80 × 1.15 = 92.'],
+            ['After a 15% discount a phone costs 340. What was the original price?', '0.85 × P = 340, so P = 340 ÷ 0.85 = 400.'],
+            ['A population rises from 2400 to 2700. Find the percentage increase.', 'Increase 300. 300 ÷ 2400 × 100 = 12.5%.'],
+            ['Write 18 as a percentage of 72.', '18 ÷ 72 = 0.25 = 25%.'],
+        ],
+        cards: [
+            ['What is the multiplier for a decrease of r%?', '1 − r/100. For example, a 15% decrease is × 0.85.'],
+            ['How do you find a percentage change?', 'Change ÷ original amount × 100.'],
+            ['How do you find the original amount after a percentage change?', 'Divide the final amount by the multiplier.'],
+        ] },
+    { id: 'unit_1772083593907zcodzw', slug: 'interest', name: 'Simple and Compound Interest',
+        questions: [
+            ['Find the simple interest on 2000 at 4% per year for 3 years.', '2000 × 0.04 × 3 = 240.'],
+            ['5000 is invested at 3% compound interest per year. Find its value after 2 years.', '5000 × 1.03² = 5000 × 1.0609 = 5304.50.'],
+            ['A car worth 12 000 loses 10% of its value each year. Find its value after 3 years.', '12 000 × 0.9³ = 12 000 × 0.729 = 8748.'],
+            ['1500 earns 180 simple interest in 4 years. Find the annual rate.', '180 = 1500 × r × 4, so r = 180 ÷ 6000 = 0.03 = 3%.'],
+        ],
+        cards: [
+            ['What is the simple interest formula?', 'I = PRT ÷ 100 (principal × rate % × years ÷ 100).'],
+            ['What is the compound interest formula?', 'Amount = P × (1 + r/100)ⁿ.'],
+            ['How do you model depreciation?', 'Use a multiplier below 1: value = P × (1 − r/100)ⁿ.'],
+        ] },
+    { id: 'unit_1772083600649a94hxi', slug: 'ratio-proportion', name: 'Ratio and Proportion',
+        questions: [
+            ['Share 360 in the ratio 2 : 3 : 4.', '2 + 3 + 4 = 9 parts; 360 ÷ 9 = 40. Shares: 80, 120 and 160.'],
+            ['Simplify 45 : 60 : 75.', 'Divide by 15: 3 : 4 : 5.'],
+            ['5 pens cost 3.40. How much do 8 pens cost?', 'One pen: 3.40 ÷ 5 = 0.68. Eight pens: 0.68 × 8 = 5.44.'],
+            ['6 workers take 10 days to finish a job. How long would 4 workers take at the same rate?', 'The job is 6 × 10 = 60 worker-days; 60 ÷ 4 = 15 days.'],
+        ],
+        cards: [
+            ['What is direct proportion?', 'y = kx: when one quantity doubles, so does the other.'],
+            ['What is inverse proportion?', 'y = k/x: the product of the two quantities stays the same.'],
+            ['How do you share an amount in a ratio?', 'Add the parts, divide the amount by the total, then multiply by each part.'],
+        ] },
+    { id: 'unit_1772083614128x92tof', slug: 'time-currency', name: 'Time, Currency Conversions',
+        questions: [
+            ['A train leaves at 21:45 and arrives at 01:20 the next day. How long is the journey?', '21:45 to 00:00 is 2 h 15 min; 00:00 to 01:20 is 1 h 20 min. Total 3 h 35 min.'],
+            ['Using 1 USD = 12 600 UZS, convert 250 USD to UZS.', '250 × 12 600 = 3 150 000 UZS.'],
+            ['Using 1 EUR = 1.08 USD, convert 540 USD to euros.', '540 ÷ 1.08 = 500 EUR.'],
+            ['Write 2.75 hours in hours and minutes.', '0.75 × 60 = 45, so 2 hours 45 minutes.'],
+        ],
+        cards: [
+            ['How do you change decimal hours into minutes?', 'Multiply the decimal part by 60.'],
+            ['Multiply or divide when converting currency?', 'Multiply when the rate turns your currency into the new one; divide to go the other way.'],
+            ['What is 7:30 pm in the 24-hour clock?', '19:30.'],
+        ] },
+    { id: 'unit_1772083621769ekct0n', slug: 'compound-measures', name: 'Compound Measures',
+        questions: [
+            ['A car travels 210 km in 2 hours 30 minutes. Find its average speed.', '210 ÷ 2.5 = 84 km/h.'],
+            ['A block has mass 540 g and volume 200 cm³. Find its density.', '540 ÷ 200 = 2.7 g/cm³.'],
+            ['Convert 72 km/h to m/s.', '72 × 1000 ÷ 3600 = 20 m/s.'],
+            ['A force of 600 N acts on an area of 1.5 m². Find the pressure.', '600 ÷ 1.5 = 400 N/m² (400 Pa).'],
+        ],
+        cards: [
+            ['Speed formula?', 'Speed = distance ÷ time.'],
+            ['Density formula?', 'Density = mass ÷ volume.'],
+            ['Pressure formula?', 'Pressure = force ÷ area.'],
+        ] },
+    { id: 'unit_1772083628731zwyynw', slug: 'rounding-estimation', name: 'Rounding and Estimation',
+        questions: [
+            ['Round 0.004862 to 2 significant figures.', '0.0049.'],
+            ['Round 3.1495 to 2 decimal places.', 'The third decimal digit is 9, so round up: 3.15.'],
+            ['Estimate (48.7 × 3.92) ÷ 0.198 by rounding each number to 1 significant figure.', '(50 × 4) ÷ 0.2 = 200 ÷ 0.2 = 1000.'],
+            ['A mass is 64 kg to the nearest kilogram. Give its lower and upper bounds.', '63.5 kg ≤ mass < 64.5 kg.'],
+        ],
+        cards: [
+            ['Where do significant figures start?', 'At the first non-zero digit.'],
+            ['What is the upper bound of a ÷ b?', 'Upper bound of a ÷ lower bound of b.'],
+            ['How do you estimate a calculation?', 'Round every number to 1 significant figure, then calculate.'],
+        ] },
+    { id: 'unit_1772083633733ag1y94', slug: 'surds', name: 'Surds',
+        questions: [
+            ['Simplify √72.', '√72 = √36 × √2 = 6√2.'],
+            ['Simplify √12 + √27.', '2√3 + 3√3 = 5√3.'],
+            ['Expand and simplify (3 + √2)(3 − √2).', '9 − 3√2 + 3√2 − 2 = 7.'],
+            ['Rationalise the denominator of 6/√3.', '6/√3 × √3/√3 = 6√3/3 = 2√3.'],
+        ],
+        cards: [
+            ['√a × √b = ?', '√(ab).'],
+            ['How do you rationalise a/√b?', 'Multiply the top and bottom by √b.'],
+            ['(a + √b)(a − √b) = ?', 'a² − b.'],
+        ] },
+    { id: 'unit_1772083651894dl50r7', slug: 'inequalities', name: 'Inequalities',
+        questions: [
+            ['Solve 3x − 5 < 13.', '3x < 18, so x < 6.'],
+            ['Solve −2x + 7 ≥ 1.', '−2x ≥ −6. Dividing by −2 reverses the sign: x ≤ 3.'],
+            ['List the integers n such that −3 < 2n ≤ 8.', '−1.5 < n ≤ 4, so n = −1, 0, 1, 2, 3, 4.'],
+            ['Solve x² < 16.', '−4 < x < 4.'],
+        ],
+        cards: [
+            ['What happens when you multiply or divide an inequality by a negative number?', 'The inequality sign reverses.'],
+            ['Open or filled circle on a number line?', 'Open for < or >, filled for ≤ or ≥.'],
+            ['Which side of the line is the region y > 2x + 1?', 'Above the line y = 2x + 1, drawn dashed because it is not included.'],
+        ] },
+    { id: 'unit_1772083661989c5x7f5', slug: 'sequences', name: 'Sequences',
+        questions: [
+            ['Find the nth term of 5, 8, 11, 14, …', 'Difference 3, so 3n + 2.'],
+            ['Is 100 a term of the sequence with nth term 3n + 2?', '3n + 2 = 100 gives n = 98/3, which is not a whole number. No.'],
+            ['Find the nth term of 2, 6, 12, 20, 30, …', 'n(n + 1) = n² + n. Check: 1 × 2 = 2, 2 × 3 = 6, 3 × 4 = 12.'],
+            ['Find the 10th term of the sequence with nth term 2n² − 3.', '2 × 100 − 3 = 197.'],
+        ],
+        cards: [
+            ['How do you find the nth term of a linear sequence?', 'Difference × n, plus (first term − difference).'],
+            ['How do you recognise a quadratic sequence?', 'The second differences are constant; the n² coefficient is half the second difference.'],
+            ['What is a geometric sequence?', 'Each term is the previous one multiplied by the same ratio.'],
+        ] },
+    { id: 'unit_1772083686117rhx7e0', slug: 'simultaneous-equations', name: 'Simultaneous Equations',
+        questions: [
+            ['Solve 2x + y = 11 and x − y = 1.', 'Add: 3x = 12, so x = 4 and y = 3.'],
+            ['Solve 3x + 2y = 16 and 2x + 3y = 14.', '×3 and ×2: 9x + 6y = 48 and 4x + 6y = 28. Subtract: 5x = 20, x = 4, then y = 2.'],
+            ['2 pens and 3 pencils cost 4.30. 1 pen and 2 pencils cost 2.40. Find the price of each.', 'p = 2.40 − 2c. Then 2(2.40 − 2c) + 3c = 4.30, so 4.80 − c = 4.30 and c = 0.50, p = 1.40.'],
+            ['Solve y = x + 1 and y = x² − 1.', 'x² − 1 = x + 1, so x² − x − 2 = 0 and (x − 2)(x + 1) = 0. x = 2, y = 3 or x = −1, y = 0.'],
+        ],
+        cards: [
+            ['How does elimination work?', 'Make one variable’s coefficients match, then add or subtract the equations.'],
+            ['When is substitution easiest?', 'When one equation already gives y (or x) on its own.'],
+            ['What does the solution mean on a graph?', 'The coordinates where the two graphs intersect.'],
+        ] },
+    { id: 'unit_177208369935360bxyu', slug: 'quadratic-equations', name: 'Quadratic Equations',
+        questions: [
+            ['Solve x² − 5x + 6 = 0.', '(x − 2)(x − 3) = 0, so x = 2 or x = 3.'],
+            ['Solve 2x² + 7x − 4 = 0.', '(2x − 1)(x + 4) = 0, so x = 1/2 or x = −4.'],
+            ['Solve x² + 4x − 7 = 0. Give your answers to 2 decimal places.', 'x = (−4 ± √44) ÷ 2 = −2 ± √11, so x ≈ 1.32 or x ≈ −5.32.'],
+            ['Write x² + 6x + 2 in the form (x + a)² + b.', '(x + 3)² − 9 + 2 = (x + 3)² − 7.'],
+        ],
+        cards: [
+            ['What is the quadratic formula?', 'x = (−b ± √(b² − 4ac)) ÷ 2a.'],
+            ['What does the discriminant b² − 4ac tell you?', 'Positive: two roots. Zero: one repeated root. Negative: no real roots.'],
+            ['How do you factorise a² − b²?', '(a − b)(a + b).'],
+        ] },
+];
