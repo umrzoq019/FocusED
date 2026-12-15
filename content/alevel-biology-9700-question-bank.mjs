@@ -38,7 +38,7 @@ export const BIOLOGY_9700_QUESTION_BANK_PACK = {
             ['Distinguish between facilitated diffusion and active transport.', 'Facilitated diffusion moves substances down a concentration gradient through channel or carrier proteins and needs no ATP. Active transport moves substances against a gradient through carrier proteins using ATP.'],
             ['A plant cell with ψ = −400 kPa is placed in a solution of ψ = −700 kPa. What happens?', 'Water moves out by osmosis from higher to lower water potential (a difference of 300 kPa); the cell loses turgor and, if enough water leaves, the membrane pulls away from the wall (plasmolysis).'],
             ['Describe endocytosis.', 'The cell surface membrane folds in around a substance and pinches off to form a vesicle inside the cell; it uses ATP. Phagocytosis takes in solids, pinocytosis liquids.'],
-            ['Explain the role of cholesterol in membranes.', 'It fits between phospholipids and reduces fluidity at higher temperatures while preventing tight packing at low temperatures, keeping the membrane stable; it also reduces permeability to water and ions.'],
+            ['Which substances cross the phospholipid bilayer directly, and which need membrane proteins?', 'Small non-polar or lipid-soluble molecules such as oxygen, carbon dioxide and steroids diffuse through the hydrophobic core. Ions and large polar molecules such as glucose need channel or carrier proteins; water crosses slowly through the bilayer and faster through aquaporins.'],
         ]),
         unit('unit_1772083210094k5o1yb', 5, 'mitotic-cell-cycle', '5. The mitotic cell cycle', [
             ['In a root tip squash 36 of 240 cells are in mitosis. Calculate the mitotic index.', '36 ÷ 240 = 0.15 (15%).'],
@@ -74,7 +74,7 @@ export const BIOLOGY_9700_QUESTION_BANK_PACK = {
         ]),
         unit('unit_1772083251445tvbfc7', 9, 'gas-exchange', '9. Gas exchange', [
             ['Explain three features of alveoli that make gas exchange efficient.', 'Large surface area; walls one cell thick (squamous epithelium) giving a short diffusion distance; a good blood supply and ventilation keep a steep concentration gradient.'],
-            ['Explain the role of elastic fibres in the alveoli.', 'They stretch on breathing in and recoil on breathing out, helping to expel air.'],
+            ['Describe the path of an oxygen molecule from the air in an alveolus to haemoglobin, naming each layer it crosses.', 'It dissolves in the moisture lining the alveolus, diffuses through the squamous alveolar epithelium and the capillary endothelium, through the plasma and the red blood cell membrane, and binds to haemoglobin.'],
             ['Describe the role of smooth muscle in the bronchioles.', 'It can contract to narrow the airways or relax to widen them, controlling the airflow.'],
             ['Explain how smoking damages the gas exchange system.', 'Tar paralyses and destroys cilia and stimulates mucus production, causing infection and bronchitis; damage to elastic fibres leads to emphysema with a smaller surface area; carcinogens can cause lung cancer.'],
             ['Describe the role of goblet cells and cilia.', 'Goblet cells secrete mucus that traps dust and pathogens; cilia beat to move mucus up to the throat to be swallowed.'],
@@ -156,7 +156,7 @@ export const BIOLOGY_9700_QUESTION_BANK_PACK = {
             ['How many DNA molecules are produced after 20 cycles of PCR from one molecule?', '2²⁰ = 1 048 576.'],
             ['Describe the three stages of one PCR cycle.', 'Denaturation at about 95 °C separates the strands; annealing at about 55 °C lets primers bind; extension at about 72 °C lets Taq polymerase add nucleotides.'],
             ['Why is Taq polymerase used in PCR?', 'It comes from a thermophilic bacterium, so it is not denatured at the high temperatures used to separate the strands.'],
-            ['Explain how gel electrophoresis separates DNA fragments.', 'DNA is negatively charged and moves towards the anode through the gel; smaller fragments move faster and further.'],
+            ['Explain how DNA profiling can show who is the father of a child.', 'Repeat regions (short tandem repeats) are amplified by PCR and separated by gel electrophoresis. Every band in the child\'s profile comes from either the mother or the father, so each band not found in the mother must match a band in the father\'s profile.'],
             ['Describe one benefit and one concern of genetically modified crops.', 'Benefit: herbicide or pest resistance, higher yield, added vitamins (Golden Rice). Concerns: transfer of genes to wild relatives, reduced biodiversity, dependence on seed companies.'],
             ['What is the role of a marker gene in genetic engineering?', 'It shows which cells have taken up the recombinant plasmid, for example a gene for antibiotic resistance or fluorescence (GFP).'],
         ]),
