@@ -3,17 +3,28 @@ import { readFileSync } from 'node:fs';
 import { packSql } from './build-prep-pack-sql.mjs';
 import { MECHANICS_PACK } from '../content/alevel-mechanics-practice.mjs';
 import { IELTS_GT_PACK } from '../content/ielts-general-training-practice.mjs';
+import { IGCSE_CHEMISTRY_91_PACK } from '../content/igcse-chemistry-91-practice.mjs';
+import { IGCSE_BIOLOGY_91_PACK } from '../content/igcse-biology-91-practice.mjs';
 
 const packs = [
     [MECHANICS_PACK, '20261215110000_mechanics_9709_practice.sql', 5],
     [IELTS_GT_PACK, '20261215110100_ielts_general_training_practice.sql', 2],
+    [IGCSE_CHEMISTRY_91_PACK, '20261215130000_igcse_chemistry_91_practice.sql', 6],
+    [IGCSE_BIOLOGY_91_PACK, '20261215130100_igcse_biology_91_practice.sql', 7],
 ];
+// A unit that already had a lesson in the database may add only flashcards; every other unit,
+// and every unit the pack creates, needs its own lesson and worked questions.
+const keepsOwnLesson = new Set(['unit_17723792049129g401n', 'unit_1773397714604d2gbbb']);
 for (const [pack, file, unitCount] of packs) {
     assert.equal(pack.units.length, unitCount, `${pack.idPrefix} covers every kept unit`);
     assert.equal(new Set(pack.units.map((unit) => unit.slug)).size, unitCount, `${pack.idPrefix} slugs are unique`);
     for (const unit of pack.units) {
-        assert.ok(unit.lesson?.startsWith('# '), `${unit.name} has a lesson with a heading`);
-        assert.ok(unit.questions.length >= 4 && unit.cards.length >= 3, `${unit.name} has questions and flashcards`);
+        if (!keepsOwnLesson.has(unit.id) || unit.create) {
+            assert.ok(unit.lesson?.startsWith('# '), `${unit.name} has a lesson with a heading`);
+            assert.ok(unit.questions.length >= 4, `${unit.name} has worked questions`);
+        }
+        assert.ok(unit.cards.length >= 3, `${unit.name} has flashcards`);
+        if (unit.create) assert.ok(unit.id.startsWith(`unit_${pack.idPrefix.replaceAll('-', '_')}_`), `${unit.name} has a stable pack unit id`);
         for (const pair of [...unit.questions, ...unit.cards]) assert.ok(pair.length === 2 && pair.every((text) => text.trim()), `${unit.name} has no empty text`);
         assert.ok(!pack.removeEmptyUnits?.includes(unit.id), `${unit.name} is not also marked for removal`);
     }
