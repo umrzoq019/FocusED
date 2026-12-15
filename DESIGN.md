@@ -60,7 +60,7 @@ components:
 FocusED is where a student sits the real paper and gets it marked, and where a teacher sees how a class is doing. The visual language is the stationery of an exam room: ballpoint ink on paper, the fill-in bubble of an answer sheet, a highlighter for what is selected and a red marking pen for results. It should be quick to read at 11 pm on a phone. It is not a game.
 
 ### Where the boldness goes
-One memorable thing per screen, everything around it quiet. On the homepage that is the live answer sheet in the hero: choosing an option fills the bubble with ink, the pen circles the right answer, ticks or crosses yours, and stamps the mark box. Motion happens only in answer to the learner's action, and it is switched off under `prefers-reduced-motion`.
+One memorable thing per screen, everything around it quiet. The homepage is the first page of an exam paper: question 1 asks which exam the visitor is preparing for, and each answer bubble (SAT, IELTS, AS / A level, AP, IGCSE, DTM) opens that exam's materials, with the marking pen circling the letter under the pointer. Below it the live answer sheet carries today's question: choosing an option fills the bubble with ink, the pen circles the right answer, ticks or crosses yours, and stamps the mark box. The homepage does not pitch: no slogans, comparison tables, role cards, feature cards or closing call-to-action band, and links do not carry decorative arrows. Motion happens only in answer to the learner's action, and it is switched off under `prefers-reduced-motion`.
 
 ### The stationery vocabulary
 - **Ink (`--ink`)**: body text, the 2px rule under a sheet header, the printed edge under primary buttons, numbered step circles.

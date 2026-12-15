@@ -1,6 +1,6 @@
-// Homepage copy for the answer-sheet layout. Track names, lesson titles and the comparison
-// table keep their existing sources (interface.mjs, home-discovery-copy, home-positioning-copy).
-// The sample report is labelled as an example everywhere it appears: it is not a user's result.
+// Homepage copy shared by the answer sheet and the "Also on FocusED" list. The exam-paper
+// question itself lives in home-front-copy.mjs. Some keys (report, roles) are kept for reuse.
+// The sample report is labelled as an example wherever it appears: it is not a user's result.
 export const homeIdentityCopy = {
     en: {
         title: 'Practise the real exam. Fix what it shows.',
