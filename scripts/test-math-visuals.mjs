@@ -55,6 +55,13 @@ test('Presentation inference protects prose, complete dates, prices, phones, URL
     assert.match(renderStudyMath(splitStudyMathText(String.raw`\(1/2/3\)`)[0].text),/<mfrac>/,'Explicit formulas are not mistaken for calendar dates.');
 });
 
+test('Unicode arithmetic stays in the body font; fractions, roots and Greek names are typeset',()=>{
+    for(const plain of ['Kp = 60² ÷ 40 = 90 kPa.','Kc = 0.156² ÷ (0.020 × 0.020) = 60.8','Use x² = 4 here.'])
+        assert.deepEqual(splitStudyMathText(plain),[{type:'text',text:plain}],plain);
+    for(const [source,tex] of [['so 3/4 of it','\\frac{3}{4}'],['√(1.8 × 10⁻¹⁰) = 1.34','\\sqrt{1.8\\times 10^{-10}}=1.34'],['theta = 30°','\\theta=30^{\\circ}']])
+        assert.equal(splitStudyMathText(source).find(row=>row.type==='math')?.text,tex,source);
+});
+
 test('Invalid or hostile mathematics remains escaped and bounded after normalization',()=>{
     assert.equal(legacyMathToTex('1/(x + )'),null);
     assert.equal(legacyMathToTex('('.repeat(30)+'x'+')'.repeat(30)),null);
