@@ -1,3 +1,4 @@
+import GuestOnly from '../components/GuestOnly';
 import Link from 'next/link';
 import { publicStudyGuides } from '../../content/public-study-guides.mjs';
 import { publicPageMetadata } from '../lib/public-site.mjs';
@@ -15,7 +16,7 @@ export default function LearnPage() {
     <header className={styles.hero}>
       <h1>Learn it once.<br /><span>Use it in every exam.</span></h1>
       <p className={styles.lead}>FocusED arranges knowledge by subject, not by exam board. Quadratics are quadratics whether SAT, DTM or A Level asks about them. Choose your exam and the atlas highlights what it tests.</p>
-      <div className={styles.heroFacts}><span>No account needed</span><span>Short, self-paced lessons</span><span>Original practice</span></div>
+      <div className={styles.heroFacts}><GuestOnly><span>No account needed</span></GuestOnly><span>Short, self-paced lessons</span><span>Original practice</span></div>
       <a className={styles.primaryButton} href="#atlas">Open the atlas <span aria-hidden="true">↓</span></a>
     </header>
     <KnowledgeAtlas />

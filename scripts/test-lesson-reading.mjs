@@ -238,7 +238,7 @@ test('Multi-part reading shows the full lesson first and keeps optional guided p
     assert.ok(host.text().includes('First text.')&&host.text().includes('Second text.'));
     host.button('Guided').props.onClick();await host.flush();
     assert.equal(host.nodes().some(node=>node.type==='button'&&host.text(node).startsWith('Examples & models')),false);
-    assert.equal(host.nodes().some(node=>node.type==='button'&&host.text(node).startsWith('Recall & practise')),false);
+    assert.equal(host.nodes().some(node=>node.type==='button'&&host.text(node).startsWith('Recall & practice')),false);
     assert.ok(!host.text().includes('Second text.'));
     const picker=host.nodes().find(node=>node.type==='select');
     assert.ok(picker&&host.nodes().some(node=>node.type==='label'&&node.props.htmlFor===picker.props.id&&host.text(node)==='Jump to a part'));
@@ -274,15 +274,15 @@ test('Interactive answers and partial recall survive part and mode changes, but 
     assert.equal(radio().props.checked,true);assert.ok(host.text().includes('Adding two and two gives four.'));
     host.nodes().find(node=>node.type==='select').props.onChange({target:{value:'0'}});await host.flush();
     assert.equal(radio().props.checked,true,'Showing the current part cannot reset its activity.');
-    host.button('Recall & practise2').props.onClick();await host.flush();
+    host.button('Recall & practice2').props.onClick();await host.flush();
     host.nodes().find(node=>node.type==='textarea').props.onChange({target:{value:'Subtract two from both sides.'}});await host.flush();
     host.button('Compare with answer').props.onClick();await host.flush();host.button('Revisit').props.onClick();await host.flush();
-    host.button('Guided').props.onClick();await host.flush();host.button('Full lesson').props.onClick();await host.flush();host.button('Recall & practise2').props.onClick();await host.flush();
+    host.button('Guided').props.onClick();await host.flush();host.button('Full lesson').props.onClick();await host.flush();host.button('Recall & practice2').props.onClick();await host.flush();
     assert.equal(host.nodes().find(node=>node.type==='textarea').props.value,'Subtract two from both sides.');
     assert.equal(host.button('Revisit').props['aria-pressed'],true);
     await host.setProps({sessionKey:'actor-b'});
     assert.equal(host.button('Full lesson').props['aria-pressed'],true);assert.equal(radio().props.checked,false);
-    host.button('Recall & practise2').props.onClick();await host.flush();assert.equal(host.nodes().find(node=>node.type==='textarea').props.value,'');
+    host.button('Recall & practice2').props.onClick();await host.flush();assert.equal(host.nodes().find(node=>node.type==='textarea').props.value,'');
 });
 
 test('The original 121 authored lessons expose their existing answered checks without inventing answers', () => {
@@ -389,7 +389,7 @@ test('Actual recall controls preserve per-question working, invalidate edits and
     const button=label=>{const row=nodes(tree).find(node=>node.type==='button'&&text(node)===label);assert.ok(row,'Missing '+label);return row;};
     const working=()=>nodes(tree).find(node=>node.type==='textarea');
     const flush=async()=>{for(let i=0;i<6;i++)await new Promise(done=>setTimeout(done,0));};
-    render();await flush();button('Recall & practise2').props.onClick();await flush();
+    render();await flush();button('Recall & practice2').props.onClick();await flush();
     assert.equal(working().props.value,'');working().props.onChange({target:{value:'Subtract 2: x=2.'}});await flush();
     button('Compare with answer').props.onClick();await flush();button('Understood').props.onClick();await flush();
     assert.ok(text(tree).includes('1 / 2 reviewed'));
@@ -398,8 +398,8 @@ test('Actual recall controls preserve per-question working, invalidate edits and
     working().props.onChange({target:{value:'A revised answer'}});await flush();assert.ok(text(tree).includes('0 / 2 reviewed'));
     const staleWrite=working().props.onChange;
     props={...props,sessionKey:'actor-b'};render();assert.ok(!text(tree).includes('A revised answer'));await flush();
-    button('Recall & practise2').props.onClick();await flush();assert.equal(working().props.value,'');
+    button('Recall & practice2').props.onClick();await flush();assert.equal(working().props.value,'');
     staleWrite({target:{value:'A stale private answer'}});await flush();assert.equal(working().props.value,'');
-    props={...props,content:source.replace('x=2.','x=two.')};render();await flush();button('Recall & practise2').props.onClick();await flush();assert.equal(working().props.value,'');
+    props={...props,content:source.replace('x=2.','x=two.')};render();await flush();button('Recall & practice2').props.onClick();await flush();assert.equal(working().props.value,'');
     assert.ok(!JSON.stringify(snapshots.slice(-2)).includes('A stale private answer'));
 });

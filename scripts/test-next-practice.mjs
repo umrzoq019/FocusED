@@ -11,11 +11,11 @@ const tried = { math: skillsMap('math', { Algebra: [{ correct: 2, total: 8, at }
 
 // A learner with nothing saved gets one starting point that needs no account.
 const fresh = buildNextSteps({ maps: empty, counts: { math: 0, rw: 0 }, plan: null });
-assert.equal(fresh[0].key, 'check', 'a learner who has practised nothing starts with the short skills check');
+assert.equal(fresh[0].key, 'check', 'a learner who has practiced nothing starts with the short skills check');
 assert.equal(fresh.length, 1);
 const partly = buildNextSteps({ maps: { math: skillsMap('math', { Algebra: [{ correct: 7, total: 8, at }] }), rw: skillsMap('rw') } });
 assert.equal(partly[0].key, 'skill');
-assert.match(partly[0].detail, /not started yet/, 'once something is practised, an untouched domain is offered next');
+assert.match(partly[0].detail, /not started yet/, 'once something is practiced, an untouched domain is offered next');
 assert.equal(buildNextSteps({ maps: {} })[0].key, 'check', 'no data at all falls back to the skills check');
 assert.equal(buildNextSteps({ maps: {} })[0].href, SKILLS_CHECK_HREF);
 

@@ -39,6 +39,7 @@ function harness({error=false,pageSize=12,signedIn=true}={}) {
         if(name.endsWith('/university-major-discovery'))return{__esModule:true,default:'major-discovery'};
         if(name.endsWith('/UniversitySourceDetails'))return{__esModule:true,default:'university-source-details'};
         if(name.endsWith('.module.css'))return{__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})};
+        if (String(name).endsWith('ui-locale.mjs')) return { uiLocale: () => 'en-GB' };
         throw new Error('Unexpected import '+name);
     }});
     component=module.exports.default;render();

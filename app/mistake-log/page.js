@@ -1,4 +1,5 @@
 'use client';
+import { uiLocale } from '../lib/ui-locale.mjs';
 
 import {useEffect, useState} from 'react';
 import {useRouter} from 'next/navigation';
@@ -96,7 +97,7 @@ export default function MistakeLogPage() {
                 const date=mistake.createdAt?new Date(mistake.createdAt):null;
                 return <article key={mistake.id} className="dashboard-widget" style={{padding:'clamp(16px, 3vw, 28px)',borderLeft:'4px solid var(--color-red)'}}>
                     <p style={{fontWeight:600,fontSize:'0.95rem',marginBottom:'var(--space-sm)',whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{mistake.question}</p>
-                    <div style={{display:'flex',gap:'var(--space-sm)',flexWrap:'wrap',alignItems:'center',...fieldStyle}}><span className="badge badge-brand">{mistake.subject||'General'}</span><span className="badge badge-blue">{mistake.category||'General'}</span>{date&&!Number.isNaN(date.getTime())&&<time dateTime={mistake.createdAt} style={{fontSize:'0.75rem',color:'var(--text-tertiary)'}}>{date.toLocaleDateString()}</time>}</div>
+                    <div style={{display:'flex',gap:'var(--space-sm)',flexWrap:'wrap',alignItems:'center',...fieldStyle}}><span className="badge badge-brand">{mistake.subject||'General'}</span><span className="badge badge-blue">{mistake.category||'General'}</span>{date&&!Number.isNaN(date.getTime())&&<time dateTime={mistake.createdAt} style={{fontSize:'0.75rem',color:'var(--text-tertiary)'}}>{date.toLocaleDateString(uiLocale())}</time>}</div>
                     <div style={{display:'flex',gap:'var(--space-sm)',flexWrap:'wrap'}}>
                         <button className="btn btn-secondary btn-sm" aria-expanded={expanded} aria-controls={'mistake-details-'+mistake.id} onClick={()=>setExpandedId(expanded?null:mistake.id)}>{expanded?'Hide correction':'Review correction'}</button>
                         <button className="btn btn-ghost btn-sm" onClick={()=>openEditor(mistake)} disabled={busy} aria-label={'Edit mistake: '+mistake.question.slice(0,80)}>Edit</button>

@@ -41,7 +41,7 @@ export default function MockReportPage() {
                 <li>It does not keep results between visits. Download the results file if you want to compare weeks in a spreadsheet.</li>
                 <li>Names are typed by you and stay on your device. If you send a message on Telegram, that message goes through Telegram like any other you send.</li>
             </ul>
-            <p>Want students to practise on their own after the report? Send them to the <Link href="/mock-exams/sat">SAT practice centre</Link> or the <Link href="/mock-exams/ielts">IELTS Academic centre</Link>. Both are free and need no account.</p>
+            <p>Want students to practice on their own after the report? Send them to the <Link href="/mock-exams/sat">SAT practice centre</Link> or the <Link href="/mock-exams/ielts">IELTS Academic centre</Link>. Both are free and need no account.</p>
         </section>
     </div>;
 }

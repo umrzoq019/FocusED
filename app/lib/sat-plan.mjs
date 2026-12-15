@@ -80,7 +80,7 @@ export function clearPlan(storage, actor) {
 }
 
 /**
- * Domains in the order to practise them: a tried domain under 70% first (weakest first), then domains not
+ * Domains in the order to practice them: a tried domain under 70% first (weakest first), then domains not
  * started, then the rest weakest first. The same order the skills map uses for its next step.
  */
 export function rankDomains(maps) {

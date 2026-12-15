@@ -109,6 +109,7 @@ function harness({ user = learner, language = 'en', data = fixture() } = {}) {
             if (name.endsWith('/dashboard-copy.mjs')) return { DASHBOARD_COPY };
             if (name.endsWith('/learning-navigation.mjs')) return navigation;
             if (name.endsWith('.module.css')) return { __esModule: true, default: new Proxy({}, { get: (_object, name) => String(name) }) };
+            if (String(name).endsWith('ui-locale.mjs')) return { uiLocale: () => 'en-GB' };
             throw new Error('Unexpected dashboard dependency: ' + name);
         },
     });

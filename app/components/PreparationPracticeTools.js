@@ -21,7 +21,7 @@ export default function PreparationPracticeTools({ examType, actor, language = '
     const tool = listening ? copy.ielts : copy.sat;
     const panelId = `preparation-${examType}-practice`;
 
-    // Preserve the established Listening-unit Practise deep link. Topic changes
+    // Preserve the established Listening-unit Practice deep link. Topic changes
     // must not unmount an attempt, restart audio, or reset its wall-clock timer.
     useEffect(() => {
         if (listening && autoOpenListening) { setLoaded(true); setOpen(true); }

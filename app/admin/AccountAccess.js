@@ -1,4 +1,5 @@
 'use client';
+import { uiLocale } from '../lib/ui-locale.mjs';
 import { useEffect, useRef, useState } from 'react';
 import styles from './admin.module.css';
 import { isPrimaryAdmin, canManageAdministratorAccounts } from '../lib/primary-admin.mjs';
@@ -49,7 +50,7 @@ export default function AccountAccess({ target, currentUser, onUpdate, onRefresh
         <h3>Account access: {isDisabled ? 'Disabled' : 'Active'}</h3>
         {isPrimaryAdmin(target) && <p className={styles.notice}>Primary administrator. This account keeps full platform authority and cannot be disabled, demoted or deleted.</p>}
         <p>{isDisabled ? 'This member cannot sign in or access their learning records. Restoring access keeps their courses, classroom work and progress.' : 'This member can sign in and use the features allowed for their account.'}</p>
-        {disabledAt && <p>Disabled on {Number.isNaN(Date.parse(disabledAt)) ? 'an earlier date' : new Date(disabledAt).toLocaleDateString()}.</p>}
+        {disabledAt && <p>Disabled on {Number.isNaN(Date.parse(disabledAt)) ? 'an earlier date' : new Date(disabledAt).toLocaleDateString(uiLocale())}.</p>}
         <p className={styles.help}>To help a member regain password access, enter a new password in the account editor. A password change takes effect immediately. No recovery email is sent by this control.</p>
         {error && <div className={styles.error} role="alert">{error}</div>}
         {message && <div className={styles.notice} role="status">{message}</div>}

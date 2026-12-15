@@ -123,7 +123,7 @@ test('A fast catalog cannot accept a subject click before pending query restorat
  }finally{h.destroy();}
 });
 test('Own tab URL writes preserve selection, and external navigation never writes the previous topic into its destination',async()=>{
- const h=harness({search:'subject=math&unit=algebra&view=study'});try{await flush();h.click('Practise');await flush();assert.equal(h.title,'Algebra');assert.equal(h.location,'/exam-prep/sat?subject=math&unit=algebra&view=practice');const before=h.writes.length;h.update({search:'subject=english&unit=reading&view=study'});await flush();assert.equal(h.title,'Reading');assert.equal(h.writes.length,before);assert.equal(h.location,'/exam-prep/sat?subject=english&unit=reading&view=study');}finally{h.destroy();}
+ const h=harness({search:'subject=math&unit=algebra&view=study'});try{await flush();h.click('Practice');await flush();assert.equal(h.title,'Algebra');assert.equal(h.location,'/exam-prep/sat?subject=math&unit=algebra&view=practice');const before=h.writes.length;h.update({search:'subject=english&unit=reading&view=study'});await flush();assert.equal(h.title,'Reading');assert.equal(h.writes.length,before);assert.equal(h.location,'/exam-prep/sat?subject=english&unit=reading&view=study');}finally{h.destroy();}
 });
 test('An actor and qualification change cannot canonicalize stale subject state into the new route',async()=>{
  const h=harness({search:'subject=math&unit=algebra&view=practice',actor:'first'});try{await flush();const before=h.writes.length;h.update({actor:'second',type:'ap',search:'subject=ap-math&unit=limits&view=study'});await flush();assert.equal(h.title,'Limits');assert.equal(h.writes.length,before);assert.equal(h.location,'/exam-prep/ap?subject=ap-math&unit=limits&view=study');}finally{h.destroy();}
@@ -146,14 +146,14 @@ test('Study stays mounted with a stable unit key while the learner switches to p
  const h=harness({search:'subject=math&unit=algebra&view=study'});try{await flush();
   const lesson=()=>nodes(h.tree).find(row=>typeof row.type==='function'&&row.type.name==='StudyMaterials');
   const key=lesson().props.unitId;assert.equal(lesson().props.active,true);
-  h.click('Practise');await flush();assert.ok(lesson());assert.equal(lesson().props.unitId,key);assert.equal(lesson().props.active,false);
+  h.click('Practice');await flush();assert.ok(lesson());assert.equal(lesson().props.unitId,key);assert.equal(lesson().props.active,false);
   h.click('Study');await flush();assert.equal(lesson().props.unitId,key);assert.equal(lesson().props.active,true);
  }finally{h.destroy();}
 });
 
 test('A topic-row practice action opens that exact unit and adds its current breadcrumb',async()=>{
  const h=harness({search:'subject=math&view=study'});try{
-  await flush();const action=nodes(h.tree).find(node=>node.type==='button'&&node.props['aria-label']==='Practise: Advanced Maths');assert.ok(action);action.props.onClick();await flush();
+  await flush();const action=nodes(h.tree).find(node=>node.type==='button'&&node.props['aria-label']==='Practice: Advanced Maths');assert.ok(action);action.props.onClick();await flush();
   assert.equal(h.title,'Advanced Maths');assert.equal(h.location,'/exam-prep/sat?subject=math&unit=advanced&view=practice');
   const breadcrumb=nodes(h.tree).find(node=>node.type==='nav'&&node.props['aria-label']==='Preparation');
   assert.ok(nodes(breadcrumb).some(node=>node.props['aria-current']==='page'&&text(node)==='Advanced Maths'));

@@ -88,6 +88,7 @@ test('Speaking keeps recordings isolated and scoped practice leads to a relevant
             if (name.endsWith('ielts-speaking-mocks.mjs')) return speakingMocks;
             if (name.endsWith('ielts-revision.mjs')) return revision;
             if (name.endsWith('.css')) return { __esModule: true, default: {} };
+            if (String(name).endsWith('ui-locale.mjs')) return { uiLocale: () => 'en-GB' };
             throw new Error('Unexpected dependency: ' + name);
         },
     });

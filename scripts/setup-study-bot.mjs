@@ -9,7 +9,7 @@ if (args.length > 1 || (args.length && !['--dry-run', '--check', '--apply'].incl
 const mode = args[0] || '--dry-run';
 const profile = {
     commands: STUDY_BOT_COMMANDS,
-    description: 'Open FocusED inside Telegram: courses, exam preparation, paper creation and checking, classrooms, university planning, messages and community. Use your existing FocusED account. Plan limits apply. Read lessons and practise questions with worked answers right in the chat, or type a topic to search. Replies only when you write; daily questions are posted in the FocusED channel. ' + FOCUSED_ORIGIN + '/',
+    description: 'Open FocusED inside Telegram: courses, exam preparation, paper creation and checking, classrooms, university planning, messages and community. Use your existing FocusED account. Plan limits apply. Read lessons and practice questions with worked answers right in the chat, or type a topic to search. Replies only when you write; daily questions are posted in the FocusED channel. ' + FOCUSED_ORIGIN + '/',
     short_description: 'FocusED in Telegram: lessons, practice questions with answers, exams and university planning.',
 };
 if (mode === '--dry-run') {

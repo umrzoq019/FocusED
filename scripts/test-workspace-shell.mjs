@@ -12,7 +12,7 @@ function render(path,user,{loading=false,allowed=true,hash='#reading'}={}) {
  const effects=[],redirects=[],module={exports:{}};
  vm.runInNewContext(code,{module,exports:module.exports,window:{location:{search:'?course=saved&lesson=next',hash}},encodeURIComponent,
   require:name=>{
-   if(name==='react')return{useEffect:fn=>effects.push(fn)};
+   if(name==='react')return{useEffect:fn=>effects.push(fn),useRef:initial=>({current:initial})};
    if(name==='react/jsx-runtime')return{jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props}),Fragment:'fragment'};
    if(name==='next/navigation')return{usePathname:()=>path,useRouter:()=>({replace:value=>redirects.push(value)})};
    if(name==='next/link')return{__esModule:true,default:'link'};

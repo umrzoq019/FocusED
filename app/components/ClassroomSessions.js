@@ -1,4 +1,5 @@
 'use client';
+import { uiLocale } from '../lib/ui-locale.mjs';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { authFetch } from '../lib/api-client';
@@ -16,7 +17,7 @@ function freshForm() {
 }
 function readableTime(value) {
     const date = new Date(value);
-    return Number.isFinite(date.getTime()) ? date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : 'Time unavailable';
+    return Number.isFinite(date.getTime()) ? date.toLocaleString(uiLocale(), { dateStyle: 'medium', timeStyle: 'short' }) : 'Time unavailable';
 }
 async function request(method, body, signal) {
     const response = await authFetch('/api/classroom-sessions', { method, signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });

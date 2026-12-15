@@ -43,7 +43,7 @@ function Ielts() {
             </output>
             <p className={styles.source}>Approximate. These are the commonly published conversion tables; the official conversion is set for each test version and can differ by half a band.</p>
         </section>
-        <p className={styles.next}>Practise next: <Link href="/mock-exams/ielts">IELTS practice tests</Link> or get an estimated Writing band from <Link href="/assistant">FocusED AI</Link>.</p>
+        <p className={styles.next}>Practice next: <Link href="/mock-exams/ielts">IELTS practice tests</Link> or get an estimated Writing band from <Link href="/assistant">FocusED AI</Link>.</p>
     </div>;
 }
 
@@ -65,7 +65,7 @@ function Sat() {
             {result?.gap > 0 && result.weaker && <p className={styles.hint}>Your {result.weaker === 'math' ? 'Math' : 'Reading and Writing'} score is lower, so most of the gap is likely to close there first.</p>}
             <p className={styles.source}>The digital SAT reports two section scores from 200 to 800; the total is their sum. Raw-to-scaled conversion is adaptive and not published, so FocusED does not convert raw practice marks into SAT scores.</p>
         </section>
-        <p className={styles.next}>Practise next: <Link href="/mock-exams/sat">SAT modules and skills map</Link>.</p>
+        <p className={styles.next}>Practice next: <Link href="/mock-exams/sat">SAT modules and skills map</Link>.</p>
     </div>;
 }
 
@@ -106,7 +106,7 @@ function ALevel() {
             <output className={styles.result} aria-live="polite">{ucas.counted ? <><strong>{ucas.points}</strong><span>UCAS Tariff points from {ucas.counted} qualification{ucas.counted === 1 ? '' : 's'}</span></> : <span>Choose at least one grade.</span>}</output>
             <p className={styles.source}>UCAS Tariff values: A* 56, A 48, B 40, C 32, D 24, E 16; AS a 20, b 16, c 12, d 10, e 6. Many universities make grade offers rather than points offers.</p>
         </section>
-        <p className={styles.next}>Practise next: <Link href="/exam-prep/a-level">A Level topical questions</Link>.</p>
+        <p className={styles.next}>Practice next: <Link href="/exam-prep/a-level">A Level topical questions</Link>.</p>
     </div>;
 }
 
@@ -130,7 +130,7 @@ function Yadi() {
             <output className={styles.result} aria-live="polite">{result && <><strong>{result.total}</strong><span>/ {result.max} ball ({result.percent}%)</span><Meter value={result.total} max={result.max} /></>}</output>
             <p className={styles.source} lang="en">Mandatory blocks: 10 questions each at 1.1 points. First major subject: 30 questions at 3.1 points. Second major: 30 questions at 2.1 points. Maximum 189. Admission pass marks are set each year per programme and are not predicted here.</p>
         </section>
-        <p className={styles.next} lang="en">Practise next: <Link href="/exam-prep/dtm">DTM / YaDI preparation</Link>.</p>
+        <p className={styles.next} lang="en">Practice next: <Link href="/exam-prep/dtm">DTM / YaDI preparation</Link>.</p>
     </div>;
 }
 

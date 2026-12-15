@@ -13,7 +13,7 @@ const markScheme = [
     { questionId: 9, answers: '(a) 3x², (b) 12', totalMarks: 3, markAllocation: 'Two for derivative; one for evaluation.', criteria: [{ id: 'a', description: 'Use the power rule to obtain 3x².', marks: 2, partLabel: '(a)' }, { id: 'b', description: 'Evaluate the derivative to obtain 12.', marks: 1, partLabel: '(b)' }] },
     { questionId: 11, answers: '0', totalMarks: 1, markAllocation: 'One for zero.' },
 ];
-const ai = { results: [{ questionId: 9, marksAwarded: 2, marksAvailable: 3, feedback: 'Correct derivative; evaluation is missing.', criteriaResults: [{ criterionId: 'a', marksAwarded: 2, marksAvailable: 2, evidence: '3x²', feedback: 'Correct derivative.' }, { criterionId: 'b', marksAwarded: 0, marksAvailable: 1, evidence: '', feedback: 'No evaluation supplied.' }] }], overallFeedback: 'Practise evaluating the derivative.' };
+const ai = { results: [{ questionId: 9, marksAwarded: 2, marksAvailable: 3, feedback: 'Correct derivative; evaluation is missing.', criteriaResults: [{ criterionId: 'a', marksAwarded: 2, marksAvailable: 2, evidence: '3x²', feedback: 'Correct derivative.' }, { criterionId: 'b', marksAwarded: 0, marksAvailable: 1, evidence: '', feedback: 'No evaluation supplied.' }] }], overallFeedback: 'Practice evaluating the derivative.' };
 
 const readback = () => ({ transcriptions: transcriptionSlots(questions).map(slot => ({ ...slot, text: slot.questionId === '9' && slot.partLabel === '(a)' ? '3x²' : '', status: slot.questionId === '9' && slot.partLabel === '(a)' ? 'clear' : 'blank', sourceFiles: slot.questionId === '9' && slot.partLabel === '(a)' ? [1] : [], sourcePages: [], note: '' })) });
 

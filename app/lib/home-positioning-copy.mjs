@@ -2,7 +2,7 @@
 // job lives in FocusED; it makes no claim about what any other product lacks.
 export const homePositioningCopy = {
     en: {
-        subheadline: 'Timed SAT, IELTS and Cambridge practice, plus Uzbekistan school assessments and DTM preparation. Every attempt shows your score, your weakest topic and what to practise next.',
+        subheadline: 'Timed SAT, IELTS and Cambridge practice, plus Uzbekistan school assessments and DTM preparation. Every attempt shows your score, your weakest topic and what to practice next.',
         why: {
             label: 'Why FocusED', title: 'One workspace instead of five tabs.',
             intro: 'Most students switch between practice sites, revision notes, an AI chat and school portals. FocusED keeps the same practice, mistakes and progress in one place.',
@@ -11,7 +11,7 @@ export const homePositioningCopy = {
                 { job: 'SAT and IELTS practice', today: 'Practice platforms such as OnePrep', focused: 'SAT modules and an adaptive mock, IELTS Reading, Listening, Writing and Speaking, each with a report you can print.', href: '/mock-exams', action: 'Open practice' },
                 { job: 'Notes and topical questions', today: 'Revision sites such as Save My Exams', focused: 'Cambridge topical questions with a mark-scheme checker, plus a study library with worked examples.', href: '/exam-prep', action: 'Browse the library' },
                 { job: 'Past papers', today: 'Past-paper and topical-question sites', focused: 'Links to official papers and Cambridge AS Physics 9702 topical practice, with your marks and mistakes saved beside them.', href: '/mock-exams/physics-9702', action: 'See topical papers' },
-                { job: 'AI help', today: 'AI exam tutors such as Makon AI', focused: 'An assistant and written feedback for IELTS Writing and Speaking, using the same questions you practised.', href: '/assistant', action: 'Ask the assistant' },
+                { job: 'AI help', today: 'AI exam tutors such as Makon AI', focused: 'An assistant and written feedback for IELTS Writing and Speaking, using the same questions you practiced.', href: '/assistant', action: 'Ask the assistant' },
                 { job: 'School and national exam checks', today: 'School and state portals', focused: 'Uzbekistan school assessments in Uzbek, Russian and English, with a one-click report for parents.', href: '/mock-exams/uzbekistan', action: 'Try a school check' },
             ],
         },

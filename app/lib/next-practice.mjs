@@ -1,6 +1,6 @@
 // The next few practice steps for the dashboard, worked out from what is saved in this browser:
 // the SAT skills map, the saved mistakes and the weekly plan. Pure functions, so the rules are testable without a page.
-// It is a suggestion of what to practise, not a score prediction.
+// It is a suggestion of what to practice, not a score prediction.
 import { SAT_SECTION_LABEL } from './sat-study-links.mjs';
 import { mistakesHref, REVIEW_SIZE } from './mistake-log.mjs';
 import { daysUntil } from './sat-plan.mjs';
@@ -47,7 +47,7 @@ export function buildNextSteps({ maps = {}, counts = { math: 0, rw: 0 }, plan = 
     const started = ['math', 'rw'].some(kind => (maps[kind] || []).some(row => row.level !== 'notStarted'));
     const next = started ? nextStep(maps) : null;
     if (next && next.type === 'timed') {
-        steps.push({ key: 'timed', href: FREE_PRACTICE_HREF, action: 'Open SAT practice', title: 'Sit a timed module', detail: 'Every domain has been practised. A timed module keeps the clock familiar.' });
+        steps.push({ key: 'timed', href: FREE_PRACTICE_HREF, action: 'Open SAT practice', title: 'Sit a timed module', detail: 'Every domain has been practiced. A timed module keeps the clock familiar.' });
     } else if (next) {
         const section = SAT_SECTION_LABEL[next.kind] || 'SAT';
         steps.push({
@@ -63,7 +63,7 @@ export function buildNextSteps({ maps = {}, counts = { math: 0, rw: 0 }, plan = 
         });
     }
     if (!steps.length) {
-        steps.push({ key: 'check', href: SKILLS_CHECK_HREF, action: 'Start the check', title: 'Find your starting point', detail: 'Eight SAT questions, no account needed. It shows which topics to practise first.' });
+        steps.push({ key: 'check', href: SKILLS_CHECK_HREF, action: 'Start the check', title: 'Find your starting point', detail: 'Eight SAT questions, about ten minutes. It shows which topics to practice first.' });
     }
     return steps.slice(0, MAX_STEPS);
 }

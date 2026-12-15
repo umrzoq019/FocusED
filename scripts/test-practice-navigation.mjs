@@ -57,6 +57,8 @@ function load(code, extra = {}) {
       if (name.endsWith('uzbekistan-assessments.mjs')) return { UZBEKISTAN_PRACTICE };
       if (name.endsWith('yadi-mocks.mjs')) return { yadiMocks };
       if (name.endsWith('alevel-pure-mocks.mjs')) return { alevelMocks };
+      if (name.endsWith('GuestOnly')) return { __esModule: true, default: 'guest-only' };
+      if (String(name).endsWith('ui-locale.mjs')) return { uiLocale: () => 'en-GB' };
       throw new Error('Unexpected dependency: ' + name);
     },
   });

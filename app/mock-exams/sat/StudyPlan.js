@@ -17,7 +17,7 @@ const storageOf = () => { try { return window.localStorage; } catch { return nul
 const pad = value => String(value).padStart(2, '0');
 const isoDay = date => date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
 const prettyDate = iso => { const [year, month, day] = iso.split('-').map(Number); return day + ' ' + MONTHS[month - 1] + ' ' + year; };
-const WHY = { mistakes: 'Retake what you missed', weak: 'Your weakest area right now', fresh: 'Not practised yet', keep: 'Keep it fresh', final: 'Check you can keep it up under time pressure', build: 'Get used to the clock' };
+const WHY = { mistakes: 'Retake what you missed', weak: 'Your weakest area right now', fresh: 'Not practiced yet', keep: 'Keep it fresh', final: 'Check you can keep it up under time pressure', build: 'Get used to the clock' };
 
 /** Per-section SAT practice plan: test date and sessions a week in, this week's checklist out. Saved on this device only. */
 export default function StudyPlan({ drills = {}, modules = [] }) {

@@ -5,7 +5,7 @@ import PricingView from './PricingView';
 
 export const metadata = publicPageMetadata({
   title: 'Pricing',
-  description: 'Compare FocusED Free, Pro and Learning Centre plans. Prices are in UZS, with no automatic charges.',
+  description: 'Compare FocusED Free, Premium and Learning Centre plans. Prices are in UZS, with no automatic charges.',
   path: '/pricing',
 });
 

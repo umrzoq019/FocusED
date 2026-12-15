@@ -30,7 +30,7 @@ export default function PracticeRecall({ actor }) {
 
     return <section className={styles.review} aria-labelledby="auto-review-title">
         <h2 id="auto-review-title">Review your practice mistakes</h2>
-        <p>Saved on this device. Review a card, then practise a short set on the same skill.</p>
+        <p>Saved on this device. Review a card, then practice a short set on the same skill.</p>
         {card ? <div className={styles.card}>
             <p className={styles.meta}>{card.subject} · {card.domain} · {due.length} due</p>
             <p className={styles.content}>{card.question}</p>
@@ -47,7 +47,7 @@ export default function PracticeRecall({ actor }) {
                 <p className={styles.content}>{item.question}</p>
                 {item.answer && <p className={styles.content}><strong>Your answer</strong><br />{item.answer}</p>}
                 <p className={styles.content}><strong>Answer and explanation</strong><br />{item.solution}</p>
-                {href && <Link href={href}>Practise this skill →</Link>}
+                {href && <Link href={href}>Practice this skill →</Link>}
             </details></li>;
         })}</ul>
     </section>;

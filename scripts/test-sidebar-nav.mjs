@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { activeNavHref, navBase, navMatches, practiceNavItems } from '../app/lib/sidebar-nav.mjs';
+import { activeNavHref, navBase, navMatches, practiceNavItems, workspaceSections } from '../app/lib/sidebar-nav.mjs';
 import { workspaceNavigation } from '../app/locales/workspace-navigation.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -52,5 +52,28 @@ test('a link prefix must end at a path boundary', () => {
 test('every language has a label for each new entry', () => {
     for (const [language, labels] of Object.entries(workspaceNavigation)) {
         for (const key of ['practice', 'skills', 'reports', 'help']) assert.ok(labels[key] && labels[key].length < 32, language + ' ' + key);
+    }
+});
+
+test('students see a short everyday menu; occasional tools sit behind More', () => {
+    const sections = workspaceSections('student', 'all');
+    const visible = sections.filter(section => !section.more).flatMap(section => section.items);
+    const more = sections.find(section => section.more).items.map(item => item.key);
+    assert.ok(visible.length <= 19, 'visible ' + visible.length);
+    assert.deepEqual(more, ['notes', 'archive', 'creator', 'checker', 'notices', 'help', 'contact']);
+    assert.ok(sections.find(section => section.key === 'study').items.some(item => item.key === 'study'), 'study room sits with Study');
+    const hrefs = sections.flatMap(section => section.items.map(item => item.href));
+    assert.equal(new Set(hrefs).size, hrefs.length, 'no duplicate links');
+});
+
+test('teachers get teaching tools first and parents get only their pages', () => {
+    const teacher = workspaceSections('teacher', 'all');
+    assert.equal(teacher[1].key, 'teaching');
+    assert.deepEqual(teacher[1].items.map(item => item.key), ['classes', 'creator', 'checker', 'courses', 'reports']);
+    const parent = workspaceSections('parent', 'all').flatMap(section => section.items.map(item => item.key));
+    assert.ok(!parent.includes('creator') && parent.includes('parent'));
+    for (const role of ['student', 'teacher', 'admin']) {
+        const hrefs = workspaceSections(role, 'all').flatMap(section => section.items.map(item => item.href));
+        assert.equal(new Set(hrefs).size, hrefs.length, role + ' duplicate');
     }
 });

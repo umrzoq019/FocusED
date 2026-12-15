@@ -23,9 +23,9 @@ function NextStep({ step }) {
     const label = SAT_SECTION_LABEL[step.kind];
     return <div className={styles.next} role="status">
         <p className={styles.nextLabel}>YOUR NEXT STEP</p>
-        {step.type === 'study' && <><h3>Strengthen {step.domain}</h3><p>{label} · {step.correct} of {step.answered} correct so far ({step.accuracy}%). Read the lesson, then practise it with a short drill.</p>
-            <div className={styles.row}><Link className={styles.primary} href={step.href}>Study {step.domain}</Link>{step.drill ? <Link className={styles.secondary} href={step.drill.href}>Drill: set {step.drill.set} of {step.drill.count}</Link> : <Link className={styles.secondary} href={moduleHref(step.kind)}>Practise a {label} module</Link>}</div></>}
-        {step.type === 'start' && <><h3>Start with {step.domain}</h3><p>{label} · you have not practised this domain yet. A module covers all four, so one attempt fills in your map.</p>
+        {step.type === 'study' && <><h3>Strengthen {step.domain}</h3><p>{label} · {step.correct} of {step.answered} correct so far ({step.accuracy}%). Read the lesson, then practice it with a short drill.</p>
+            <div className={styles.row}><Link className={styles.primary} href={step.href}>Study {step.domain}</Link>{step.drill ? <Link className={styles.secondary} href={step.drill.href}>Drill: set {step.drill.set} of {step.drill.count}</Link> : <Link className={styles.secondary} href={moduleHref(step.kind)}>Practice a {label} module</Link>}</div></>}
+        {step.type === 'start' && <><h3>Start with {step.domain}</h3><p>{label} · you have not practiced this domain yet. A module covers all four, so one attempt fills in your map.</p>
             <div className={styles.row}><Link className={styles.primary} href={moduleHref(step.kind)}>Open a {label} module</Link><Link className={styles.secondary} href={step.href}>Read the lesson first</Link></div></>}
         {step.type === 'timed' && <><h3>Test yourself with the clock</h3><p>Every domain is at Mastered on recent practice. Sit a timed module to check you can keep it up under time pressure.</p>
             <div className={styles.row}><Link className={styles.primary} href={moduleHref('math')}>Timed Math module</Link><Link className={styles.secondary} href={moduleHref('rw')}>Timed Reading and Writing module</Link></div></>}

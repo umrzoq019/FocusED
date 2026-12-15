@@ -74,7 +74,7 @@ function accessHarness(overrides = {}) {
     const r = renderer(), updates = [], saved = [];
     const props = { target: { id: member.id, firstName: 'Member', role: 'student', disabledAt: member.disabled_at }, currentUser: { id: actor.id, role: 'admin', adminPermissions: null }, onUpdate: async (id, changes) => { updates.push({ id, changes }); return { success: true, message: 'Access saved.' }; }, onSaved: result => saved.push(result), ...overrides };
     const module = { exports: {} };
-    vm.runInNewContext(accessCode, { module, exports: module.exports, require: name => name === 'react' ? r.react : name === 'react/jsx-runtime' ? r.jsx : name.includes('primary-admin') ? primaryAdmin : name.endsWith('.css') ? {} : require(name), Date });
+    vm.runInNewContext(accessCode, { module, exports: module.exports, require: name => name === 'react' ? r.react : name === 'react/jsx-runtime' ? r.jsx : name.includes('primary-admin') ? primaryAdmin : name.includes('ui-locale') ? { uiLocale: () => 'en-GB' } : name.endsWith('.css') ? {} : require(name), Date });
     r.mount(module.exports.default, props);
     const nodes = node => !node || typeof node !== 'object' ? [] : [node, ...[].concat(node.props?.children ?? []).flat(Infinity).flatMap(nodes)];
     const text = node => typeof node === 'string' || typeof node === 'number' ? String(node) : !node || typeof node !== 'object' ? '' : [].concat(node.props?.children ?? []).flat(Infinity).map(text).join(' ');

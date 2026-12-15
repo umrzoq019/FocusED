@@ -84,14 +84,14 @@ function subjectView(subject, page) {
     if (p < pages - 1) nav.push(cb('More units', 'L:s:' + subject.handle + ':' + (p + 1)));
     if (nav.length) rows.push(nav);
     rows.push([cb(examLabel(subject.exam_type), 'L:x:' + subject.exam_type.slice(0, 40))]);
-    return { text: `${subject.name}\n\n${subject.units.length} units${pages > 1 ? ` · page ${p + 1} of ${pages}` : ''}. Choose a unit to read its lesson or practise its questions.`, keyboard: rows };
+    return { text: `${subject.name}\n\n${subject.units.length} units${pages > 1 ? ` · page ${p + 1} of ${pages}` : ''}. Choose a unit to read its lesson or practice its questions.`, keyboard: rows };
 }
 function unitView(cat, unit) {
     const subject = cat.subjectById.get(unit.subject_id);
     const rows = [];
     const actions = [];
     if (unit.hasLesson) actions.push(cb('Read the lesson', 'L:r:' + unit.handle + ':0'));
-    if (unit.questionIds.length) actions.push(cb(`Practise (${unit.questionIds.length})`, 'L:q:' + unit.handle + ':0'));
+    if (unit.questionIds.length) actions.push(cb(`Practice (${unit.questionIds.length})`, 'L:q:' + unit.handle + ':0'));
     if (actions.length) rows.push(actions);
     rows.push([{ text: 'Open on FocusED', web_app: { url: webLink(subject, unit, 'study') } }]);
     rows.push([cb('Back to ' + clip(subject.name, 40), 'L:s:' + subject.handle + ':' + Math.floor(subject.units.indexOf(unit) / PAGE))]);
@@ -143,7 +143,7 @@ async function lessonView(library, cat, unit, page) {
     if (p > 0) nav.push(cb('Previous page', 'L:r:' + unit.handle + ':' + (p - 1)));
     if (p < pages.length - 1) nav.push(cb('Next page', 'L:r:' + unit.handle + ':' + (p + 1)));
     if (nav.length) rows.push(nav);
-    if (unit.questionIds.length) rows.push([cb('Practise this unit', 'L:q:' + unit.handle + ':0')]);
+    if (unit.questionIds.length) rows.push([cb('Practice this unit', 'L:q:' + unit.handle + ':0')]);
     rows.push([cb('Unit', 'L:u:' + unit.handle)]);
     return { text: `${pages[p]}${pages.length > 1 ? `\n\nPage ${p + 1} of ${pages.length}` : ''}`, keyboard: rows };
 }

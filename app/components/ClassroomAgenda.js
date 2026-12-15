@@ -1,4 +1,5 @@
 'use client';
+import { uiLocale } from '../lib/ui-locale.mjs';
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -42,7 +43,7 @@ export default function ClassroomAgenda({ classroom, userId, canManage, onOpenSu
                 return <li key={item.id}>
                     <div><strong>{item.name}</strong><p>
                         {detail}{moment && item.status !== 'feedback' && <> <time dateTime={moment.toISOString()}>
-                            {moment.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+                            {moment.toLocaleString(uiLocale(), { dateStyle: 'medium', timeStyle: 'short' })}
                         </time></>}
                     </p></div>
                     <Link aria-label={actions[item.status] + ': ' + item.name} href={item.status === 'feedback' ? assessmentUrl + '/student/' + userId : assessmentUrl}>

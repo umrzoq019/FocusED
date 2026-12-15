@@ -21,3 +21,11 @@
 .filterBar{grid-template-columns:minmax(180px,2fr) 1fr 1fr minmax(120px,.8fr)}.comparisonGrid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.comparisonGrid .matchBadge{margin-bottom:4px}
 @media(max-width:760px){.filterBar{grid-template-columns:1fr 1fr}}
 .essayCount{flex-wrap:wrap}.essayCount>span:first-child{margin-right:auto}
+/* Cards line up: a two-line name slot and one-line location keep the facts on the same row. */
+.uniCard h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:calc(1.35em * 2)}
+.location{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cardFacts{margin-bottom:16px}
+.uniTopics{flex-wrap:nowrap;overflow:hidden;margin-bottom:14px;mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.uniTopics span{flex-shrink:0;white-space:nowrap}
+.uniDescription{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cardActions{margin-top:auto;padding-top:12px}

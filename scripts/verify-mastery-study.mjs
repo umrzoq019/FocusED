@@ -88,9 +88,9 @@ try {
                 assert.equal(await examples.getAttribute('aria-pressed'), 'true');
                 assert.equal(await reader.locator('[class*="exampleCollection"] [class*="exampleCard"]').count(), lessonWorkedExamples(parseLessonContent(record.url)).length);
                 assert.ok((await reader.textContent()).includes('Worked example'));
-                await reader.getByRole('button', { name: /Recall & practise/ }).click();
+                await reader.getByRole('button', { name: /Recall & practice/ }).click();
                 const cards = lessonRecallCards(parseLessonContent(record.url));
-                assert.equal(await reader.getByRole('group', { name: 'Recall & practise', exact: true }).getByRole('button').count(), 3);
+                assert.equal(await reader.getByRole('group', { name: 'Recall & practice', exact: true }).getByRole('button').count(), 3);
                 for (let index = 0; index < cards.length; index++) {
                     const card = reader.getByRole('region', { name: `Check ${index + 1}`, exact: true });
                     assert.ok(normalized(await card.textContent()).includes(normalized(cards[index].question)));
@@ -109,7 +109,7 @@ try {
         }
         await check(`${scope}: new topic questions have their own data, hidden solutions and review controls`, async () => {
             const bank = await read(db.from('prep_questions').select('id').eq('unit_id', target.unitId).order('id'));
-            await page.getByRole('group', { name: 'Unit overview', exact: true }).getByRole('button', { name: 'Practise', exact: true }).click();
+            await page.getByRole('group', { name: 'Unit overview', exact: true }).getByRole('button', { name: 'Practice', exact: true }).click();
             const navigation = page.getByRole('complementary', { name: 'Questions in this unit', exact: true });
             await navigation.waitFor();
             for (const row of tables.prep_questions.filter(item => item.unit_id === target.unitId)) {
@@ -141,7 +141,7 @@ try {
             const { reader, record } = await openWorkshop(page, workshop);
             const title = await page.getByRole('heading', { name: record.title, exact: true }).boundingBox();
             assert.ok(title && title.y >= 80 && title.y + title.height < 844, 'The complete mobile lesson title stays below the fixed header.');
-            await reader.getByRole('button', { name: /Recall & practise/ }).click();
+            await reader.getByRole('button', { name: /Recall & practice/ }).click();
             assert.equal(await reader.getByRole('textbox').count(), 1);
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
         }

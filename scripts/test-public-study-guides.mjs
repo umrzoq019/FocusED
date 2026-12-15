@@ -31,6 +31,7 @@ function load(code, react = {}) {
       if (name.endsWith('public-site.mjs')) return publicSite;
       if (name.endsWith('.css')) return { __esModule: true, default: {} };
       if (name.endsWith('LessonText') || name.endsWith('PracticeChecks')) return { __esModule: true, default: name };
+      if (String(name).endsWith('ui-locale.mjs')) return { uiLocale: () => 'en-GB' };
       throw new Error('Unexpected dependency: ' + name);
     },
   });

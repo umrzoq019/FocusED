@@ -1,3 +1,4 @@
+import GuestOnly from '../../../components/GuestOnly';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { practiceStarterHref, practiceStarters } from '../../../../content/practice-starters.mjs';
@@ -29,7 +30,7 @@ export default async function PracticeStarterPage({ params }) {
     <header className={styles.lessonHeader}>
       <h1>{title}</h1>
       <p className={styles.lead}>{description}</p>
-      <div className={styles.heroFacts}><span>{questions.length} questions</span><span>Untimed</span><span>No account needed</span></div>
+      <div className={styles.heroFacts}><span>{questions.length} questions</span><span>Untimed</span><GuestOnly><span>No account needed</span></GuestOnly></div>
       <p className={styles.provenance}>Original FocusED practice. Results show how you did on this short set.</p>
     </header>
     {passage && <details open className={styles.practicePassage}>

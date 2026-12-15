@@ -86,6 +86,7 @@ function harness(user = student) {
         if (name.endsWith('/DataContext')) return { useData: () => data };
         if (name.endsWith('/LanguageContext')) return { useLanguage: () => ({ language }) };
         if(name.endsWith('/AICost'))return{__esModule:true,default:'ai-cost'};
+        if (String(name).endsWith('ui-locale.mjs')) return { uiLocale: () => 'en-GB' };
         throw new Error('Unexpected dependency: ' + name);
     }, { navigator: { clipboard: { writeText: async value => calls.push(['copy', value]) } } });
     function render() { if (dead) return; index = 0; output = component.default(); effects.splice(0).forEach(effect => effect()); }

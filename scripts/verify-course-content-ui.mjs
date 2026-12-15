@@ -97,7 +97,7 @@ try {
     await manager.getByRole('button', { name: 'Save material', exact: true }).click();
     await manager.getByText('Material saved.', { exact: false }).waitFor();
     assert.equal(db.prep_materials[0].type, 'Text'); assert.ok(db.prep_materials[0].url.includes('Complete resource text.'));
-    assert.equal(await page.getByRole('link', { name: /Practise Fixture practice subject/ }).count(), 1);
+    assert.equal(await page.getByRole('link', { name: /Practice Fixture practice subject/ }).count(), 1);
     await page.screenshot({ path: `${output}/desktop.png`, fullPage: true });
     for (const width of [320, 390]) {
         await page.setViewportSize({ width, height: 844 });

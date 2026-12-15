@@ -12,7 +12,7 @@ import styles from './sat-centre.module.css';
 
 export const metadata = publicPageMetadata({
     title: 'SAT practice centre',
-    description: 'Choose a 27-question Reading and Writing module or a 22-question Math module, practise with the clock, review every answer and go straight to the lesson for the domain you missed.',
+    description: 'Choose a 27-question Reading and Writing module or a 22-question Math module, practice with the clock, review every answer and go straight to the lesson for the domain you missed.',
     path: '/mock-exams/sat',
 });
 
@@ -38,7 +38,7 @@ export default function SatCentrePage() {
     const sections = SECTIONS.map(section => ({ ...section, modules: modulesFor(section) }));
     return <div className={styles.page} lang="en">
         <nav className={styles.breadcrumbs} aria-label="SAT practice navigation"><Link href="/mock-exams">← All exam practice</Link><Link href="/exam-prep/sat">SAT lessons and topics →</Link></nav>
-        <header className={styles.header}><p className={styles.eyebrow}>DIGITAL SAT · MODULE PRACTICE</p><h1>Practise one module at a time.<br /><span>Learn from every answer.</span></h1><p>Pick a section, sit a module with the clock or without it, then use your review to choose what to study next. Practice is free and needs no account.</p></header>
+        <header className={styles.header}><p className={styles.eyebrow}>DIGITAL SAT · MODULE PRACTICE</p><h1>Practice one module at a time.<br /><span>Learn from every answer.</span></h1><p>Pick a section, sit a module with the clock or without it, then use your review to choose what to study next. Practice is free and needs no account.</p></header>
         <div className={styles.practiceActions}><Link className={styles.primary} href="/mock-exams/sat/adaptive">Start the full adaptive mock →</Link><Link className={styles.primary} href="/mock-exams/skills-check/sat">Start the 8-question SAT skills check →</Link></div>
         <nav className={styles.skills} aria-label="Choose a SAT section">
             {sections.map(section => <a href={'#' + section.id} key={section.id}><span className={styles.skillIcon} aria-hidden="true">{section.kind === 'math' ? 'M' : 'RW'}</span><strong>{SAT_SECTION_LABEL[section.kind]}</strong><span>{section.questions} questions · {section.minutes} minutes</span><small>{section.modules.length} modules ↓</small></a>)}

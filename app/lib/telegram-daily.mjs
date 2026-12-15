@@ -66,7 +66,7 @@ export function dailyPollPayload({ title, question, imagePath, practiceUrl }) {
         is_anonymous: true,
         correct_option_ids: [correct],
         explanation: pollExplanation(question.explanation),
-        reply_markup: { inline_keyboard: [[{ text: 'Practise ' + title + ' on FocusED', url: practiceUrl }]] },
+        reply_markup: { inline_keyboard: [[{ text: 'Practice ' + title + ' on FocusED', url: practiceUrl }]] },
     };
 }
 

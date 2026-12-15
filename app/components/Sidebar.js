@@ -23,7 +23,7 @@ import {
     IconStudyArchive, IconStudyPlans, IconPremiumStar, IconCourses,
     IconPractice, IconContest, IconSkills, IconReports, IconHelp
 } from './AppIcons';
-import { activeNavHref, practiceNavItems } from '../lib/sidebar-nav.mjs';
+import { activeNavHref, workspaceSections } from '../lib/sidebar-nav.mjs';
 
 const PRACTICE_ICONS = { practice: IconPractice, contest: IconContest, skills: IconSkills, reports: IconReports };
 
@@ -49,6 +49,9 @@ export default function Sidebar() {
     const [isOpen, setIsOpen] = useState(true);
     const [mobileOpen, setMobileOpen] = useState(false);
     const [checkerSelected, setCheckerSelected] = useState(false);
+    const [moreOpen, setMoreOpen] = useState(false);
+    useEffect(() => { try { setMoreOpen(localStorage.getItem('focused_nav_more') === '1'); } catch {} }, []);
+    const toggleMore = () => setMoreOpen(open => { const next = !open; try { localStorage.setItem('focused_nav_more', next ? '1' : '0'); } catch {} return next; });
     const asideRef = useRef(null), menuRef = useRef(null);
     const { focus: selectedFocus, selectFocus } = useWorkspaceFocus(user?.id);
     const focusCopy = focusLabels[language] || focusLabels.en;
@@ -76,57 +79,14 @@ export default function Sidebar() {
 
     if (!user) return null;
 
-    const sections = [];
-    const practiceEntries = practiceNavItems(user.role, selectedFocus.id).map(entry => ({ icon: PRACTICE_ICONS[entry.key], label: entry.key, href: entry.href }));
-    
-    // Grouped by what a learner is trying to do, so a newcomer can find the next step without
-    // reading every link: study the material, practise it, see progress, work with others, plan ahead.
-    const teacher = user.role === 'teacher', parent = user.role === 'parent', learner = !teacher && !parent;
-    const checker = { icon: IconCreator, label: focusCopy.checker, href: '/exam-creator?view=checker', isChecker: true };
-    const creator = { icon: IconCreator, label: 'Exam Creator', href: '/exam-creator' };
-    sections.push({ label: '', items: [
-        { icon: IconDashboard, label: 'Dashboard', href: '/dashboard' },
-        ...(parent ? [{ icon: IconParent, label: 'Parent Portal', href: '/parent' }] : []),
-        ...(user.role === 'admin' ? [{ icon: IconAdmin, label: 'Admin Hub', href: '/admin' }] : []),
-    ] });
-    if (teacher) sections.push({ label: 'TEACHING', items: [
-        { icon: IconClasses, label: 'Classrooms', href: '/classes' }, creator, checker,
-        { icon: IconCourses, label: 'My Courses', href: '/courses' },
-    ] });
-    if (!parent) {
-        sections.push({ label: 'STUDY', items: [
-            { icon: IconPrep, label: 'Exam Prep', href: '/exam-prep' },
-            ...(learner ? [{ icon: IconCourses, label: 'My Courses', href: '/courses' }, { icon: IconStudyPlans, label: 'Study Plans', href: '/study-plans' }, { icon: IconFlashcards, label: 'Flashcards', href: '/flashcards' }] : []),
-            { icon: IconNotes, label: 'Notes', href: '/notes' },
-            { icon: IconAI, label: 'FocusED AI', href: '/assistant' },
-        ] });
-        sections.push({ label: 'PRACTISE', items: [
-            ...practiceEntries,
-            ...(['all', 'ielts'].includes(selectedFocus.id) ? [{ icon: IconPrep, label: 'IELTS Speaking', href: '/mock-exams/speaking' }] : []),
-            ...(learner ? [{ icon: IconMistakeLog, label: 'Mistake Log', href: '/mistake-log' }, creator, checker] : []),
-        ] });
-        sections.push({ label: 'PROGRESS', items: [
-            { icon: IconMetrics, label: 'My Metrics', href: '/metrics' },
-            { icon: IconStudyArchive, label: 'Archive', href: '/study-archive' },
-        ] });
-    }
-    sections.push({ label: 'TOGETHER', items: [
-        ...(learner ? [{ icon: IconClasses, label: 'Classrooms', href: '/classes' }] : []),
-        ...(!parent ? [{ icon: IconStudyRoom, label: 'Study Room', href: '/study-room' }] : []),
-        { icon: IconMessages, label: ui.nav.community, href: '/community' },
-        { icon: IconMessages, label: 'Messages', href: '/messages' },
-        { icon: IconNotes, label: ui.nav.notices, href: '/notices' },
-    ] });
-    if (!parent) sections.push({ label: 'AHEAD', items: [{ icon: IconUni, label: ui.nav.university, href: '/university' }] });
-    sections.push({ label: 'HELP', items: [
-        { icon: IconHelp, label: 'Help', href: '/help', helpKey: true },
-        { icon: IconNotes, label: ui.nav.contact, href: '/contact' },
-        { icon: IconPremiumStar, label: 'Premium', href: '/premium', isPremium: true },
-    ] });
-
-    const routeLabels = { '/dashboard': labels.dashboard, '/parent': labels.parent, '/courses': labels.courses, '/classes': labels.classes, '/exam-creator': labels.creator, '/exam-prep': labels.prep, '/study-plans': labels.plans, '/flashcards': labels.cards, '/study-room': labels.study, '/notes': labels.notes, '/assistant': labels.assistant, '/messages': labels.messages, '/metrics': labels.metrics, '/study-archive': labels.archive, '/mistake-log': labels.mistakes, '/premium': labels.premium, '/admin': ui.nav.admin, '/mock-exams': labels.practice, '/mock-exams/sat': labels.skills, '/mock-exams/report': labels.reports, '/mock-exams/contest': labels.contest, '/help': labels.help };
-    const sectionLabels = { TEACHING: labels.teaching, STUDY: labels.groupStudy, PRACTISE: labels.groupPractise, PROGRESS: labels.progress, TOGETHER: labels.groupTogether, AHEAD: labels.groupAhead, HELP: labels.help };
-    sections.forEach(section => { section.label = sectionLabels[section.label] || section.label; section.items.forEach(item => { item.label = routeLabels[item.href] || item.label; }); });
+    const ICONS = { dashboard: IconDashboard, parent: IconParent, admin: IconAdmin, classes: IconClasses, creator: IconCreator, checker: IconCreator, courses: IconCourses, prep: IconPrep, plans: IconStudyPlans, cards: IconFlashcards, assistant: IconAI, study: IconStudyRoom, speaking: IconPrep, mistakes: IconMistakeLog, metrics: IconMetrics, archive: IconStudyArchive, notes: IconNotes, community: IconMessages, messages: IconMessages, notices: IconNotes, university: IconUni, help: IconHelp, contact: IconNotes, premium: IconPremiumStar, ...PRACTICE_ICONS };
+    const itemLabels = { ...labels, admin: ui.nav.admin, checker: focusCopy.checker, speaking: 'IELTS Speaking', community: ui.nav.community, notices: ui.nav.notices, university: ui.nav.university, contact: ui.nav.contact, prep: labels.prep, cards: labels.cards };
+    const sectionLabels = { teaching: labels.teaching, study: labels.groupStudy, practice: labels.groupPractice, progress: labels.progress, together: labels.groupTogether, ahead: labels.groupAhead, help: labels.help, more: labels.more };
+    const sections = workspaceSections(user.role, selectedFocus.id).map(section => ({
+        ...section,
+        label: sectionLabels[section.key] || '',
+        items: section.items.map(entry => ({ href: entry.href, icon: ICONS[entry.key] || IconNotes, label: itemLabels[entry.key] || entry.key, isPremium: entry.key === 'premium', isChecker: entry.key === 'checker' })),
+    }));
     const visibleHrefs = sections.flatMap(section => section.items.filter(item => canAccess(user, rolePermissions, item.href)).map(item => item.href));
     const currentHref = activeNavHref(pathname, visibleHrefs.filter(href => !href.includes('?')));
     return (
@@ -164,13 +124,24 @@ export default function Sidebar() {
             </div>}
 
             <nav className="sidebar-nav">
-                {sections.map((section, si) => (
-                    <div key={section.label || 'start'} className="sidebar-section">
-                        {isOpen && section.label && (
+                {sections.map((section, si) => {
+                    const items = section.items.filter(item => canAccess(user, rolePermissions, item.href));
+                    if (!items.length) return null;
+                    const holdsCurrent = section.more && items.some(item => item.href === currentHref || (item.isChecker && pathname === '/exam-creator' && checkerSelected));
+                    const expanded = !section.more || moreOpen || holdsCurrent;
+                    return (
+                    <div key={section.key} className="sidebar-section">
+                        {section.more ? (
+                            <button type="button" className="sidebar-more" aria-expanded={expanded} aria-controls="sidebar-more-items" onClick={toggleMore} disabled={holdsCurrent} title={!isOpen ? section.label : undefined}>
+                                <span className="nav-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="5" cy="12" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="19" cy="12" r="1.2" /></svg></span>
+                                {isOpen && <span className="nav-label">{section.label}</span>}
+                                {isOpen && <svg className="sidebar-more-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9l6 6 6-6" /></svg>}
+                            </button>
+                        ) : isOpen && section.label ? (
                             <p className="sidebar-section-label">{section.label}</p>
-                        )}
-                        {!isOpen && si > 0 && <div className="sidebar-divider" />}
-                        {section.items.filter(item => canAccess(user, rolePermissions, item.href)).map(item => {
+                        ) : null}
+                        {!isOpen && si > 0 && !section.more && <div className="sidebar-divider" />}
+                        {expanded && <div id={section.more ? 'sidebar-more-items' : undefined}>{items.filter(item => canAccess(user, rolePermissions, item.href)).map(item => {
                             const isActive = item.isChecker ? pathname === '/exam-creator' && checkerSelected : !(item.href === '/exam-creator' && checkerSelected) && item.href === currentHref;
                             const Icon = item.icon;
                             return (
@@ -180,7 +151,7 @@ export default function Sidebar() {
                                     onClick={() => setMobileOpen(false)}
                                     title={!isOpen ? item.label : undefined}
                                     aria-current={isActive ? 'page' : undefined}
-                                    className={`nav-item ${isActive ? 'active' : ''} ${item.isPremium ? 'nav-item-premium' : ''} ${item.isChecker ? focusStyles.checker : ''}`}
+                                    className={`nav-item ${isActive ? 'active' : ''} ${item.isPremium ? 'nav-item-premium' : ''}`}
                                 >
                                     <span className="nav-icon">
                                         <Icon size={20} color="currentColor" />
@@ -193,16 +164,17 @@ export default function Sidebar() {
                                     )}
                                 </Link>
                             );
-                        })}
+                        })}</div>}
                     </div>
-                ))}
+                    );
+                })}
             </nav>
 
             <div className="sidebar-footer">
-                {isOpen && (
-                    <div className="sidebar-connection">
+                {isOpen && connectionStatus === 'error' && (
+                    <div className="sidebar-connection" role="status">
                         <div style={{ width: 6, height: 6, borderRadius: '50%', background: connectionStatus === 'connected' ? '#10B981' : connectionStatus === 'error' ? '#EF4444' : '#F59E0B' }} />
-                        <span title={lastSyncedAt ? new Date(lastSyncedAt).toLocaleTimeString(language) : undefined}>{connectionStatus === 'connected' ? labels.connected : connectionStatus === 'error' ? labels.attention : labels.loading}</span>
+                        <span title={lastSyncedAt ? new Date(lastSyncedAt).toLocaleTimeString(language) : undefined}>{labels.attention}</span>
                     </div>
                 )}
                 <Link href="/profile" aria-label={t.profile} onClick={() => setMobileOpen(false)} className="user-profile" style={{ textDecoration: 'none', color: 'inherit' }}>
@@ -215,7 +187,7 @@ export default function Sidebar() {
                         <div className="user-info">
                             <p className="user-name" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                 {user.firstName} {user.surname}
-                                {user.isPremium && <span className="badge badge-brand" style={{ fontSize: '10px', padding: '2px 6px' }}>PRO</span>}
+                                {user.isPremium && <span className="badge badge-brand" style={{ fontSize: '10px', padding: '2px 6px' }}>Premium</span>}
                             </p>
                             <p className="user-role">@{user.username || 'student'}</p>
                         </div>

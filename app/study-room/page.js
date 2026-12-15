@@ -9,9 +9,9 @@ import { useRouter } from 'next/navigation';
 import { DEFAULT_STUDY_MINUTES, STUDY_MINUTE_BOUNDS, studyMinutes, studyTimerKey, restoreStudyTimer } from '../lib/study-timer.mjs';
 
 const MODES = {
-    focus: { label: 'Focus', duration: 25 * 60, color: '#6C3CE1' },
-    short: { label: 'Short Break', duration: 5 * 60, color: '#10B981' },
-    long: { label: 'Long Break', duration: 15 * 60, color: '#3B82F6' },
+    focus: { label: 'Focus', duration: 25 * 60, color: 'var(--brand-primary)' },
+    short: { label: 'Short Break', duration: 5 * 60, color: 'var(--color-green)' },
+    long: { label: 'Long Break', duration: 15 * 60, color: 'var(--brand-primary-dark, #1f2aa8)' },
 };
 
 export default function StudyRoomPage() {
@@ -237,21 +237,21 @@ export default function StudyRoomPage() {
                 return (
                     <div className="dashboard-stats-row" style={{ marginTop: 'var(--space-2xl)' }}>
                         <div className="stat-card">
-                            <div className="stat-icon" style={{ background: '#F3EEFE', color: '#6C3CE1' }}><ProductIcon name="target" size={24} /></div>
+                            <div className="stat-icon" style={{ background: 'var(--brand-primary-bg)', color: 'var(--brand-primary)' }}><ProductIcon name="target" size={24} /></div>
                             <div>
                                 <div className="stat-value">{totalSessionsToday}</div>
                                 <div className="stat-label">Sessions Today</div>
                             </div>
                         </div>
                         <div className="stat-card">
-                            <div className="stat-icon" style={{ background: '#ECFDF5', color: '#10B981' }}><ProductIcon name="clock" size={24} /></div>
+                            <div className="stat-icon" style={{ background: 'var(--bg-secondary)', color: 'var(--brand-primary)' }}><ProductIcon name="clock" size={24} /></div>
                             <div>
                                 <div className="stat-value">{totalMinutesToday}m</div>
                                 <div className="stat-label">Focus Time</div>
                             </div>
                         </div>
                         <div className="stat-card">
-                            <div className="stat-icon" style={{ background: '#FFFBEB', color: '#F59E0B' }}><ProductIcon name="calendar" size={24} /></div>
+                            <div className="stat-icon" style={{ background: 'var(--bg-secondary)', color: 'var(--brand-primary)' }}><ProductIcon name="calendar" size={24} /></div>
                             <div>
                                 <div className="stat-value">{user.streak || 0}</div>
                                 <div className="stat-label">Day Streak</div>

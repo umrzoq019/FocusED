@@ -105,6 +105,7 @@ async function load(path, react = {}) {
         if (name.endsWith('uzbekistan-assessments.mjs')) return { UZBEKISTAN_PRACTICE };
         if (name.endsWith('ResourceCatalog')) return { __esModule: true, default: 'ResourceCatalog' };
         if (name.endsWith('.css')) return { __esModule: true, default: {} };
+        if (String(name).endsWith('ui-locale.mjs')) return { uiLocale: () => 'en-GB' };
         throw new Error('Unexpected import ' + name);
     } });
     return module.exports;

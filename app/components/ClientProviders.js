@@ -5,7 +5,8 @@ import { ThemeProvider } from '../contexts/ThemeContext';
 import { LanguageProvider } from '../contexts/LanguageContext';
 import { ToastProvider } from './Toast';
 import AppFrame from './AppFrame';
+import RouteProgress from './RouteProgress';
 import { AICreditsProvider } from '../contexts/AICreditsContext';
 export default function ClientProviders({ children }) {
- return <ThemeProvider><AuthProvider><AICreditsProvider><LanguageProvider><DataProvider><ToastProvider><AppFrame>{children}</AppFrame></ToastProvider></DataProvider></LanguageProvider></AICreditsProvider></AuthProvider></ThemeProvider>;
+ return <ThemeProvider><RouteProgress /><AuthProvider><AICreditsProvider><LanguageProvider><DataProvider><ToastProvider><AppFrame>{children}</AppFrame></ToastProvider></DataProvider></LanguageProvider></AICreditsProvider></AuthProvider></ThemeProvider>;
 }

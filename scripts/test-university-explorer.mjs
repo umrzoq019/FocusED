@@ -76,6 +76,7 @@ function harness({ universities = [university], loading = false, dataErrors = []
             if (name.endsWith('/AuthContext')) return { useAuth: () => ({ user: currentUser }) };
             if (name.endsWith('/university-journey.mjs')) return { normalizeUniversityJourney };
             if (name.endsWith('/DataContext')) return { useData: () => ({ ...data, refreshAll: () => { refreshes++; }, saveUniJourney: async draft => { saves.push(clone(draft)); return onSave(draft); } }) };
+            if (String(name).endsWith('ui-locale.mjs')) return { uiLocale: () => 'en-GB' };
             throw new Error('Unexpected Explorer dependency: ' + name);
         },
     });

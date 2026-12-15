@@ -48,14 +48,14 @@ assert.equal(conceptOfDay('ielts', monday).id, conceptOfDay('ielts', new Date(20
 assert.notEqual(conceptOfDay('sat', monday).id, conceptOfDay('sat', tuesday).id);
 assert.ok(conceptOfDay('ielts', monday).exams.includes('ielts'));
 
-// Today's plan: learn, practise, review; mistakes win over cards; the final week is timed.
+// Today's plan: learn, practice, review; mistakes win over cards; the final week is timed.
 const plan = todayPlan({ exam: 'sat', date: '', minutes: 40 }, { now: monday });
-assert.deepEqual(plan.map(step => step.key), ['learn', 'practise', 'cards']);
+assert.deepEqual(plan.map(step => step.key), ['learn', 'practice', 'cards']);
 assert.deepEqual(plan.map(step => step.minutes), [15, 15, 10]);
 assert.equal(plan[1].href, '/mock-exams/sat');
 assert.equal(todayPlan({ exam: 'sat', date: '', minutes: 40 }, { now: monday, reviewCount: 3 })[2].key, 'mistakes');
 assert.equal(todayPlan({ exam: 'ib', date: '2026-12-18', minutes: 60 }, { now: monday })[1].key, 'timed');
-assert.equal(todayPlan({ exam: 'ib', date: '2027-02-18', minutes: 60 }, { now: monday })[1].key, 'practise');
+assert.equal(todayPlan({ exam: 'ib', date: '2027-02-18', minutes: 60 }, { now: monday })[1].key, 'practice');
 assert.deepEqual(todayPlan(null), []);
 
 // Every language has every string, with the same placeholders.
@@ -75,7 +75,7 @@ console.log('study goal and atlas tests passed');
     const st = { getItem: key => s2.get(key) ?? null, setItem: (key, value) => s2.set(key, String(value)), removeItem: key => s2.delete(key) };
     const wednesday = new Date(2026, 11, 16, 10);
     saveDone(st, 'w', ['learn'], new Date(2026, 11, 14, 8));
-    saveDone(st, 'w', ['learn', 'practise', 'cards'], new Date(2026, 11, 15, 8));
+    saveDone(st, 'w', ['learn', 'practice', 'cards'], new Date(2026, 11, 15, 8));
     const week = readWeek(st, 'w', wednesday);
     assert.deepEqual(week.map(day => day.date), ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20']);
     assert.deepEqual(week.map(day => day.count), [1, 3, 0, 0, 0, 0, 0]);
