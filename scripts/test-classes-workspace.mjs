@@ -38,7 +38,7 @@ function text(tree) {
 function loadComponent(react, dependency, extra = {}) {
     const module = { exports: {} };
     vm.runInNewContext(code, {
-        module, exports: module.exports, Date, Intl, setTimeout, clearTimeout, ...extra,
+        module, exports: module.exports, Date, Intl, URLSearchParams, setTimeout, clearTimeout, ...extra,
         require(name) {
             if (name === 'react') return react;
             if (name === 'react/jsx-runtime') return jsx;

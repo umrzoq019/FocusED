@@ -67,7 +67,15 @@ export default function ClassesPage() {
         setModal(null); setName(''); setNewSubject(''); setCode(''); setError(''); setBusy(false); setCopyStatus(''); setRefreshing(false);
         setSearch(''); setSubject(''); setView('all');
     }, [actor]);
-    useEffect(() => { if (mounted && !loading && !isAuthenticated) router.replace('/login?next=%2Fclasses'); }, [mounted, loading, isAuthenticated, router]);
+    useEffect(() => { if (mounted && !loading && !isAuthenticated) router.replace('/login?next=' + encodeURIComponent('/classes' + (typeof window === 'undefined' ? '' : window.location?.search || ''))); }, [mounted, loading, isAuthenticated, router]);
+    // Invite links (/classes?join=CODE) open the join dialog with the code filled in.
+    useEffect(() => {
+        if (!mounted || !user || user.role !== 'student' || typeof window === 'undefined') return;
+        const invited = new URLSearchParams(window.location.search).get('join');
+        if (!invited || !/^[A-Za-z0-9-]{4,16}$/.test(invited)) return;
+        window.history.replaceState(null, '', '/classes');
+        setCode(invited.toUpperCase()); setError(''); setModal({ kind: 'join', actor });
+    }, [mounted, actor]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const showDialog = kind => { if (!busyRef.current) { setError(''); setModal({ kind, actor }); } };
     const closeDialog = () => { if (!busyRef.current) { setModal(null); setError(''); } };

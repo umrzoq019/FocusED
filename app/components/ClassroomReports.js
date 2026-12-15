@@ -1,10 +1,12 @@
 import Link from 'next/link';
 import { ProductIcon } from './AppIcons';
+import ClassroomInsights from './ClassroomInsights';
 
 // Teacher-only list of every summative in a classroom with a direct link to its class report.
-export default function ClassroomReports({ classId, summatives = [], studentCount = 0, onOpenSummatives }) {
+export default function ClassroomReports({ classId, className = '', code = '', students = [], summatives = [], studentCount = 0, onOpenSummatives }) {
     return (
         <div className="animate-fadeInUp">
+            <ClassroomInsights classId={classId} className={className} code={code} students={students} summatives={summatives} />
             <h3 style={{ marginBottom: 'var(--space-sm)' }}>Class reports</h3>
             <p style={{ color: 'var(--text-secondary)', marginBottom: 'var(--space-lg)', maxWidth: '62ch' }}>
                 Pick a summative to see topic, subtopic and knowledge-versus-application results, each student&rsquo;s rank, and a message for parents. Reports use the marks already saved, so a summative can be reported once some papers are marked.
