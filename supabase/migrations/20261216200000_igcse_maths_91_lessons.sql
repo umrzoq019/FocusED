@@ -430,7 +430,7 @@ insert into public.prep_questions (id, unit_id, question, answer) values
   ('focused-igcse-maths91-question-sets-02', 'unit_17720835560544jy59s', 'ξ = {1, …, 12}, A = {factors of 12}. List A′.', 'A = {1, 2, 3, 4, 6, 12}, so A′ = {5, 7, 8, 9, 10, 11}.'),
   ('focused-igcse-maths91-question-sets-03', 'unit_17720835560544jy59s', 'n(ξ) = 50, n(A) = 30, n(B) = 25, n(A ∪ B)′ = 5. Find n(A ∩ B).', 'n(A ∪ B) = 45. 30 + 25 − x = 45, so x = 10.'),
   ('focused-igcse-maths91-question-sets-04', 'unit_17720835560544jy59s', 'Describe the shaded region A ∩ B′ in words.', 'Elements that are in A but not in B.'),
-  ('focused-igcse-maths91-question-prime-factors-01', 'unit_1772083562250f4sai5', 'Write 360 as a product of prime factors in index form.', '360 = 2³ × 3² × 5.'),
+  ('focused-igcse-maths91-question-prime-factors-01', 'unit_1772083562250f4sai5', 'Write 504 as a product of prime factors in index form.', '504 = 2³ × 3² × 7.'),
   ('focused-igcse-maths91-question-prime-factors-02', 'unit_1772083562250f4sai5', 'Find the HCF and LCM of 150 and 210.', '150 = 2 × 3 × 5², 210 = 2 × 3 × 5 × 7. HCF = 30, LCM = 2 × 3 × 5² × 7 = 1050.'),
   ('focused-igcse-maths91-question-prime-factors-03', 'unit_1772083562250f4sai5', '84 = 2² × 3 × 7. Find the smallest whole number to multiply 84 by to make a square number.', 'For a square, every power must be even: multiply by 3 × 7 = 21 (84 × 21 = 1764 = 42²).'),
   ('focused-igcse-maths91-question-prime-factors-04', 'unit_1772083562250f4sai5', 'Lights flash every 6 s and every 8 s. They flash together now. When do they next flash together?', 'LCM of 6 and 8 = 24, so after 24 seconds.'),

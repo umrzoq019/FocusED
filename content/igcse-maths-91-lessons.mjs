@@ -136,7 +136,7 @@ Check: HCF × LCM = 30 × 1050 = 31 500 = 150 × 210.
 ## Common mistakes
 - Including 1 in a prime factorisation.
 - Mixing up HCF and LCM in word problems.`, [
-            ['Write 360 as a product of prime factors in index form.', '360 = 2³ × 3² × 5.'],
+            ['Write 504 as a product of prime factors in index form.', '504 = 2³ × 3² × 7.'],
             ['Find the HCF and LCM of 150 and 210.', '150 = 2 × 3 × 5², 210 = 2 × 3 × 5 × 7. HCF = 30, LCM = 2 × 3 × 5² × 7 = 1050.'],
             ['84 = 2² × 3 × 7. Find the smallest whole number to multiply 84 by to make a square number.', 'For a square, every power must be even: multiply by 3 × 7 = 21 (84 × 21 = 1764 = 42²).'],
             ['Lights flash every 6 s and every 8 s. They flash together now. When do they next flash together?', 'LCM of 6 and 8 = 24, so after 24 seconds.'],

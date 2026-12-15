@@ -202,7 +202,7 @@ Worked solution
 - Use a long, thin wire so the extension is large enough to measure precisely.`, [
             ['A 2.0 m wire of diameter 0.50 mm extends 2.5 mm under 50 N. Find the Young modulus.', 'Stress = 50 ÷ 1.96 × 10⁻⁷ = 2.55 × 10⁸ Pa; strain = 1.25 × 10⁻³; E = 2.0 × 10¹¹ Pa.'],
             ['A spring of stiffness 200 N m⁻¹ is stretched by 5.0 cm. Find the elastic potential energy stored.', 'E = ½kx² = 0.5 × 200 × 0.050² = 0.25 J.'],
-            ['Why is a long, thin wire used to measure the Young modulus?', 'For a given load a long, thin wire has a larger extension, so the percentage uncertainty in the extension is smaller.'],
+            ['In a Young modulus experiment, why are two identical wires hung side by side from the same support?', 'The extension is measured against the unloaded reference wire, so expansion from temperature changes and any sagging of the support affect both wires equally and cancel out; only the extension caused by the load is measured.'],
             ['Distinguish elastic from plastic deformation.', 'Elastic deformation disappears when the load is removed; plastic deformation is permanent, so the material does not return to its original shape.'],
         ], [
             ['Young modulus', 'Stress ÷ strain, within the limit of proportionality.'],

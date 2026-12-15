@@ -137,7 +137,7 @@ Worked solution
 - Always use kelvin, and m³ for volume.`, [
             ['Find the number of molecules in 0.050 m³ of gas at 2.0 × 10⁶ Pa and 290 K.', 'n = pV/RT = 41.5 mol; N = 41.5 × 6.02 × 10²³ = 2.50 × 10²⁵.'],
             ['Calculate the r.m.s. speed of N₂ molecules (molar mass 0.028 kg mol⁻¹) at 300 K.', 'm = 4.65 × 10⁻²⁶ kg; c(rms) = √(3kT/m) = 517 m s⁻¹.'],
-            ['Calculate the mean translational kinetic energy of a gas molecule at 300 K.', '3/2 kT = 1.5 × 1.38 × 10⁻²³ × 300 = 6.21 × 10⁻²¹ J.'],
+            ['Find the r.m.s. speed of helium atoms (mass 6.64 × 10⁻²⁷ kg) at 400 K.', '½m⟨c²⟩ = 3/2 kT, so c(rms) = √(3kT/m) = √(3 × 1.38 × 10⁻²³ × 400 ÷ 6.64 × 10⁻²⁷) = 1.58 × 10³ m s⁻¹.'],
             ['The thermodynamic temperature of a gas is doubled. By what factor does the r.m.s. speed change?', 'Mean kinetic energy doubles, so ⟨c²⟩ doubles and c(rms) increases by √2 = 1.41.'],
         ], [
             ['Kinetic theory result', 'pV = ⅓Nm⟨c²⟩.'],
@@ -170,7 +170,7 @@ Worked solution
             ['A gas expands from 2.0 × 10⁻³ to 3.0 × 10⁻³ m³ at 1.0 × 10⁵ Pa while 250 J of heat is supplied. Find ΔU.', 'W on gas = −pΔV = −100 J. ΔU = q + W = 250 − 100 = +150 J.'],
             ['A gas is compressed with 80 J of work done on it while it loses 30 J of heat. Find ΔU.', 'ΔU = q + W = −30 + 80 = +50 J.'],
             ['What is ΔU for a complete cycle, and why?', 'Zero: the gas returns to its original state, so its internal energy is unchanged.'],
-            ['Why does the internal energy of an ideal gas depend only on temperature?', 'An ideal gas has no intermolecular forces, so no potential energy. Internal energy is the total random kinetic energy, which is proportional to the thermodynamic temperature.'],
+            ['More heat is needed to warm an ideal gas by 1 K at constant pressure than at constant volume. Explain why.', 'For the same temperature rise ΔU is the same. At constant volume no work is done, so q = ΔU. At constant pressure the gas expands and does work on the surroundings, so q = ΔU + pΔV, which is larger.'],
         ], [
             ['First law (Cambridge form)', 'ΔU = q + W, where W is the work done on the system.'],
             ['Work done by a gas at constant pressure', 'W = pΔV.'],
@@ -261,7 +261,7 @@ Worked solution
 - After one time constant the charge, voltage and current have fallen to 37% of their initial values.`, [
             ['Find the energy stored in a 470 μF capacitor charged to 12 V.', 'W = ½CV² = 0.5 × 470 × 10⁻⁶ × 144 = 0.0338 J.'],
             ['A 470 μF capacitor discharges from 12 V through 10 kΩ. Find the voltage after 3.0 s.', 'RC = 4.7 s; V = 12e^(−3.0/4.7) = 6.3 V.'],
-            ['Find the combined capacitance of 2.0 μF and 3.0 μF in series and in parallel.', 'Series: 1/C = 1/2 + 1/3, so C = 1.2 μF. Parallel: 5.0 μF.'],
+            ['Capacitors of 4.0 μF and 12 μF are connected in series to a 12 V supply. Find the combined capacitance and the charge on each capacitor.', '1/C = 1/4 + 1/12, so C = 3.0 μF. Q = CV = 3.0 × 10⁻⁶ × 12 = 3.6 × 10⁻⁵ C (36 μC), the same on each capacitor in series.'],
             ['Explain why the energy stored is ½QV and not QV.', 'As charge builds up the p.d. rises from 0 to V, so the average p.d. at which charge is moved is V/2. The energy is the area under the Q–V graph, a triangle: ½QV.'],
         ], [
             ['Capacitance', 'Charge stored per unit p.d.: C = Q/V.'],
@@ -449,9 +449,9 @@ Worked solution
 - Radiant flux intensity falls with distance: F = L/4πd². Standard candles of known L give distances.
 - Redshift of distant galaxies, increasing with distance, is evidence the universe is expanding (supports the Big Bang).
 - Use λ(max) to find T, then L and T together to find the radius.`, [
-            ['Find the peak wavelength emitted by a star with surface temperature 5800 K.', 'λ(max) = 2.9 × 10⁻³ ÷ 5800 = 5.0 × 10⁻⁷ m (500 nm).'],
-            ['Find the luminosity of a star of radius 7.0 × 10⁸ m and temperature 5800 K.', 'L = 4πσR²T⁴ = 4.0 × 10²⁶ W.'],
-            ['A line emitted at 656.3 nm is observed at 662.9 nm. Find the recession speed and the distance (H₀ = 70 km s⁻¹ Mpc⁻¹).', 'v = c × 6.6/656.3 = 3.0 × 10⁶ m s⁻¹; d = 3020 ÷ 70 = 43 Mpc.'],
+            ['A red giant has its peak emission at 830 nm. Find its surface temperature.', 'T = 2.9 × 10⁻³ ÷ 830 × 10⁻⁹ = 3.5 × 10³ K.'],
+            ['A star has luminosity 9.8 × 10²⁷ W and surface temperature 9940 K. Find its radius.', 'R = √(L ÷ 4πσT⁴) = √(9.8 × 10²⁷ ÷ (4π × 5.67 × 10⁻⁸ × 9940⁴)) = 1.2 × 10⁹ m.'],
+            ['The calcium line emitted at 393.4 nm is observed at 401.3 nm. Find the recession speed and the distance (H₀ = 70 km s⁻¹ Mpc⁻¹).', 'v = c × Δλ/λ = 3.00 × 10⁸ × 7.9 ÷ 393.4 = 6.0 × 10⁶ m s⁻¹; d = 6000 ÷ 70 = 86 Mpc.'],
             ['A star of luminosity 4.0 × 10²⁶ W is 1.5 × 10¹¹ m away. Find the radiant flux intensity at that distance.', 'F = L/4πd² = 4.0 × 10²⁶ ÷ (4π × 2.25 × 10²²) = 1.4 × 10³ W m⁻².'],
         ], [
             ['Wien\'s displacement law', 'λ(max) ∝ 1/T; λ(max)T = 2.9 × 10⁻³ m K.'],

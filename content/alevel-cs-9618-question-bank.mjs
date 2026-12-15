@@ -147,7 +147,7 @@ export const CS_9618_QUESTION_BANK_PACK = {
         ]),
         unit('further-system-software', 18, 'further-system-software', '16. Further system software', [
             ['Explain how paging is used to manage memory.', 'Memory is split into fixed-size frames and a process into pages of the same size. A page table maps each page to a frame, so a process need not be in contiguous memory, and pages can be swapped to disk.'],
-            ['What is disk thrashing?', 'When too many pages are swapped between memory and disk, the processor spends more time swapping than executing, and performance drops sharply.'],
+            ['Distinguish between paging and segmentation.', 'Paging divides memory into fixed-size pages and frames, a physical division the programmer does not see; it can waste space inside the last page. Segmentation divides a program into variable-sized logical segments such as code, data and stack; it can leave gaps between segments in memory.'],
             ['Compare round robin and shortest job first scheduling.', 'Round robin gives each process a fixed time slice in turn, so all get CPU time. Shortest job first runs the process with the shortest burst time next, minimising average waiting time but long jobs may starve.'],
             ['Describe the stages of compilation.', 'Lexical analysis (tokens, removes whitespace and comments, symbol table); syntax analysis (checks grammar, builds a parse tree); code generation (object code); optimisation (makes the code faster or smaller).'],
             ['Convert the infix expression (A + B) × C to Reverse Polish Notation.', 'A B + C ×'],
