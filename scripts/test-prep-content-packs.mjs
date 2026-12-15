@@ -34,6 +34,8 @@ import { AP_CSA_QUESTION_BANK_PACK } from '../content/ap-csa-question-bank.mjs';
 import { IGCSE_BIOLOGY_91_QUESTION_BANK_PACK } from '../content/igcse-biology-91-question-bank.mjs';
 import { IGCSE_CHEMISTRY_91_QUESTION_BANK_PACK } from '../content/igcse-chemistry-91-question-bank.mjs';
 import { PHYSICS_9702_AS_DEEPER_STUDY_PACK } from '../content/alevel-physics-9702-as-deeper-study.mjs';
+import { PHYSICS_9702_A2_DEEPER_STUDY_1_PACK } from '../content/alevel-physics-9702-a2-deeper-study-1.mjs';
+import { PHYSICS_9702_A2_DEEPER_STUDY_2_PACK } from '../content/alevel-physics-9702-a2-deeper-study-2.mjs';
 
 const packs = [
     [MECHANICS_PACK, '20261215110000_mechanics_9709_practice.sql', 5],
@@ -69,6 +71,8 @@ const packs = [
     [IGCSE_BIOLOGY_91_QUESTION_BANK_PACK, '20261217090000_igcse_biology_91_question_bank.sql', 7],
     [IGCSE_CHEMISTRY_91_QUESTION_BANK_PACK, '20261217091000_igcse_chemistry_91_question_bank.sql', 6],
     [PHYSICS_9702_AS_DEEPER_STUDY_PACK, '20261217100000_physics_9702_as_deeper_study.sql', 11],
+    [PHYSICS_9702_A2_DEEPER_STUDY_1_PACK, '20261217110000_physics_9702_a2_deeper_study_1.sql', 7],
+    [PHYSICS_9702_A2_DEEPER_STUDY_2_PACK, '20261217111000_physics_9702_a2_deeper_study_2.sql', 7],
 ];
 // A unit that already had a lesson in the database may add only flashcards; every other unit,
 // and every unit the pack creates, needs its own lesson and worked questions.
