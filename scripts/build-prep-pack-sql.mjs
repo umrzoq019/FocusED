@@ -26,7 +26,7 @@ export function packSql(pack) {
     const materials = pack.units.filter((unit) => unit.lesson).map((unit) => `  (${q(`${pack.idPrefix}-lesson-${unit.slug}`)}, ${q(unit.id)}, ${q(unit.lessonTitle ?? `Lesson: ${unit.name}`)}, 'Text', ${q(unit.lesson)}, ${unit.sortOrder ?? pack.lessonSortOrder ?? 1})`);
     if (materials.length) lines.push('insert into public.prep_materials (id, unit_id, title, type, url, sort_order) values', materials.join(',\n'), 'on conflict (id) do nothing;');
     const questions = pack.units.flatMap((unit) => unit.questions.map(([question, answer], i) => `  (${q(`${pack.idPrefix}-question-${unit.slug}-${pad(i + 1)}`)}, ${q(unit.id)}, ${q(question)}, ${q(answer)})`));
-    lines.push('insert into public.prep_questions (id, unit_id, question, answer) values', questions.join(',\n'), 'on conflict (id) do nothing;');
+    if (questions.length) lines.push('insert into public.prep_questions (id, unit_id, question, answer) values', questions.join(',\n'), 'on conflict (id) do nothing;');
     const cards = pack.units.flatMap((unit) => unit.cards.map(([front, back], i) => `  (${q(`${pack.idPrefix}-card-${unit.slug}-${pad(i + 1)}`)}, ${q(unit.id)}, ${q(pack.subjectId)}, ${q(front)}, ${q(back)}, null)`));
     if (cards.length) lines.push('insert into public.prep_flashcards (id, unit_id, subject_id, front, back, user_id) values', cards.join(',\n'), 'on conflict (id) do nothing;');
     return lines.join('\n') + '\n';
