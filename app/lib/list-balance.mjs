@@ -19,7 +19,7 @@ export function listBalance(shortlist, rates) {
     const items = rows.map(row => {
         const fact = row.universityId ? rates?.[row.universityId] : null;
         const rate = fact && typeof fact.rate === 'number' ? fact.rate : null;
-        return { id: row.id, name: row.name || 'Unnamed university', rate, period: fact?.period || '', tier: selectivityTier(rate) };
+        return { id: row.id, universityId: row.universityId || '', name: row.name || 'Unnamed university', rate, period: fact?.period || '', tier: selectivityTier(rate) };
     });
     const counts = Object.fromEntries([...TIERS, UNKNOWN].map(tier => [tier.id, 0]));
     for (const item of items) counts[item.tier.id] += 1;

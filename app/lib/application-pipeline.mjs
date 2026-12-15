@@ -42,3 +42,48 @@ export function applicationPipeline(shortlist, today) {
     const missingDeadline = items.filter(item => !item.due && ['researching', 'drafting'].includes(item.stage)).length;
     return { total: items.length, stages, upcoming, missingDeadline };
 }
+
+// Calendar export (RFC 5545). One all-day event per open application with a
+// future deadline, with reminders two weeks and two days before. UIDs are
+// stable, so importing the file again updates events instead of duplicating them.
+const icsText = value => String(value).replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+const encoder = new TextEncoder();
+/** Folds a content line at 75 octets without splitting a UTF-8 character. */
+export function foldIcsLine(line) {
+    const parts = [];
+    let current = '', size = 0;
+    for (const char of line) {
+        const bytes = encoder.encode(char).length, limit = parts.length ? 74 : 75;
+        if (size + bytes > limit) { parts.push(current); current = ''; size = 0; }
+        current += char; size += bytes;
+    }
+    parts.push(current);
+    return parts.join('\r\n ');
+}
+const compactDate = day => day.replace(/-/g, '');
+const nextDay = day => { const [y, m, d] = day.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10); };
+
+export function deadlineEvents(shortlist, today) {
+    return applicationPipeline(shortlist, today).stages.flatMap(stage => stage.items)
+        .filter(item => item.due && ['soon', 'later'].includes(item.due.level))
+        .sort((a, b) => a.due.days - b.due.days || a.name.localeCompare(b.name));
+}
+
+export function deadlineCalendar(shortlist, today, now = new Date(), origin = 'https://focused-edu.vercel.app') {
+    const events = deadlineEvents(shortlist, today);
+    if (!events.length) return null;
+    const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FocusED//University hub//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:FocusED application deadlines'];
+    for (const item of events) {
+        const title = `Application deadline: ${item.name}`;
+        const details = [item.programme && `Programme: ${item.programme}`, `Status: ${STATUS_LABELS[item.status] || item.status}`, 'Confirm the exact date and time zone on the official admissions page.', `Track it at ${origin}/university`].filter(Boolean).join('\n');
+        lines.push('BEGIN:VEVENT', `UID:${icsText(item.id)}-deadline@focused-edu.vercel.app`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${compactDate(item.deadline)}`, `DTEND;VALUE=DATE:${compactDate(nextDay(item.deadline))}`,
+            `SUMMARY:${icsText(title)}`, `DESCRIPTION:${icsText(details)}`, `URL:${origin}/university`, 'TRANSP:TRANSPARENT');
+        for (const [days, label] of [[14, 'in two weeks'], [2, 'in two days']]) {
+            if (item.due.days > days) lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `TRIGGER:-P${days}D`, `DESCRIPTION:${icsText(`${item.name} application is due ${label}`)}`, 'END:VALARM');
+        }
+        lines.push('END:VEVENT');
+    }
+    lines.push('END:VCALENDAR');
+    return { count: events.length, text: lines.map(foldIcsLine).join('\r\n') + '\r\n' };
+}
