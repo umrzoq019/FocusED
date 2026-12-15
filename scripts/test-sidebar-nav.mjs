@@ -6,18 +6,18 @@ import { readFileSync } from 'node:fs';
 
 const keys = items => items.map(item => item.key);
 
-test('students see the practice hub and the SAT skills map, teachers see the hub and the report generator', () => {
-    assert.deepEqual(keys(practiceNavItems('student', 'all')), ['practice', 'skills']);
-    assert.deepEqual(keys(practiceNavItems('student', 'sat')), ['practice', 'skills']);
+test('students see the practice hub, the weekly contest and the SAT skills map, teachers see the hub and the report generator', () => {
+    assert.deepEqual(keys(practiceNavItems('student', 'all')), ['practice', 'contest', 'skills']);
+    assert.deepEqual(keys(practiceNavItems('student', 'sat')), ['practice', 'contest', 'skills']);
     assert.deepEqual(keys(practiceNavItems('teacher', 'all')), ['practice', 'reports']);
     assert.deepEqual(keys(practiceNavItems('admin', 'all')), ['practice', 'skills', 'reports']);
 });
 
 test('the skills map is hidden when the focus is another exam, and nothing shows for parents or university focus', () => {
-    assert.deepEqual(keys(practiceNavItems('student', 'ielts')), ['practice']);
-    assert.deepEqual(keys(practiceNavItems('student', 'a-level')), ['practice']);
+    assert.deepEqual(keys(practiceNavItems('student', 'ielts')), ['practice', 'contest']);
+    assert.deepEqual(keys(practiceNavItems('student', 'a-level')), ['practice', 'contest']);
     assert.deepEqual(practiceNavItems('parent', 'all'), []);
-    assert.deepEqual(keys(practiceNavItems('student', 'university')), ['practice']);
+    assert.deepEqual(keys(practiceNavItems('student', 'university')), ['practice', 'contest']);
     assert.deepEqual(keys(practiceNavItems('teacher', 'university')), ['practice', 'reports']);
 });
 

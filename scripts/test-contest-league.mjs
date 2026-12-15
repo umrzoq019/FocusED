@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { LEAGUES, contestXp, leagueZones, rankLeague, timeLeft, weekStreak, zoneChange, zoneOf, previousWeek, clampTier } from '../app/lib/contest-league.mjs';
+import { LEAGUES, PROMOTION_MIN_SCORE, contestXp, leaguePrizes, prizeFor, ordinal, leagueZones, rankLeague, timeLeft, weekStreak, zoneChange, zoneOf, previousWeek, clampTier } from '../app/lib/contest-league.mjs';
 import { contestWeek } from '../app/lib/weekly-contest.mjs';
+import { readFileSync } from 'node:fs';
 
 let passed = 0;
 const test = (name, run) => { run(); passed++; console.log('PASS ' + name); };
@@ -61,6 +62,38 @@ test('Time left reads in days and hours, then hours and minutes', () => {
     assert.equal(timeLeft(Date.UTC(2026, 0, 4, 5), Date.UTC(2026, 0, 1, 1)), '3d 4h');
     assert.equal(timeLeft(Date.UTC(2026, 0, 1, 6, 20), Date.UTC(2026, 0, 1, 1)), '5h 20m');
     assert.equal(timeLeft(0, 1000), '0h 0m');
+});
+
+test('prizes: Bronze pays 30/20/10, each league above pays one more place starting 10 higher', () => {
+    assert.deepEqual(leaguePrizes(0), [30, 20, 10]);
+    assert.deepEqual(leaguePrizes(1), [40, 30, 20, 10]);
+    assert.deepEqual(leaguePrizes(2), [50, 40, 30, 20, 10]);
+    assert.deepEqual(leaguePrizes(3), [60, 50, 40, 30, 20, 10]);
+    assert.deepEqual(leaguePrizes(4), [70, 60, 50, 40, 30, 20, 10]);
+    assert.deepEqual(leaguePrizes(9), leaguePrizes(4));
+    for (let tier = 0; tier < LEAGUES.length; tier++) assert.equal(leaguePrizes(tier).at(-1), 10);
+});
+
+test('a prize needs a place in range and at least half the questions right', () => {
+    assert.equal(prizeFor({ tier: 0, rank: 1, score: 9 }), 30);
+    assert.equal(prizeFor({ tier: 0, rank: 3, score: 5 }), 10);
+    assert.equal(prizeFor({ tier: 0, rank: 4, score: 10 }), 0);
+    assert.equal(prizeFor({ tier: 1, rank: 4, score: 6 }), 10);
+    assert.equal(prizeFor({ tier: 0, rank: 1, score: 4 }), 0);
+    assert.equal(prizeFor({ tier: 0, rank: 0, score: 9 }), 0);
+    const ranked = rankLeague([
+        { user_id: 'a', score: 9, seconds: 300, submitted_at: '1' }, { user_id: 'b', score: 9, seconds: 400, submitted_at: '2' },
+        { user_id: 'c', score: 7, seconds: 200, submitted_at: '3' }, { user_id: 'd', score: 4, seconds: 100, submitted_at: '4' },
+    ], 0);
+    assert.deepEqual(ranked.map(row => [row.user_id, row.prize]), [['a', 30], ['b', 20], ['c', 10], ['d', 0]]);
+    assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 22, 23].map(ordinal), ['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '23rd']);
+});
+
+test('the SQL award function uses the same prize rules', () => {
+    const sql = readFileSync(new URL('../supabase/migrations/20261215231000_contest_prizes_bulk.sql', import.meta.url), 'utf8');
+    assert.match(sql, /order by score desc, seconds asc, submitted_at asc/);
+    assert.match(sql, /\(\(tier \+ 3 - place \+ 1\) \* 10\)/);
+    assert.match(sql, new RegExp(`score >= ${PROMOTION_MIN_SCORE} and place <= tier \\+ 3`));
 });
 
 console.log(`Contest leagues: ${passed}/${passed} checks passed.`);

@@ -44,6 +44,7 @@ const SHAPES = {
  save: <><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2ZM7 3v6h9V3M7 21v-7h10v7"/></>,
  print: <><path d="M7 8V3h10v5M7 17H3V8h18v9h-4M7 14h10v7H7Z"/><path d="M17 11h.01"/></>,
  settings: <><path d="m9 3-.6 2.1-2.1 1.2L4.2 6 2 10l1.5 1.5v2L2 15l2.2 4 2.1-.3 2.1 1.2L9 22h6l.6-2.1 2.1-1.2 2.1.3 2.2-4-1.5-1.5v-2L22 10l-2.2-4-2.1.3-2.1-1.2L15 3Z"/><circle cx="12" cy="12.5" r="3"/></>,
+ medal: <><path d="M7.5 3 10 9.2M16.5 3 14 9.2"/><circle cx="12" cy="15" r="6"/><path d="m12 12 .9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3Z"/></>,
  trophy: <><path d="M8 3h8v7a4 4 0 0 1-8 0ZM8 5H4v3a4 4 0 0 0 4 4M16 5h4v3a4 4 0 0 1-4 4M12 14v6M8 21h8"/></>,
  gift: <><path d="M3 8h18v4H3ZM5 12v9h14v-9M12 8v13"/><path d="M12 8C3 8 7 0 12 8c5-8 9 0 0 0Z"/></>,
  graduation: <path d="m2 8 10-5 10 5-10 5ZM6 11v6c4 3 8 3 12 0v-6M22 8v7"/>,
@@ -66,4 +67,4 @@ export function ProductIcon({ name='book', size=20, color='currentColor', classN
 const icon = name => function Icon(props) { return <ProductIcon name={name} {...props}/>; };
 export const IconCourses=icon('book'), IconDashboard=icon('dashboard'), IconCreator=icon('document'), IconPrep=icon('target'), IconUni=icon('university'), IconMessages=icon('chat'), IconClasses=icon('users'), IconFeedback=icon('checkCircle'), IconAI=icon('sparkle'), ArrowRight=icon('arrowRight'), Sparkles=icon('sparkle'), FileText=icon('document'), Upload=icon('upload'), IconBin=icon('trash'), IconStudyRoom=icon('clock'), IconFlashcards=icon('cards'), IconNotes=icon('document'), IconMetrics=icon('chart'), IconMistakeLog=icon('warning'), IconStudyArchive=icon('archive'), IconStudyPlans=icon('calendar'), IconPremiumStar=icon('star'), IconCheck=icon('check');
 export const IconChat=IconMessages;
-export const IconPractice=icon('trophy'), IconSkills=icon('graduation'), IconReports=icon('print'), IconHelp=icon('info');
+export const IconContest=icon('medal'), IconPractice=icon('trophy'), IconSkills=icon('graduation'), IconReports=icon('print'), IconHelp=icon('info');

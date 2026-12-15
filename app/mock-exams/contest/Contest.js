@@ -6,7 +6,9 @@ import Link from 'next/link';
 import { useAuth } from '../../contexts/AuthContext';
 import { authFetch } from '../../lib/api-client';
 import { satPromptBlocks } from '../../lib/sat-module.mjs';
-import { LEAGUES, PROMOTION_MIN_SCORE, TOP_TIER, timeLeft } from '../../lib/contest-league.mjs';
+import { LEAGUES, PROMOTION_MIN_SCORE, TOP_TIER, leaguePrizes, ordinal, timeLeft } from '../../lib/contest-league.mjs';
+import { AI_CREDIT_CHANGED } from '../../lib/ai-costs.mjs';
+import TokenIcon from '../../components/TokenIcon';
 import styles from './contest.module.css';
 
 const StudyMath = dynamic(() => import('../../components/StudyMath'));
@@ -39,6 +41,16 @@ function Ladder({ tier }) {
   </li>)}</ol>;
 }
 
+function Prizes({ tier }) {
+  const prizes = leaguePrizes(tier);
+  return <div className={styles.prizes}>
+    <ol className={styles.prizeList} aria-label={`${LEAGUES[tier].name} prizes in AI credits`}>
+      {prizes.map((credits, index) => <li key={index} className={styles.prize} data-place={index + 1}><span>{ordinal(index + 1)}</span><strong><TokenIcon size={16} />{credits}</strong></li>)}
+    </ol>
+    <p className={styles.prizeNote}>AI credits for the final top {prizes.length} with at least {PROMOTION_MIN_SCORE} correct, paid when the week ends on Monday. Prize credits do not reset with your monthly allowance.</p>
+  </div>;
+}
+
 function Board({ rows, participants, zones, tier }) {
   if (!rows?.length) return <p className={styles.muted}>Nobody in your league has finished yet this week. The first finisher leads the board.</p>;
   const next = LEAGUES[tier + 1]?.name, previous = LEAGUES[tier - 1]?.name;
@@ -46,7 +58,7 @@ function Board({ rows, participants, zones, tier }) {
     <ol className={styles.board}>{rows.flatMap((row, index) => [
       zones.promote > 0 && index === 0 && tier < TOP_TIER && <li key="promote" className={styles.zoneLabel} data-zone="promote">Promotion zone · top {zones.promote} with {PROMOTION_MIN_SCORE}+ correct move up to {next}</li>,
       zones.demote > 0 && index === participants - zones.demote && tier > 0 && <li key="demote" className={styles.zoneLabel} data-zone="demote">Demotion zone · bottom {zones.demote} move down to {previous}</li>,
-      <li key={row.rank} className={styles.row} data-you={row.you || undefined} data-zone={row.zone}><span className={styles.rank}>{row.rank}</span><span className={styles.name}>{row.name}{row.you ? ' (you)' : ''}</span><span className={styles.xp}>{row.xp} XP</span><span className={styles.time}>{row.score}/10 · {clock(row.seconds)}</span></li>,
+      <li key={row.rank} className={styles.row} data-you={row.you || undefined} data-zone={row.zone}><span className={styles.rank}>{row.rank}</span><span className={styles.who}><span className={styles.name}>{row.name}{row.you ? ' (you)' : ''}</span>{row.prize > 0 && <span className={styles.prizeChip} title={`${row.prize} AI credits if this place holds until Monday`}><TokenIcon size={14} />{row.prize}</span>}</span><span className={styles.xp}>{row.xp} XP</span><span className={styles.time}>{row.score}/10 · {clock(row.seconds)}</span></li>,
     ].filter(Boolean))}</ol>
     <p className={styles.muted}>{participants} {participants === 1 ? 'student has' : 'students have'} finished in this league. Ranked by correct answers, then time.</p>
   </>;
@@ -109,7 +121,12 @@ export default function Contest() {
   useEffect(() => {
     if (!student) return;
     let active = true;
-    call('GET').then(data => { if (active) setInfo(data); }).catch(issue => { if (active) setError(issue.message); });
+    call('GET').then(data => {
+      if (!active) return;
+      setInfo(data);
+      // A paid prize changes the AI credit balance shown in the sidebar.
+      if (data.lastPrize) window.dispatchEvent(new Event(AI_CREDIT_CHANGED));
+    }).catch(issue => { if (active) setError(issue.message); });
     return () => { active = false; };
   }, [student]);
 
@@ -165,15 +182,17 @@ export default function Contest() {
       <p className={styles.resultLine}>{result.score} of {result.total} correct · {clock(result.seconds)}{result.me ? ` · #${result.me.rank} of ${result.participants} in ${league.name}` : ''}</p>
       {result.late && <p className={styles.error}>Time ran out before you finished. Answers checked in time still count.</p>}
       <p className={styles.zoneNote} data-zone={result.zone}>{result.zone === 'promote' ? `You are in the promotion zone. Stay there until Monday to move up to ${LEAGUES[tier + 1]?.name}.` : result.zone === 'demote' ? `You are in the demotion zone for now. Others may finish below you before Monday.` : 'You are holding your place in this league. The board can change until Monday.'}</p>
+      {result.prize > 0 && <p className={styles.prizeLine}><TokenIcon size={18} />You are {ordinal(result.me.rank)} for now: hold it until Monday to win {result.prize} AI credits.</p>}
       {info.streak > 1 && <p className={styles.muted}>{info.streak}-week streak. Enter next week to keep it going.</p>}
     </section>
-    <section className={styles.card}><h2>{league.name} league board</h2><Board rows={info.leaderboard} participants={info.participants} zones={info.zones} tier={tier} /></section>
+    <section className={styles.card}><h2>{league.name} league board</h2><Prizes tier={tier} /><Board rows={info.leaderboard} participants={info.participants} zones={info.zones} tier={tier} /></section>
     <section className={styles.card}><h2>Review</h2><ol className={styles.review}>{result.review.map((row, index) => <li key={row.id} data-state={row.right ? 'right' : row.yours ? 'wrong' : 'blank'}><strong>Question {index + 1} · {row.right ? 'Correct' : row.yours ? 'Not quite' : 'Unanswered'}</strong> <span>You: {row.yours || '—'} · Answer: {row.correct}</span><div><StudyMath text={row.explanation} /></div></li>)}</ol></section>
     <Link className={styles.secondary} href="/mock-exams">Back to practice</Link>
   </>);
 
   return shell(<>
     {header}
+    {info.lastPrize && <p className={styles.banner} data-change="prize"><TokenIcon size={18} />You finished {ordinal(info.lastPrize.place)} in {LEAGUES[info.lastPrize.tier]?.name} last week: {info.lastPrize.credits} AI credits were added to your balance.</p>}
     {info.league.lastChange !== 0 && <p className={styles.banner} data-change={info.league.lastChange > 0 ? 'up' : 'down'}>{info.league.lastChange > 0 ? `You moved up to ${league.name} after last week’s contest.` : `You moved down to ${league.name} after last week’s contest. A strong week takes you back up.`}</p>}
     {error && <p role="alert" className={styles.error}>{error}</p>}
     <Ladder tier={tier} />
@@ -181,13 +200,13 @@ export default function Contest() {
       {info.state === 'done'
         ? <><h2>You have played this week</h2>{info.me && <p>{info.me.xp} XP · {info.me.score}/10 · <strong>#{info.me.rank}</strong> in {league.name}. A new set opens in {ends}.</p>}</>
         : <><h2>{info.state === 'started' ? 'Your attempt is still running' : 'This week’s ten questions are ready'}</h2>
-          <ul className={styles.rules}><li>Ten SAT questions, half Math and half Reading and Writing, the same for everyone.</li><li>{info.minutes} minutes from the moment you start. One attempt per week.</li><li>Check each answer to see straight away if you were right. Checked answers are locked.</li><li>10 XP per correct answer, plus up to 5 XP for finishing quickly.</li></ul>
+          <ul className={styles.rules}><li>Ten SAT questions, half Math and half Reading and Writing, the same for everyone.</li><li>{info.minutes} minutes from the moment you start. One attempt per week.</li><li>Check each answer to see straight away if you were right. Checked answers are locked.</li><li>10 XP per correct answer, plus up to 5 XP for finishing quickly.</li><li>The final top {leaguePrizes(tier).length} in your league with {PROMOTION_MIN_SCORE}+ correct win AI credits.</li></ul>
           <button type="button" className={styles.primary} disabled={busy} onClick={start}>{busy ? 'Starting…' : info.state === 'started' ? 'Resume my attempt' : 'Start this week’s contest'}</button></>}
     </section>
-    <section className={styles.card}><h2>{league.name} league board</h2><Board rows={info.leaderboard} participants={info.participants} zones={info.zones} tier={tier} /></section>
+    <section className={styles.card}><h2>{league.name} league board</h2><Prizes tier={tier} /><Board rows={info.leaderboard} participants={info.participants} zones={info.zones} tier={tier} /></section>
   </>);
 }
 
 function Intro() {
-  return <header className={styles.intro}><h1>Weekly contest</h1><p>Ten SAT questions every week. Earn XP, keep a streak and climb from Bronze to Diamond.</p><Ladder tier={0} /></header>;
+  return <header className={styles.intro}><h1>Weekly contest</h1><p>Ten SAT questions every week. Earn XP, keep a streak, climb from Bronze to Diamond and win AI credits for top places.</p><Ladder tier={0} /></header>;
 }

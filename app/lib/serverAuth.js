@@ -82,7 +82,7 @@ export async function assertAICredits(auth, cost = 1) {
   if (auth.profile.role === 'admin' || auth.profile.is_premium) return;
   const monthly = await monthlyAICredits(auth);
   if (monthly < 0) return;
-  const { data, error } = await auth.admin.from('user_credits').select('credits,last_reset_date').eq('user_id', auth.profile.id).maybeSingle();
+  const { data, error } = await auth.admin.from('user_credits').select('credits,last_reset_date,bonus_credits').eq('user_id', auth.profile.id).maybeSingle();
   if (error) throw new AuthError('AI credits could not be verified.', 503);
   let summary;
   try { summary = effectiveAICredits(auth.profile, data, new Date(), monthly); }

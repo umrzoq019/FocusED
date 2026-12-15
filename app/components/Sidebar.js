@@ -21,11 +21,11 @@ import {
     IconDashboard, IconCreator, IconPrep, IconUni, IconMessages, IconClasses, IconAI,
     IconStudyRoom, IconFlashcards, IconNotes, IconMetrics, IconMistakeLog,
     IconStudyArchive, IconStudyPlans, IconPremiumStar, IconCourses,
-    IconPractice, IconSkills, IconReports, IconHelp
+    IconPractice, IconContest, IconSkills, IconReports, IconHelp
 } from './AppIcons';
 import { activeNavHref, practiceNavItems } from '../lib/sidebar-nav.mjs';
 
-const PRACTICE_ICONS = { practice: IconPractice, skills: IconSkills, reports: IconReports };
+const PRACTICE_ICONS = { practice: IconPractice, contest: IconContest, skills: IconSkills, reports: IconReports };
 
 const IconAdmin = ({ size = 22, color = "currentColor" }) => (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -124,7 +124,7 @@ export default function Sidebar() {
         { icon: IconPremiumStar, label: 'Premium', href: '/premium', isPremium: true },
     ] });
 
-    const routeLabels = { '/dashboard': labels.dashboard, '/parent': labels.parent, '/courses': labels.courses, '/classes': labels.classes, '/exam-creator': labels.creator, '/exam-prep': labels.prep, '/study-plans': labels.plans, '/flashcards': labels.cards, '/study-room': labels.study, '/notes': labels.notes, '/assistant': labels.assistant, '/messages': labels.messages, '/metrics': labels.metrics, '/study-archive': labels.archive, '/mistake-log': labels.mistakes, '/premium': labels.premium, '/admin': ui.nav.admin, '/mock-exams': labels.practice, '/mock-exams/sat': labels.skills, '/mock-exams/report': labels.reports, '/help': labels.help };
+    const routeLabels = { '/dashboard': labels.dashboard, '/parent': labels.parent, '/courses': labels.courses, '/classes': labels.classes, '/exam-creator': labels.creator, '/exam-prep': labels.prep, '/study-plans': labels.plans, '/flashcards': labels.cards, '/study-room': labels.study, '/notes': labels.notes, '/assistant': labels.assistant, '/messages': labels.messages, '/metrics': labels.metrics, '/study-archive': labels.archive, '/mistake-log': labels.mistakes, '/premium': labels.premium, '/admin': ui.nav.admin, '/mock-exams': labels.practice, '/mock-exams/sat': labels.skills, '/mock-exams/report': labels.reports, '/mock-exams/contest': labels.contest, '/help': labels.help };
     const sectionLabels = { TEACHING: labels.teaching, STUDY: labels.groupStudy, PRACTISE: labels.groupPractise, PROGRESS: labels.progress, TOGETHER: labels.groupTogether, AHEAD: labels.groupAhead, HELP: labels.help };
     sections.forEach(section => { section.label = sectionLabels[section.label] || section.label; section.items.forEach(item => { item.label = routeLabels[item.href] || item.label; }); });
     const visibleHrefs = sections.flatMap(section => section.items.filter(item => canAccess(user, rolePermissions, item.href)).map(item => item.href));
