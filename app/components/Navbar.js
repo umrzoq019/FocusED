@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '../contexts/AuthContext';
@@ -24,6 +24,8 @@ export default function Navbar() {
     const [error, setError] = useState('');
     const headerRef = useRef(null);
     const toggleRef = useRef(null);
+    const navRef = useRef(null);
+    const [fit, setFit] = useState(Infinity);
     useEffect(() => { setInteractive(true); }, []);
     const pricingLabel = { en: 'Pricing', uz: 'Narxlar', ru: 'Тарифы', ko: '요금제', zh: '价格' }[language] || 'Pricing';
     // Six destinations fit the bar at full length; free resources stay in the menu and the footer.
@@ -35,6 +37,38 @@ export default function Navbar() {
         { href: '/community', label: copy.community },
         { href: '/pricing', label: pricingLabel },
     ];
+    // Labels differ in length across five languages and the signed-in bar carries more controls,
+    // so the bar measures itself: links that do not fit move into the menu instead of being cut off.
+    const fitKey = language + '|' + (isAuthenticated ? 1 : 0);
+    useLayoutEffect(() => {
+        const nav = navRef.current, bar = nav?.parentElement;
+        if (!nav || !bar || typeof ResizeObserver === 'undefined') return undefined;
+        let widths = null;
+        const measure = () => {
+            if (getComputedStyle(nav).display === 'none') { setFit(Infinity); return; }
+            const items = [...nav.children];
+            if (!widths || widths.length !== items.length) {
+                const was = items.map(item => item.hidden);
+                items.forEach(item => { item.hidden = false; });
+                widths = items.map(item => item.getBoundingClientRect().width);
+                items.forEach((item, index) => { item.hidden = was[index]; });
+            }
+            const styles = getComputedStyle(nav), gap = parseFloat(styles.columnGap) || 0;
+            const others = [...bar.children].filter(child => child !== nav && getComputedStyle(child).position !== 'absolute').reduce((sum, child) => sum + child.getBoundingClientRect().width, 0);
+            const barStyles = getComputedStyle(bar), barGap = parseFloat(barStyles.columnGap) || 0;
+            const available = bar.clientWidth - parseFloat(barStyles.paddingLeft) - parseFloat(barStyles.paddingRight) - others - barGap * 2 - parseFloat(styles.marginLeft || 0) - 12;
+            let used = 0, count = 0;
+            for (const width of widths) { if (used + width + (count ? gap : 0) > available) break; used += width + (count ? gap : 0); count += 1; }
+            setFit(count >= widths.length ? Infinity : count);
+        };
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(bar);
+        [...bar.children].filter(child => child !== nav).forEach(child => observer.observe(child));
+        document.fonts?.ready?.then(() => { widths = null; measure(); });
+        return () => observer.disconnect();
+    }, [fitKey]);
+    const overflowing = Number.isFinite(fit);
     const menuLinks = links.concat([{ href: '/resources', label: resourcesLabel }, { href: '/notices', label: copy.notices }, { href: '/contact', label: copy.contact }]);
     useEffect(() => { setMenuOpen(false); }, [pathname]);
     useEffect(() => {
@@ -52,12 +86,12 @@ export default function Navbar() {
         setError('');
         try { await logout(); close(); } catch { setError(ui.auth.providerError); }
     };
-    return <header className={styles.header} ref={headerRef} data-public-navigation>
+    return <header className={styles.header} ref={headerRef} data-public-navigation data-overflow={overflowing || undefined}>
         <a href="#main-content" className={styles.skipLink}>{copy.skip}</a>
         <div className={styles.navBar}>
             <Link href="/" className={styles.brand} aria-label={'FocusED · ' + copy.home}><Logo size={34} /></Link>
-            <nav aria-label={copy.explore || copy.prepare} className={styles.desktopLinks}>
-                {links.map(link => <Link href={link.href} key={link.href} aria-current={pathname === link.href || pathname.startsWith(link.href + '/') ? 'page' : undefined}>{link.label}</Link>)}
+            <nav aria-label={copy.explore || copy.prepare} className={styles.desktopLinks} ref={navRef}>
+                {links.map((link, index) => <Link href={link.href} key={link.href} hidden={index >= fit} aria-current={pathname === link.href || pathname.startsWith(link.href + '/') ? 'page' : undefined}>{link.label}</Link>)}
             </nav>
             <div className={styles.navActions}>
                 <AppearanceControls className={styles.desktopAppearance} only="language" />

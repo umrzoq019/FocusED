@@ -91,10 +91,10 @@
    --space-2xl: 48px;
    --space-3xl: 64px;
 
-  /* Fonts (Inter-first system) */
-  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-heading: 'Inter', system-ui, sans-serif;
-  --font-display: 'Unbounded', 'Inter', system-ui, sans-serif;
+  /* Fonts: Onest everywhere (Latin, Cyrillic and Uzbek ʻ), as on modern Uzbek products */
+  --font-body: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: 'Onest', system-ui, 'Segoe UI', sans-serif;
+  --font-display: 'Onest', system-ui, 'Segoe UI', sans-serif;
 
   /* Transitions */
   --transition-fast: 0.12s cubic-bezier(0.16, 1, 0.3, 1);
@@ -3355,22 +3355,21 @@ body:has(.chat-toggle) [data-public-footer] { padding-bottom: calc(76px + env(sa
 /* ============================================
    FocusED identity layer (December 2026)
    Exam-room stationery: ballpoint ink on paper, a highlighter for what is selected,
-   a marking pen for corrections. Headlines are set in Unbounded; reading text stays in Inter.
+   a marking pen for corrections. Everything is set in Onest; headlines use tight tracking.
    ============================================ */
 :root { --border-focus: var(--brand-primary); --radius-control: 10px; }
 body { background: var(--bg-secondary); }
 ::selection { background: var(--highlight, #ffe14a); color: var(--on-highlight, #121640); }
-/* Page titles use the display face; smaller headings stay in Inter, because many components use h2 as a label. */
+/* Page titles use the display settings; smaller headings stay plain, because many components use h2 as a label. */
 h1 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.03em; line-height: 1.12; overflow-wrap: break-word; hyphens: auto; }
 .display-heading { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.025em; }
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid var(--brand-primary); outline-offset: 3px; }
 
-/* Buttons sit on a printed ink edge and press down when used, like a stamp. */
-.btn { border-radius: var(--radius-control); font-weight: 650; min-height: 42px; }
-.btn-primary { box-shadow: 0 3px 0 var(--ink, #121640); border: 1px solid var(--ink, #121640); }
-.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 0 var(--ink, #121640); }
-.btn-primary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink, #121640); }
-html[data-theme='dark'] .btn-primary, html[data-theme='dark-blue'] .btn-primary, html[data-theme='purple'] .btn-primary { border-color: var(--brand-primary); box-shadow: 0 3px 0 var(--brand-primary-bg); }
+/* Buttons are calm pills: solid brand for the main action, a quiet outline for the rest. */
+.btn { border-radius: 999px; font-weight: 650; min-height: 42px; padding-inline: 20px; }
+.btn-primary { box-shadow: none; border: 1px solid transparent; }
+.btn-primary:hover { transform: none; box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--brand-primary) 70%, transparent); filter: brightness(1.06); }
+.btn-primary:active { transform: translateY(1px); box-shadow: none; }
 .btn-secondary { border-color: var(--border-default); }
 .btn-danger, .btn-danger:hover { background: var(--error); color: var(--bg-primary); }
 .btn-danger:hover { filter: brightness(.92); }
@@ -3405,8 +3404,12 @@ html .auth-page .auth-switch a { color: var(--brand-primary); }
   html .auth-page .auth-container::before { left: 18px; }
 }
 
-/* Workspace sidebar: the current page carries an ink bar, like a bookmark ribbon. */
-.nav-item { border-radius: 9px; }
-.nav-item.active { color: var(--text-primary); background: var(--brand-primary-bg); box-shadow: inset 3px 0 0 var(--brand-primary); }
-.nav-item.active svg { color: var(--brand-primary); }
+/* Workspace sidebar: plain sentence-case group names, and one solid pill for "you are here". */
+.nav-item { border-radius: 999px; padding: 8px 14px; font-weight: 550; }
+.nav-item:hover { background: var(--bg-muted); color: var(--text-primary); }
+.nav-item.active, .nav-item.active:hover { color: var(--text-on-brand, #fff); background: var(--brand-primary); font-weight: 650; box-shadow: none; }
+.nav-item.active svg { color: currentColor; }
+.nav-item-premium:not(.active) { background: none; }
 .sidebar { border-right-color: var(--border-light); }
+.sidebar-section { margin-bottom: 2px; }
+.sidebar-section-label { text-transform: none; letter-spacing: -.005em; font-size: .78rem; font-weight: 650; color: var(--text-tertiary); padding: 14px 14px 4px; }

@@ -3,7 +3,8 @@
 .navBar { max-width: 1280px; margin: 0 auto; min-height: 76px; padding: 12px 32px; display: flex; align-items: center; gap: 28px; }
 .brand { display: inline-flex; border-radius: 8px; }
 .desktopLinks { display: flex; align-items: center; gap: 22px; margin-left: 12px; min-width: 0; }
-.desktopLinks a { min-width: 0; font-size: .85rem; font-weight: 550; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.desktopLinks a { flex: none; font-size: .85rem; font-weight: 550; color: var(--text-secondary); white-space: nowrap; }
+.desktopLinks a[hidden] { display: none; }
 .desktopLinks a:hover, .desktopLinks a[aria-current='page'] { color: var(--brand-primary); }
 .navActions { display: flex; flex: 0 0 auto; align-items: center; gap: 12px; margin-left: auto; }
 .desktopAppearance { flex-wrap: nowrap; gap: 6px; }
@@ -11,7 +12,7 @@
 .appearance { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .control { min-width: 0; }
 .controlLabel { display: block; font-size: .8rem; font-weight: 650; color: var(--text-secondary); margin-bottom: 6px; }
-.selectWrap { position: relative; display: flex; align-items: center; gap: 7px; background: var(--bg-secondary); border: 1px solid var(--border-light); border-radius: 9px; padding-left: 10px; color: var(--text-secondary); }
+.selectWrap { position: relative; display: flex; align-items: center; gap: 7px; background: var(--bg-secondary); border: 1px solid var(--border-light); border-radius: 999px; padding-left: 10px; color: var(--text-secondary); }
 .selectWrap svg { flex-shrink: 0; pointer-events: none; }
 .selectWrap select { color: var(--text-primary); background: transparent; font: inherit; font-family: system-ui, sans-serif; font-size: .8rem; padding: 9px 5px 9px 0; cursor: pointer; border: 0; border-radius: 9px; min-width: 0; max-width: 150px; min-height: 38px; }
 .selectWrap:focus-within { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
@@ -25,7 +26,7 @@
 .secondaryButton { border: 1px solid var(--border-default); background: var(--bg-primary); color: var(--text-primary); }
 .secondaryButton:hover { background: var(--bg-muted); color: var(--text-primary); }
 .profileButton { display: grid; place-items: center; background: var(--brand-primary-bg); color: var(--brand-primary); width: 38px; height: 38px; flex: 0 0 38px; font-size: .8rem; font-weight: 700; border-radius: 50%; }
-.menuButton { display: none; place-items: center; color: var(--text-primary); border: 1px solid var(--border-light); background: var(--bg-primary); border-radius: 9px; width: 40px; height: 40px; cursor: pointer; flex-shrink: 0; }
+.menuButton { display: none; place-items: center; color: var(--text-primary); border: 1px solid var(--border-light); background: var(--bg-primary); border-radius: 999px; width: 40px; height: 40px; cursor: pointer; flex-shrink: 0; }
 .menuButton:disabled { opacity: .55; cursor: wait; }
 .mobilePanel { max-height: calc(100dvh - 76px); overflow-y: auto; border-top: 1px solid var(--border-light); padding: 18px 24px 24px; background: var(--bg-primary); }
 .mobilePanel[hidden] { display: none; }
@@ -52,7 +53,7 @@
 .compactFooter { padding: 22px 24px; margin-top: 32px; background: transparent; }
 .compactFooter .footerBase { margin: 0 auto; padding-top: 0; border-top: 0; gap: 9px 18px; }
 .compactFooter .footerContact { font-size: .8rem; }
-@media (min-width: 1251px) { .mobilePanel { display: none; } }
+@media (min-width: 1251px) { .header:not([data-overflow]) .mobilePanel { display: none; } .header[data-overflow] .menuButton { display: grid; } }
 @media (max-width: 1250px) { .desktopLinks { display: none; } .menuButton { display: grid; } }
 /* Six links plus the appearance and account controls need tighter spacing than five did. */
 @media (min-width: 1251px) { .navBar { padding-left: 24px; padding-right: 24px; gap: 16px; } .desktopLinks { gap: 16px; margin-left: 0; } .navActions { gap: 8px; } }
@@ -64,11 +65,10 @@
 .header { background: var(--bg-glass); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); }
 .desktopLinks a { position: relative; padding: 6px 2px; font-size: .88rem; font-weight: 600; color: var(--text-secondary); overflow: visible; }
 .desktopLinks a:hover { color: var(--text-primary); }
-.desktopLinks a[aria-current='page'] { color: var(--text-primary); background: linear-gradient(transparent 64%, var(--highlight) 64%, var(--highlight) 92%, transparent 92%); }
-.primaryButton { color: var(--text-on-brand); background: var(--brand-primary); border: 1.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); border-radius: 10px; transition: transform .12s ease, box-shadow .12s ease; }
-.primaryButton:hover { color: var(--text-on-brand); background: var(--brand-primary-dark); border-color: var(--ink); }
-.primaryButton:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
-html[data-theme='dark'] .primaryButton, html[data-theme='dark-blue'] .primaryButton, html[data-theme='purple'] .primaryButton { border-color: var(--brand-primary); box-shadow: 0 3px 0 var(--brand-primary-bg); }
+.desktopLinks a[aria-current='page'] { color: var(--text-primary); background: var(--bg-muted); border-radius: 999px; padding-inline: 12px; }
+.primaryButton { color: var(--text-on-brand); background: var(--brand-primary); border: 1px solid transparent; box-shadow: none; border-radius: 999px; padding-inline: 18px; transition: filter .15s ease, box-shadow .15s ease; }
+.primaryButton:hover { color: var(--text-on-brand); background: var(--brand-primary); filter: brightness(1.08); box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--brand-primary) 70%, transparent); }
+.primaryButton:active { transform: translateY(1px); box-shadow: none; }
 .selectWrap { background: var(--bg-card); border-color: var(--border-default); }
 .mobileLinks a { font-weight: 600; border-bottom: 1px solid var(--border-light); padding: 12px 2px; }
 .footer { border-top: 2px solid var(--ink); background: var(--bg-primary); }
