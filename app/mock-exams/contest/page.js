@@ -2,8 +2,8 @@ import { publicPageMetadata } from '../../lib/public-site.mjs';
 import Contest from './Contest';
 
 export const metadata = publicPageMetadata({
-  title: 'Weekly SAT contest',
-  description: 'Ten SAT questions every week in five leagues from Bronze to Diamond. Earn XP, keep a weekly streak and move up from the top of your league.',
+  title: 'Weekly league and class contests',
+  description: 'Earn XP for practice questions answered correctly on the first try, climb five leagues from Bronze to Diamond, win AI credits for top places, and run contests for your class.',
   path: '/mock-exams/contest',
 });
 

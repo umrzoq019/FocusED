@@ -15,6 +15,8 @@ import styles from './ielts-exam-room.module.css';
 import StudyNext from './StudyNext';
 import { saveResult } from '../lib/practice-history.mjs';
 import { recordPracticeRecall, wrongMockItems } from '../lib/practice-recall.mjs';
+import { sendPracticeXp } from '../lib/practice-xp-client';
+import PracticeXpNote from '../components/PracticeXpNote';
 
 const clock = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 const StudyMath = dynamic(() => import('../components/StudyMath'));
@@ -51,11 +53,18 @@ function ExamSession({ exam, actor, revision }) {
   const passage = exam.passages?.find(item => item.id === question.passageId);
   const results = useMemo(() => attempt ? mockResults(exam, attempt) : null, [exam, attempt]);
   const previousStatus = useRef(null);
+  const { user: xpUser } = useAuth();
+  const [xpState, setXpState] = useState(null);
   useEffect(() => {
     const status = attempt?.status ?? null;
     if (previousStatus.current === 'active' && status === 'review' && results && results.scoredTotal > 0 && actor) {
       try { saveResult(localStorage, actor, exam.slug, { correct: results.correct, total: results.scoredTotal, mode: attempt.mode }); } catch { /* storage unavailable */ }
       try { recordPracticeRecall(localStorage, actor, wrongMockItems(exam, attempt.answers), attempt.endedAt); } catch { /* storage unavailable */ }
+      // Students earn league XP for first-attempt correct answers; the server grades and records them.
+      if (xpUser?.role === 'student') {
+        setXpState({ status: 'saving' });
+        sendPracticeXp(exam, attempt.answers).then(result => setXpState(result ? { status: 'done', result } : null), error => setXpState({ status: 'error', message: error.message }));
+      }
     }
     previousStatus.current = status;
   }, [attempt?.status]);
@@ -288,7 +297,7 @@ function ExamSession({ exam, actor, revision }) {
     </header>
     {showDirections && <section className={styles.directions} id="practice-directions" aria-label="Practice directions"><h2>Directions</h2><p>{exam.scope}</p><ul>{exam.instructions.map(instruction => <li key={instruction}>{instruction}</li>)}</ul>{active && exam.kind === 'reading' && <button type="button" className={styles.button} onClick={() => setConfirm('reset')}>Clear attempt</button>}</section>}
     {screenMessage && <p className={styles.notice} role="status">{screenMessage}</p>}{recoveryMessage && <p className={styles.recovery} role="status">{recoveryMessage}</p>}{storageFailed && <p className={styles.notice} role="status">{storageMessage}</p>}
-    {!active && <section className={styles.results} aria-labelledby="results-heading"><h2 id="results-heading" ref={reviewHeading} tabIndex={-1}>{results.scoredTotal ? `${results.correct} / ${results.scoredTotal} correct` : 'Your topic practice review'}</h2>{results.scoredTotal > 0 && <PracticeReportButton actor={actor} finishedAt={attempt.endedAt} title={exam.title} getItems={() => objectiveReportItems(exam, attempt.answers)} />}<p>{attempt.reason === 'expired' ? 'Time expired and your answers were submitted automatically. ' : 'Your practice has been submitted. '}{results.answered} answered · {results.unanswered} unanswered. {exam.resultNote || (exam.kind === 'math' ? 'This is a raw practice mark, not a scaled SAT score.' : 'These raw practice marks do not predict an IELTS band.')}</p>{results.scoredTotal > 0 && <dl>{Object.entries(results.byDomain).filter(([, group]) => group.scored).map(([domain, group]) => <div key={domain}><dt>{domain}</dt><dd>{group.correct} / {group.scored}</dd></div>)}</dl>}{results.manualTotal > 0 && <p>{results.manualTotal} written questions require self-review · {results.understood} marked understood · {results.revisit} marked revisit. No automatic mark is assigned to written responses.</p>}<p>Use the question numbers to review your answers and the explanations.</p><StudyNext exam={exam} results={results} /></section>}
+    {!active && <section className={styles.results} aria-labelledby="results-heading"><h2 id="results-heading" ref={reviewHeading} tabIndex={-1}>{results.scoredTotal ? `${results.correct} / ${results.scoredTotal} correct` : 'Your topic practice review'}</h2>{results.scoredTotal > 0 && <PracticeReportButton actor={actor} finishedAt={attempt.endedAt} title={exam.title} getItems={() => objectiveReportItems(exam, attempt.answers)} />}<p>{attempt.reason === 'expired' ? 'Time expired and your answers were submitted automatically. ' : 'Your practice has been submitted. '}{results.answered} answered · {results.unanswered} unanswered. {exam.resultNote || (exam.kind === 'math' ? 'This is a raw practice mark, not a scaled SAT score.' : 'These raw practice marks do not predict an IELTS band.')}</p>{results.scoredTotal > 0 && <dl>{Object.entries(results.byDomain).filter(([, group]) => group.scored).map(([domain, group]) => <div key={domain}><dt>{domain}</dt><dd>{group.correct} / {group.scored}</dd></div>)}</dl>}{results.manualTotal > 0 && <p>{results.manualTotal} written questions require self-review · {results.understood} marked understood · {results.revisit} marked revisit. No automatic mark is assigned to written responses.</p>}<PracticeXpNote state={xpState} /><p>Use the question numbers to review your answers and the explanations.</p><StudyNext exam={exam} results={results} /></section>}
     <div className={styles.examLayout}>
       <aside className={styles.palette} aria-label="Question navigation" id="practice-question-menu" data-reading-map={exam.kind === 'reading'} hidden={!showNavigator}><h2>Questions</h2><p>{results.answered} / {results.total} answered · {results.flagged} marked</p><nav className={styles.numbers} aria-label="Choose a question">{exam.questions.map((item, index) => {
         const hasAnswer = Boolean(normalizeMockAnswer(attempt.answers[item.id]));

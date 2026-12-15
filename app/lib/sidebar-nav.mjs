@@ -35,8 +35,8 @@ export function activeNavHref(pathname, hrefs = []) {
 export function practiceNavItems(role, focusId = 'all') {
     if (role === 'parent') return [];
     const items = [{ key: 'practice', href: '/mock-exams' }];
-    // The weekly contest is open to student accounts only (the API checks the role).
-    if (role === 'student') items.push({ key: 'contest', href: '/mock-exams/contest' });
+    // Students join the weekly league there; teachers run class contests from the same page.
+    items.push({ key: 'contest', href: '/mock-exams/contest' });
     if (role !== 'teacher' && (focusId === 'all' || focusId === 'sat')) items.push({ key: 'skills', href: '/mock-exams/sat' });
     if (role === 'teacher' || role === 'admin') items.push({ key: 'reports', href: '/mock-exams/report' });
     return items;
