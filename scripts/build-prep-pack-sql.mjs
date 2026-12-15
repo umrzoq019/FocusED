@@ -28,7 +28,7 @@ export function packSql(pack) {
     const questions = pack.units.flatMap((unit) => unit.questions.map(([question, answer], i) => `  (${q(`${pack.idPrefix}-question-${unit.slug}-${pad(i + 1)}`)}, ${q(unit.id)}, ${q(question)}, ${q(answer)})`));
     lines.push('insert into public.prep_questions (id, unit_id, question, answer) values', questions.join(',\n'), 'on conflict (id) do nothing;');
     const cards = pack.units.flatMap((unit) => unit.cards.map(([front, back], i) => `  (${q(`${pack.idPrefix}-card-${unit.slug}-${pad(i + 1)}`)}, ${q(unit.id)}, ${q(pack.subjectId)}, ${q(front)}, ${q(back)}, null)`));
-    lines.push('insert into public.prep_flashcards (id, unit_id, subject_id, front, back, user_id) values', cards.join(',\n'), 'on conflict (id) do nothing;');
+    if (cards.length) lines.push('insert into public.prep_flashcards (id, unit_id, subject_id, front, back, user_id) values', cards.join(',\n'), 'on conflict (id) do nothing;');
     return lines.join('\n') + '\n';
 }
 
