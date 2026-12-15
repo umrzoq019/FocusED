@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useData } from '../contexts/DataContext';
 import NextPracticeCard from '../components/NextPracticeCard';
 import TodayPlan from '../components/TodayPlan';
+import { readGoal } from '../lib/study-goal.mjs';
 import DailyQuestion from '../components/DailyQuestion';
 import { useLanguage } from '../contexts/LanguageContext';
 import { canAccess } from '../lib/features';
@@ -23,6 +24,15 @@ export default function DashboardPage() {
     const { getMyClasses, studySessions, courses, userCourses, systemSettings, rolePermissions, loading, dataReady } = useData();
     const [now, setNow] = useState(() => Date.now());
     useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 60_000); return () => clearInterval(timer); }, []);
+    // null while unknown, so nothing flashes away on load.
+    const [hasGoal, setHasGoal] = useState(null);
+    useEffect(() => {
+        if (!user?.id || typeof window === 'undefined') return;
+        const check = () => { try { setHasGoal(Boolean(readGoal(window.localStorage, user.id))); } catch { setHasGoal(null); } };
+        check();
+        window.addEventListener('focused:goal-saved', check);
+        return () => window.removeEventListener('focused:goal-saved', check);
+    }, [user?.id]);
     if (!user) return null;
     const text = (key, values = {}) => Object.entries(values).reduce((value, [name, replacement]) => value.replaceAll('{' + name + '}', replacement), copy[key]);
     const allowed = path => canAccess(user, rolePermissions, path);
@@ -70,8 +80,9 @@ export default function DashboardPage() {
         </header>
         {announcement && <div className={styles.announcement} role="status">{announcement}</div>}
         {!parent && !teaching && <TodayPlan />}
-        {!parent && !teaching && <NextPracticeCard />}
-        {!parent && !teaching && <DailyQuestion />}
+        {/* Until a new student picks an exam, keep the page to that one choice. */}
+        {!parent && !teaching && hasGoal !== false && <NextPracticeCard />}
+        {!parent && !teaching && hasGoal !== false && <DailyQuestion />}
         <div className={styles.priorityGrid}>
             {parent ? <section className={`${styles.panel} ${styles.firstStep}`}><p className={styles.kicker}>{copy.familyWorkspace}</p><h2>{copy.parentTitle}</h2><p className={styles.detail}>{copy.parentDetail}</p><Link className="btn btn-primary" href="/parent">{copy.parentPortal} <span aria-hidden="true">→</span></Link></section> : teaching ? allowed('/classes') && classroomPanel : coursePanel}
             {parent ? <section className={styles.panel}><p className={styles.kicker}>{copy.notices}</p><h2>{copy.community}</h2><p className={styles.detail}>{copy.communityDetail}</p><div className={styles.actionLinks}><Link href="/notices">{copy.notices} →</Link>{allowed('/community') && <Link href="/community">{copy.groups} →</Link>}</div></section> : teaching ? coursePanel : <section className={styles.panel} aria-labelledby="dashboard-assignments-title">

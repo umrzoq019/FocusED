@@ -23,6 +23,8 @@ export default function TodayPlan() {
     const actor = loading ? null : user?.id || null;
     const [state, setState] = useState(null);
     const [editing, setEditing] = useState(false);
+    const [step, setStep] = useState(1);
+    useEffect(() => { if (step === 2) document.getElementById('today-title')?.focus(); }, [step]);
     const [draft, setDraft] = useState({ exam: '', date: '', minutes: DEFAULT_MINUTES });
     useEffect(() => {
         if (!actor) return;
@@ -44,6 +46,7 @@ export default function TodayPlan() {
         if (!goal) return;
         setState(value => ({ ...value, goal }));
         setEditing(false);
+        window.dispatchEvent(new CustomEvent('focused:goal-saved'));
     }
     function toggle(key) {
         const done = state.done.includes(key) ? state.done.filter(item => item !== key) : [...state.done, key];
@@ -53,20 +56,26 @@ export default function TodayPlan() {
 
     const { goal } = state;
     if (!goal || editing) {
+        // First run: two short steps (exam, then date and time) so a new student is not met
+        // with a long form. Changing an existing goal shows both on one card.
+        const firstRun = !goal, showExam = !firstRun || step === 1, showWhen = !firstRun || step === 2;
+        const advance = event => { event.preventDefault(); if (draft.exam) setStep(2); };
         return <section className={styles.today} aria-labelledby="today-title">
-            <form className={styles.setup} onSubmit={submit}>
-                <h2 id="today-title">{copy.setupTitle}</h2>
-                <p>{copy.setupDetail}</p>
-                <fieldset className={styles.exams}>
+            <form className={styles.setup} onSubmit={firstRun && step === 1 ? advance : submit}>
+                {firstRun && <p className={styles.stepCount}>{fill(copy.step, { n: step })}</p>}
+                <h2 id="today-title" tabIndex={-1}>{firstRun && step === 2 ? copy.whenTitle : copy.setupTitle}</h2>
+                <p>{firstRun && step === 2 ? copy.whenDetail : copy.setupDetail}</p>
+                {showExam && <fieldset className={styles.exams}>
                     <legend>{copy.exam}</legend>
                     {ATLAS_EXAMS.map(exam => <label key={exam.id}><input type="radio" name="goal-exam" value={exam.id} checked={draft.exam === exam.id} onChange={() => setDraft(value => ({ ...value, exam: exam.id }))} /><span>{exam.label}</span></label>)}
-                </fieldset>
-                <div className={styles.fields}>
+                </fieldset>}
+                {showWhen && <div className={styles.fields}>
                     <label>{copy.date}<input type="date" value={draft.date} onChange={event => setDraft(value => ({ ...value, date: event.target.value }))} /></label>
                     <label>{copy.minutes}<select value={draft.minutes} onChange={event => setDraft(value => ({ ...value, minutes: Number(event.target.value) }))}>{MINUTE_OPTIONS.map(n => <option key={n} value={n}>{fill(copy.minuteValue, { n })}</option>)}</select></label>
-                </div>
+                </div>}
                 <div className={styles.actions}>
-                    <button type="submit" className="btn btn-primary" disabled={!draft.exam}>{copy.save}</button>
+                    {firstRun && step === 1 ? <button type="submit" className="btn btn-primary" disabled={!draft.exam}>{copy.next}</button> : <button type="submit" className="btn btn-primary" disabled={!draft.exam}>{copy.save}</button>}
+                    {firstRun && step === 2 && <button type="button" className="btn btn-outline" onClick={() => setStep(1)}>{copy.back}</button>}
                     {goal && <button type="button" className="btn btn-outline" onClick={() => { setDraft(goal); setEditing(false); }}>{copy.cancel}</button>}
                 </div>
             </form>

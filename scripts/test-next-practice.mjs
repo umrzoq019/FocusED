@@ -54,7 +54,7 @@ assert.equal(countdown({ testDate: '2026-12-31' }, now), '30 days until your SAT
 
 // The dashboard shows the card to learners only, and the card never throws on blocked storage.
 const dashboard = readFileSync('app/dashboard/page.js', 'utf8');
-assert.match(dashboard, /\{!parent && !teaching && <NextPracticeCard \/>\}/);
+assert.match(dashboard, /\{!parent && !teaching && hasGoal !== false && <NextPracticeCard \/>\}/);
 const card = readFileSync('app/components/NextPracticeCard.js', 'utf8');
 assert.match(card, /catch \{ if \(live\) setState\(\{ steps: buildNextSteps\(\{\}\)/);
 assert.doesNotMatch(card, /^import \{ mockExams \}/m, 'the question bank loads only when there are saved mistakes');
