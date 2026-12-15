@@ -17,6 +17,8 @@ import StudyNext from './StudyNext';
 import { saveResult } from '../lib/practice-history.mjs';
 import { recordSkills } from '../lib/skill-progress.mjs';
 import { recordMistakes } from '../lib/mistake-log.mjs';
+import { sendPracticeXp } from '../lib/practice-xp-client';
+import PracticeXpNote from '../components/PracticeXpNote';
 import { recordPracticeRecall, wrongMockItems } from '../lib/practice-recall.mjs';
 import { satStudyHref } from '../lib/sat-study-links.mjs';
 
@@ -71,11 +73,20 @@ function ExamSession({ exam, actor, revision, timedSession }) {
   const passage = exam.passages?.find(item => item.id === question.passageId);
   const results = useMemo(() => attempt ? mockResults(exam, attempt) : null, [exam, attempt]);
   const previousStatus = useRef(null);
+  const { user: xpUser } = useAuth();
+  const [xpState, setXpState] = useState(null);
+  // Students earn league XP for first-attempt correct answers; the server grades and records them.
+  const awardXp = answers => {
+    if (xpUser?.role !== 'student') return;
+    setXpState({ status: 'saving' });
+    sendPracticeXp(exam, answers).then(result => setXpState(result ? { status: 'done', result } : null), error => setXpState({ status: 'error', message: error.message }));
+  };
   useEffect(() => {
     const status = attempt?.status ?? null;
     if (timedSession && status === 'review' && previousStatus.current !== 'review') {
       previousStatus.current = status;
       try { recordPracticeRecall(localStorage, actor, wrongMockItems(exam, attempt.answers), attempt.endedAt); } catch { /* storage unavailable */ }
+      awardXp(attempt.answers);
       timedSession.onComplete(attempt);
       return;
     }
@@ -84,6 +95,7 @@ function ExamSession({ exam, actor, revision, timedSession }) {
       try { if (exam.kind === 'math' || exam.kind === 'rw') recordSkills(localStorage, actor, exam.kind, Object.fromEntries(Object.entries(results.byDomain).map(([domain, group]) => [domain, { correct: group.correct, total: group.scored }]))); } catch { /* storage unavailable */ }
       try { if (satLike) recordMistakes(localStorage, actor, exam, item => mockAnswerCorrect(item, attempt.answers[item.id])); } catch { /* storage unavailable */ }
       try { recordPracticeRecall(localStorage, actor, wrongMockItems(exam, attempt.answers), attempt.endedAt); } catch { /* storage unavailable */ }
+      awardXp(attempt.answers);
     }
     previousStatus.current = status;
   }, [attempt?.status]);
@@ -354,7 +366,7 @@ function ExamSession({ exam, actor, revision, timedSession }) {
     </>}</header>
     {showDirections && <section className={styles.directions} id="practice-directions" aria-label="Practice directions"><h2>Directions</h2><p>{exam.scope}</p><ul>{exam.instructions.map(instruction => <li key={instruction}>{instruction}</li>)}</ul>{active && exam.kind === 'reading' && <button type="button" className={styles.button} onClick={() => setConfirm('reset')}>Clear attempt</button>}</section>}
     {screenMessage && <p className={styles.notice} role="status">{screenMessage}</p>}{recoveryMessage && <p className={styles.recovery} role="status">{recoveryMessage}</p>}{storageFailed && <p className={styles.notice} role="status">{storageMessage}</p>}
-    {!active && <section className={styles.results} aria-labelledby="results-heading"><h2 id="results-heading" ref={reviewHeading} tabIndex={-1}>{results.maxPoints ? `${results.points} / ${results.maxPoints} ball · ${results.correct} / ${results.scoredTotal} to‘g‘ri` : results.scoredTotal ? `${results.correct} / ${results.scoredTotal} correct` : 'Your topic practice review'}</h2>{results.scoredTotal > 0 && <PracticeReportButton actor={actor} finishedAt={attempt.endedAt} title={exam.title} getItems={() => objectiveReportItems(exam, attempt.answers)} />}<p>{attempt.reason === 'expired' ? 'Time expired and your answers were submitted automatically. ' : 'Your practice has been submitted. '}{results.answered} answered · {results.unanswered} unanswered. {exam.resultNote || (satLike ? 'This is a raw practice mark, not a scaled SAT score.' : 'These raw practice marks do not predict an IELTS band.')}</p>{results.scoredTotal > 0 && <dl>{Object.entries(results.byDomain).filter(([, group]) => group.scored).map(([domain, group]) => <div key={domain}><dt>{domain}</dt><dd>{group.correct} / {group.scored}{group.maxPoints ? ` · ${group.points} / ${group.maxPoints} ball` : ''}</dd></div>)}</dl>}{results.manualTotal > 0 && <p>{results.manualTotal} written questions require self-review · {results.understood} marked understood · {results.revisit} marked revisit. No automatic mark is assigned to written responses.</p>}<p>Open the question map at the bottom of the screen to review each answer and its explanation.</p><StudyNext exam={exam} results={results} /></section>}
+    {!active && <section className={styles.results} aria-labelledby="results-heading"><h2 id="results-heading" ref={reviewHeading} tabIndex={-1}>{results.maxPoints ? `${results.points} / ${results.maxPoints} ball · ${results.correct} / ${results.scoredTotal} to‘g‘ri` : results.scoredTotal ? `${results.correct} / ${results.scoredTotal} correct` : 'Your topic practice review'}</h2>{results.scoredTotal > 0 && <PracticeReportButton actor={actor} finishedAt={attempt.endedAt} title={exam.title} getItems={() => objectiveReportItems(exam, attempt.answers)} />}<p>{attempt.reason === 'expired' ? 'Time expired and your answers were submitted automatically. ' : 'Your practice has been submitted. '}{results.answered} answered · {results.unanswered} unanswered. {exam.resultNote || (satLike ? 'This is a raw practice mark, not a scaled SAT score.' : 'These raw practice marks do not predict an IELTS band.')}</p>{results.scoredTotal > 0 && <dl>{Object.entries(results.byDomain).filter(([, group]) => group.scored).map(([domain, group]) => <div key={domain}><dt>{domain}</dt><dd>{group.correct} / {group.scored}{group.maxPoints ? ` · ${group.points} / ${group.maxPoints} ball` : ''}</dd></div>)}</dl>}{results.manualTotal > 0 && <p>{results.manualTotal} written questions require self-review · {results.understood} marked understood · {results.revisit} marked revisit. No automatic mark is assigned to written responses.</p>}<PracticeXpNote state={xpState} /><p>Open the question map at the bottom of the screen to review each answer and its explanation.</p><StudyNext exam={exam} results={results} /></section>}
     <div className={styles.examLayout}>
       <aside className={styles.palette} aria-label="Question navigation" id="practice-question-menu" data-reading-map={exam.kind === 'reading'} hidden={!showNavigator}><h2>Questions</h2><p>{results.answered} / {results.total} answered · {results.flagged} marked</p><nav className={styles.numbers} aria-label="Choose a question">{exam.questions.map((item, index) => {
         const hasAnswer = Boolean(normalizeMockAnswer(attempt.answers[item.id]));

@@ -1,0 +1,4 @@
+.note{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--bg-secondary);font-size:.86rem;line-height:1.5;color:var(--text-secondary)}
+.note[data-earned]{background:color-mix(in srgb,#2b36d1 9%,var(--bg-primary));color:var(--text-primary)}
+.note a{color:var(--brand-primary);font-weight:650}
+.xp{font-weight:800;font-size:1rem;color:#1f2aa8;font-variant-numeric:tabular-nums}
