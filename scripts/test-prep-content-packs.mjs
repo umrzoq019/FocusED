@@ -17,6 +17,7 @@ import { CS_9618_QUESTION_BANK_PACK } from '../content/alevel-cs-9618-question-b
 import { PHYSICS_9702_A2_QUESTION_BANK_PACK } from '../content/alevel-physics-9702-a2-question-bank.mjs';
 import { CS_9618_CHAPTER1_EXAM_PRACTICE_PACK } from '../content/alevel-cs-9618-chapter1-exam-practice.mjs';
 import { IGCSE_MATHS_91_LESSONS_PACK } from '../content/igcse-maths-91-lessons.mjs';
+import { BIOLOGY_9700_QUESTION_BANK_PACK } from '../content/alevel-biology-9700-question-bank.mjs';
 
 const packs = [
     [MECHANICS_PACK, '20261215110000_mechanics_9709_practice.sql', 5],
@@ -35,6 +36,7 @@ const packs = [
     [PHYSICS_9702_A2_QUESTION_BANK_PACK, '20261216180000_physics_9702_a_level_question_bank.sql', 14],
     [CS_9618_CHAPTER1_EXAM_PRACTICE_PACK, '20261216190000_cs_9618_chapter1_exam_practice.sql', 3],
     [IGCSE_MATHS_91_LESSONS_PACK, '20261216200000_igcse_maths_91_lessons.sql', 17],
+    [BIOLOGY_9700_QUESTION_BANK_PACK, '20261216210000_biology_9700_question_bank.sql', 19],
 ];
 // A unit that already had a lesson in the database may add only flashcards; every other unit,
 // and every unit the pack creates, needs its own lesson and worked questions.
