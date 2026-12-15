@@ -63,3 +63,6 @@
 [data-level='full'] .dot { background: var(--brand-primary); border-color: var(--brand-primary); }
 [data-ahead] .dot { border-style: dashed; opacity: .6; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.stepCount { margin: 0; font-size: 12px; font-weight: 650; color: var(--brand-primary); }
+.setup h2:focus { outline: none; }
