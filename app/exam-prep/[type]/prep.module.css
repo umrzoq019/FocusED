@@ -195,3 +195,34 @@
 .outlineSection { margin-top: 1.5rem; padding: 1rem; border: 1px solid var(--border-color, #cbd5e1); border-radius: 0.75rem; }
 .outlineSection > summary { cursor: pointer; font-weight: 600; }
 .outlineSection > p { line-height: 1.5; }
+
+/* Practice layout switch, starring and worksheet view */
+.layoutSwitch { display: inline-flex; gap: 2px; padding: 3px; margin: 0 0 14px; border-radius: 10px; background: var(--bg-secondary); border: 1px solid var(--border-light); }
+.layoutSwitch button, .segmented button { border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: .85rem; font-weight: 600; padding: 7px 14px; border-radius: 8px; cursor: pointer; }
+.layoutSwitch button[aria-pressed='true'], .segmented button[aria-checked='true'] { background: var(--bg-card); color: var(--text-primary); box-shadow: 0 1px 2px rgba(15, 23, 42, .08); }
+.layoutSwitch button:focus-visible, .segmented button:focus-visible, .starButton:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
+.starButton { margin-left: auto; border: 1px solid var(--border-light); background: transparent; color: var(--text-secondary); font: inherit; font-size: .8rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+.starButton[aria-pressed='true'] { color: #b7791f; border-color: color-mix(in srgb, #b7791f 45%, transparent); background: color-mix(in srgb, #f6c344 14%, transparent); }
+.sheet { display: grid; gap: 12px; }
+.sheetControls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-light); background: var(--bg-card); position: sticky; top: calc(var(--navbar-height, 64px) + 8px); z-index: 2; }
+.segmented { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--bg-secondary); }
+.check { display: inline-flex; gap: 6px; align-items: center; font-size: .85rem; }
+.sheetCount { font-size: .85rem; color: var(--text-secondary); margin-left: auto; }
+.sheetList { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.sheetItem { padding: 16px 18px; border-radius: 12px; border: 1px solid var(--border-light); background: var(--bg-card); }
+.sheetItem:not([data-print]) { opacity: .6; }
+.sheetPick { display: inline-flex; gap: 8px; align-items: center; font-weight: 700; font-size: .9rem; margin-bottom: 6px; cursor: pointer; }
+.sheetAnswer { margin-top: 10px; padding: 12px 14px; border-left: 3px solid var(--brand-primary); background: var(--brand-primary-bg); border-radius: 0 8px 8px 0; display: grid; gap: 4px; white-space: pre-wrap; }
+.sheetAnswer strong { font-size: .78rem; color: var(--brand-primary); }
+.printOnly { display: none; }
+
+@media print {
+  .sheetControls, .sheetList, .layoutSwitch { display: none !important; }
+  .printOnly { display: block; position: absolute; left: 0; top: 0; width: 100%; color: #000; background: #fff; font-size: 11pt; line-height: 1.5; }
+  .printOnly h1 { font-size: 16pt; margin: 0 0 2pt; }
+  .printOnly > p { margin: 0 0 14pt; color: #444; }
+  .printOnly ol { padding-left: 18pt; }
+  .printOnly li { break-inside: avoid; margin-bottom: 14pt; }
+  .printLines { height: 72pt; border-bottom: 1px solid #bbb; background: repeating-linear-gradient(transparent 0 23pt, #ddd 23pt 24pt); }
+  .printAnswer { margin-top: 6pt; padding-left: 8pt; border-left: 2pt solid #444; white-space: pre-wrap; }
+}
