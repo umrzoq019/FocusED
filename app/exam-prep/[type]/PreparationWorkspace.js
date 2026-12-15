@@ -19,6 +19,7 @@ import { prepHref, parsePrepLocation, resolvePrepLocation } from '../../lib/prep
 import { groupPreparationSubjects } from '../../lib/prep-catalog.mjs';
 import { bankRevision } from '../../lib/practice-bank.mjs';
 import { studyAssessmentHref } from '../../lib/study-assessment-link.mjs';
+import { isPseudocodeBlock } from '../../lib/pseudocode-block.mjs';
 import { lessonResumeKey, restoredLessonId, practiceReviewSummary } from '../../lib/study-session.mjs';
 import styles from './prep.module.css';
 import ExamBlueprint, { UnitWeight } from './ExamBlueprint';
@@ -295,7 +296,7 @@ function PracticeQuestions({ questions, unitId, actor, copy, onStudy, active, la
                     <button type="button" className="btn btn-primary" disabled={!ready || !entry.draft.trim()} onClick={() => updateEntry({ revealed: true })}>{copy.compare}</button>
                     <button type="button" className={styles.textButton} disabled={!ready} onClick={() => updateEntry({ revealed: true })}>{copy.reveal}</button>
                 </div> : <section className={styles.solution} aria-label={copy.solution}>
-                    <h3>{copy.solution}</h3><div className={styles.solutionText}><StudyMath text={question.answer || copy.missingSolution}/></div>
+                    <h3>{copy.solution}</h3>{isPseudocodeBlock(question.answer) ? <pre className={styles.solutionCode} lang="en">{question.answer}</pre> : <div className={styles.solutionText}><StudyMath text={question.answer || copy.missingSolution}/></div>}
                     {question.answer && <><p className={styles.answerHint}>{copy.compareHint}</p><div className={styles.reviewActions}>
                         <button type="button" className="btn btn-outline" aria-pressed={entry.review === 'understood'} onClick={() => updateEntry({ review: 'understood' })}>✓ {copy.understood}</button>
                         <button type="button" className="btn btn-outline" aria-pressed={entry.review === 'revisit'} onClick={() => {
