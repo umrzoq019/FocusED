@@ -9,8 +9,8 @@ if (args.length > 1 || (args.length && !['--dry-run', '--check', '--apply'].incl
 const mode = args[0] || '--dry-run';
 const profile = {
     commands: STUDY_BOT_COMMANDS,
-    description: 'Open FocusED inside Telegram: courses, exam preparation, paper creation and checking, classrooms, university planning, messages and community. Use your existing FocusED account. Plan limits apply. Also try original micro-practice and short study plans in chat. On-demand replies only; no broadcasts. ' + FOCUSED_ORIGIN + '/',
-    short_description: 'The FocusED learning workspace in Telegram. Courses, exams and university planning. No broadcasts.',
+    description: 'Open FocusED inside Telegram: courses, exam preparation, paper creation and checking, classrooms, university planning, messages and community. Use your existing FocusED account. Plan limits apply. Read lessons and practise questions with worked answers right in the chat, or type a topic to search. Replies only when you write; daily questions are posted in the FocusED channel. ' + FOCUSED_ORIGIN + '/',
+    short_description: 'FocusED in Telegram: lessons, practice questions with answers, exams and university planning.',
 };
 if (mode === '--dry-run') {
     console.log(JSON.stringify({ mode: 'dry-run', intendedBot: FOCUSED_BOT_USERNAME, profile, note: 'No network call or profile change. Webhook setup is separate.' }, null, 2));

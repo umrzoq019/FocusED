@@ -1,0 +1,54 @@
+name: Announce update on Telegram
+on:
+  push:
+    branches: [main]
+concurrency:
+  group: announce-${{ github.sha }}
+permissions:
+  contents: read
+  pull-requests: read
+  deployments: read
+  id-token: write
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Find the merged pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/pulls" --jq '.[0].body // ""' > "$RUNNER_TEMP/pr-body.md"
+          if grep -q 'telegram-announce' "$RUNNER_TEMP/pr-body.md"; then echo "announce=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Wait for the production deployment
+        if: steps.pr.outputs.announce == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 60); do
+            id=$(gh api "repos/${{ github.repository }}/deployments?sha=${{ github.sha }}&environment=Production" --jq '.[0].id // empty')
+            if [ -n "$id" ]; then
+              state=$(gh api "repos/${{ github.repository }}/deployments/$id/statuses" --jq '.[0].state // empty')
+              echo "deployment $id: $state"
+              if [ "$state" = "success" ]; then exit 0; fi
+              if [ "$state" = "failure" ] || [ "$state" = "error" ]; then exit 1; fi
+            fi
+            sleep 20
+          done
+          exit 1
+      - name: Install a browser
+        if: steps.pr.outputs.announce == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/shot" && cd "$RUNNER_TEMP/shot"
+          npm init -y > /dev/null && npm install --no-audit --no-fund playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Screenshot and post
+        if: steps.pr.outputs.announce == 'true'
+        env:
+          PR_BODY_FILE: ${{ runner.temp }}/pr-body.md
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/shot/node_modules/playwright/index.mjs
+        run: node scripts/announce-update.mjs

@@ -23,14 +23,18 @@ const publicRoutes = {
     'telegram': 'Telegram webhook, verified with TELEGRAM_WEBHOOK_SECRET',
     'telegram/question-image/[id]': 'renders a public quiz card image',
     'cron/telegram-daily': 'Vercel schedule, verified by handleSchedule',
+    'telegram/automation': 'publishing-bot webhook, verified with TELEGRAM_AUTOMATION_WEBHOOK_SECRET and admin ids',
+    'telegram/tick': 'pg_cron caller, verified with TELEGRAM_TICK_SECRET',
+    'telegram/announce': 'release workflow, verified with a GitHub OIDC token bound to the commit',
 };
 const unguarded = routes.map(file => relative('app/api', file).replace(/\/route\.js$/, '')).filter(name => !guards.test(readFileSync(join('app/api', name, 'route.js'), 'utf8')));
 assert.deepEqual(unguarded.sort(), Object.keys(publicRoutes).sort(), 'Unreviewed API route without a server-side caller check');
 
-for (const name of ['telegram', 'cron/telegram-daily']) {
+for (const name of ['telegram', 'cron/telegram-daily', 'telegram/automation', 'telegram/tick']) {
     const source = readFileSync(join('app/api', name, 'route.js'), 'utf8');
     assert.match(source, /secret|handleSchedule/, name + ' verifies its caller');
 }
+assert.match(readFileSync('app/api/telegram/announce/route.js', 'utf8'), /verifyGithubOidc\(/, 'announcements verify the workflow token');
 assert.match(readFileSync('app/lib/ielts-writing-feedback-service.mjs', 'utf8'), /auth = await requireAuth\(req\)/, 'the writing feedback service verifies the caller first');
 const adminRoutes = routes.filter(file => file.includes('/api/admin/'));
 assert.ok(adminRoutes.length >= 6);
