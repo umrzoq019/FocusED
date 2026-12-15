@@ -17,5 +17,13 @@ function externalURL(raw) {
 function permissionAllowed(permission, origin, focused) {
     return isPlatformURL(origin) && focused === true && ['fullscreen', 'clipboard-sanitized-write'].includes(permission);
 }
+// Pages where entering full screen turns on the exam lock: a classroom
+// assessment or a practice test. Reports, results lists and hubs are excluded.
+function isExamURL(raw) {
+    if (!isPlatformURL(raw)) return false;
+    const path = new URL(raw).pathname.replace(/\/+$/, '');
+    if (/^\/classroom\/[^/]+\/summative\/[^/]+$/.test(path)) return true;
+    return /^\/mock-exams\/.+/.test(path) && !/^\/mock-exams\/(?:contest|history|mistakes|report)(?:\/|$)/.test(path);
+}
 const WEB_PREFERENCES = Object.freeze({ nodeIntegration: false, nodeIntegrationInWorker: false, contextIsolation: true, sandbox: true, webSecurity: true, allowRunningInsecureContent: false, webviewTag: false, navigateOnDragDrop: false, partition: 'persist:focused' });
-module.exports = { PLATFORM_URL, PLATFORM_ORIGIN, isPlatformURL, externalURL, permissionAllowed, WEB_PREFERENCES };
+module.exports = { PLATFORM_URL, PLATFORM_ORIGIN, isPlatformURL, isExamURL, externalURL, permissionAllowed, WEB_PREFERENCES };

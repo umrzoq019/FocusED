@@ -16,3 +16,9 @@ test('permissions require the foreground platform and default to denial', () => 
 test('remote renderer has no Node or webview access and retains Chromium isolation', () => {
     assert.equal(WEB_PREFERENCES.nodeIntegration, false); assert.equal(WEB_PREFERENCES.nodeIntegrationInWorker, false); assert.equal(WEB_PREFERENCES.contextIsolation, true); assert.equal(WEB_PREFERENCES.sandbox, true); assert.equal(WEB_PREFERENCES.webSecurity, true); assert.equal(WEB_PREFERENCES.allowRunningInsecureContent, false); assert.equal(WEB_PREFERENCES.webviewTag, false); assert.equal(WEB_PREFERENCES.navigateOnDragDrop, false); assert.equal(WEB_PREFERENCES.preload, undefined);
 });
+test('the exam lock applies only to assessment and practice-test pages on the platform', () => {
+    const { isExamURL } = require('../policy.cjs');
+    for (const path of ['classroom/c1/summative/s1', 'classroom/c1/summative/s1/', 'mock-exams/sat/practice-1', 'mock-exams/ielts/reading-1', 'mock-exams/sat/adaptive']) assert.equal(isExamURL(PLATFORM_URL + path), true, path);
+    for (const path of ['', 'mock-exams', 'mock-exams/', 'mock-exams/contest', 'mock-exams/contest/week', 'mock-exams/mistakes', 'mock-exams/report', 'classroom/c1', 'classroom/c1/summative/s1/report', 'classroom/c1/summative/s1/student/u1', 'dashboard']) assert.equal(isExamURL(PLATFORM_URL + path), false, path);
+    assert.equal(isExamURL('https://evil.example/mock-exams/sat/practice-1'), false);
+});

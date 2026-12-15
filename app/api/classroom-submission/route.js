@@ -37,7 +37,7 @@ export async function POST(req) {
             if (!payload.files.length) throw new ExamValidationError('Choose a paper document.');
         }
         if (body.violation) {
-            if (!['tab_switch', 'fullscreen_exit'].includes(body.violation.trigger)) throw new ExamValidationError('Invalid exam event.');
+            if (!['tab_switch', 'window_blur', 'fullscreen_exit'].includes(body.violation.trigger)) throw new ExamValidationError('Invalid exam event.');
             payload.violations = [...(existing?.violations || []), { trigger: body.violation.trigger, time: timestamp }].slice(-100);
         }
         if (body.action === 'submit') {

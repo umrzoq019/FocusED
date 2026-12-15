@@ -1,0 +1,4 @@
+.tips { margin: 16px 0 0; padding: 14px 16px; border: 1px solid var(--border-light); border-radius: 10px; background: var(--bg-secondary, transparent); font-size: 0.92rem; line-height: 1.6; max-width: 640px; }
+.tips strong { display: block; margin-bottom: 4px; }
+.tips ul { margin: 0; padding-left: 20px; }
+.tips p { margin: 8px 0 0; color: var(--text-secondary); }
