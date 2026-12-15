@@ -62,6 +62,17 @@ test('Unicode arithmetic stays in the body font; fractions, roots and Greek name
         assert.equal(splitStudyMathText(source).find(row=>row.type==='math')?.text,tex,source);
 });
 
+test('Physics working stays in one typeface: subscripts, units, denominators and marks',()=>{
+    const math=source=>splitStudyMathText(source).filter(row=>row.type==='math').map(row=>row.text);
+    assert.deepEqual(math('C = ε₀A/d = 1.77 × 10⁻¹⁰ F.'),['C=\\frac{ε_{0}\\,A}{d}=1.77\\times 10^{-10}\\,\\mathrm{F}']);
+    assert.deepEqual(math('V = Q/4πε₀r = 450 V [1]'),['V=\\frac{Q}{4\\,π\\,ε_{0}\\,r}=450\\,\\mathrm{V}']);
+    assert.ok(splitStudyMathText('V = Q/4πε₀r = 450 V [1]').at(-1).text.includes('[1]'),'Mark brackets remain text.');
+    assert.deepEqual(math('V₀ = √2 × V_rms = 325 V.'),['V_{0}=\\sqrt{2}\\times V_{\\mathrm{rms}}=325\\,\\mathrm{V}']);
+    assert.deepEqual(math('v = 0.0346/2 = 0.0173 m s⁻¹'),['v=\\frac{0.0346}{2}=0.0173\\,\\mathrm{m\\,s^{-1}}']);
+    assert.deepEqual(math('a = F_net/m = 4 m/s²'),['a=\\frac{F_{\\mathrm{net}}}{m}=4\\,\\mathrm{m/s^{2}}']);
+    assert.deepEqual(splitStudyMathText('2H₂ + O₂ → 2H₂O'),[{type:'text',text:'2H₂ + O₂ → 2H₂O'}],'Chemical equations stay text.');
+});
+
 test('Invalid or hostile mathematics remains escaped and bounded after normalization',()=>{
     assert.equal(legacyMathToTex('1/(x + )'),null);
     assert.equal(legacyMathToTex('('.repeat(30)+'x'+')'.repeat(30)),null);

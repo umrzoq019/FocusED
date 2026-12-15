@@ -1,6 +1,8 @@
 const FUNCTIONS = new Set(['sin','cos','tan','sec','csc','cot','arcsin','arccos','arctan','log','ln','exp']);
 const GREEK = { theta: '\\theta', Theta: '\\Theta', alpha: '\\alpha', beta: '\\beta', gamma: '\\gamma', delta: '\\delta', Delta: '\\Delta', lambda: '\\lambda', mu: '\\mu', pi: '\\pi', sigma: '\\sigma', Sigma: '\\Sigma', omega: '\\omega' };
 const SUPERSCRIPTS = { '⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁻':'-','⁺':'+','ⁿ':'n','ⁱ':'i' };
+const SUBSCRIPTS = { '₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','₊':'+','₋':'-','ₐ':'a','ₑ':'e','ₒ':'o','ₓ':'x','ₙ':'n','ᵢ':'i','ₘ':'m','ₖ':'k','ₜ':'t','ₚ':'p','ᵣ':'r','ₛ':'s' };
+const SCRIPT_RUN = /^(?:\\[A-Za-z]+|[A-Za-z]+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿⁱ]+|[₀₁₂₃₄₅₆₇₈₉₊₋ₐₑₒₓₙᵢₘₖₜₚᵣₛ]+)/u;
 const OPERATORS = { '−':'-', '×':'\\times ', '·':'\\cdot ', '÷':'\\div ', '≤':'\\le ', '≥':'\\ge ', '≠':'\\ne ', '±':'\\pm ', '∞':'\\infty ', '→':'\\to ' };
 
 function tokenAt(source, position) {
@@ -28,6 +30,8 @@ function tokenAt(source, position) {
     if (/^[α-ωΑ-Ω∞]/u.test(rest)) return {kind:'atom',value:rest[0]==='∞'?'\\infty':rest[0],raw:rest[0]};
     if(rest[0]==='√')return {kind:'root',value:'\\sqrt',raw:'√'};
     const superMatch = rest.match(/^[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿⁱ]+/u); if (superMatch) return {kind:'super',value:[...superMatch[0]].map(character=>SUPERSCRIPTS[character]).join(''),raw:superMatch[0]};
+    const subMatch = rest.match(/^[₀₁₂₃₄₅₆₇₈₉₊₋ₐₑₒₓₙᵢₘₖₜₚᵣₛ]+/u); if (subMatch) return {kind:'sub',value:[...subMatch[0]].map(character=>SUBSCRIPTS[character]).join(''),raw:subMatch[0]};
+    const wordSub = rest.match(/^_([A-Za-z]{2,})(?![A-Za-z])/); if (wordSub) return {kind:'sub',value:`\\mathrm{${wordSub[1]}}`,raw:wordSub[0]};
     if ('+-*/=^_<>−×·÷≤≥≠±'.includes(rest[0]||'\0')) return {kind:'operator',value:rest[0]};
     if ('([{'.includes(rest[0]||'\0')) return {kind:'open',value:rest[0]};
     if (')]}'.includes(rest[0]||'\0')) return {kind:'close',value:rest[0]};
@@ -41,7 +45,7 @@ function tokenize(source) {
         const token=tokenAt(source,position);if(!token)return null;
         const width=token.raw?.length||token.value.length;
         // Normalized command names can be longer than their authored word.
-        const raw=source.slice(position).match(/^(?:\\[A-Za-z]+|[A-Za-z]+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿⁱ]+)/u)?.[0];
+        const raw=source.slice(position).match(SCRIPT_RUN)?.[0];
         const length=raw?.length||width;
         if(token.kind!=='space')tokens.push({...token,start:position,end:position+length});
         position+=length;
@@ -75,9 +79,10 @@ export function legacyMathToTex(source) {
     };
     const power=()=>{
         let node=primary();
-        while(peek()?.kind==='super'||peek()?.kind==='degree'||['^','_'].includes(peek()?.value)){
+        while(peek()?.kind==='super'||peek()?.kind==='sub'||peek()?.kind==='degree'||['^','_'].includes(peek()?.value)){
             const op=tokens[position++];
             if(op.kind==='degree')node={kind:'power',tex:node.tex+'^{\\circ}'};
+            else if(op.kind==='sub')node={kind:'power',tex:node.tex+`_{${op.value}}`};
             else if(op.kind==='super')node={kind:'power',tex:node.tex+`^{${op.value}}`};
             else {const argument=unary();node={kind:'power',tex:node.tex+op.value+`{${stripGroup(argument)}}`};}
         }
@@ -89,7 +94,13 @@ export function legacyMathToTex(source) {
         while(peek()){
             const op=peek();
             if(['*','/','×','·','÷'].includes(op.value)){
-                position++;const right=unary();
+                position++;let right=unary();
+                if(op.value==='/'){
+                    // A contiguous product after a slash ("Q/4πε₀r") is the whole denominator.
+                    while(peek()&&['atom','open','root'].includes(peek().kind)&&peek().start===tokens[position-1].end){
+                        const factor=power();right={kind:'product',tex:right.tex+'\\,'+factor.tex};
+                    }
+                }
                 left={kind:'product',tex:op.value==='/'?`\\frac{${stripGroup(left)}}{${stripGroup(right)}}`:left.tex+(OPERATORS[op.value]||'\\cdot ')+right.tex};
             }else if(['atom','open','root','fraction'].includes(op.kind)){
                 const right=unary();left={kind:'product',tex:left.tex+'\\,'+right.tex};
@@ -127,6 +138,7 @@ export function normalizeStudyMath(source) {
     if(typeof source!=='string')return '';
     const parsed=legacyMathToTex(source);if(parsed)return parsed;
     const normalize=value=>value.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿⁱ]+/gu,value=>`^{${[...value].map(character=>SUPERSCRIPTS[character]).join('')}}`)
+        .replace(/[₀₁₂₃₄₅₆₇₈₉₊₋ₐₑₒₓₙᵢₘₖₜₚᵣₛ]+/gu,value=>`_{${[...value].map(character=>SUBSCRIPTS[character]).join('')}}`)
         .replace(/(?<![\\A-Za-z])(?:theta|Theta|sin|cos|tan|sec|csc|cot|arcsin|arccos|arctan|log|ln|exp)\b/g,value=>GREEK[value]||'\\'+value)
         .replace(/[−×·÷≤≥≠±∞→]/gu,value=>OPERATORS[value]);
     let result='',cursor=0;
@@ -178,14 +190,21 @@ export function splitLegacyStudyMath(source) {
         while(end<source.length&&end-start<350&&tokenCount++<120){
             if(protectedRanges.some(([from,to])=>end>=from&&end<to))break;
             const token=tokenAt(source,end);if(!token)break;
-            const raw=source.slice(end).match(/^(?:\\[A-Za-z]+|[A-Za-z]+|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿⁱ]+)/u)?.[0];
+            const raw=source.slice(end).match(SCRIPT_RUN)?.[0];
             end+=raw?.length||token.raw?.length||token.value.length;
         }
         let raw=source.slice(start,end).trimEnd();
         while(raw&&/[+*/=^_<>−×·÷≤≥≠±-]$/.test(raw))raw=raw.slice(0,-1).trimEnd();
         // Unicode arithmetic such as "0.156² ÷ (0.020 × 0.020) = 60.8" already reads correctly in the
         // body font; typesetting it would switch typeface mid-sentence. Only typeset what needs it.
-        const tex=looksMathematical(raw)&&needsTypesetting(raw)?legacyMathToTex(raw):null;
+        // A single-letter SI unit after a number ("1.77 × 10⁻¹⁰ F") is a unit, not a variable: keep it upright.
+        // Mark-scheme marks ("[1]") stay text.
+        raw=raw.replace(/\s*\[\d+\]$/,'');
+        // SI units after a number ("1.77 × 10⁻¹⁰ F", "0.435 m s⁻¹") are units, not variables: keep them upright.
+        const unit=raw.match(/([\d⁰¹²³⁴⁵⁶⁷⁸⁹)])\s+(m\/s[²]?|(?:[mFNJWVACTKΩs][⁻]?[¹²³]?)(?:\s+[mFNJWVACTKΩs][⁻]?[¹²³]?)*)$/u);
+        const body=unit?raw.slice(0,raw.length-unit[2].length).trimEnd():raw;
+        let tex=looksMathematical(raw)&&needsTypesetting(raw)?legacyMathToTex(body):null;
+        if(tex&&unit)tex+='\\,\\mathrm{'+unit[2].trim().split(/\s+/).map(part=>part.replace('Ω','\\Omega ').replace(/[⁻¹²³]+/gu,value=>`^{${[...value].map(character=>SUPERSCRIPTS[character]).join('')}}`)).join('\\,')+'}';
         if(tex){if(start>cursor)segments.push({type:'text',text:source.slice(cursor,start)});segments.push({type:'math',text:tex,raw,display:false});cursor=start+raw.length;index=cursor;}
         else {const word=source.slice(index).match(/^[A-Za-z]+/);index+=word?.[0].length||1;}
     }
