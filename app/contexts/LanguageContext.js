@@ -55,7 +55,7 @@ export const translations = {
         examPrep: 'Exam Prep',
         uniHub: 'Uni Hub',
         admin: 'Admin Panel',
-        aiAssistant: 'AI Assistant'
+        aiAssistant: 'FocusED AI'
     },
     uz: {
         welcome: 'Xush kelibsiz',
@@ -106,7 +106,7 @@ export const translations = {
         examPrep: 'Imtihon tayyorgarligi',
         uniHub: 'Uni Hub',
         admin: 'Admin paneli',
-        aiAssistant: 'AI Yordamchi'
+        aiAssistant: 'FocusED AI'
     },
     ru: {
         welcome: 'С возвращением',
@@ -157,15 +157,15 @@ export const translations = {
         examPrep: 'Подготовка к экзаменам',
         uniHub: 'Uni Hub',
         admin: 'Панель админа',
-        aiAssistant: 'ИИ-Помощник'
+        aiAssistant: 'FocusED AI'
     }
 };
 
 translations.ko = {
-    welcome: '다시 오신 것을 환영합니다', heroTitle_p1: '더 효율적으로 배우고', heroTitle_p2: '더 많은 것을 이루세요', heroSubtitle: 'SAT, IELTS, AS 및 A level, AP, IGCSE를 준비하세요. 체계적인 학습, 교실 수업과 대학 지원을 연결하세요.', getStarted: '무료로 시작하기', signIn: '로그인', dashboard: '대시보드', settings: '설정', profile: '프로필', logout: '로그아웃', visionMode: '화면 설정', language: '언어', firstName: '이름', surname: '성', username: '사용자 이름', email: '이메일', save: '변경사항 저장', editing: '프로필 수정', accountDetails: '계정 정보', memberSince: '가입일', forStudents: '학생을 위한 공간', forTeachers: '선생님을 위한 공간', joinStudent: '학생으로 가입', joinTeacher: '선생님으로 가입', everythingYouNeed: '필요한 모든 것을', onePlatform: '한 플랫폼에서', sixPowerfulTools: '학생과 선생님을 위한 도구가 함께 작동합니다.', tryPaperMarking: '답안 검토를 사용해 보세요 —', noAccountNeeded: '계정 없이 이용 가능', uploadFiles: '파일 업로드', pasteText: '텍스트 붙여넣기', markScheme: '채점 기준', studentPaper: '학생 답안', checkPaper: '답안 검토', readyToLevelUp: '학습의 다음 단계로 나아갈 준비가 되셨나요?', myClasses: '내 교실', createClass: '교실 만들기', joinClass: '교실 참여', noClassesYet: '아직 교실이 없습니다', yourEnrolledCourses: '수강 중인 강좌', manageTeaching: '수업과 학습 관리', createOrJoin: '교실을 만들거나 참여하세요', manageTeachingOrLearn: '수업을 관리하거나 다른 사람에게 배우세요', enterCode: '선생님이 공유한 코드로 교실에 참여하세요', examCreator: '시험 만들기', examPrep: '시험 준비', uniHub: '대학 허브', admin: '관리자 페이지', aiAssistant: 'AI 학습 도우미',
+    welcome: '다시 오신 것을 환영합니다', heroTitle_p1: '더 효율적으로 배우고', heroTitle_p2: '더 많은 것을 이루세요', heroSubtitle: 'SAT, IELTS, AS 및 A level, AP, IGCSE를 준비하세요. 체계적인 학습, 교실 수업과 대학 지원을 연결하세요.', getStarted: '무료로 시작하기', signIn: '로그인', dashboard: '대시보드', settings: '설정', profile: '프로필', logout: '로그아웃', visionMode: '화면 설정', language: '언어', firstName: '이름', surname: '성', username: '사용자 이름', email: '이메일', save: '변경사항 저장', editing: '프로필 수정', accountDetails: '계정 정보', memberSince: '가입일', forStudents: '학생을 위한 공간', forTeachers: '선생님을 위한 공간', joinStudent: '학생으로 가입', joinTeacher: '선생님으로 가입', everythingYouNeed: '필요한 모든 것을', onePlatform: '한 플랫폼에서', sixPowerfulTools: '학생과 선생님을 위한 도구가 함께 작동합니다.', tryPaperMarking: '답안 검토를 사용해 보세요 —', noAccountNeeded: '계정 없이 이용 가능', uploadFiles: '파일 업로드', pasteText: '텍스트 붙여넣기', markScheme: '채점 기준', studentPaper: '학생 답안', checkPaper: '답안 검토', readyToLevelUp: '학습의 다음 단계로 나아갈 준비가 되셨나요?', myClasses: '내 교실', createClass: '교실 만들기', joinClass: '교실 참여', noClassesYet: '아직 교실이 없습니다', yourEnrolledCourses: '수강 중인 강좌', manageTeaching: '수업과 학습 관리', createOrJoin: '교실을 만들거나 참여하세요', manageTeachingOrLearn: '수업을 관리하거나 다른 사람에게 배우세요', enterCode: '선생님이 공유한 코드로 교실에 참여하세요', examCreator: '시험 만들기', examPrep: '시험 준비', uniHub: '대학 허브', admin: '관리자 페이지', aiAssistant: 'FocusED AI',
 };
 translations.zh = {
-    welcome: '欢迎回来', heroTitle_p1: '更高效地学习', heroTitle_p2: '取得更多进步', heroSubtitle: '准备 SAT、IELTS、AS 与 A level、AP 和 IGCSE。连接系统学习、课堂和大学申请。', getStarted: '免费开始', signIn: '登录', dashboard: '学习面板', settings: '设置', profile: '个人资料', logout: '退出登录', visionMode: '外观设置', language: '语言', firstName: '名字', surname: '姓氏', username: '用户名', email: '电子邮箱', save: '保存更改', editing: '编辑资料', accountDetails: '账户信息', memberSince: '加入时间', forStudents: '面向学生', forTeachers: '面向老师', joinStudent: '以学生身份加入', joinTeacher: '以老师身份加入', everythingYouNeed: '所需工具尽在', onePlatform: '一个平台', sixPowerfulTools: '为学生与老师提供相互连接的学习工具。', tryPaperMarking: '试用试卷检查 —', noAccountNeeded: '无需账户', uploadFiles: '上传文件', pasteText: '粘贴文本', markScheme: '评分标准', studentPaper: '学生答卷', checkPaper: '检查试卷', readyToLevelUp: '准备迈向下一个学习阶段了吗？', myClasses: '我的课堂', createClass: '创建课堂', joinClass: '加入课堂', noClassesYet: '暂无课堂', yourEnrolledCourses: '已加入的课程', manageTeaching: '管理教学与学习', createOrJoin: '创建或加入课堂', manageTeachingOrLearn: '管理教学或向他人学习', enterCode: '输入老师提供的代码加入课堂', examCreator: '试卷生成', examPrep: '考试准备', uniHub: '大学中心', admin: '管理面板', aiAssistant: 'AI 学习助手',
+    welcome: '欢迎回来', heroTitle_p1: '更高效地学习', heroTitle_p2: '取得更多进步', heroSubtitle: '准备 SAT、IELTS、AS 与 A level、AP 和 IGCSE。连接系统学习、课堂和大学申请。', getStarted: '免费开始', signIn: '登录', dashboard: '学习面板', settings: '设置', profile: '个人资料', logout: '退出登录', visionMode: '外观设置', language: '语言', firstName: '名字', surname: '姓氏', username: '用户名', email: '电子邮箱', save: '保存更改', editing: '编辑资料', accountDetails: '账户信息', memberSince: '加入时间', forStudents: '面向学生', forTeachers: '面向老师', joinStudent: '以学生身份加入', joinTeacher: '以老师身份加入', everythingYouNeed: '所需工具尽在', onePlatform: '一个平台', sixPowerfulTools: '为学生与老师提供相互连接的学习工具。', tryPaperMarking: '试用试卷检查 —', noAccountNeeded: '无需账户', uploadFiles: '上传文件', pasteText: '粘贴文本', markScheme: '评分标准', studentPaper: '学生答卷', checkPaper: '检查试卷', readyToLevelUp: '准备迈向下一个学习阶段了吗？', myClasses: '我的课堂', createClass: '创建课堂', joinClass: '加入课堂', noClassesYet: '暂无课堂', yourEnrolledCourses: '已加入的课程', manageTeaching: '管理教学与学习', createOrJoin: '创建或加入课堂', manageTeachingOrLearn: '管理教学或向他人学习', enterCode: '输入老师提供的代码加入课堂', examCreator: '试卷生成', examPrep: '考试准备', uniHub: '大学中心', admin: '管理面板', aiAssistant: 'FocusED AI',
 };
 
 export function LanguageProvider({ children }) {

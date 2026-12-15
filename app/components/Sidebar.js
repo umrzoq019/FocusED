@@ -98,7 +98,7 @@ export default function Sidebar() {
             { icon: IconPrep, label: 'Exam Prep', href: '/exam-prep' },
             ...(learner ? [{ icon: IconCourses, label: 'My Courses', href: '/courses' }, { icon: IconStudyPlans, label: 'Study Plans', href: '/study-plans' }, { icon: IconFlashcards, label: 'Flashcards', href: '/flashcards' }] : []),
             { icon: IconNotes, label: 'Notes', href: '/notes' },
-            { icon: IconAI, label: 'AI Assistant', href: '/assistant' },
+            { icon: IconAI, label: 'FocusED AI', href: '/assistant' },
         ] });
         sections.push({ label: 'PRACTISE', items: [
             ...practiceEntries,

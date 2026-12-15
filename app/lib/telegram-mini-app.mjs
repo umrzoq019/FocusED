@@ -9,7 +9,7 @@ export const TELEGRAM_APP_DESTINATIONS = Object.freeze([
     { key:'cards', href:'/flashcards', title:'Flashcards', detail:'Review cards from your enrolled courses', icon:'cards' },
     { key:'classrooms', href:'/classes', title:'Classrooms', detail:'Join lessons, share work and manage your classes', icon:'users' },
     { key:'university', href:'/university', title:'University hub', detail:'Compare universities and plan your applications', icon:'graduation' },
-    { key:'assistant', href:'/assistant', title:'AI assistant', detail:'Ask questions and work through difficult ideas', icon:'sparkle' },
+    { key:'assistant', href:'/assistant', title:'FocusED AI', detail:'Explain questions, grade writing and plan what to practise', icon:'sparkle' },
     { key:'community', href:'/community', title:'Community', detail:'Study groups, discussion and shared resources', icon:'users' },
     { key:'messages', href:'/messages', title:'Messages', detail:'Your private conversations and attachments', icon:'message' },
     { key:'profile', href:'/profile', title:'Your profile', detail:'Certificates, social links and account settings', icon:'user' },

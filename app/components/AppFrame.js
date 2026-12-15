@@ -51,6 +51,8 @@ export default function AppFrame({ children }) {
             <main className="public-content" id="main-content">{children}</main>
             {!pageHasFooter && <PublicFooter compact={isAuthRoute(pathname)} />}
         </>}
-        {user && allowed && canAccess(user, rolePermissions, '/assistant') && !['/watch', '/pricing', '/mock-exams', '/learn', '/national-library', '/messages', '/community', '/assistant', '/admin', '/contact', '/courses', '/exam-prep', '/classes', '/notices', '/flashcards', '/exam-creator', '/resources', '/university'].some(route => pathname.startsWith(route)) && !/^\/classroom\/.*\/summative\//.test(pathname) && <Chatbot />}
+        {/* FocusED AI: never during contests or summative work; elsewhere it can open from a
+            question card even where the floating button is hidden to keep the page clear. */}
+        {user && allowed && canAccess(user, rolePermissions, '/assistant') && !['/assistant', '/admin', '/mock-exams/contest'].some(route => pathname.startsWith(route)) && !/^\/classroom\/.*\/summative\//.test(pathname) && <Chatbot showToggle={!['/watch', '/pricing', '/mock-exams', '/learn', '/national-library', '/messages', '/community', '/contact', '/courses', '/exam-prep', '/classes', '/notices', '/flashcards', '/exam-creator', '/resources', '/university'].some(route => pathname.startsWith(route))} />}
     </>;
 }

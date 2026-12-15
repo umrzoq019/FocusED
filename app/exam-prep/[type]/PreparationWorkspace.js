@@ -12,6 +12,7 @@ import { usePrepUnit } from '../../lib/use-prep-unit';
 import OfficialPapersPanel from '../../components/OfficialPapersPanel';
 import PreparationPracticeTools from '../../components/PreparationPracticeTools';
 import { ProductIcon } from '../../components/AppIcons';
+import AskFocusedAI from '../../components/AskFocusedAI';
 import { officialPaperCatalog } from '../../../content/official-paper-catalog.mjs';
 import { papersForScope, practiceProvenance } from '../../lib/official-papers.mjs';
 import { prepHref, parsePrepLocation, resolvePrepLocation } from '../../lib/prep-navigation.mjs';
@@ -163,7 +164,7 @@ function practicePositions(questions, entries, filter) {
     });
 }
 
-function PracticeQuestions({ questions, unitId, actor, copy, onStudy, active, language = 'en', subject, topic }) {
+function PracticeQuestions({ questions, unitId, actor, copy, onStudy, active, language = 'en', subject, topic, exam }) {
     const labels = ENTRY_COPY[language] || ENTRY_COPY.en;
     // usePrepUnit replaces the question array when fresh bank data arrives.
     // Answer edits must not re-hash every question in the unit.
@@ -300,6 +301,7 @@ function PracticeQuestions({ questions, unitId, actor, copy, onStudy, active, la
                         }}>↻ {copy.revisit}</button>
                     </div></>}
                 </section>}
+                <AskFocusedAI hintOnly={!entry.revealed} context={{ exam, subject, topic, label: `${copy.question} ${index + 1}`, prompt: question.question, selected: entry.draft, markScheme: entry.revealed ? question.answer : '' }} />
                 <footer className={styles.questionFooter}><button type="button" className="btn btn-outline" disabled={!ready || previousIndex === undefined} onClick={() => go(previousIndex)}>← {copy.previous}</button><span>{questionStatus(entry, copy)}</span><button type="button" className="btn btn-primary" disabled={!ready || nextIndex === undefined} onClick={() => go(nextIndex)}>{copy.next} →</button></footer>
             </article>}
         </div>
@@ -456,7 +458,7 @@ export default function ExamTypePage() {
             {viewMode==='papers' && <OfficialPapersPanel examType={examTypeKey} subjectId={selectedSubjectId} unitId={selectedUnitId} language={language}/>}
             <div hidden={viewMode==='papers'}>{unitContent.loading ? <div className={styles.empty} role="status">{copy.loadingUnit}</div> : unitContent.error ? <div className={styles.error} role="alert"><h2>{copy.errorTitle}</h2><p>{unitContent.error}</p><button type="button" className="btn btn-outline" onClick={unitContent.retry}>{copy.retry}</button></div> : <>
                 <div hidden={viewMode !== 'dashboard'}><StudyMaterials key={`${actor}:${selectedUnitId}`} materials={materials} questions={questions} flashcards={flashcards} flashcardsRequireSignIn={flashcardsRequireSignIn} flashcardsSignInHref={flashcardsSignInHref} actor={actor} unitId={selectedUnitId} copy={copy} language={language} active={viewMode === 'dashboard'} onPractice={() => setViewMode('questions')} onCards={() => setViewMode('flashcards')}/></div>
-                <div hidden={viewMode !== 'questions'}>{questions.length > 0 && <p><Link className="btn btn-outline" href={'/mock-exams/topic?unit=' + encodeURIComponent(selectedUnitId)}>{({ en: 'Timed topic practice', uz: 'Vaqtli mavzu mashqi', ru: 'Практика темы на время', ko: '시간제 주제 연습', zh: '限时主题练习' }[language] || 'Timed topic practice')}</Link></p>}<PracticeQuestions key={`${actor}:${selectedUnitId}`} subject={subject?.name} topic={unit?.name} questions={questions} unitId={selectedUnitId} actor={actor} copy={copy} language={language} active={viewMode === 'questions'} onStudy={() => setViewMode('dashboard')} /></div>
+                <div hidden={viewMode !== 'questions'}>{questions.length > 0 && <p><Link className="btn btn-outline" href={'/mock-exams/topic?unit=' + encodeURIComponent(selectedUnitId)}>{({ en: 'Timed topic practice', uz: 'Vaqtli mavzu mashqi', ru: 'Практика темы на время', ko: '시간제 주제 연습', zh: '限时主题练习' }[language] || 'Timed topic practice')}</Link></p>}<PracticeQuestions key={`${actor}:${selectedUnitId}`} exam={examTypeKey} subject={subject?.name} topic={unit?.name} questions={questions} unitId={selectedUnitId} actor={actor} copy={copy} language={language} active={viewMode === 'questions'} onStudy={() => setViewMode('dashboard')} /></div>
                 {viewMode === 'flashcards' && (flashcardsRequireSignIn ? <section className={styles.empty} aria-label={copy.cards}><h2>{copy.cards}</h2><p>{copy.cardsSignInHint}</p><Link className="btn btn-primary" href={flashcardsSignInHref}>{copy.cardsSignInAction}</Link></section> : flashcardsRequireEnrollment ? <section className={styles.empty} aria-label={copy.cards}><h2>{copy.cards}</h2><p>{enrollmentCopy[0]}</p><Link className="btn btn-primary" href={flashcardCourseId ? '/courses?course=' + encodeURIComponent(flashcardCourseId) : '/courses'}>{enrollmentCopy[1]}</Link></section> : !card ? <p className={styles.empty}>{copy.noCards}</p> : <section className={styles.flashcardWorkspace} aria-label={copy.cards}>
                     <div className={styles.questionMeta}><span>{copy.cards}</span><span>{flashcardIndex + 1} {copy.of} {flashcards.length}</span></div><button type="button" className={styles.flashcard} aria-label={copy.flip} onClick={() => setFlashcardFlipped(value => !value)}><small>{flashcardFlipped ? copy.back : copy.front}</small><span>{flashcardFlipped ? card.back : card.front}</span><small>{copy.flipHint}</small></button><div className={styles.questionFooter}><button type="button" className="btn btn-outline" disabled={flashcardIndex === 0} onClick={() => { setFlashcardIndex(index => index - 1); setFlashcardFlipped(false); }}>← {copy.previousCard}</button><button type="button" className="btn btn-primary" disabled={flashcardIndex >= flashcards.length - 1} onClick={() => { setFlashcardIndex(index => index + 1); setFlashcardFlipped(false); }}>{copy.nextCard} →</button></div>
                 </section>)}

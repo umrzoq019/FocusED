@@ -23,7 +23,7 @@ export const pricingCopy = {
       'Unlimited course enrollments',
       allowance(config.premium_creator, '{n} exam creations each month', { unlimited: 'Unlimited exam creations' }),
       allowance(config.premium_checker, '{n} paper checks each month', { unlimited: 'Unlimited paper checks' }),
-      'Private AI tutor conversations saved across devices',
+      'Private FocusED AI conversations saved across devices',
       'Everything in Free',
     ],
     centre: [

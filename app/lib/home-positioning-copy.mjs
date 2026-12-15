@@ -5,7 +5,7 @@ export const homePositioningCopy = {
         subheadline: 'Timed SAT, IELTS and Cambridge practice, plus Uzbekistan school assessments and DTM preparation. Every attempt shows your score, your weakest topic and what to practise next.',
         why: {
             label: 'Why FocusED', title: 'One workspace instead of five tabs.',
-            intro: 'Most students switch between practice sites, revision notes, an AI tutor and school portals. FocusED keeps the same practice, mistakes and progress in one place.',
+            intro: 'Most students switch between practice sites, revision notes, an AI chat and school portals. FocusED keeps the same practice, mistakes and progress in one place.',
             columns: ['What you need', 'Where you may look today', 'In FocusED'],
             rows: [
                 { job: 'SAT and IELTS practice', today: 'Practice platforms such as OnePrep', focused: 'SAT modules and an adaptive mock, IELTS Reading, Listening, Writing and Speaking, each with a report you can print.', href: '/mock-exams', action: 'Open practice' },
