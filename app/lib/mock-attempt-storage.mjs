@@ -97,6 +97,7 @@ export function restoreMockAttempt(raw, exam, now = Date.now(), revision) {
     }
     const attempt = { status: value.status, mode: value.mode, startedAt: value.startedAt, deadline, index: value.index, answers: Object.fromEntries(answers), flags: Object.fromEntries(flags), reviews: Object.fromEntries(reviews), eliminated: Object.fromEntries(eliminated), highlights: Object.fromEntries(highlights), notes: Object.fromEntries(notes) };
     if (value.status === 'review') { attempt.endedAt = value.endedAt; attempt.reason = value.reason; }
+    if (Number.isInteger(value.exits) && value.exits > 0 && value.exits <= 10000) attempt.exits = value.exits;
     return mockAttemptExpired(attempt, now) ? finishMockAttempt(attempt, now) : attempt;
   } catch { return null; }
 }

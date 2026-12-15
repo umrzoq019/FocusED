@@ -1,7 +1,7 @@
 'use strict';
 const { app, BrowserWindow, Menu, dialog, protocol, shell, session: electronSession } = require('electron');
 const path = require('node:path');
-const { PLATFORM_URL, isPlatformURL, externalURL, permissionAllowed, WEB_PREFERENCES } = require('./policy.cjs');
+const { PLATFORM_URL, isPlatformURL, isExamURL, externalURL, permissionAllowed, WEB_PREFERENCES } = require('./policy.cjs');
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'focused', privileges: { standard: true, secure: true } }]);
 app.enableSandbox();
@@ -43,6 +43,21 @@ function createWindow() {
     contents.on('will-redirect', (event, url) => { if (!isPlatformURL(url)) event.preventDefault(); });
     contents.setWindowOpenHandler(({ url }) => { void openExternal(url); return { action: 'deny' }; });
     contents.on('did-fail-load', (_event, code, _description, url, isMainFrame) => { if (isMainFrame && code !== -3 && isPlatformURL(url)) void contents.loadURL('focused://offline/').catch(() => {}); });
+    // Exam lock: while an exam page is full screen, keep the window on top in
+    // kiosk mode. Esc (leaving full screen) or navigating away releases it, and
+    // the page records that exit for the student's results or teacher.
+    let examLocked = false;
+    const setExamLock = locked => {
+        if (!mainWindow || mainWindow.isDestroyed() || examLocked === locked) return;
+        examLocked = locked;
+        mainWindow.setKiosk(locked);
+        mainWindow.setAlwaysOnTop(locked, 'screen-saver');
+        if (process.platform !== 'darwin') mainWindow.setMenuBarVisibility(!locked);
+    };
+    contents.on('enter-html-full-screen', () => { if (isExamURL(contents.getURL())) setExamLock(true); });
+    contents.on('leave-html-full-screen', () => setExamLock(false));
+    contents.on('did-navigate', (_event, url) => { if (!isExamURL(url)) setExamLock(false); });
+    contents.on('did-navigate-in-page', (_event, url) => { if (!isExamURL(url)) setExamLock(false); });
     mainWindow.on('closed', () => { mainWindow = null; });
     const items = [
         ...(process.platform === 'darwin' ? [{ role: 'appMenu' }] : []),

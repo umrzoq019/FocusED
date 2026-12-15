@@ -28,7 +28,7 @@ The verified catalog contains 1,960 institution/campus profiles, including 102 Q
 
 ## Is there an Android version?
 
-Yes. A release-signed **FocusED 1.0.0 Android APK** is available through the public [Install page](https://focused-edu.vercel.app/install) and [APK download](https://focused-edu.vercel.app/downloads/FocusED-1.0.0-android.apk). It opens the hosted platform and requires an internet connection. APK/AAB packaging and signatures were verified; a physical-device/emulator smoke test and Google Play publication have not been established. The retained APK uses earlier native icon assets. A macOS `.app` is not an Android package. [Artifact evidence](../docs/android-and-launch-release.md).
+Yes. A release-signed **FocusED 1.1.0 Android APK** is available through the public [Install page](https://focused-edu.vercel.app/install) and [APK download](https://focused-edu.vercel.app/downloads/FocusED-1.1.0-android.apk). It opens the hosted platform and requires an internet connection. APK/AAB packaging and signatures were verified; a physical-device/emulator smoke test and Google Play publication have not been established. A macOS `.app` is not an Android package. [Artifact evidence](../docs/android-and-launch-release.md).
 
 ## Is everything free or unlimited?
 
