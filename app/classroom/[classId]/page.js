@@ -232,7 +232,7 @@ export default function ClassroomPage() {
                 )}
 
                 {/* Reports Tab */}
-                {activeTab === 'reports' && isTeacherOwner && <ClassroomReports classId={cls.id} summatives={summatives} studentCount={students.length} onOpenSummatives={() => setActiveTab('summatives')} />}
+                {activeTab === 'reports' && isTeacherOwner && <ClassroomReports classId={cls.id} className={freshClass?.name || cls.name} code={freshClass?.code} students={students} summatives={summatives} studentCount={students.length} onOpenSummatives={() => setActiveTab('summatives')} />}
 
                 {/* Marks Table Tab */}
                 {activeTab === 'marks' && (
