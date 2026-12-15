@@ -10,6 +10,8 @@ const nextConfig = {
     workerThreads: false,
     cpus: 1,
     turbopackFileSystemCacheForDev: false,
+    // Default merging folds unrelated route styles (writing room, contact, updates) into chunks every page loads.
+    cssChunking: false,
   },
 
   async headers() {

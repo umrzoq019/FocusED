@@ -1,7 +1,6 @@
 import ClientProviders from './components/ClientProviders';
 import './interface-fonts.css';
 import './globals.css';
-import 'katex/dist/katex.min.css';
 import { THEME_BOOTSTRAP } from './lib/appearance.mjs';
 import InstallSupport from './components/InstallSupport';
 import { SITE_ORIGIN, SITE_DESCRIPTION } from './lib/public-site.mjs';

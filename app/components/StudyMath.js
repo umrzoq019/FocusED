@@ -1,5 +1,6 @@
 'use client';
 import { Fragment, useMemo } from 'react';
+import 'katex/dist/katex.min.css';
 import { renderStudyMath, splitStudyMathText } from '../lib/study-math.mjs';
 import styles from './study-math.module.css';
 
