@@ -36,6 +36,7 @@ import { IGCSE_CHEMISTRY_91_QUESTION_BANK_PACK } from '../content/igcse-chemistr
 import { PHYSICS_9702_AS_DEEPER_STUDY_PACK } from '../content/alevel-physics-9702-as-deeper-study.mjs';
 import { PHYSICS_9702_A2_DEEPER_STUDY_1_PACK } from '../content/alevel-physics-9702-a2-deeper-study-1.mjs';
 import { PHYSICS_9702_A2_DEEPER_STUDY_2_PACK } from '../content/alevel-physics-9702-a2-deeper-study-2.mjs';
+import { CS_9618_FLASHCARDS_PACK } from '../content/alevel-cs-9618-flashcards.mjs';
 
 const packs = [
     [MECHANICS_PACK, '20261215110000_mechanics_9709_practice.sql', 5],
@@ -73,6 +74,7 @@ const packs = [
     [PHYSICS_9702_AS_DEEPER_STUDY_PACK, '20261217100000_physics_9702_as_deeper_study.sql', 11],
     [PHYSICS_9702_A2_DEEPER_STUDY_1_PACK, '20261217110000_physics_9702_a2_deeper_study_1.sql', 7],
     [PHYSICS_9702_A2_DEEPER_STUDY_2_PACK, '20261217111000_physics_9702_a2_deeper_study_2.sql', 7],
+    [CS_9618_FLASHCARDS_PACK, '20261217120000_cs_9618_flashcards.sql', 22],
 ];
 // A unit that already had a lesson in the database may add only flashcards; every other unit,
 // and every unit the pack creates, needs its own lesson and worked questions.
@@ -81,7 +83,11 @@ for (const [pack, file, unitCount] of packs) {
     assert.equal(pack.units.length, unitCount, `${pack.idPrefix} covers every kept unit`);
     assert.equal(new Set(pack.units.map((unit) => unit.slug)).size, unitCount, `${pack.idPrefix} slugs are unique`);
     for (const unit of pack.units) {
-        if (pack.questionsOnly) {
+        if (pack.cardsOnly) {
+            // A flashcard set adds recall cards to units that already have lessons and questions.
+            assert.ok(!unit.lesson && !unit.create && !unit.questions.length, `${unit.name} adds flashcards only`);
+            assert.ok(unit.cards.length >= 6, `${unit.name} adds at least six flashcards`);
+        } else if (pack.questionsOnly) {
             // A question bank adds practice to units that already have lessons and flashcards.
             assert.ok(!unit.lesson && !unit.create, `${unit.name} adds questions only`);
             assert.ok(unit.questions.length >= 6, `${unit.name} adds at least six questions`);
