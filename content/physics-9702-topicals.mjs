@@ -1,5 +1,6 @@
-// Original FocusED questions mapped to the 2025–2027 Cambridge AS Physics syllabus.
+// Original FocusED questions mapped to the 2025–2027 Cambridge AS & A Level Physics syllabus.
 import { physicalQuantitiesTopic, laterAsTopics } from './physics-9702-as-more.mjs';
+import { aLevelTopics } from './physics-9702-a-level.mjs';
 import { filterTopics } from '../app/lib/topicals.mjs';
 
 export const PHYSICS_TOPICALS_PATH = '/mock-exams/physics-9702';
@@ -358,8 +359,9 @@ const kinematicsToSolids = [
     }
 ];
 
-// Syllabus order: units first, then the original six topics, then the rest of AS.
-export const physicsTopics = [physicalQuantitiesTopic, ...kinematicsToSolids, ...laterAsTopics];
+// Syllabus order: units first, then the original six topics, the rest of AS, then A Level 12–25.
+export const asPhysicsTopics = [physicalQuantitiesTopic, ...kinematicsToSolids, ...laterAsTopics].map(topic => ({ ...topic, level: 'AS Level' }));
+export const physicsTopics = [...asPhysicsTopics, ...aLevelTopics];
 
 export function filterPhysicsTopics(query, topicId) {
     return filterTopics(physicsTopics, query, topicId);
@@ -368,14 +370,14 @@ export function filterPhysicsTopics(query, topicId) {
 // Page settings for app/mock-exams/TopicalPractice.js.
 export const PHYSICS_TOPICAL_COURSE = {
     id: 'physics-9702',
-    heading: 'Cambridge AS Physics topical practice',
-    sheetTitle: 'Cambridge AS Physics 9702',
-    summary: `9702 · ${physicsTopics.length} AS Physics topics. Choose Paper 1 for instant feedback or Paper 2 to mark your working.`,
+    heading: 'Cambridge Physics 9702 topical practice',
+    sheetTitle: 'Cambridge AS & A Level Physics 9702',
+    summary: `9702 · ${asPhysicsTopics.length} AS and ${aLevelTopics.length} A Level topics. Choose multiple choice for instant feedback, or structured questions to mark your working against the scheme.`,
     searchPlaceholder: 'e.g. projectiles or impulse',
-    papers: { 1: { label: 'Paper 1 · Multiple choice', sheet: 'Paper 1 style' }, 2: { label: 'Paper 2 · Structured questions', sheet: 'Paper 2 style' } },
+    papers: { 1: { label: 'Multiple choice · Paper 1 style', sheet: 'Paper 1 style' }, 2: { label: 'Structured · Papers 2 and 4 style', sheet: 'Papers 2 and 4 style' } },
     courseHref: PHYSICS_COURSE,
-    courseLabel: 'Cambridge AS Physics lessons',
-    footer: 'Original FocusED questions for every AS topic. Use Cambridge resources for official papers.',
+    courseLabel: 'Cambridge Physics 9702 lessons',
+    footer: 'Original FocusED questions for every AS and A Level topic, not official Cambridge material. Use Cambridge resources for official papers.',
     syllabus: PHYSICS_SYLLABUS,
     officialPapers: PHYSICS_OFFICIAL_PAPERS,
     topics: physicsTopics,
