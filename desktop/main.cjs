@@ -6,8 +6,10 @@ const { PLATFORM_URL, isPlatformURL, externalURL, permissionAllowed, WEB_PREFERE
 protocol.registerSchemesAsPrivileged([{ scheme: 'focused', privileges: { standard: true, secure: true } }]);
 app.enableSandbox();
 let mainWindow, openingExternal = false;
+// Fixed platform routes for the Go menu. Each stays on the exact platform origin.
+const GO_TO = [['Dashboard', '/dashboard', '1'], ['Practice tests', '/mock-exams', '2'], ['Weekly contest', '/mock-exams/contest', '3'], ['FocusED AI', '/assistant', '4'], ['University hub', '/university', '5']];
 
-const offlineHTML = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FocusED — reconnect</title><style>html{color-scheme:light dark}body{font:16px/1.8 system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;background:#0e1421;color:#edf1fa}main{max-width:520px;margin:32px}h1{font-size:2rem;line-height:1.2}p{color:#b6c2d5}a{display:inline-block;background:#8296f5;color:#11182a;padding:10px 22px;border-radius:9px;text-decoration:none;font-weight:600}small{display:block;margin-top:20px;color:#b6c2d5}</style><main><h1>Let’s get you reconnected.</h1><p>FocusED needs an internet connection to open your courses, classrooms and saved work. Your cloud data is still on your account.</p><a href="${PLATFORM_URL}">Try again</a><small>You can also choose View → Retry FocusED from the application menu.</small></main></html>`;
+const offlineHTML = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FocusED — reconnect</title><style>html{color-scheme:light dark}body{font:16px/1.8 system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;background:#0f1233;color:#eef0ff}main{max-width:520px;margin:32px}h1{font-size:2rem;line-height:1.2}p{color:#c3c7e8}a{display:inline-block;background:#a7aeff;color:#0b0e33;padding:10px 22px;border-radius:9px;text-decoration:none;font-weight:600}small{display:block;margin-top:20px;color:#c3c7e8}</style><main><h1>Let’s get you reconnected.</h1><p>FocusED needs an internet connection to open your courses, classrooms and saved work. Your cloud data is still on your account.</p><a href="${PLATFORM_URL}">Try again</a><small>You can also choose View → Retry FocusED from the application menu.</small></main></html>`;
 
 async function openExternal(raw) {
     const target = externalURL(raw);
@@ -28,7 +30,7 @@ async function loadPlatform() {
 }
 
 function createWindow() {
-    mainWindow = new BrowserWindow({ width: 1320, height: 900, minWidth: 360, minHeight: 500, show: process.env.FOCUSED_DESKTOP_SMOKE !== '1', title: 'FocusED', backgroundColor: '#0e1421', autoHideMenuBar: process.platform !== 'darwin', icon: path.join(__dirname, 'assets', 'icon.png'), webPreferences: { ...WEB_PREFERENCES } });
+    mainWindow = new BrowserWindow({ width: 1320, height: 900, minWidth: 360, minHeight: 500, show: process.env.FOCUSED_DESKTOP_SMOKE !== '1', title: 'FocusED', backgroundColor: '#0f1233', autoHideMenuBar: process.platform !== 'darwin', icon: path.join(__dirname, 'assets', 'icon.png'), webPreferences: { ...WEB_PREFERENCES } });
     const contents = mainWindow.webContents, session = contents.session;
     session.setPermissionCheckHandler((webContents, permission, origin) => permissionAllowed(permission, origin, webContents?.isFocused()));
     session.setPermissionRequestHandler((webContents, permission, callback, details) => {
@@ -47,6 +49,7 @@ function createWindow() {
         { label: 'File', submenu: [{ label: 'Open FocusED in browser', click: () => openExternal(PLATFORM_URL) }, { type: 'separator' }, { role: process.platform === 'darwin' ? 'close' : 'quit' }] },
         { role: 'editMenu' },
         { label: 'View', submenu: [{ label: 'Retry FocusED', accelerator: 'CmdOrCtrl+R', click: loadPlatform }, { role: 'forceReload' }, { type: 'separator' }, { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { type: 'separator' }, { role: 'togglefullscreen' }] },
+        { label: 'Go', submenu: GO_TO.map(([label, route, key]) => ({ label, accelerator: 'CmdOrCtrl+' + key, click: () => { if (mainWindow && !mainWindow.isDestroyed()) void mainWindow.loadURL(new URL(route, PLATFORM_URL).href).catch(() => {}); } })) },
         { label: 'Navigate', submenu: [{ label: 'Back', accelerator: 'Alt+Left', click: () => { if (contents.navigationHistory.canGoBack()) contents.navigationHistory.goBack(); } }, { label: 'Forward', accelerator: 'Alt+Right', click: () => { if (contents.navigationHistory.canGoForward()) contents.navigationHistory.goForward(); } }] },
     ];
     Menu.setApplicationMenu(Menu.buildFromTemplate(items));

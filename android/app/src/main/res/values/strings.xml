@@ -1,2 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><string name="app_name">FocusED</string></resources>
+<resources>
+    <string name="app_name">FocusED</string>
+    <string name="shortcut_practice_short">Practice</string>
+    <string name="shortcut_practice_long">Practice tests</string>
+    <string name="shortcut_contest_short">Contest</string>
+    <string name="shortcut_contest_long">Weekly contest</string>
+    <string name="shortcut_ai_short">FocusED AI</string>
+    <string name="shortcut_ai_long">Ask FocusED AI</string>
+    <string name="shortcut_uni_short">Uni hub</string>
+    <string name="shortcut_uni_long">University hub</string>
+</resources>

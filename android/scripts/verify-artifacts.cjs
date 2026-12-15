@@ -5,6 +5,10 @@ const { execFileSync } = require('node:child_process');
 const { verifySdkMetadata } = require('../artifact-metadata.cjs');
 const root = path.resolve(__dirname, '..');
 const identity = JSON.parse(fs.readFileSync(path.join(root, 'signing-identity.json'), 'utf8'));
+// The expected version comes from the Gradle file that produced the build.
+const gradle = fs.readFileSync(path.join(root, 'app/build.gradle'), 'utf8');
+const versionCode = Number(gradle.match(/versionCode\s+(\d+)/)?.[1]), versionName = gradle.match(/versionName\s+'([0-9]+\.[0-9]+\.[0-9]+)'/)?.[1];
+if (!Number.isInteger(versionCode) || versionCode < 1 || !versionName) throw new Error('app/build.gradle must declare an integer versionCode and a x.y.z versionName.');
 const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT;
 if (!sdk) throw new Error('ANDROID_HOME or ANDROID_SDK_ROOT must identify the installed SDK.');
 const tools = path.join(sdk, 'build-tools/36.0.0');
@@ -18,7 +22,7 @@ if (actualCertificate !== identity.certificateSha256.replaceAll(':', '')) throw 
 if (!/Verified using v2 scheme.*:\s*true/i.test(signature)) throw new Error('APK Signature Scheme v2 verification did not pass.');
 const badging = run(executable('aapt2'), ['dump', 'badging', apk]);
 console.log('APK SDK metadata:', badging.split(/\r?\n/).filter(line => /sdkVersion|targetSdkVersion|minSdkVersion/i.test(line)).join('; '));
-if (!badging.includes(`package: name='${identity.packageName}' versionCode='1' versionName='1.0.0'`)) throw new Error('APK application identity/version mismatch.');
+if (!badging.includes(`package: name='${identity.packageName}' versionCode='${versionCode}' versionName='${versionName}'`)) throw new Error('APK application identity/version mismatch.');
 const sdkMetadata = verifySdkMetadata(badging);
 if (!/launchable-activity: name='education\.focused\.android\.FocusEDLauncherActivity'/.test(badging)) throw new Error('APK is missing the FocusED launcher.');
 if (badging.includes('application-debuggable')) throw new Error('A debuggable APK cannot be distributed.');
@@ -33,13 +37,13 @@ if (!certificate.includes('SHA256: ' + identity.certificateSha256)) throw new Er
 const output = path.join(root, 'dist');
 fs.mkdirSync(output, { recursive: true });
 const results = [];
-for (const [source, name] of [[apk, 'FocusED-1.0.0-android.apk'], [aab, 'FocusED-1.0.0-android.aab']]) {
+for (const [source, name] of [[apk, `FocusED-${versionName}-android.apk`], [aab, `FocusED-${versionName}-android.aab`]]) {
     const bytes = fs.readFileSync(source);
     if (bytes.length < 10000 || bytes.length > 50 * 1024 * 1024 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new Error('Invalid Android archive: ' + name);
     fs.copyFileSync(source, path.join(output, name));
     results.push({ name, bytes: bytes.length, sha256: crypto.createHash('sha256').update(bytes).digest('hex') });
 }
-const report = { checkedAt: new Date().toISOString(), packageName: identity.packageName, platformOrigin: identity.platformOrigin, certificateSha256: identity.certificateSha256, ...sdkMetadata, versionCode: 1, versionName: '1.0.0', apkSignatureVerified: true, bundleSignatureVerified: true, nativeDeviceSmokeTested: false, files: results };
+const report = { checkedAt: new Date().toISOString(), packageName: identity.packageName, platformOrigin: identity.platformOrigin, certificateSha256: identity.certificateSha256, ...sdkMetadata, versionCode, versionName, apkSignatureVerified: true, bundleSignatureVerified: true, nativeDeviceSmokeTested: false, files: results };
 fs.writeFileSync(path.join(output, 'artifact-verification.json'), JSON.stringify(report, null, 2) + '\n');
 fs.writeFileSync(path.join(output, 'SHA256SUMS'), results.map(file => `${file.sha256}  ${file.name}`).join('\n') + '\n');
 console.log(JSON.stringify(report, null, 2));

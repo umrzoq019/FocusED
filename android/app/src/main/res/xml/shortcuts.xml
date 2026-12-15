@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher shortcuts. Each opens an exact production URL through the verified HTTPS intent filter. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="practice" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_practice_short" android:shortcutLongLabel="@string/shortcut_practice_long">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="education.focused.android" android:targetClass="education.focused.android.FocusEDLauncherActivity" android:data="https://focused-edu.vercel.app/mock-exams" />
+    </shortcut>
+    <shortcut android:shortcutId="contest" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_contest_short" android:shortcutLongLabel="@string/shortcut_contest_long">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="education.focused.android" android:targetClass="education.focused.android.FocusEDLauncherActivity" android:data="https://focused-edu.vercel.app/mock-exams/contest" />
+    </shortcut>
+    <shortcut android:shortcutId="assistant" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_ai_short" android:shortcutLongLabel="@string/shortcut_ai_long">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="education.focused.android" android:targetClass="education.focused.android.FocusEDLauncherActivity" android:data="https://focused-edu.vercel.app/assistant" />
+    </shortcut>
+    <shortcut android:shortcutId="university" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_uni_short" android:shortcutLongLabel="@string/shortcut_uni_long">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="education.focused.android" android:targetClass="education.focused.android.FocusEDLauncherActivity" android:data="https://focused-edu.vercel.app/university" />
+    </shortcut>
+</shortcuts>
