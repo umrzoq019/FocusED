@@ -227,3 +227,4 @@
   .printLines { height: 72pt; border-bottom: 1px solid #bbb; background: repeating-linear-gradient(transparent 0 23pt, #ddd 23pt 24pt); }
   .printAnswer { margin-top: 6pt; padding-left: 8pt; border-left: 2pt solid #444; white-space: pre-wrap; }
 }
+.solutionCode{margin:0 0 22px;padding:16px 18px;border:1px solid var(--border-light);border-radius:10px;background:var(--bg-primary);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:.88rem;line-height:1.7;white-space:pre;overflow-x:auto;tab-size:4;color:var(--text-primary)}
