@@ -6,11 +6,12 @@ import { readFileSync } from 'node:fs';
 
 const keys = items => items.map(item => item.key);
 
-test('students see the practice hub, the weekly league and the SAT skills map; teachers see the hub, class contests and the report generator', () => {
-    assert.deepEqual(keys(practiceNavItems('student', 'all')), ['practice', 'contest', 'skills']);
+test('students see the practice hub, the weekly league and, with SAT focus, the skills map; teachers see the hub, class contests and the report generator', () => {
+    assert.deepEqual(keys(practiceNavItems('student', 'all')), ['practice', 'contest']);
     assert.deepEqual(keys(practiceNavItems('student', 'sat')), ['practice', 'contest', 'skills']);
     assert.deepEqual(keys(practiceNavItems('teacher', 'all')), ['practice', 'contest', 'reports']);
-    assert.deepEqual(keys(practiceNavItems('admin', 'all')), ['practice', 'contest', 'skills', 'reports']);
+    assert.deepEqual(keys(practiceNavItems('admin', 'all')), ['practice', 'contest', 'reports']);
+    assert.deepEqual(keys(practiceNavItems('admin', 'sat')), ['practice', 'contest', 'skills', 'reports']);
 });
 
 test('the skills map is hidden when the focus is another exam, and nothing shows for parents or university focus', () => {
@@ -22,7 +23,7 @@ test('the skills map is hidden when the focus is another exam, and nothing shows
 });
 
 test('every entry points at a real page', () => {
-    for (const role of ['student', 'teacher', 'admin']) for (const entry of practiceNavItems(role, 'all')) {
+    for (const role of ['student', 'teacher', 'admin']) for (const entry of practiceNavItems(role, 'sat')) {
         const file = 'app' + entry.href + '/page.js';
         assert.ok(readFileSync(file, 'utf8').length > 0, file);
     }
@@ -60,7 +61,13 @@ test('students see a short everyday menu; occasional tools sit behind More', () 
     const visible = sections.filter(section => !section.more).flatMap(section => section.items);
     const more = sections.find(section => section.more).items.map(item => item.key);
     assert.ok(visible.length <= 19, 'visible ' + visible.length);
-    assert.deepEqual(more, ['notes', 'archive', 'creator', 'checker', 'notices', 'help', 'contact']);
+    assert.deepEqual(more, ['metrics', 'notes', 'archive', 'notices', 'help', 'contact']);
+    const practiceKeys = sections.find(section => section.key === 'practice').items.map(item => item.key);
+    assert.ok(practiceKeys.includes('creator') && practiceKeys.includes('checker'), 'creator and checker stay visible');
+    assert.ok(!practiceKeys.includes('skills') && !practiceKeys.includes('speaking'), 'exam-specific tools need that focus');
+    assert.ok(workspaceSections('student', 'sat').flatMap(section => section.items).some(item => item.key === 'skills'));
+    assert.ok(workspaceSections('student', 'ielts').flatMap(section => section.items).some(item => item.key === 'speaking'));
+    assert.ok(!workspaceSections('student', 'sat').flatMap(section => section.items).some(item => item.key === 'speaking'));
     assert.ok(sections.find(section => section.key === 'study').items.some(item => item.key === 'study'), 'study room sits with Study');
     const hrefs = sections.flatMap(section => section.items.map(item => item.href));
     assert.equal(new Set(hrefs).size, hrefs.length, 'no duplicate links');
