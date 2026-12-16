@@ -92,10 +92,10 @@ export const MATHS_9709_AS_FLASHCARDS_PACK = {
             ['Arranging people in a circle', '(n − 1)! when rotations are the same arrangement.'],
         ]),
         card(AS + 's1-probability', 11, 's1-probability', 'AS Paper 5 · 5.3 Probability', [
-            ['P(A ∪ B)', 'P(A) + P(B) − P(A ∩ B).'],
+            ['Addition rule for P(A ∪ B)', 'P(A) + P(B) − P(A ∩ B).'],
             ['Mutually exclusive events', 'P(A ∩ B) = 0, so P(A ∪ B) = P(A) + P(B).'],
             ['Independent events', 'P(A ∩ B) = P(A) × P(B).'],
-            ['P(A | B)', 'P(A ∩ B) ÷ P(B).'],
+            ['Conditional rule for P(A | B)', 'P(A ∩ B) ÷ P(B).'],
             ['Can mutually exclusive events with non-zero probabilities be independent?', 'No: P(A ∩ B) = 0 but P(A)P(B) > 0.'],
             ['P(not A)', '1 − P(A).'],
         ]),
