@@ -1,0 +1,125 @@
+// Edexcel International GCSE (9-1) Biology and Chemistry: six more recall flashcards per unit
+// (three for units that already had six), covering required practicals, definitions and tests.
+const card = (id, ord, slug, name, cards) => ({ id, ord, slug, name, questions: [], cards });
+
+export const IGCSE_BIOLOGY_91_FLASHCARDS_PACK = {
+    subjectId: 'sub_17720347881728tp5vz',
+    idPrefix: 'focused-igcse91bio-cards',
+    cardsOnly: true,
+    summary: 'Edexcel International GCSE Biology had three flashcards per unit (six in unit 1). Add six recall cards per unit covering definitions, practicals and processes.',
+    units: [
+        card('unit_1773397714604d2gbbb', 1, 'cells', 'Cells and transport (with course book)', [
+            ['Function of mitochondria', 'Site of aerobic respiration, releasing energy for the cell.'],
+            ['Function of ribosomes', 'Site of protein synthesis.'],
+            ['Three structures in plant cells but not animal cells', 'Cell wall (cellulose), chloroplasts and a large permanent vacuole.'],
+            ['Factors that increase the rate of diffusion', 'Larger concentration gradient, higher temperature, larger surface area, shorter diffusion distance.'],
+            ['Stem cells', 'Unspecialised cells that can divide and differentiate into specialised cells.'],
+            ['Magnification formula', 'Magnification = image size ÷ actual size.'],
+        ]),
+        card('unit_focused_igcse91bio_molecules', 2, 'molecules', 'Biological molecules and enzymes', [
+            ['Test for glucose (reducing sugar)', 'Benedict’s solution, heat in a water bath: blue to brick red.'],
+            ['Test for lipids', 'Ethanol emulsion test: a cloudy white emulsion forms.'],
+            ['Building blocks of proteins, carbohydrates and lipids', 'Amino acids; simple sugars such as glucose; fatty acids and glycerol.'],
+            ['Effect of temperature on enzyme activity', 'Rate rises to an optimum; above it the active site changes shape and the enzyme denatures.'],
+            ['Effect of pH on enzymes', 'Each enzyme has an optimum pH; extremes change the active site shape.'],
+            ['Active site', 'The region of an enzyme where the substrate binds; its shape is complementary to the substrate.'],
+        ]),
+        card('unit_focused_igcse91bio_nutrition', 3, 'nutrition', 'Nutrition in plants and humans', [
+            ['Word equation for photosynthesis', 'Carbon dioxide + water → glucose + oxygen (light energy, chlorophyll).'],
+            ['Balanced equation for photosynthesis', '6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂.'],
+            ['Role of bile', 'Neutralises stomach acid and emulsifies fats, increasing the surface area for lipase.'],
+            ['Adaptations of villi', 'Large surface area, thin walls, good blood supply and lacteals for absorbing fats.'],
+            ['Mineral ions needed by plants', 'Nitrate for proteins; magnesium for chlorophyll.'],
+            ['Peristalsis', 'Waves of muscle contraction that push food along the alimentary canal.'],
+        ]),
+        card('unit_focused_igcse91bio_respiration', 4, 'respiration', 'Respiration, gas exchange and circulation', [
+            ['Word equation for aerobic respiration', 'Glucose + oxygen → carbon dioxide + water (energy released).'],
+            ['Anaerobic respiration in muscles', 'Glucose → lactic acid; less energy released.'],
+            ['Adaptations of alveoli', 'Large surface area, thin walls, moist lining and a good blood supply.'],
+            ['Double circulation', 'Blood passes through the heart twice per circuit: to the lungs and to the body.'],
+            ['Why arteries have thick, elastic walls', 'To withstand and maintain high pressure from the heart.'],
+            ['Role of white blood cells', 'Phagocytes engulf pathogens; lymphocytes produce antibodies.'],
+        ]),
+        card('unit_focused_igcse91bio_coordination', 5, 'coordination', 'Coordination, response and homeostasis', [
+            ['Reflex arc pathway', 'Stimulus → receptor → sensory neurone → relay neurone → motor neurone → effector → response.'],
+            ['Nervous versus hormonal responses', 'Nerves: fast, short-lived, electrical. Hormones: slower, longer-lasting, carried in the blood.'],
+            ['Positive phototropism in shoots', 'Auxin moves to the shaded side, cells there elongate more, so the shoot bends towards light.'],
+            ['Response to high body temperature', 'Sweating and vasodilation of skin arterioles.'],
+            ['Role of ADH', 'Increases water reabsorption in the collecting duct, producing less, more concentrated urine.'],
+            ['Glucagon', 'Released when blood glucose is low; converts glycogen to glucose in the liver.'],
+        ]),
+        card('unit_focused_igcse91bio_inheritance', 6, 'inheritance', 'Reproduction and inheritance', [
+            ['Genotype and phenotype', 'Genotype: the alleles present. Phenotype: the observable characteristic.'],
+            ['Homozygous and heterozygous', 'Homozygous: two identical alleles. Heterozygous: two different alleles.'],
+            ['Mitosis produces…', 'Two genetically identical diploid cells, for growth and repair.'],
+            ['Sex determination in humans', 'XX is female, XY is male; a 50% chance of each.'],
+            ['Mutation', 'A random change in the base sequence of DNA.'],
+            ['Natural selection', 'Variation exists; individuals with advantageous alleles survive and reproduce more, passing them on.'],
+        ]),
+        card('unit_focused_igcse91bio_ecology', 7, 'ecology', 'Ecology and the environment', [
+            ['Producer', 'An organism that makes its own food by photosynthesis, at the start of a food chain.'],
+            ['Decomposers', 'Bacteria and fungi that break down dead material, returning nutrients to the soil.'],
+            ['Eutrophication sequence', 'Fertiliser run-off → algal bloom → light blocked → plants die → decomposers use oxygen → fish die.'],
+            ['Processes that release carbon dioxide', 'Respiration, combustion and decomposition.'],
+            ['Nitrogen fixation', 'Bacteria in root nodules or soil convert nitrogen gas into nitrogen compounds.'],
+            ['Pyramid of biomass', 'Shows the mass of living material at each trophic level.'],
+        ]),
+    ],
+};
+
+export const IGCSE_CHEMISTRY_91_FLASHCARDS_PACK = {
+    subjectId: 'sub_1772034801236wacyec',
+    idPrefix: 'focused-igcse91chem-cards',
+    cardsOnly: true,
+    summary: 'Edexcel International GCSE Chemistry had three flashcards per unit (six in unit 1). Add six recall cards per unit covering definitions, tests and calculations.',
+    units: [
+        card('unit_17723792049129g401n', 1, 'atoms', 'Atoms, ions and bonding', [
+            ['Covalent bond', 'A shared pair of electrons between two non-metal atoms.'],
+            ['Metallic bonding', 'Positive metal ions in a sea of delocalised electrons.'],
+            ['Why graphite conducts electricity', 'Each carbon has one delocalised electron that can move between the layers.'],
+            ['Why simple molecular substances have low melting points', 'Only weak intermolecular forces need to be overcome.'],
+            ['Group number and period number', 'Group = number of outer electrons; period = number of occupied shells.'],
+            ['Why noble gases are unreactive', 'They have a full outer shell of electrons.'],
+        ]),
+        card('unit_focused_igcse91chem_moles', 2, 'moles', 'Formulae, moles and calculations', [
+            ['Moles from mass', 'n = mass ÷ Mᵣ.'],
+            ['Moles in solution', 'n = concentration (mol/dm³) × volume (dm³).'],
+            ['Molar volume of a gas at room temperature and pressure', '24 dm³ per mole.'],
+            ['Converting cm³ to dm³', 'Divide by 1000.'],
+            ['Percentage by mass of an element', '(Aᵣ × number of atoms ÷ Mᵣ) × 100.'],
+            ['Avogadro constant', '6.02 × 10²³ particles per mole.'],
+        ]),
+        card('unit_focused_igcse91chem_acids', 3, 'acids', 'Acids, salts and tests for ions', [
+            ['Acid + alkali', 'Salt + water (neutralisation).'],
+            ['Acid + metal', 'Salt + hydrogen.'],
+            ['Test for carbonate ions', 'Add dilute acid: bubbles of CO₂ turn limewater milky.'],
+            ['Test for sulfate ions', 'Add dilute HCl then barium chloride: a white precipitate.'],
+            ['Test for ammonium ions', 'Warm with NaOH: ammonia gas turns damp red litmus blue.'],
+            ['Making an insoluble salt', 'Mix two solutions to form a precipitate, filter, wash and dry.'],
+        ]),
+        card('unit_focused_igcse91chem_metals', 4, 'metals', 'Metals, extraction and electrolysis', [
+            ['Extraction of metals above carbon in the reactivity series', 'Electrolysis of the molten ore.'],
+            ['Extraction of iron', 'Reduction of iron oxide by carbon monoxide in a blast furnace.'],
+            ['Products of electrolysis of brine', 'Hydrogen at the cathode, chlorine at the anode, sodium hydroxide in solution.'],
+            ['Reaction at the cathode', 'Positive ions gain electrons (reduction).'],
+            ['Sacrificial protection', 'A more reactive metal such as zinc corrodes instead of iron.'],
+            ['Displacement reaction', 'A more reactive metal displaces a less reactive metal from its compound.'],
+        ]),
+        card('unit_focused_igcse91chem_physical', 5, 'physical', 'Energetics, rates and equilibria', [
+            ['Endothermic reaction', 'Takes in heat energy from the surroundings; ΔH is positive.'],
+            ['Factors that increase rate', 'Higher temperature, concentration or pressure, larger surface area, and a catalyst.'],
+            ['Collision theory', 'Particles must collide with at least the activation energy to react.'],
+            ['Effect of increasing pressure on an equilibrium', 'It shifts to the side with fewer moles of gas.'],
+            ['Haber process', 'N₂ + 3H₂ ⇌ 2NH₃; iron catalyst, about 450 °C, 200 atm.'],
+            ['Energy change calculation', 'Q = mcΔT, then divide by moles for ΔH.'],
+        ]),
+        card('unit_focused_igcse91chem_organic', 6, 'organic', 'Organic chemistry', [
+            ['Test for alkenes', 'Bromine water decolourises from orange to colourless.'],
+            ['Homologous series', 'Same general formula, same functional group, similar chemical properties.'],
+            ['Complete combustion of a hydrocarbon', 'Produces carbon dioxide and water.'],
+            ['Fractional distillation of crude oil', 'Separates fractions by boiling point; shorter chains condense higher up the column.'],
+            ['Making ethanol by fermentation', 'Glucose → ethanol + carbon dioxide, using yeast at about 30 °C without oxygen.'],
+            ['Isomers', 'Compounds with the same molecular formula but different structural formulae.'],
+        ]),
+    ],
+};
