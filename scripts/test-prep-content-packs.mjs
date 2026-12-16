@@ -57,6 +57,7 @@ import { CALCULUS_AB_FLASHCARDS_PACK, CALCULUS_BC_FLASHCARDS_PACK } from '../con
 import { MATHS_0580_FLASHCARDS_PACK } from '../content/igcse-maths-0580-flashcards.mjs';
 import { AP_PHYSICS_1_FLASHCARDS_PACK, AP_CSA_FLASHCARDS_PACK, AP_STATISTICS_FLASHCARDS_PACK, SAT_MATHS_FLASHCARDS_PACK, SAT_READING_WRITING_FLASHCARDS_PACK } from '../content/ap-sat-flashcards.mjs';
 import { IGCSE_BIOLOGY_91_FLASHCARDS_PACK, IGCSE_CHEMISTRY_91_FLASHCARDS_PACK } from '../content/igcse-science-91-flashcards.mjs';
+import { IELTS_LISTENING_FLASHCARDS_PACK, IELTS_READING_FLASHCARDS_PACK, IELTS_SPEAKING_FLASHCARDS_PACK, IELTS_WRITING_FLASHCARDS_PACK, IELTS_GT_FLASHCARDS_PACK, IELTS_QUESTION_BANK_PACK_SPEAKING, IELTS_QUESTION_BANK_PACK_WRITING, IELTS_QUESTION_BANK_PACK_GT } from '../content/ielts-flashcards-and-bank.mjs';
 
 const packs = [
     [MECHANICS_PACK, '20261215110000_mechanics_9709_practice.sql', 5],
@@ -124,6 +125,14 @@ const packs = [
     [SAT_READING_WRITING_FLASHCARDS_PACK, '20261217160004_sat_reading_writing_flashcards.sql', 4],
     [IGCSE_BIOLOGY_91_FLASHCARDS_PACK, '20261217161000_igcse_biology_91_flashcards.sql', 7],
     [IGCSE_CHEMISTRY_91_FLASHCARDS_PACK, '20261217161001_igcse_chemistry_91_flashcards.sql', 6],
+    [IELTS_LISTENING_FLASHCARDS_PACK, '20261217162000_ielts_listening_flashcards.sql', 1],
+    [IELTS_READING_FLASHCARDS_PACK, '20261217162001_ielts_reading_flashcards.sql', 1],
+    [IELTS_SPEAKING_FLASHCARDS_PACK, '20261217162002_ielts_speaking_flashcards.sql', 2],
+    [IELTS_WRITING_FLASHCARDS_PACK, '20261217162003_ielts_writing_flashcards.sql', 3],
+    [IELTS_GT_FLASHCARDS_PACK, '20261217162004_ielts_gt_flashcards.sql', 2],
+    [IELTS_QUESTION_BANK_PACK_SPEAKING, '20261217162005_ielts_speaking_question_bank.sql', 2],
+    [IELTS_QUESTION_BANK_PACK_WRITING, '20261217162006_ielts_writing_question_bank.sql', 3],
+    [IELTS_QUESTION_BANK_PACK_GT, '20261217162007_ielts_gt_question_bank.sql', 2],
 ];
 // A unit that already had a lesson in the database may add only flashcards; every other unit,
 // and every unit the pack creates, needs its own lesson and worked questions.
