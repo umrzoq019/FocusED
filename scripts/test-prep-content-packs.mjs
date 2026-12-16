@@ -51,6 +51,7 @@ import { PHYSICS_9702_AS_DEFINITIONS_PACK } from '../content/alevel-physics-9702
 import { CS_9618_AS_KEY_TERMS_PACK } from '../content/alevel-cs-9618-as-key-terms.mjs';
 import { PHYSICS_9702_A2_DEFINITIONS_PACK } from '../content/alevel-physics-9702-a2-definitions.mjs';
 import { CS_9618_A2_KEY_TERMS_PACK } from '../content/alevel-cs-9618-a2-key-terms.mjs';
+import { MATHS_9709_AS_FLASHCARDS_PACK, MATHS_9709_A2_FLASHCARDS_PACK, MATHS_9709_MECHANICS_FLASHCARDS_PACK } from '../content/alevel-maths-9709-flashcards.mjs';
 
 const packs = [
     [MECHANICS_PACK, '20261215110000_mechanics_9709_practice.sql', 5],
@@ -104,6 +105,9 @@ const packs = [
     [CS_9618_AS_KEY_TERMS_PACK, '20261217154000_cs_9618_as_key_terms.sql', 14],
     [PHYSICS_9702_A2_DEFINITIONS_PACK, '20261217155000_physics_9702_a2_definitions.sql', 14],
     [CS_9618_A2_KEY_TERMS_PACK, '20261217156000_cs_9618_a2_key_terms.sql', 8],
+    [MATHS_9709_AS_FLASHCARDS_PACK, '20261217157000_maths_9709_as_flashcards.sql', 13],
+    [MATHS_9709_A2_FLASHCARDS_PACK, '20261217157100_maths_9709_a2_flashcards.sql', 14],
+    [MATHS_9709_MECHANICS_FLASHCARDS_PACK, '20261217157200_maths_9709_mechanics_flashcards.sql', 5],
 ];
 // A unit that already had a lesson in the database may add only flashcards; every other unit,
 // and every unit the pack creates, needs its own lesson and worked questions.
