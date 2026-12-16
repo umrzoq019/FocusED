@@ -44,6 +44,7 @@ import { FURTHER_MATHS_9231_QUESTION_BANK_2_PACK } from '../content/alevel-furth
 import { CALCULUS_AB_QUESTION_BANK_PACK, CALCULUS_BC_QUESTION_BANK_PACK } from '../content/ap-calculus-question-bank.mjs';
 import { MATHS_91_QUESTION_BANK_PACK } from '../content/igcse-maths-91-question-bank.mjs';
 import { PHYSICS_9702_A2_QUESTION_BANK_3_PACK } from '../content/alevel-physics-9702-a2-question-bank-3.mjs';
+import { CS_9618_QUESTION_BANK_4_PACK } from '../content/alevel-cs-9618-question-bank-4.mjs';
 
 const packs = [
     [MECHANICS_PACK, '20261215110000_mechanics_9709_practice.sql', 5],
@@ -90,6 +91,7 @@ const packs = [
     [CALCULUS_BC_QUESTION_BANK_PACK, '20261217143000_calculus_bc_question_bank.sql', 10],
     [MATHS_91_QUESTION_BANK_PACK, '20261217144000_maths_91_question_bank.sql', 17],
     [PHYSICS_9702_A2_QUESTION_BANK_3_PACK, '20261217145000_physics_9702_a2_question_bank_3.sql', 14],
+    [CS_9618_QUESTION_BANK_4_PACK, '20261217150000_cs_9618_question_bank_4.sql', 8],
 ];
 // A unit that already had a lesson in the database may add only flashcards; every other unit,
 // and every unit the pack creates, needs its own lesson and worked questions.
