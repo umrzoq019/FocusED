@@ -29,6 +29,13 @@ import PrepLocationSync from './PrepLocationSync';
 // Catalog browsing does not need the lesson editor or the formula renderer.
 const LessonReader = dynamic(() => import('../../components/LessonReader'), { loading: () => <p role="status">Opening lesson…</p> });
 const StudyMath = dynamic(() => import('../../components/StudyMath'));
+// A question is paragraphs split by blank lines; a paragraph of pseudocode, assembly, BNF or Prolog keeps its
+// line breaks and indentation in a fixed-width block, because a trace question cannot be read without them.
+function promptBlocks(text) {
+    return String(text || '').split(/\n\s*\n/).map((paragraph, position) => isPseudocodeBlock(paragraph)
+        ? <pre key={position} className={styles.promptCode} lang="en">{paragraph}</pre>
+        : <p key={position}><StudyMath text={paragraph}/></p>);
+}
 
 const EXAM_TYPE_MAP = { 'a-level': 'A-level', ap: 'AP', ib: 'IB', igcse: 'IGCSE', ielts: 'IELTS', sat: 'SAT', duolingo: 'Duolingo', dtm: 'DTM', presidential: 'Presidential' };
 const COPY = {
@@ -288,7 +295,7 @@ function PracticeQuestions({ questions, unitId, actor, copy, onStudy, active, la
                 <div className={styles.questionMeta}><span className={styles.pill}>{copy.selfCheck}</span><span>{copy.question} {index + 1} {copy.of} {questions.length}</span><button type="button" className={styles.starButton} disabled={!ready} aria-pressed={Boolean(entry.starred)} onClick={() => updateEntry({ starred: !entry.starred })}><span aria-hidden="true">{entry.starred ? '★' : '☆'}</span> {entry.starred ? sheetCopy.starredOne : sheetCopy.star}</button></div>
                 <p className={styles.sourceLabel}>{practiceProvenance(question.id)==='original' ? copy.sourceOriginal : copy.sourcePractice}</p>
                 <h2 id="practice-question-heading" ref={headingRef} tabIndex={-1} className={styles.questionHeading}>{copy.question} {index + 1}</h2>
-                <div id="practice-question-text" className={styles.prompt}>{String(question.question || '').split(/\n\s*\n/).map((paragraph, position) => <p key={position}><StudyMath text={paragraph}/></p>)}</div>
+                <div id="practice-question-text" className={styles.prompt}>{promptBlocks(question.question)}</div>
                 <label htmlFor="practice-answer" className={styles.answerLabel}>{copy.yourAnswer}</label>
                 <p className={styles.answerHint} id="practice-answer-hint">{copy.answerHint}</p>
                 <textarea id="practice-answer" aria-describedby="practice-answer-hint" className={styles.answerInput} value={entry.draft} disabled={!ready} rows={6} maxLength={20000} placeholder={copy.placeholder} onChange={event => updateEntry({ draft: event.target.value, review: '' })} />
@@ -343,16 +350,16 @@ function QuestionSheet({ questions, entries, subject, topic, copy, sheetCopy }) 
         <p className={styles.answerHint}>{chosen.length ? sheetCopy.printHint : sheetCopy.none}</p>
         <ol className={styles.sheetList}>{visible.map(({ item, number }) => <li key={item.id} className={styles.sheetItem} data-print={picked.has(item.id) || undefined}>
             <label className={styles.sheetPick}><input type="checkbox" checked={picked.has(item.id)} onChange={() => toggle(item.id)} aria-label={`${copy.question} ${number}`} /><span>{copy.question} {number}{entries[item.id]?.starred ? ' ★' : ''}</span></label>
-            {showQ && <div className={styles.prompt}>{String(item.question || '').split(/\n\s*\n/).map((paragraph, position) => <p key={position}><StudyMath text={paragraph}/></p>)}</div>}
-            {showMs && <div className={styles.sheetAnswer}><strong>{sheetCopy.ms}</strong><StudyMath text={item.answer || sheetCopy.noAnswer}/></div>}
+            {showQ && <div className={styles.prompt}>{promptBlocks(item.question)}</div>}
+            {showMs && <div className={styles.sheetAnswer}><strong>{sheetCopy.ms}</strong>{isPseudocodeBlock(item.answer) ? <pre className={styles.solutionCode} lang="en">{item.answer}</pre> : <StudyMath text={item.answer || sheetCopy.noAnswer}/>}</div>}
         </li>)}</ol>
         <div className={styles.printOnly} data-print-sheet aria-hidden="true">
             <h1>{[subject, topic].filter(Boolean).join(' · ')}</h1>
             <p>{show === 'q' ? sheetCopy.q : show === 'ms' ? sheetCopy.ms : sheetCopy.both} · FocusED</p>
             <ol>{chosen.map(({ item, number }) => <li key={item.id} value={number}>
-                {showQ && <div>{String(item.question || '').split(/\n\s*\n/).map((paragraph, position) => <p key={position}><StudyMath text={paragraph}/></p>)}</div>}
+                {showQ && <div>{promptBlocks(item.question)}</div>}
                 {showQ && !showMs && <div className={styles.printLines} />}
-                {showMs && <div className={styles.printAnswer}><strong>{sheetCopy.ms}</strong> <StudyMath text={item.answer || sheetCopy.noAnswer}/></div>}
+                {showMs && <div className={styles.printAnswer}><strong>{sheetCopy.ms}</strong> {isPseudocodeBlock(item.answer) ? <pre className={styles.solutionCode} lang="en">{item.answer}</pre> : <StudyMath text={item.answer || sheetCopy.noAnswer}/>}</div>}
             </li>)}</ol>
         </div>
     </section>;
