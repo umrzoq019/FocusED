@@ -38,6 +38,8 @@
 .body > :last-child { margin-bottom: 0; }
 .lessonPart > :first-child { margin-top: 0; }
 .lessonPart > :last-child { margin-bottom: 0; }
+/* A lesson that opens with a heading should not add its section gap above the first line. */
+.lessonPart:first-child > .lessonBlock:first-child > :first-child { margin-top: 0; }
 .body[data-guided='false'] .lessonPart + .lessonPart { margin-top: 2em; }
 .reader [hidden] { display: none; }
 .metadata { margin: 0 0 24px; border-bottom: 1px solid var(--border-default); color: var(--text-secondary); font-size: .8rem; line-height: 1.75; }
