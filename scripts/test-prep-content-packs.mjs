@@ -47,6 +47,7 @@ import { PHYSICS_9702_A2_QUESTION_BANK_3_PACK } from '../content/alevel-physics-
 import { CS_9618_QUESTION_BANK_4_PACK } from '../content/alevel-cs-9618-question-bank-4.mjs';
 import { CS_9618_QUESTION_BANK_5_PACK } from '../content/alevel-cs-9618-question-bank-5.mjs';
 import { BIOLOGY_9700_FLASHCARDS_PACK } from '../content/alevel-biology-9700-flashcards.mjs';
+import { PHYSICS_9702_AS_DEFINITIONS_PACK } from '../content/alevel-physics-9702-as-definitions.mjs';
 
 const packs = [
     [MECHANICS_PACK, '20261215110000_mechanics_9709_practice.sql', 5],
@@ -96,6 +97,7 @@ const packs = [
     [CS_9618_QUESTION_BANK_4_PACK, '20261217150000_cs_9618_question_bank_4.sql', 8],
     [CS_9618_QUESTION_BANK_5_PACK, '20261217151000_cs_9618_question_bank_5.sql', 9],
     [BIOLOGY_9700_FLASHCARDS_PACK, '20261217152000_biology_9700_flashcards.sql', 19],
+    [PHYSICS_9702_AS_DEFINITIONS_PACK, '20261217153000_physics_9702_as_definitions.sql', 11],
 ];
 // A unit that already had a lesson in the database may add only flashcards; every other unit,
 // and every unit the pack creates, needs its own lesson and worked questions.
