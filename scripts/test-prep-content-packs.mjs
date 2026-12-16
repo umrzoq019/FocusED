@@ -55,6 +55,7 @@ import { MATHS_9709_AS_FLASHCARDS_PACK, MATHS_9709_A2_FLASHCARDS_PACK, MATHS_970
 import { FURTHER_MATHS_9231_FLASHCARDS_PACK } from '../content/alevel-further-maths-9231-flashcards.mjs';
 import { CALCULUS_AB_FLASHCARDS_PACK, CALCULUS_BC_FLASHCARDS_PACK } from '../content/ap-calculus-flashcards.mjs';
 import { MATHS_0580_FLASHCARDS_PACK } from '../content/igcse-maths-0580-flashcards.mjs';
+import { AP_PHYSICS_1_FLASHCARDS_PACK, AP_CSA_FLASHCARDS_PACK, AP_STATISTICS_FLASHCARDS_PACK, SAT_MATHS_FLASHCARDS_PACK, SAT_READING_WRITING_FLASHCARDS_PACK } from '../content/ap-sat-flashcards.mjs';
 
 const packs = [
     [MECHANICS_PACK, '20261215110000_mechanics_9709_practice.sql', 5],
@@ -115,6 +116,11 @@ const packs = [
     [CALCULUS_AB_FLASHCARDS_PACK, '20261217159000_calculus_ab_flashcards.sql', 8],
     [CALCULUS_BC_FLASHCARDS_PACK, '20261217159100_calculus_bc_flashcards.sql', 10],
     [MATHS_0580_FLASHCARDS_PACK, '20261217159200_maths_0580_flashcards.sql', 9],
+    [AP_PHYSICS_1_FLASHCARDS_PACK, '20261217160000_ap_physics_1_flashcards.sql', 8],
+    [AP_CSA_FLASHCARDS_PACK, '20261217160001_ap_csa_flashcards.sql', 4],
+    [AP_STATISTICS_FLASHCARDS_PACK, '20261217160002_ap_statistics_flashcards.sql', 5],
+    [SAT_MATHS_FLASHCARDS_PACK, '20261217160003_sat_maths_flashcards.sql', 4],
+    [SAT_READING_WRITING_FLASHCARDS_PACK, '20261217160004_sat_reading_writing_flashcards.sql', 4],
 ];
 // A unit that already had a lesson in the database may add only flashcards; every other unit,
 // and every unit the pack creates, needs its own lesson and worked questions.
