@@ -58,6 +58,7 @@ import { MATHS_0580_FLASHCARDS_PACK } from '../content/igcse-maths-0580-flashcar
 import { AP_PHYSICS_1_FLASHCARDS_PACK, AP_CSA_FLASHCARDS_PACK, AP_STATISTICS_FLASHCARDS_PACK, SAT_MATHS_FLASHCARDS_PACK, SAT_READING_WRITING_FLASHCARDS_PACK } from '../content/ap-sat-flashcards.mjs';
 import { IGCSE_BIOLOGY_91_FLASHCARDS_PACK, IGCSE_CHEMISTRY_91_FLASHCARDS_PACK } from '../content/igcse-science-91-flashcards.mjs';
 import { IELTS_LISTENING_FLASHCARDS_PACK, IELTS_READING_FLASHCARDS_PACK, IELTS_SPEAKING_FLASHCARDS_PACK, IELTS_WRITING_FLASHCARDS_PACK, IELTS_GT_FLASHCARDS_PACK, IELTS_QUESTION_BANK_PACK_SPEAKING, IELTS_QUESTION_BANK_PACK_WRITING, IELTS_QUESTION_BANK_PACK_GT } from '../content/ielts-flashcards-and-bank.mjs';
+import { PRESIDENTIAL_MATHS_BANK_PACK, DTM_MATHS_BANK_PACK, IB_AA_SL_BANK_PACK } from '../content/starter-maths-question-bank.mjs';
 
 const packs = [
     [MECHANICS_PACK, '20261215110000_mechanics_9709_practice.sql', 5],
@@ -133,6 +134,9 @@ const packs = [
     [IELTS_QUESTION_BANK_PACK_SPEAKING, '20261217162005_ielts_speaking_question_bank.sql', 2],
     [IELTS_QUESTION_BANK_PACK_WRITING, '20261217162006_ielts_writing_question_bank.sql', 3],
     [IELTS_QUESTION_BANK_PACK_GT, '20261217162007_ielts_gt_question_bank.sql', 2],
+    [PRESIDENTIAL_MATHS_BANK_PACK, '20261217163000_presidential_maths_bank.sql', 3],
+    [DTM_MATHS_BANK_PACK, '20261217163001_dtm_maths_bank.sql', 3],
+    [IB_AA_SL_BANK_PACK, '20261217163002_ib_aa_sl_bank.sql', 3],
 ];
 // A unit that already had a lesson in the database may add only flashcards; every other unit,
 // and every unit the pack creates, needs its own lesson and worked questions.
