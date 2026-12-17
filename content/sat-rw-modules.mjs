@@ -5,6 +5,8 @@ import { satRwModule2Questions } from './sat-rw-module-2.mjs';
 import { satRwModule3Questions } from './sat-rw-module-3.mjs';
 import { satRwModule4Questions } from './sat-rw-module-4.mjs';
 import { satRwModule5Questions } from './sat-rw-module-5.mjs';
+import { satRwModule6Questions } from './sat-rw-module-6.mjs';
+import { satRwModule7Questions } from './sat-rw-module-7.mjs';
 
 const instructions = [
   'Each question has a short text and four answer choices. Choose the best answer; only one is correct.',
@@ -29,4 +31,4 @@ function build(number, bank) {
   };
 }
 
-export const satRwModules = [build(2, satRwModule2Questions), build(3, satRwModule3Questions), build(4, satRwModule4Questions), build(5, satRwModule5Questions)];
+export const satRwModules = [build(2, satRwModule2Questions), build(3, satRwModule3Questions), build(4, satRwModule4Questions), build(5, satRwModule5Questions), build(6, satRwModule6Questions), build(7, satRwModule7Questions)];
