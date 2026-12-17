@@ -87,6 +87,7 @@ const SAT_ROUTES = new Set(['/mock-exams', '/mock-exams/sat', '/mock-exams/ielts
 function routeExists(href) {
   const url = new URL(href, 'https://focused.test');
   const path = url.pathname;
+  if (path === '/question-bank') return existsSync('app/question-bank/page.js');
   if (path === '/mock-exams/sat/adaptive') return existsSync('app/mock-exams/sat/adaptive/page.js');
   if (SAT_ROUTES.has(path)) return true;
   if (path === PHYSICS_TOPICALS_PATH) return existsSync('app/mock-exams/physics-9702/page.js');
