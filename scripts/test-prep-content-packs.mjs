@@ -61,6 +61,7 @@ import { IELTS_LISTENING_FLASHCARDS_PACK, IELTS_READING_FLASHCARDS_PACK, IELTS_S
 import { PRESIDENTIAL_MATHS_BANK_PACK, DTM_MATHS_BANK_PACK, IB_AA_SL_BANK_PACK } from '../content/starter-maths-question-bank.mjs';
 import { CS_9618_TRACE_AND_WRITE_PACK } from '../content/alevel-cs-9618-trace-and-write.mjs';
 import { PHYSICS_9702_AS_EXAM_QUESTIONS_PACK } from '../content/alevel-physics-9702-as-exam-questions.mjs';
+import { BIOLOGY_9700_PAPER_STYLE_PACK } from '../content/alevel-biology-9700-paper-style.mjs';
 
 const packs = [
     [MECHANICS_PACK, '20261215110000_mechanics_9709_practice.sql', 5],
@@ -141,6 +142,7 @@ const packs = [
     [IB_AA_SL_BANK_PACK, '20261217163002_ib_aa_sl_bank.sql', 3],
     [CS_9618_TRACE_AND_WRITE_PACK, '20261217164000_cs_9618_trace_and_write.sql', 8],
     [PHYSICS_9702_AS_EXAM_QUESTIONS_PACK, '20261217165100_physics_9702_as_paper_questions.sql', 11],
+    [BIOLOGY_9700_PAPER_STYLE_PACK, '20261217180000_biology_9700_paper_style.sql', 19],
 ];
 // A unit that already had a lesson in the database may add only flashcards; every other unit,
 // and every unit the pack creates, needs its own lesson and worked questions.
@@ -169,7 +171,13 @@ for (const [pack, file, unitCount] of packs) {
         } else if (pack.questionsOnly) {
             // A question bank adds practice to units that already have lessons and flashcards.
             assert.ok(!unit.lesson && !unit.create, `${unit.name} adds questions only`);
-            assert.ok(unit.questions.length >= 6, `${unit.name} adds at least six questions`);
+            // Paper-style packs hold long multi-part questions, each worth several short ones.
+            const minimum = pack.paperStyle ? 2 : 6;
+            assert.ok(unit.questions.length >= minimum, `${unit.name} adds at least ${minimum} questions`);
+            if (pack.paperStyle) for (const [question, answer] of unit.questions) {
+                assert.ok(/\(a\)/.test(question) && /\[\d\]/.test(question), `${unit.name}: paper-style questions have parts and marks`);
+                assert.ok(/Common error:/.test(answer), `${unit.name}: paper-style answers name a common error`);
+            }
         } else {
             if (!keepsOwnLesson.has(unit.id) || unit.create) {
                 assert.ok(unit.lesson?.startsWith('# '), `${unit.name} has a lesson with a heading`);
