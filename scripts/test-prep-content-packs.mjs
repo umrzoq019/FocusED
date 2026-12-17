@@ -62,6 +62,7 @@ import { PRESIDENTIAL_MATHS_BANK_PACK, DTM_MATHS_BANK_PACK, IB_AA_SL_BANK_PACK }
 import { CS_9618_TRACE_AND_WRITE_PACK } from '../content/alevel-cs-9618-trace-and-write.mjs';
 import { PHYSICS_9702_AS_EXAM_QUESTIONS_PACK } from '../content/alevel-physics-9702-as-exam-questions.mjs';
 import { BIOLOGY_9700_PAPER_STYLE_PACK } from '../content/alevel-biology-9700-paper-style.mjs';
+import { CHEMISTRY_9701_PAPER_STYLE_PACK } from '../content/alevel-chemistry-9701-paper-style.mjs';
 
 const packs = [
     [MECHANICS_PACK, '20261215110000_mechanics_9709_practice.sql', 5],
@@ -143,6 +144,7 @@ const packs = [
     [CS_9618_TRACE_AND_WRITE_PACK, '20261217164000_cs_9618_trace_and_write.sql', 8],
     [PHYSICS_9702_AS_EXAM_QUESTIONS_PACK, '20261217165100_physics_9702_as_paper_questions.sql', 11],
     [BIOLOGY_9700_PAPER_STYLE_PACK, '20261217180000_biology_9700_paper_style.sql', 19],
+    [CHEMISTRY_9701_PAPER_STYLE_PACK, '20261217181000_chemistry_9701_paper_style.sql', 14],
 ];
 // A unit that already had a lesson in the database may add only flashcards; every other unit,
 // and every unit the pack creates, needs its own lesson and worked questions.
