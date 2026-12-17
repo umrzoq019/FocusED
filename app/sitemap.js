@@ -10,7 +10,7 @@ import { assessmentHref, assessmentTracks, UZBEKISTAN_PRACTICE } from './lib/uzb
 export default function sitemap() {
     const publicPaths = [
         '/', '/pricing', '/watch', '/exam-prep', '/exam-prep/a-level', '/exam-prep/ielts', '/exam-prep/ap', '/exam-prep/sat',
-        '/exam-prep/igcse', '/learn', '/national-library', '/mock-exams', '/mock-exams/ielts', '/mock-exams/sat', '/mock-exams/report', '/mock-exams/listening-full', '/mock-exams/writing', '/mock-exams/sat-modules', '/mock-exams/ielts-listening', '/exam-prep/ib', '/exam-prep/dtm', '/contact', '/help', '/install', '/updates', '/terms', '/privacy', '/responsible-ai', '/premium', '/telegram', '/resources',
+        '/exam-prep/igcse', '/learn', '/national-library', '/mock-exams', '/question-bank', '/mock-exams/ielts', '/mock-exams/sat', '/mock-exams/report', '/mock-exams/listening-full', '/mock-exams/writing', '/mock-exams/sat-modules', '/mock-exams/ielts-listening', '/exam-prep/ib', '/exam-prep/dtm', '/contact', '/help', '/install', '/updates', '/terms', '/privacy', '/responsible-ai', '/premium', '/telegram', '/resources',
     ];
     return [
         { url: origin + '/mock-exams/physics-9702' },

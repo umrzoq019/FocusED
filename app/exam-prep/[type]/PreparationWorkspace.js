@@ -23,6 +23,8 @@ import { isPseudocodeBlock } from '../../lib/pseudocode-block.mjs';
 import { lessonResumeKey, restoredLessonId, practiceReviewSummary } from '../../lib/study-session.mjs';
 import styles from './prep.module.css';
 import ExamBlueprint, { UnitWeight } from './ExamBlueprint';
+import { subjectAccess, previewUnit } from '../../lib/subject-access.mjs';
+import SubjectAccessNotice from './SubjectAccessNotice';
 import { BLUEPRINTS_REVIEWED, blueprintFor } from '../../../content/exam-blueprints.mjs';
 import PrepLocationSync from './PrepLocationSync';
 
@@ -367,7 +369,7 @@ function QuestionSheet({ questions, entries, subject, topic, copy, sheetCopy }) 
 
 export default function ExamTypePage() {
     const params = useParams();
-    const { prepSubjects, prepUnits, prepMaterials=[], userCourses=[], coursePrepSubjects=[], loading, dataReady, dataErrors=[], refreshData } = useData();
+    const { prepSubjects, prepUnits, prepMaterials=[], userCourses=[], coursePrepSubjects=[], loading, dataReady, dataErrors=[], refreshData, enrollCourse } = useData();
     const { user } = useAuth();
     const { language } = useLanguage();
     const copy = COPY[language] || COPY.en;
@@ -406,7 +408,7 @@ export default function ExamTypePage() {
         return () => { current = false; };
     }, [localTrack, selectedUnitId]);
     const sampleCards = localTrack && sampleDeck?.unitId === selectedUnitId ? sampleDeck.cards : [];
-    const { materials, questions, flashcards: enrolledCards } = unitContent;
+    const { materials: unitMaterials, questions: unitQuestions, flashcards: enrolledCards } = unitContent;
     const flashcards = enrolledCards.length ? enrolledCards : sampleCards;
     const flashcardsRequireEnrollment = Boolean(user && !enrolledForSubject && !sampleCards.length);
     const flashcardsRequireSignIn = unitContent.flashcardsRequireSignIn && !sampleCards.length;
@@ -448,11 +450,16 @@ export default function ExamTypePage() {
     const outlineCopy = OUTLINE_COPY[language] || OUTLINE_COPY.en;
     const units = selectedSubjectId ? prepUnits.filter(unit => unit.subjectId === selectedSubjectId).sort((a, b) => (a.ord || 0) - (b.ord || 0) || a.name.localeCompare(b.name, undefined, { numeric: true })) : [];
     const subject = subjects.find(item => item.id === selectedSubjectId);
+    // Guests cannot read course links, so a guest always sees the preview and is asked to sign in.
+    const accessFor = index => subjectAccess({ user, enrolled: enrolledForSubject, hasCourse: !user || subjectCourseLinks.length > 0, unitIndex: index });
+    const access = accessFor(units.findIndex(item => item.id === selectedUnitId));
+    const { materials, questions, hiddenMaterials, hiddenQuestions } = previewUnit(access, { materials: unitMaterials, questions: unitQuestions });
+    const previewLabel = ({ en: 'Preview', uz: 'Namuna', ru: 'Превью', ko: '미리 보기', zh: '预览' })[language] || 'Preview';
     const cambridgeLevel = examTypeKey === 'IGCSE' ? 'igcse' : 'advanced';
     const cambridgeCode = { sub_alevel_chem: '9701', sub_alevel_phys: '9702' }[selectedSubjectId];
     const topicalHref = '/exam-prep/past-papers?level=' + cambridgeLevel + (cambridgeCode ? '&code=' + cambridgeCode : '');
     const unit = units.find(item => item.id === selectedUnitId);
-    const worksheetHref = unit ? studyAssessmentHref(params.type, selectedSubjectId, selectedUnitId, viewMode === 'questions' ? 'practice' : viewMode === 'dashboard' ? 'study' : viewMode) : null;
+    const worksheetHref = unit && access.full ? studyAssessmentHref(params.type, selectedSubjectId, selectedUnitId, viewMode === 'questions' ? 'practice' : viewMode === 'dashboard' ? 'study' : viewMode) : null;
     const filteredUnits = units.filter(item=>item.name.toLocaleLowerCase().includes(unitSearch.trim().toLocaleLowerCase()));
     const paperCount = papersForScope(officialPaperCatalog,{examType:examTypeKey,subjectId:selectedSubjectId,unitId:selectedUnitId}).length;
     const card = flashcards[Math.min(flashcardIndex, Math.max(0, flashcards.length - 1))];
@@ -505,10 +512,10 @@ export default function ExamTypePage() {
             <div className={styles.sectionHeading}><h2>{copy.chooseUnit}</h2><button type="button" className={styles.textButton} onClick={() => setSelectedSubjectId(null)}>← {copy.backSubjects}</button></div>
             {units.length>3 && <label className={styles.topicSearch}>{copy.topicSearch}<input type="search" value={unitSearch} onChange={event=>setUnitSearch(event.target.value)} placeholder={copy.topicSearch}/></label>}
             <div className={styles.unitList}>{!units.length && <p className={styles.empty}>{copy.noUnits}</p>}{units.length>0&&!filteredUnits.length&&<p className={styles.empty}>{copy.noTopics}</p>}{filteredUnits.map(item => {
-                const worksheet = studyAssessmentHref(params.type, selectedSubjectId, item.id, 'study');
+                const worksheet = accessFor(units.indexOf(item)).full ? studyAssessmentHref(params.type, selectedSubjectId, item.id, 'study') : null;
                 return <article key={item.id} className={styles.unitRow}>
                     <span className={styles.unitNumber} aria-hidden="true">{units.indexOf(item) + 1}</span>
-                    <div className={styles.unitTopic}>{!/^\d/.test(item.name) && <small>{copy.unit} {units.indexOf(item) + 1}</small>}{blueprint?.weights && <UnitWeight weight={blueprint.weights[units.indexOf(item)]} share={blueprint.share[units.indexOf(item)]} max={maxShare} language={language}/>}<h3><button type="button" aria-label={`${copy.study}: ${item.name}`} onClick={() => { setSelectedUnitId(item.id); setViewMode('dashboard'); }}><strong>{item.name}</strong><span>{copy.study} <span aria-hidden="true">→</span></span></button></h3>
+                    <div className={styles.unitTopic}>{!/^\d/.test(item.name) && <small>{copy.unit} {units.indexOf(item) + 1}</small>}{!accessFor(units.indexOf(item)).full && <small className={styles.previewTag}>{previewLabel}</small>}{blueprint?.weights && <UnitWeight weight={blueprint.weights[units.indexOf(item)]} share={blueprint.share[units.indexOf(item)]} max={maxShare} language={language}/>}<h3><button type="button" aria-label={`${copy.study}: ${item.name}`} onClick={() => { setSelectedUnitId(item.id); setViewMode('dashboard'); }}><strong>{item.name}</strong><span>{copy.study} <span aria-hidden="true">→</span></span></button></h3>
                         <div className={styles.topicActions}><button type="button" aria-label={`${copy.practice}: ${item.name}`} onClick={() => { setSelectedUnitId(item.id); setSheetFirst(false); setViewMode('questions'); }}><ProductIcon name="edit" size={16}/>{copy.practice}</button>{worksheet ? <Link href={worksheet} aria-label={`${entryCopy.worksheet}: ${item.name}`}><ProductIcon name="document" size={16}/>{entryCopy.worksheet}</Link> : <button type="button" aria-label={`${entryCopy.worksheet}: ${item.name}`} onClick={() => openSheet(item.id)}><ProductIcon name="document" size={16}/>{entryCopy.worksheet}</button>}</div>
                     </div>
                 </article>;
@@ -517,11 +524,12 @@ export default function ExamTypePage() {
         </section>}
         {selectedUnitId && <>
             {units.length > 1 && <label className={styles.unitSwitcher}>{copy.switchUnit}<select value={selectedUnitId} onChange={event => { const next = units.find(item => item.id === event.target.value); if (next) { setSelectedUnitId(next.id); setViewMode('dashboard'); setLocationError(''); } }}>{units.map((item,index) => <option key={item.id} value={item.id}>{/^\d/.test(item.name) ? item.name : `${index + 1}. ${item.name}`}</option>)}</select></label>}
-            <div className={styles.unitToolbar}><div className={styles.studyActions}><button type="button" className={styles.textButton} onClick={backToUnits}>← {copy.backUnits}</button>{worksheetHref ? <Link className={styles.worksheetLink} href={worksheetHref}><ProductIcon name="document" size={16}/>{entryCopy.worksheet}</Link> : unit && questions.length > 0 && <button type="button" className={styles.worksheetLink} onClick={() => openSheet(selectedUnitId)}><ProductIcon name="document" size={16}/>{entryCopy.worksheet}</button>}</div><div className={styles.modeTabs} role="group" aria-label={copy.unitOverview}>{[['dashboard', copy.study], ['questions', copy.practice], ['flashcards', copy.cards], ...(paperCount>0?[['papers',copy.papers]]:[])].map(([mode, label]) => <button type="button" key={mode} disabled={mode!=='papers'&&unitContent.loading} aria-pressed={viewMode === mode} onClick={() => setViewMode(mode)}>{label}</button>)}</div></div>
+            <div className={styles.unitToolbar}><div className={styles.studyActions}><button type="button" className={styles.textButton} onClick={backToUnits}>← {copy.backUnits}</button>{worksheetHref ? <Link className={styles.worksheetLink} href={worksheetHref}><ProductIcon name="document" size={16}/>{entryCopy.worksheet}</Link> : unit && access.full && questions.length > 0 && <button type="button" className={styles.worksheetLink} onClick={() => openSheet(selectedUnitId)}><ProductIcon name="document" size={16}/>{entryCopy.worksheet}</button>}</div><div className={styles.modeTabs} role="group" aria-label={copy.unitOverview}>{[['dashboard', copy.study], ['questions', copy.practice], ['flashcards', copy.cards], ...(paperCount>0?[['papers',copy.papers]]:[])].map(([mode, label]) => <button type="button" key={mode} disabled={mode!=='papers'&&unitContent.loading} aria-pressed={viewMode === mode} onClick={() => setViewMode(mode)}>{label}</button>)}</div></div>
             {viewMode==='papers' && <OfficialPapersPanel examType={examTypeKey} subjectId={selectedSubjectId} unitId={selectedUnitId} language={language}/>}
+            {!access.full && !unitContent.loading && <SubjectAccessNotice access={access} language={language} subjectName={subject?.name} courseId={flashcardCourseId} enroll={enrollCourse} hiddenMaterials={hiddenMaterials} hiddenQuestions={hiddenQuestions} signInHref={'/login?next=' + encodeURIComponent(prepHref(params.type,selectedSubjectId,selectedUnitId,'study'))} />}
             <div hidden={viewMode==='papers'}>{unitContent.loading ? <div className={styles.empty} role="status">{copy.loadingUnit}</div> : unitContent.error ? <div className={styles.error} role="alert"><h2>{copy.errorTitle}</h2><p>{unitContent.error}</p><button type="button" className="btn btn-outline" onClick={unitContent.retry}>{copy.retry}</button></div> : <>
                 <div hidden={viewMode !== 'dashboard'}><StudyMaterials key={`${actor}:${selectedUnitId}`} materials={materials} questions={questions} flashcards={flashcards} flashcardsRequireSignIn={flashcardsRequireSignIn} flashcardsSignInHref={flashcardsSignInHref} actor={actor} unitId={selectedUnitId} copy={copy} language={language} active={viewMode === 'dashboard'} onPractice={() => setViewMode('questions')} onCards={() => setViewMode('flashcards')}/></div>
-                <div hidden={viewMode !== 'questions'}>{questions.length > 0 && <p><Link className="btn btn-outline" href={'/mock-exams/topic?unit=' + encodeURIComponent(selectedUnitId)}>{({ en: 'Timed topic practice', uz: 'Vaqtli mavzu mashqi', ru: 'Практика темы на время', ko: '시간제 주제 연습', zh: '限时主题练习' }[language] || 'Timed topic practice')}</Link></p>}<PracticeQuestions key={`${actor}:${selectedUnitId}:${sheetFirst}`} initialLayout={sheetFirst ? 'sheet' : 'focus'} exam={examTypeKey} subject={subject?.name} topic={unit?.name} questions={questions} unitId={selectedUnitId} actor={actor} copy={copy} language={language} active={viewMode === 'questions'} onStudy={() => setViewMode('dashboard')} /></div>
+                <div hidden={viewMode !== 'questions'}>{questions.length > 0 && access.full && <p><Link className="btn btn-outline" href={'/mock-exams/topic?unit=' + encodeURIComponent(selectedUnitId)}>{({ en: 'Timed topic practice', uz: 'Vaqtli mavzu mashqi', ru: 'Практика темы на время', ko: '시간제 주제 연습', zh: '限时主题练习' }[language] || 'Timed topic practice')}</Link></p>}<PracticeQuestions key={`${actor}:${selectedUnitId}:${sheetFirst}`} initialLayout={sheetFirst ? 'sheet' : 'focus'} exam={examTypeKey} subject={subject?.name} topic={unit?.name} questions={questions} unitId={selectedUnitId} actor={actor} copy={copy} language={language} active={viewMode === 'questions'} onStudy={() => setViewMode('dashboard')} /></div>
                 {viewMode === 'flashcards' && (flashcardsRequireSignIn ? <section className={styles.empty} aria-label={copy.cards}><h2>{copy.cards}</h2><p>{copy.cardsSignInHint}</p><Link className="btn btn-primary" href={flashcardsSignInHref}>{copy.cardsSignInAction}</Link></section> : flashcardsRequireEnrollment ? <section className={styles.empty} aria-label={copy.cards}><h2>{copy.cards}</h2><p>{enrollmentCopy[0]}</p><Link className="btn btn-primary" href={flashcardCourseId ? '/courses?course=' + encodeURIComponent(flashcardCourseId) : '/courses'}>{enrollmentCopy[1]}</Link></section> : !card ? <p className={styles.empty}>{copy.noCards}</p> : <section className={styles.flashcardWorkspace} aria-label={copy.cards}>
                     <div className={styles.questionMeta}><span>{copy.cards}</span><span>{flashcardIndex + 1} {copy.of} {flashcards.length}</span></div><button type="button" className={styles.flashcard} aria-label={copy.flip} onClick={() => setFlashcardFlipped(value => !value)}><small>{flashcardFlipped ? copy.back : copy.front}</small><span>{flashcardFlipped ? card.back : card.front}</span><small>{copy.flipHint}</small></button><div className={styles.questionFooter}><button type="button" className="btn btn-outline" disabled={flashcardIndex === 0} onClick={() => { setFlashcardIndex(index => index - 1); setFlashcardFlipped(false); }}>← {copy.previousCard}</button><button type="button" className="btn btn-primary" disabled={flashcardIndex >= flashcards.length - 1} onClick={() => { setFlashcardIndex(index => index + 1); setFlashcardFlipped(false); }}>{copy.nextCard} →</button></div>
                 </section>)}
