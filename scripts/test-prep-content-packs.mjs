@@ -65,6 +65,7 @@ import { BIOLOGY_9700_PAPER_STYLE_PACK } from '../content/alevel-biology-9700-pa
 import { CHEMISTRY_9701_PAPER_STYLE_PACK } from '../content/alevel-chemistry-9701-paper-style.mjs';
 import { IGCSE_BIOLOGY_PAPER_STYLE_PACK } from '../content/igcse-biology-91-paper-style.mjs';
 import { IGCSE_CHEMISTRY_PAPER_STYLE_PACK } from '../content/igcse-chemistry-91-paper-style.mjs';
+import { IGCSE_PHYSICS_0625_PACK } from '../content/igcse-physics-0625.mjs';
 
 const packs = [
     [MECHANICS_PACK, '20261215110000_mechanics_9709_practice.sql', 5],
@@ -149,6 +150,7 @@ const packs = [
     [CHEMISTRY_9701_PAPER_STYLE_PACK, '20261217181000_chemistry_9701_paper_style.sql', 14],
     [IGCSE_BIOLOGY_PAPER_STYLE_PACK, '20261217200000_igcse_biology_paper_style.sql', 7],
     [IGCSE_CHEMISTRY_PAPER_STYLE_PACK, '20261217200100_igcse_chemistry_paper_style.sql', 6],
+    [IGCSE_PHYSICS_0625_PACK, '20261217201000_igcse_physics_0625.sql', 9],
 ];
 // A unit that already had a lesson in the database may add only flashcards; every other unit,
 // and every unit the pack creates, needs its own lesson and worked questions.
