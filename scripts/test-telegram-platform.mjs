@@ -222,22 +222,33 @@ await test('The publishing webhook needs its secret and configured admins', asyn
     assert.equal((await handleAutomationWebhook(req(secret), { token, secret, admins, deps, recent })).body.duplicate, true);
     assert.equal(tg.sent.length, 1);
 });
-await test('Question rotation posts once per slot, never repeats a question and stops when the bank is empty', async () => {
-    assert.equal(dueQuestionSlot(Date.UTC(2026, 11, 15, 4, 0)), null); // 09:00
-    assert.equal(dueQuestionSlot(Date.UTC(2026, 11, 15, 5, 30)).key, 'api_telegram_question_2026-12-15_10');
-    assert.equal(dueQuestionSlot(Date.UTC(2026, 11, 15, 16, 59)).hour, 21);
-    const bank = [{ question_id: 'q1', question: 'Solve 2x + 3 = 11 <b>', answer: 'x = 4', unit_id: 'u1', unit_name: 'Linear equations', subject_id: 'sub-sat', subject_name: 'Digital SAT Mathematics', exam_type: 'SAT' }];
+await test('Custom posts add their links as text, so the channel post keeps its comments', () => {
+    const { method, payload } = postPayload({ text: 'Hello ✓', entities: [{ type: 'bold', offset: 0, length: 5 }], buttons: [{ text: 'Open FocusED', url: 'https://focused-edu.vercel.app' }] });
+    assert.equal(method, 'sendMessage'); assert.equal(payload.reply_markup, undefined);
+    assert.equal(payload.text, 'Hello ✓\n\nOpen FocusED');
+    const link = payload.entities.at(-1);
+    assert.deepEqual(link, { type: 'text_link', offset: payload.text.length - 'Open FocusED'.length, length: 12, url: 'https://focused-edu.vercel.app' });
+    assert.equal(postPayload({ text: 'No links' }).payload.text, 'No links');
+});
+await test('The weekly question posts once a week, never repeats a question and stops when the bank is empty', async () => {
+    assert.equal(dueQuestionSlot(Date.UTC(2026, 11, 20, 10, 30)), null); // Sunday 15:30 Tashkent
+    assert.equal(dueQuestionSlot(Date.UTC(2026, 11, 20, 11, 5)).key, 'api_telegram_question_2026-12-20_16'); // Sunday 16:05
+    assert.equal(dueQuestionSlot(Date.UTC(2026, 11, 20, 14, 5)), null); // Sunday 19:05, window closed
+    assert.equal(dueQuestionSlot(Date.UTC(2026, 11, 19, 11, 5)), null); // Saturday 16:05
+    const bank = [{ question_id: 'q1', question: 'Solve 2x + 3 = 11 <b>', answer: 'x = 4', unit_id: 'u1', unit_name: '3. Linear equations', unit_ord: 3, subject_id: 'sub-sat', subject_name: 'Physics (9702)', exam_type: 'A-level' }];
     const db = { system_settings: [], telegram_question_posts: [] };
     const admin = fakeAdmin(db, { next_channel_question: () => bank.filter(row => !db.telegram_question_posts.some(p => p.question_id === row.question_id)) });
     const tg = fakeTelegram();
-    const at = Date.UTC(2026, 11, 15, 5, 5);
+    const at = Date.UTC(2026, 11, 20, 11, 5);
     assert.equal((await runQuestionRotation(admin, 't', { now: at, request: tg.request })).state, 'posted');
     assert.equal((await runQuestionRotation(admin, 't', { now: at + 300000, request: tg.request })).state, 'done');
     assert.equal(tg.sent.length, 1);
     assert.match(tg.sent[0].payload.text, /&lt;b&gt;/); assert.match(tg.sent[0].payload.text, /<tg-spoiler>x = 4<\/tg-spoiler>/);
-    assert.equal((await runQuestionRotation(admin, 't', { now: Date.UTC(2026, 11, 15, 11, 5), request: tg.request })).state, 'exhausted');
+    assert.match(tg.sent[0].payload.text, /^Board: Cambridge International AS &amp; A Level\nSubject: Physics 9702\nTopic: Linear equations\nUnit: 3\n/);
+    assert.equal(tg.sent[0].payload.reply_markup, undefined, 'no inline keyboard, so the post keeps its comments');
+    assert.equal((await runQuestionRotation(admin, 't', { now: Date.UTC(2026, 11, 27, 11, 5), request: tg.request })).state, 'exhausted');
     assert.equal(tg.sent.length, 1);
-    assert.match(questionPostPayload(bank[0]).reply_markup.inline_keyboard[0][0].url, /\/exam-prep\/sat\?subject=sub-sat&unit=u1&view=practice$/);
+    assert.match(questionPostPayload(bank[0]).text, /Practise this unit: https:\/\/focused-edu\.vercel\.app\/exam-prep\/a-level\?subject=sub-sat&amp;unit=u1&amp;view=practice$/);
 });
 await test('Release announcements parse from the PR body and need a valid workflow token', async () => {
     assert.deepEqual(parseAnnounceBlock('Summary\n<!-- telegram-announce\npath: /exam-prep/igcse\n---\nIGCSE Biology now covers all seven units.\n-->'), { path: '/exam-prep/igcse', caption: 'IGCSE Biology now covers all seven units.' });

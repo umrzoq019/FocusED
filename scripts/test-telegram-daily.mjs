@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { quickQuestions } from '../content/quick-questions.mjs';
-import { channelReadiness, dailyQuizzes, dailyPollPayload, publishDailyQuiz, quizDelivery, quizImageContent } from '../app/lib/telegram-daily.mjs';
+import { channelReadiness, dailyQuizzes, dailyPollPayload, pollOptionLabels, publishDailyQuiz, quizDelivery, quizImageContent } from '../app/lib/telegram-daily.mjs';
 import { telegramRequest } from './lib/telegram-api.mjs';
 
 const beforeMidnight = Date.parse('2026-12-10T18:59:59Z');
@@ -26,8 +26,12 @@ for (const question of quickQuestions) {
     assert.equal(payload.media.media, 'https://focused-edu.vercel.app' + quiz.imagePath);
     assert.equal(payload.is_anonymous, true);
     assert.ok(payload.explanation.length <= 200);
-    assert.equal(payload.reply_markup.inline_keyboard[0][0].url, 'https://focused-edu.vercel.app/mock-exams/sat#math');
+    assert.equal(payload.reply_markup, undefined, 'no inline keyboard, so the post keeps its comments');
+    assert.ok(payload.description.includes('https://focused-edu.vercel.app/mock-exams/sat#math'));
+    assert.deepEqual(payload.options.map(option => option.text), pollOptionLabels(question.options));
 }
+assert.deepEqual(pollOptionLabels(['3', '5', '7', '11']), ['3', '5', '7', '11']);
+assert.deepEqual(pollOptionLabels(['short', 'The mean increases by 2, and the median is unchanged.', 'c', 'd']), ['A', 'B', 'C', 'D']);
 
 const englishIds = new Set();
 const englishDomains = new Set();
@@ -37,14 +41,15 @@ for (let day = 0; day < 81; day++) {
     englishIds.add(question.id);
     englishDomains.add(question.domain);
     const payload = dailyPollPayload(item);
-    assert.ok(payload.description.endsWith('\n\n' + question.text));
+    assert.ok(!payload.description.includes(question.text), 'the passage is in the image, not the poll');
     assert.ok(payload.description.length <= 1024);
     assert.equal(payload.question, question.prompt);
     assert.equal(new Set(question.options).size, 4);
     assert.deepEqual(payload.correct_option_ids, [question.options.indexOf(question.answer)]);
     assert.ok(payload.explanation.length > 0 && payload.explanation.length <= 200);
-    assert.equal(payload.reply_markup.inline_keyboard[0][0].url, 'https://focused-edu.vercel.app/mock-exams/sat#reading-writing');
-    assert.deepEqual(quizImageContent(question.id), { title: item.title, domain: question.domain, prompt: question.prompt });
+    assert.equal(payload.reply_markup, undefined);
+    assert.ok(payload.description.includes('https://focused-edu.vercel.app/mock-exams/sat#reading-writing'));
+    assert.deepEqual(quizImageContent(question.id), { title: item.title, domain: question.domain, text: question.text, prompt: question.prompt, options: question.options });
 }
 assert.ok(englishIds.size >= 30);
 assert.equal(englishDomains.size, 4);
