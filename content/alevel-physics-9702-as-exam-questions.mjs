@@ -7,7 +7,7 @@ const unit = (id, ord, slug, name, questions) => ({ id, ord, slug, name, questio
 
 export const PHYSICS_9702_AS_EXAM_QUESTIONS_PACK = {
     subjectId: 'sub_alevel_phys',
-    idPrefix: 'focused-9702as-exam',
+    idPrefix: 'focused-9702as-paper',
     questionsOnly: true,
     summary: 'Cambridge 9702 Physics AS topics 1 to 11: add exam-style structured, multiple-choice and practical uncertainty questions with Cambridge-style mark schemes.',
     units: [
