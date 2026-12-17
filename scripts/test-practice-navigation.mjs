@@ -54,6 +54,7 @@ function load(code, extra = {}) {
       if (name.endsWith('sat-drill.mjs')) return { drillSetCount: () => 2 };
       if (name.endsWith('SkillsMap')) return { __esModule: true, default: 'skills-map' };
       if (name.endsWith('MistakesCard')) return { __esModule: true, default: 'mistakes-card' };
+      if (name.endsWith('OfficialPractice')) return { __esModule: true, default: 'official-practice' };
       if (name.endsWith('StudyPlan')) return { __esModule: true, default: 'study-plan' };
       if (name.endsWith('practice-search.mjs')) return { buildPracticeIndex: () => [] };
       if (name.endsWith('PracticeSearch')) return { __esModule: true, default: 'practice-search' };
