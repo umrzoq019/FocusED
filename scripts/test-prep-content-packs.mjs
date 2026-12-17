@@ -60,6 +60,7 @@ import { IGCSE_BIOLOGY_91_FLASHCARDS_PACK, IGCSE_CHEMISTRY_91_FLASHCARDS_PACK } 
 import { IELTS_LISTENING_FLASHCARDS_PACK, IELTS_READING_FLASHCARDS_PACK, IELTS_SPEAKING_FLASHCARDS_PACK, IELTS_WRITING_FLASHCARDS_PACK, IELTS_GT_FLASHCARDS_PACK, IELTS_QUESTION_BANK_PACK_SPEAKING, IELTS_QUESTION_BANK_PACK_WRITING, IELTS_QUESTION_BANK_PACK_GT } from '../content/ielts-flashcards-and-bank.mjs';
 import { PRESIDENTIAL_MATHS_BANK_PACK, DTM_MATHS_BANK_PACK, IB_AA_SL_BANK_PACK } from '../content/starter-maths-question-bank.mjs';
 import { CS_9618_TRACE_AND_WRITE_PACK } from '../content/alevel-cs-9618-trace-and-write.mjs';
+import { PHYSICS_9702_AS_EXAM_QUESTIONS_PACK } from '../content/alevel-physics-9702-as-exam-questions.mjs';
 
 const packs = [
     [MECHANICS_PACK, '20261215110000_mechanics_9709_practice.sql', 5],
@@ -139,6 +140,7 @@ const packs = [
     [DTM_MATHS_BANK_PACK, '20261217163001_dtm_maths_bank.sql', 3],
     [IB_AA_SL_BANK_PACK, '20261217163002_ib_aa_sl_bank.sql', 3],
     [CS_9618_TRACE_AND_WRITE_PACK, '20261217164000_cs_9618_trace_and_write.sql', 8],
+    [PHYSICS_9702_AS_EXAM_QUESTIONS_PACK, '20261217165000_physics_9702_as_exam_questions.sql', 11],
 ];
 // A unit that already had a lesson in the database may add only flashcards; every other unit,
 // and every unit the pack creates, needs its own lesson and worked questions.
