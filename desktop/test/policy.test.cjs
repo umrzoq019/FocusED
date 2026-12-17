@@ -22,3 +22,9 @@ test('the exam lock applies only to assessment and practice-test pages on the pl
     for (const path of ['', 'mock-exams', 'mock-exams/', 'mock-exams/contest', 'mock-exams/contest/week', 'mock-exams/mistakes', 'mock-exams/report', 'classroom/c1', 'classroom/c1/summative/s1/report', 'classroom/c1/summative/s1/student/u1', 'dashboard']) assert.equal(isExamURL(PLATFORM_URL + path), false, path);
     assert.equal(isExamURL('https://evil.example/mock-exams/sat/practice-1'), false);
 });
+test('the exam lock blocks closing, reloading, navigation and developer tools but never Esc', () => {
+    const { examLockBlocksKey } = require('../policy.cjs');
+    const key = (k, mods = {}) => ({ type: 'keyDown', key: k, control: false, meta: false, alt: false, shift: false, ...mods });
+    for (const input of [key('w', { control: true }), key('r', { control: true }), key('F5'), key('F12'), key('F11'), key('F4', { alt: true }), key('ArrowLeft', { alt: true }), key('i', { control: true, shift: true }), key('Tab', { control: true }), key('1', { control: true }), key('q', { meta: true }), key('h', { meta: true })]) assert.equal(examLockBlocksKey(input), true, JSON.stringify(input));
+    for (const input of [key('Escape'), key('a'), key('A', { shift: true }), key('Enter'), key('Backspace'), key('ArrowLeft'), key('c', { control: true }), key('v', { control: true }), key('z', { control: true }), key('a', { control: true }), { ...key('w', { control: true }), type: 'keyUp' }, null]) assert.equal(examLockBlocksKey(input), false, JSON.stringify(input));
+});

@@ -26,4 +26,19 @@ function isExamURL(raw) {
     return /^\/mock-exams\/.+/.test(path) && !/^\/mock-exams\/(?:contest|history|mistakes|report)(?:\/|$)/.test(path);
 }
 const WEB_PREFERENCES = Object.freeze({ nodeIntegration: false, nodeIntegrationInWorker: false, contextIsolation: true, sandbox: true, webSecurity: true, allowRunningInsecureContent: false, webviewTag: false, navigateOnDragDrop: false, partition: 'persist:focused' });
-module.exports = { PLATFORM_URL, PLATFORM_ORIGIN, isPlatformURL, isExamURL, externalURL, permissionAllowed, WEB_PREFERENCES };
+// While the exam lock is on, these keys do nothing: closing, reloading, navigating, opening developer
+// tools or jumping to another page. Esc is never blocked, so a student can always leave full screen,
+// which ends the lock and is recorded by the exam page.
+function examLockBlocksKey(input) {
+    if (!input || input.type !== 'keyDown') return false;
+    const key = String(input.key || '');
+    const upper = key.length === 1 ? key.toUpperCase() : key;
+    const mod = input.control || input.meta;
+    if (upper === 'Escape') return false;
+    if (['F1', 'F3', 'F5', 'F6', 'F7', 'F11', 'F12', 'BrowserBack', 'BrowserForward', 'BrowserRefresh'].includes(upper)) return true;
+    if (input.alt && ['F4', 'ArrowLeft', 'ArrowRight', 'Home'].includes(upper)) return true;
+    if (mod && ['W', 'R', 'N', 'T', 'L', 'P', 'S', 'O', 'Q', 'H', 'M', 'J', 'U', 'F4', 'Tab', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '+', '-', '='].includes(upper)) return true;
+    if (mod && input.shift && ['I', 'J', 'C', 'R', 'Delete'].includes(upper)) return true;
+    return false;
+}
+module.exports = { PLATFORM_URL, PLATFORM_ORIGIN, isPlatformURL, isExamURL, externalURL, permissionAllowed, examLockBlocksKey, WEB_PREFERENCES };

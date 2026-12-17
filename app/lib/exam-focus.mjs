@@ -39,7 +39,7 @@ export function examDevice(userAgent = '') {
 // Honest, device-specific steps. No ordinary app or website can stop a
 // student opening other apps; these are the controls each device offers.
 export function examLockSteps(device) {
-    if (device === 'desktop') return ['The FocusED desktop app keeps the exam window on top and full screen once the exam starts.', 'Pressing Esc leaves full screen, and that is recorded.'];
+    if (device === 'desktop') return ['Once the exam starts, the FocusED desktop app keeps the exam window full screen and on top, and takes focus back if another app is opened.', 'Closing, minimising and reloading are blocked until you submit.', 'Pressing Esc leaves full screen; that and any switch away are recorded.'];
     if (device === 'android') return ['To lock your phone to FocusED, turn on App pinning (Settings → Security → App pinning; the name varies by phone).', 'Then open Recents, tap the FocusED icon at the top of its card and choose Pin.', 'To unpin after the exam, hold Back and Overview (or swipe up and hold).'];
     if (device === 'ios') return ['To lock your iPhone or iPad to this page, turn on Guided Access (Settings → Accessibility → Guided Access).', 'Then triple-click the side or Home button and tap Start.'];
     return ['The exam opens full screen. Leaving full screen or switching to another tab or app is recorded.'];
