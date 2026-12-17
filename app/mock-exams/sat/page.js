@@ -8,6 +8,7 @@ import { ClearResults, LastResult } from '../PracticeResult';
 import SkillsMap from './SkillsMap';
 import StudyPlan from './StudyPlan';
 import MistakesCard from './MistakesCard';
+import { OFFICIAL_SAT_PRACTICE, practiceTestDate, practiceTestsNewestFirst } from '../../../content/sat-practice-tests.mjs';
 import styles from './sat-centre.module.css';
 
 export const metadata = publicPageMetadata({
@@ -43,6 +44,10 @@ export default function SatCentrePage() {
         <nav className={styles.skills} aria-label="Choose a SAT section">
             {sections.map(section => <a href={'#' + section.id} key={section.id}><span className={styles.skillIcon} aria-hidden="true">{section.kind === 'math' ? 'M' : 'RW'}</span><strong>{SAT_SECTION_LABEL[section.kind]}</strong><span>{section.questions} questions · {section.minutes} minutes</span><small>{section.modules.length} modules ↓</small></a>)}
         </nav>
+        <section className={styles.section} id="practice-tests" aria-labelledby="tests-heading"><div className={styles.sectionHeading}><div><p className={styles.eyebrow}>FULL PRACTICE TESTS</p><h2 id="tests-heading">Practice tests, newest first</h2><p>Each test pairs a Reading and Writing module with a Math module. Sit them in one go for a full-length rehearsal. These are original FocusED questions, not questions from a real SAT sitting, because College Board does not release live papers for reuse.</p></div><a href={OFFICIAL_SAT_PRACTICE} target="_blank" rel="noopener noreferrer">Official tests in Bluebook ↗</a></div>
+            <ol className={styles.testList}>{practiceTestsNewestFirst().map(test => <li key={test.number}><div><h3>FocusED SAT Practice Test {test.number}</h3><p>Added {practiceTestDate(test.added)}{test.note ? ' · ' + test.note : ''}</p></div><div className={styles.testLinks}>{test.rw && <Link className={styles.secondary} href={test.rw}>Reading and Writing</Link>}{test.math && <Link className={styles.secondary} href={test.math}>Math</Link>}</div></li>)}
+                <li><div><h3>Official SAT practice tests</h3><p>College Board · free full-length adaptive tests in the Bluebook app</p></div><div className={styles.testLinks}><a className={styles.secondary} href={OFFICIAL_SAT_PRACTICE} target="_blank" rel="noopener noreferrer">Open Bluebook ↗</a></div></li></ol>
+        </section>
         <SkillsMap drills={drillCounts} />
         <StudyPlan drills={drillCounts} modules={sections.flatMap(section => section.modules.map(module => ({ id: module.id, kind: section.kind, label: SAT_SECTION_LABEL[section.kind] + ' module ' + module.number, href: module.href })))} />
         <MistakesCard />
