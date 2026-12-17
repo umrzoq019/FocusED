@@ -63,6 +63,8 @@ import { CS_9618_TRACE_AND_WRITE_PACK } from '../content/alevel-cs-9618-trace-an
 import { PHYSICS_9702_AS_EXAM_QUESTIONS_PACK } from '../content/alevel-physics-9702-as-exam-questions.mjs';
 import { BIOLOGY_9700_PAPER_STYLE_PACK } from '../content/alevel-biology-9700-paper-style.mjs';
 import { CHEMISTRY_9701_PAPER_STYLE_PACK } from '../content/alevel-chemistry-9701-paper-style.mjs';
+import { IGCSE_BIOLOGY_PAPER_STYLE_PACK } from '../content/igcse-biology-91-paper-style.mjs';
+import { IGCSE_CHEMISTRY_PAPER_STYLE_PACK } from '../content/igcse-chemistry-91-paper-style.mjs';
 
 const packs = [
     [MECHANICS_PACK, '20261215110000_mechanics_9709_practice.sql', 5],
@@ -145,6 +147,8 @@ const packs = [
     [PHYSICS_9702_AS_EXAM_QUESTIONS_PACK, '20261217165100_physics_9702_as_paper_questions.sql', 11],
     [BIOLOGY_9700_PAPER_STYLE_PACK, '20261217180000_biology_9700_paper_style.sql', 19],
     [CHEMISTRY_9701_PAPER_STYLE_PACK, '20261217181000_chemistry_9701_paper_style.sql', 14],
+    [IGCSE_BIOLOGY_PAPER_STYLE_PACK, '20261217200000_igcse_biology_paper_style.sql', 7],
+    [IGCSE_CHEMISTRY_PAPER_STYLE_PACK, '20261217200100_igcse_chemistry_paper_style.sql', 6],
 ];
 // A unit that already had a lesson in the database may add only flashcards; every other unit,
 // and every unit the pack creates, needs its own lesson and worked questions.
