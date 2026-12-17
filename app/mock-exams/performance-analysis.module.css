@@ -1,0 +1,21 @@
+/* Sits inside differently themed result panels, so text colour is inherited. */
+.analysis { margin-top: 20px; padding-top: 18px; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+.analysis h3 { margin: 0 0 8px; font-size: 1.1rem; font-weight: 700; }
+.analysis h4 { margin: 0 0 2px; font-size: .95rem; font-weight: 700; }
+.summary { margin: 0 0 16px; max-width: 70ch; line-height: 1.7; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px 32px; margin-bottom: 16px; }
+.hint { margin: 0 0 8px; font-size: .8rem; opacity: .8; }
+.bars { margin: 0; padding: 0; list-style: none; }
+.row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(60px, 1fr) auto; align-items: center; gap: 10px; min-height: 34px; font-size: .86rem; }
+.name { overflow-wrap: anywhere; }
+.track { height: 8px; border-radius: 4px; background: color-mix(in srgb, currentColor 14%, transparent); overflow: hidden; }
+.fill { display: block; height: 100%; border-radius: 4px; background: var(--color-red); }
+.fill[data-level='mid'] { background: var(--color-orange); }
+.fill[data-level='high'] { background: var(--color-green); }
+.value { font-variant-numeric: tabular-nums; font-weight: 650; }
+.actions ol { margin: 6px 0 12px; padding-left: 1.3em; max-width: 72ch; }
+.actions li { margin: 0 0 8px; line-height: 1.6; font-size: .9rem; }
+.domain { opacity: .8; }
+.strengths { margin: 0 0 10px; font-size: .9rem; }
+.patterns { margin: 0 0 10px; padding-left: 1.2em; max-width: 72ch; font-size: .9rem; line-height: 1.6; }
+.note { margin: 8px 0 0; font-size: .78rem; opacity: .8; max-width: 72ch; }

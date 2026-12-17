@@ -46,3 +46,8 @@
 @media (max-width: 950px) { .steps, .studyGrid { grid-template-columns: 1fr; } }
 @media (pointer: coarse) { .card h3 a { display: inline-flex; align-items: center; min-height: 44px; } }
 .practiceActions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.testList { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border-default); }
+.testList li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; padding: 16px 0; border-bottom: 1px solid var(--border-default); }
+.testList h3 { margin: 0 0 4px; font-size: 1.02rem; letter-spacing: -.01em; }
+.testList p { margin: 0; color: var(--text-secondary); font-size: .84rem; }
+.testLinks { display: flex; flex-wrap: wrap; gap: 8px; }

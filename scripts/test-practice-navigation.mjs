@@ -13,6 +13,7 @@ import * as topicals from '../app/lib/topicals.mjs';
 import { practiceStarterHref, practiceStarters } from '../content/practice-starters.mjs';
 import { allDrills, drillHref } from '../app/lib/sat-drill.mjs';
 import { SAT_MODULE_MANIFEST } from '../content/sat-module-manifest.mjs';
+import * as satPracticeTests from '../content/sat-practice-tests.mjs';
 import { publicStudyGuides } from '../content/public-study-guides.mjs';
 import * as homeCopy from '../app/lib/home-discovery-copy.mjs';
 import * as practiceCopy from '../app/lib/practice-entry-copy.mjs';
@@ -45,6 +46,7 @@ function load(code, extra = {}) {
       if (name.endsWith('ielts-writing-mocks.mjs')) return { ieltsWritingMocks };
       if (name.endsWith('ielts-speaking-mocks.mjs')) return { ieltsSpeakingMocks };
       if (name.endsWith('sat-module-manifest.mjs')) return { SAT_MODULE_MANIFEST };
+      if (name.endsWith('sat-practice-tests.mjs')) return satPracticeTests;
       if (name.endsWith('sat-study-links.mjs')) return satLinks;
       if (name.endsWith('home-discovery-copy.mjs')) return homeCopy;
       if (name.endsWith('practice-entry-copy.mjs')) return practiceCopy;
