@@ -156,6 +156,13 @@ export function DataProvider({ children }) {
             [key.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase()), value]));
         const assign = (set, rows, map = camel) => { if (live()) set(rows.map(map)); };
         if (!appPage) {
+            // The public question bank lists every topic, so it needs the
+            // subject/unit catalogue and course links even for guests.
+            if (pathname === '/question-bank') await Promise.all([
+                read('prep_subjects').then(rows => assign(setPrepSubjects, rows)),
+                read('prep_units').then(rows => assign(setPrepUnits, rows)),
+                read('course_prep_subjects', query => query.order('subject_id')).then(rows => assign(setCoursePrepSubjects, rows)),
+                ...(user ? [read('user_courses', q => q.eq('user_id', user.id)).then(rows => assign(setUserCourses, rows))] : [])]);
             const permissions = await read('role_permissions');
             if (!live()) return;
             setRolePermissions(permissions); setDataErrors(failures); setLoadedScope({ pathname, actorKey });
