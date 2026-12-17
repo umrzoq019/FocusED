@@ -7,8 +7,8 @@ export const runtime = 'nodejs';
 export const maxDuration = 60;
 
 // All schedules use the private schedule/v1beta trigger in vercel.json.
-// telegram-question-* keep the question rotation going; the pg_cron tick
-// claims the same slots, so whichever runs first posts and the other skips.
+// telegram-question-weekly posts the weekly channel question; the pg_cron tick
+// claims the same slot, so whichever runs first posts and the other skips.
 export const POST = handleSchedule(async ({ name, scheduledAt }) => {
     if (process.env.VERCEL_ENV !== 'production') return;
     if (name.startsWith('telegram-question-')) {

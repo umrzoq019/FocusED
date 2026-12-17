@@ -32,12 +32,22 @@ export function dailyQuizzes(now = Date.now()) {
     });
 }
 
+// The image carries the whole question as it appears on the test: passage, question and lettered options.
 export function quizImageContent(id) {
     for (const track of tracks) {
         const question = track.questions.find(item => item.id === id);
-        if (question) return { title: track.title, domain: question.domain, prompt: question.prompt };
+        if (question) return { title: track.title, domain: question.domain, text: question.text || '', prompt: question.prompt, options: [...question.options] };
     }
     return null;
+}
+
+export const OPTION_LETTERS = Object.freeze(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L']);
+// Poll options longer than this are hard to read in the poll, so every option becomes its letter
+// and the reader matches it with the lettered option in the image.
+export const POLL_OPTION_TEXT_LIMIT = 40;
+
+export function pollOptionLabels(options) {
+    return options.some(option => option.length > POLL_OPTION_TEXT_LIMIT) ? options.map((_, i) => OPTION_LETTERS[i]) : [...options];
 }
 
 function pollExplanation(explanation) {
@@ -48,9 +58,10 @@ function pollExplanation(explanation) {
     return text.slice(0, 199).replace(/\s+\S*$/, '') + '…';
 }
 
+// Channel posts carry no inline keyboard: Telegram hides the comments button on a channel post that has one.
 export function dailyPollPayload({ title, question, imagePath, practiceUrl }) {
     const correct = question.options.indexOf(question.answer);
-    const description = 'Daily ' + title + ' · ' + question.domain + (question.text ? '\n\n' + question.text : '');
+    const description = 'Daily ' + title + ' · ' + question.domain + '\nThe full question and options are in the image.\nPractice more: ' + practiceUrl;
     if (correct < 0 || !question.prompt || question.prompt.length > 300 ||
         question.options.length < 2 || question.options.length > 12 ||
         question.options.some(option => !option || option.length > 100) || description.length > 1024) {
@@ -59,14 +70,13 @@ export function dailyPollPayload({ title, question, imagePath, practiceUrl }) {
     return {
         chat_id: chatId,
         question: question.prompt,
-        options: question.options.map(text => ({ text })),
+        options: pollOptionLabels(question.options).map(text => ({ text })),
         description,
         media: { type: 'photo', media: FOCUSED_ORIGIN + imagePath },
         type: 'quiz',
         is_anonymous: true,
         correct_option_ids: [correct],
         explanation: pollExplanation(question.explanation),
-        reply_markup: { inline_keyboard: [[{ text: 'Practice ' + title + ' on FocusED', url: practiceUrl }]] },
     };
 }
 

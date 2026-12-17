@@ -40,16 +40,31 @@ export function parseDraft(raw, rawEntities = [], prefixLength = 0) {
     return { text, entities, buttons: buttons.slice(0, 3) };
 }
 
+// Links are added as text at the end of the post, not as inline buttons: Telegram hides the comments
+// button on a channel post that has an inline keyboard.
+export function withLinks(text = '', entities = [], buttons = []) {
+    if (!buttons?.length) return { text, entities };
+    let out = text ? text + '\n' : '';
+    const extra = [];
+    for (const button of buttons) {
+        out += '\n';
+        extra.push({ type: 'text_link', offset: out.length, length: button.text.length, url: button.url });
+        out += button.text;
+    }
+    return { text: out, entities: [...entities, ...extra] };
+}
+
 export function postPayload(post, chatId = channelChatId) {
-    const reply_markup = post.buttons?.length ? { inline_keyboard: post.buttons.map(button => [{ text: button.text, url: button.url }]) } : undefined;
-    if (post.photo_file_id) return { method: 'sendPhoto', payload: { chat_id: chatId, photo: post.photo_file_id, ...(post.text ? { caption: post.text, caption_entities: post.entities || [] } : {}), ...(reply_markup ? { reply_markup } : {}) } };
-    return { method: 'sendMessage', payload: { chat_id: chatId, text: post.text, entities: post.entities || [], ...(reply_markup ? { reply_markup } : {}) } };
+    const { text, entities } = withLinks(post.text || '', post.entities || [], post.buttons);
+    if (post.photo_file_id) return { method: 'sendPhoto', payload: { chat_id: chatId, photo: post.photo_file_id, ...(text ? { caption: text, caption_entities: entities } : {}) } };
+    return { method: 'sendMessage', payload: { chat_id: chatId, text, entities } };
 }
 
 function validateDraft(draft, photo) {
     if (!draft.text && !photo) return 'Send some text or a photo to draft a post.';
-    if (photo && draft.text.length > 1024) return `A photo caption can be up to 1024 characters; this one is ${draft.text.length}.`;
-    if (draft.text.length > 4096) return 'A post can be up to 4096 characters.';
+    const length = withLinks(draft.text, [], draft.buttons).text.length;
+    if (photo && length > 1024) return `A photo caption can be up to 1024 characters, links included; this one is ${length}.`;
+    if (length > 4096) return 'A post can be up to 4096 characters, links included.';
     const problem = draft.text && englishOnlyProblem(draft.text);
     if (problem) return `Channel posts are English only, and ${problem}. Rewrite it in English and send it again.`;
     return null;
@@ -59,7 +74,7 @@ const HELP = `FocusED publishing bot
 
 Send me any text or photo (with a caption) and I will draft a channel post. You get a preview with buttons to publish now, schedule or cancel.
 
-Add up to three link buttons as the last lines of the text:
+Add up to three links as the last lines of the text. They are posted as links at the end of the post, not buttons, so the comments stay open:
 [Open FocusED](https://focused-edu.vercel.app)
 
 /post text — draft a post (same as sending the text)
