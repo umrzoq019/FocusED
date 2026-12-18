@@ -16,6 +16,9 @@ import { courseWorkspaceFocus, focusCourses, focusHasCourses } from '../lib/work
 import { useWorkspaceFocus } from '../lib/use-workspace-focus';
 import WorkspaceFocusSelect from '../components/WorkspaceFocusSelect';
 import { courseContentSubjects, courseSubjectHref } from '../lib/course-content-links.mjs';
+import { courseOutlineSource, prepLessonPracticeHref } from '../lib/course-prep-outline.mjs';
+import { subjectAccess, PREVIEW_LESSONS } from '../lib/subject-access.mjs';
+import SubjectAccessNotice from '../exam-prep/[type]/SubjectAccessNotice';
 import styles from '../components/workspace.module.css';
 
 const CourseContentManager = dynamic(() => import('../components/CourseContentManager'), { loading: () => <p role="status">Loading course management…</p> });
@@ -39,7 +42,10 @@ function CoursesWorkspace() {
     const searchParams = useSearchParams();
     const queryString = searchParams.toString();
     const { user } = useAuth();
-    const { courses, prepSubjects, coursePrepSubjects, courseSubtopics, courseLectures, userCourses, enrollCourse, dropCourse, updateCourseProgress, loading, dataReady, dataErrors, refreshAll } = useData();
+    const { courses, prepSubjects, prepUnits, prepMaterials, coursePrepSubjects, courseSubtopics: legacySubtopics, courseLectures: legacyLectures, userCourses, enrollCourse, dropCourse, updateCourseProgress, loading, dataReady, dataErrors, refreshAll } = useData();
+    // One catalogue: courses linked to a preparation subject show that subject's units and lessons.
+    const source = useMemo(() => courseOutlineSource({ courses, coursePrepSubjects, prepSubjects, prepUnits, prepMaterials, courseSubtopics: legacySubtopics, courseLectures: legacyLectures }), [courses, coursePrepSubjects, prepSubjects, prepUnits, prepMaterials, legacySubtopics, legacyLectures]);
+    const { subtopics: courseSubtopics, lectures: courseLectures, prepLessons } = source;
     const outlines = useMemo(() => indexCourseLessons(courseSubtopics, courseLectures), [courseSubtopics, courseLectures]);
     const { focus, ready: focusReady, selectFocus } = useWorkspaceFocus(user?.id);
     const scopedCourses = focusReady ? focusCourses(focus.id, courses, prepSubjects || [], coursePrepSubjects || []) : [];
@@ -60,7 +66,7 @@ function CoursesWorkspace() {
     useEffect(() => { appliedLocation.current = null; setLocationRequest({ actor: user?.id, request: courseLocation(queryString) }); }, [user?.id, queryString]);
     useEffect(() => {
         if (!user || !focusReady || !dataReady || loading || !locationRequest || locationRequest.actor !== user.id || appliedLocation.current === locationRequest) return;
-        if (dataErrors.some(row => ['courses','course_subtopics','course_lectures','user_courses','prep_subjects','course_prep_subjects'].includes(row.table))) return;
+        if (dataErrors.some(row => ['courses','course_subtopics','course_lectures','user_courses','prep_subjects','prep_units','prep_materials','course_prep_subjects'].includes(row.table))) return;
         const result = resolveCourseLocation(locationRequest.request, { courses, subtopics: courseSubtopics, lectures: courseLectures, enrollments: userCourses.filter(row => row.userId === user.id) });
         appliedLocation.current = locationRequest;
         if (result.courseId && !focusCourses(focus.id, courses, prepSubjects || [], coursePrepSubjects || []).some(row => row.id === result.courseId)) {
@@ -69,7 +75,7 @@ function CoursesWorkspace() {
         setCourseId(result.courseId); setLectureId(result.lectureId); setTab(result.catalog ? 'catalog' : 'enrolled');
         setMessage(result.error ? { error: true, text: result.error === 'lesson' ? 'This lesson is not part of the selected course. Choose a lesson from its curriculum.' : 'This course is unavailable. Choose another course from the catalog.' } : null);
     }, [user?.id, focusReady, focus.id, selectFocus, dataReady, loading, locationRequest, courses, prepSubjects, coursePrepSubjects, courseSubtopics, courseLectures, userCourses, dataErrors]);
-    const lessonBody = useCourseLesson(lectureId);
+    const lessonBody = useCourseLesson(lectureId, prepLessons.has(lectureId));
     useEffect(() => {
         if (pendingReaderFocus.current !== lectureId || !lectureId || lessonBody.loading || lessonBody.error || !lessonBody.content) return;
         pendingReaderFocus.current = null;
@@ -85,9 +91,13 @@ function CoursesWorkspace() {
     const lecture = lessons.find(row => row.id === lectureId);
     const completed = new Set(enrollment?.completedLectures || []);
     const displayedProgress = courseStudyProgress(enrollment, lessons);
-    const practiceHref = lecture ? coursePrepHref(courseId,lecture.subtopicId) : null;
+    const prepLesson = lecture ? prepLessons.get(lecture.id) : null;
+    const practiceHref = lecture ? (prepLesson ? prepLessonPracticeHref(prepLesson) : coursePrepHref(courseId,lecture.subtopicId)) : null;
+    // Same rule as exam preparation: the first unit is open, later units show their first lesson until the course is added.
+    const lessonAccess = prepLesson ? subjectAccess({ user, enrolled: Boolean(enrollment), unitIndex: prepLesson.unitIndex }) : { full: true };
+    const lessonLocked = Boolean(prepLesson) && !lessonAccess.full && prepLesson.lessonIndex >= PREVIEW_LESSONS;
     const connectedSubjects = courseContentSubjects(courseId, prepSubjects, coursePrepSubjects);
-    const courseLoadError = dataErrors.some(row => ['courses','course_subtopics','course_lectures','user_courses','course_prep_subjects','prep_subjects'].includes(row.table));
+    const courseLoadError = dataErrors.some(row => ['courses','course_subtopics','course_lectures','user_courses','course_prep_subjects','prep_subjects','prep_units','prep_materials'].includes(row.table));
     const metadataReady = focusReady && dataReady && !loading && !courseLoadError;
     const act = async action => {
         const savingActor = user.id, version = ++mutationVersion.current;
@@ -129,13 +139,14 @@ function CoursesWorkspace() {
                 <section className={`${styles.card} ${styles.lessonReader}`}>
                     {lecture ? <><div className={styles.lessonTitle}><p className={styles.eyebrow}>{units.find(unit=>unit.id===lecture.subtopicId)?.title}</p><h2 ref={readerHeading} tabIndex={-1}>{lecture.title}</h2></div>
                         {lecture.videoUrl && videoSource(lecture.videoUrl) && <iframe className={styles.video} src={videoSource(lecture.videoUrl)} title={lecture.title} loading="lazy" allow="fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/>}
+                        {lessonLocked ? <SubjectAccessNotice access={lessonAccess} language={language} courseId={course.id} enroll={enrollCourse} hiddenMaterials={1} hiddenQuestions={0} signInHref="/login?next=/courses"/> : <>
                         {lessonBody.loading && <p role="status">Loading lesson…</p>}
                         {lessonBody.error && <div role="alert"><p>{lessonBody.error}</p><button className="btn btn-outline" onClick={lessonBody.retry}>Retry lesson</button></div>}
-                        {lessonBody.content && (/^https:\/\/\S+$/.test(lessonBody.content.trim()) ? <a className="btn btn-outline" href={lessonBody.content.trim()} target="_blank" rel="noopener noreferrer">Open lesson material ↗</a> : <LessonReader key={user.id+':'+lecture.id} content={lessonBody.content} title={lecture.title} sessionKey={user.id+':'+lecture.id} />)}
+                        {lessonBody.content && (/^https:\/\/\S+$/.test(lessonBody.content.trim()) ? <a className="btn btn-outline" href={lessonBody.content.trim()} target="_blank" rel="noopener noreferrer">Open lesson material ↗</a> : <LessonReader key={user.id+':'+lecture.id} content={lessonBody.content} title={lecture.title} sessionKey={user.id+':'+lecture.id} />)}</>}
                         {practiceHref && <div className={styles.practiceBridge}><Link className="btn btn-outline" href={practiceHref}><ProductIcon name="target" size={18}/>{toolsCopy.practice}<ProductIcon name="arrowRight" size={16}/></Link></div>}
                         <div className={styles.readerActions}>
                             <button className="btn btn-ghost" disabled={!metadataReady || lessons.indexOf(lecture)===0} onClick={()=>selectLesson(lessons[lessons.indexOf(lecture)-1]?.id)}><ProductIcon name="arrowLeft" size={17}/> Previous</button>
-                            {enrollment && <button className="btn btn-primary" disabled={busy || !metadataReady || lessonBody.loading || Boolean(lessonBody.error)} onClick={completeLesson}>{busy ? 'Saving…' : completed.has(lecture.id) ? 'Mark as incomplete' : 'Mark lesson complete'}</button>}
+                            {enrollment && <button className="btn btn-primary" disabled={busy || !metadataReady || lessonLocked || lessonBody.loading || Boolean(lessonBody.error)} onClick={completeLesson}>{busy ? 'Saving…' : completed.has(lecture.id) ? 'Mark as incomplete' : 'Mark lesson complete'}</button>}
                             <button className="btn btn-outline" disabled={!metadataReady || lessons.indexOf(lecture)===lessons.length-1} onClick={()=>selectLesson(lessons[lessons.indexOf(lecture)+1]?.id)}>Next lesson <ProductIcon name="arrowRight" size={17}/></button>
                         </div>
                     </> : <div className={styles.empty}><h2>Ready when you are.</h2><p>Select a lesson from the curriculum to start learning.</p>{lessons.length>0 && <button className="btn btn-primary" onClick={()=>selectLesson(lessons[0].id)}>Start first lesson</button>}</div>}

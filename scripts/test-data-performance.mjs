@@ -170,7 +170,7 @@ test('Cold workspaces read only their consumed data instead of unrelated catalog
         '/notes': account,
         '/assistant': account,
         '/university': [...account, 'uni_journeys'],
-        '/courses': [...account, 'courses', 'prep_subjects', 'prep_units', 'course_subtopics', 'course_lectures', 'course_prep_subjects'],
+        '/courses': [...account, 'courses', 'prep_subjects', 'prep_units', 'course_subtopics', 'course_lectures', 'course_prep_subjects', 'prep_materials'],
         '/exam-prep/sat': [...account, 'prep_subjects', 'prep_units', 'prep_materials', 'course_prep_subjects'],
         '/classes': [...account, 'classes', 'class_students', 'classroom'],
     };
@@ -221,12 +221,12 @@ test('Navigating into a new course scope fetches its full required catalog while
     try {
         await flush(); const count = h.reads.length;
         h.update({ path: '/courses' }); await flush();
-        assert.deepEqual(h.reads.slice(count).map(read => read.table).sort(), ['courses', 'prep_subjects', 'prep_units', 'course_subtopics', 'course_lectures', 'course_prep_subjects'].sort());
+        assert.deepEqual(h.reads.slice(count).map(read => read.table).sort(), ['courses', 'prep_subjects', 'prep_units', 'course_subtopics', 'course_lectures', 'course_prep_subjects', 'prep_materials'].sort());
         const metadata = h.reads.find(read => read.table === 'course_lectures');
         assert.ok(metadata.columns.includes('title')); assert.equal(metadata.columns.includes('content'), false);
         assert.equal(h.value.dataReady, true);
         h.update({ actor: { id: 'replacement-profile', role: 'student' } }); await flush();
-        assert.ok(h.reads.slice(count + 6).every(read => read.actor === 'replacement-profile'));
+        assert.ok(h.reads.slice(count + 7).every(read => read.actor === 'replacement-profile'));
         assert.ok(h.reads.slice(count + 6).some(read => read.table === 'user_courses' && read.filters.some(filter => filter[1] === 'user_id' && filter[2] === 'replacement-profile')));
     } finally { h.destroy(); }
 });
