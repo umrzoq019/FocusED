@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as courseContentLinks from '../app/lib/course-content-links.mjs';
+import * as coursePrepOutline from '../app/lib/course-prep-outline.mjs';
+import * as subjectAccessLib from '../app/lib/subject-access.mjs';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
@@ -161,6 +163,9 @@ function courseHarness(initialFocus) {
         if (name === 'next/navigation') return { useSearchParams: () => new URLSearchParams() };
         if (name === 'next/dynamic') return { __esModule: true, default: () => 'course-content-manager' };
         if (name.endsWith('/course-content-links.mjs')) return courseContentLinks;
+        if (name.endsWith('/course-prep-outline.mjs')) return coursePrepOutline;
+        if (name.endsWith('/subject-access.mjs')) return subjectAccessLib;
+        if (name.endsWith('/SubjectAccessNotice')) return { __esModule: true, default: 'access-notice' };
         if (name.endsWith('/AuthContext')) return { useAuth: () => ({ user: actor }) };
         if (name.endsWith('/DataContext')) return { useData: () => data };
         if (name.endsWith('/LanguageContext')) return { useLanguage: () => ({ language: 'en' }) };
@@ -218,6 +223,9 @@ function courseDeepLinkHarness(savedFocus, query = 'course=reading&lesson=readin
         if(name==='next/navigation')return {useSearchParams:()=>new URLSearchParams(query)};
         if(name==='next/dynamic')return {__esModule:true,default:()=> 'course-content-manager'};
         if(name.endsWith('/course-content-links.mjs'))return courseContentLinks;
+        if(name.endsWith('/course-prep-outline.mjs'))return coursePrepOutline;
+        if(name.endsWith('/subject-access.mjs'))return subjectAccessLib;
+        if(name.endsWith('/SubjectAccessNotice'))return {__esModule:true,default:'access-notice'};
         if(name.endsWith('/AuthContext'))return {useAuth:()=>({user:actor})};
         if(name.endsWith('/DataContext'))return {useData:()=>data};
         if(name.endsWith('/LanguageContext'))return {useLanguage:()=>({language:'en'})};

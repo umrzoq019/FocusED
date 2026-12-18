@@ -199,7 +199,8 @@ export function DataProvider({ children }) {
             read('course_lectures', q => q.order('ord')).then(rows => assign(setCourseLectures, rows)));
         if (manage) tasks.push(read('class_sessions').then(rows => assign(setClassSessions, rows)));
         if (manage) tasks.push(read('university_facts').then(rows => assign(setUniversityFacts, rows)));
-        if (wantPrep) tasks.push(
+        // Courses linked to a preparation subject read its units and lessons (one catalogue).
+        if (wantPrep || wantCourses) tasks.push(
             read('prep_materials').then(rows => assign(setPrepMaterials, rows)));
         // Topic practice reads its selected unit directly. Flashcards and the
         // paper creator do not consume the complete answer bank.
