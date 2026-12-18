@@ -45,8 +45,9 @@ function fakeAdmin(tables, rpc = {}) {
 const tables = {
     prep_subjects: [{ id: 'sub-bio', name: 'Biology 9700', exam_type: 'A-level' }, { id: 'sub-sat', name: 'Digital SAT Mathematics', exam_type: 'SAT' }, { id: 'sub-empty', name: 'Empty subject', exam_type: 'IB' }],
     prep_units: [
-        { id: 'unit-enzymes', subject_id: 'sub-bio', name: 'Enzymes', ord: 3 },
-        { id: 'unit-cells', subject_id: 'sub-bio', name: 'Cell structure', ord: 1 },
+        { id: 'unit-enzymes', subject_id: 'sub-bio', name: 'Enzymes', ord: 3, papers: ['1', '2'] },
+        { id: 'unit-cells', subject_id: 'sub-bio', name: 'Cell structure', ord: 1, papers: ['1', '2'] },
+        { id: 'unit-immunity', subject_id: 'sub-bio', name: 'Immunity', ord: 11, papers: ['4'] },
         { id: 'unit-linear', subject_id: 'sub-sat', name: 'Linear equations', ord: 1 },
         { id: 'unit-none', subject_id: 'sub-empty', name: 'Nothing here', ord: 1 },
     ],
@@ -54,6 +55,7 @@ const tables = {
         { id: 'q1', unit_id: 'unit-enzymes', question: 'What does a competitive inhibitor bind to?', answer: 'The active site.' },
         { id: 'q2', unit_id: 'unit-enzymes', question: 'Why does activity fall above the optimum temperature?', answer: 'The enzyme denatures.' },
         { id: 'q3', unit_id: 'unit-linear', question: 'Solve 2x + 3 = 11.', answer: 'x = 4' },
+        { id: 'q4', unit_id: 'unit-immunity', question: 'What do plasma cells secrete?', answer: 'Antibodies.' },
     ],
     prep_materials: [{ unit_id: 'unit-cells', type: 'Text', title: 'Lesson: Cell structure', url: '# Cell structure\n\n## Organelles\n- **Nucleus** holds DNA.\n\n| Organelle | Role |\n|---|---|\n| Ribosome | Protein synthesis |', sort_order: 1 }],
 };
@@ -87,10 +89,10 @@ await test('Tashkent times parse in UTC+5 and the next HH:MM is in the future', 
 await test('The library hides empty units and subjects, orders units and keeps callbacks under 64 bytes', async () => {
     const cat = await library.catalog();
     assert.deepEqual(cat.subjects.map(s => s.id), ['sub-bio', 'sub-sat']);
-    assert.deepEqual(cat.bySubject.get(handleOf('sub-bio')).units.map(u => u.id), ['unit-cells', 'unit-enzymes']);
+    assert.deepEqual(cat.bySubject.get(handleOf('sub-bio')).units.map(u => u.id), ['unit-cells', 'unit-enzymes', 'unit-immunity']);
     const home = (await run(msg('/library')))[0];
     for (const button of buttons(home)) assert.ok(Buffer.byteLength(button.callback_data) <= 64);
-    assert.match(home.payload.text, /2 subjects, 1 lessons and 3 practice questions/);
+    assert.match(home.payload.text, /2 subjects, 1 lessons and 4 practice questions/);
     const longId = 'focused-international-v1-subject-cambridge-9618-information-representation';
     assert.equal(Buffer.byteLength('L:s:' + handleOf(longId) + ':99'), 17);
 });
@@ -108,6 +110,24 @@ await test('Browsing edits the same message; a lesson and a question can be read
     const next = buttons(answer[1]).find(b => b.text === 'Next question');
     assert.equal(next.callback_data, 'L:q:' + handleOf('unit-enzymes') + ':1');
     for (const button of buttons(answer[1])) if (button.web_app) assert.ok(button.web_app.url.startsWith('https://focused-edu.vercel.app/exam-prep/a-level?subject=sub-bio&unit=unit-enzymes'));
+});
+await test('Topical questions go subject, paper, topic and answer, and /topical reads a paper from text', async () => {
+    const home = (await run(msg('/topical')))[0];
+    assert.deepEqual(buttons(home).map(b => b.text), ['Biology 9700', 'Browse the library']);
+    const bio = handleOf('sub-bio');
+    const pick = (await run(tap('L:t:' + bio)))[1];
+    assert.deepEqual(buttons(pick).slice(0, 3).map(b => b.text), ['Paper 1 (2)', 'Paper 2 (2)', 'Paper 4 (1)']);
+    const paper4 = (await run(tap('L:p:' + bio + ':4')))[1];
+    assert.match(paper4.payload.text, /Paper 4/); assert.equal(buttons(paper4)[0].text, 'Immunity (1)');
+    assert.ok(buttons(paper4).every(b => !b.callback_data || b.callback_data.length <= 64));
+    const direct = (await run(msg('/topical biology paper 4')))[0];
+    assert.equal(direct.payload.text, paper4.payload.text);
+    const random = await run(tap('L:pr:' + bio + ':4'));
+    assert.match(random[1].payload.text, /plasma cells/);
+    assert.equal((await run(tap('L:p:' + bio + ':6')))[0].payload.text, 'This list has changed. Open the library again.');
+    assert.deepEqual((await run(msg('Topical questions')))[0].payload.text, home.payload.text);
+    const subject = (await run(tap('L:s:' + bio + ':0')))[1];
+    assert.ok(buttons(subject).some(b => b.callback_data === 'L:t:' + bio));
 });
 await test('Stale or forged library buttons fall back to the library home', async () => {
     for (const data of ['L:u:AAAAAAAAAA', 'L:s:' + handleOf('sub-bio') + ':-1', 'L:x:Nope', 'L:q:' + handleOf('unit-cells') + ':0']) {
