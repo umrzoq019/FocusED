@@ -69,7 +69,7 @@ export default function QuestionBank() {
                     <summary><span className={styles.subjectName}>{subject.name}</span><span className={styles.meta}>{rows.length} topics · {subjectTotal} questions{enrolled ? ' · in My courses' : ''}</span></summary>
                     {papers.length > 0 && <p className={styles.paperKey}>{(paper ? [paper] : papers).map(value => paperLabel(subject.id, value)).join('; ')}</p>}
                     <ol className={styles.units}>{rows.map(({ unit, index, papers: unitPaperList, questions, full }) => <li key={unit.id}>
-                        <span className={styles.unitName}>{/^\d/.test(unit.name) ? unit.name : `${index + 1}. ${unit.name}`}{unitPaperList.length > 0 && !/Paper \d/.test(unit.name) && <small className={styles.papers} aria-label={unitPaperList.map(value => 'Paper ' + value).join(', ')}>{unitPaperList.map(value => 'P' + value).join(' ')}</small>}{!full && <small className={styles.preview}>Preview</small>}</span>
+                        <span className={styles.unitName}>{/^\d/.test(unit.name) ? unit.name : `${index + 1}. ${unit.name}`}{!paper && unitPaperList.length > 0 && !/Paper \d/.test(unit.name) && <small className={styles.papers} aria-label={unitPaperList.map(value => 'Paper ' + value).join(', ')}>{unitPaperList.map(value => 'P' + value).join(' ')}</small>}{!full && <small className={styles.preview}>Preview</small>}</span>
                         <span className={styles.unitCount}>{full ? questions : `3 of ${questions}`} questions</span>
                         <span className={styles.actions}>
                             <Link href={prepHref(group.slug, subject.id, unit.id, 'practice')}>Practise</Link>
