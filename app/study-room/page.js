@@ -6,6 +6,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useData } from '../contexts/DataContext';
 import { useToast } from '../components/Toast';
 import { useRouter } from 'next/navigation';
+import { supabase } from '../lib/supabase';
 import { DEFAULT_STUDY_MINUTES, STUDY_MINUTE_BOUNDS, studyMinutes, studyTimerKey, restoreStudyTimer } from '../lib/study-timer.mjs';
 
 const MODES = {
@@ -31,6 +32,10 @@ export default function StudyRoomPage() {
     const [isRunning, setIsRunning] = useState(false);
     const [savingSession, setSavingSession] = useState(false);
     const [sessionError, setSessionError] = useState('');
+    const [roomTitle, setRoomTitle] = useState('');
+    const [joinCode, setJoinCode] = useState('');
+    const [roomBusy, setRoomBusy] = useState(false);
+    const [roomErr, setRoomErr] = useState('');
     const intervalRef = useRef(null);
     const deadlineRef = useRef(0);
     const completedRef = useRef(false);
@@ -129,6 +134,35 @@ export default function StudyRoomPage() {
         completedRef.current = false;
     };
 
+    const createPublicRoom = async () => {
+        if (!user || roomBusy) return;
+        setRoomBusy(true);
+        setRoomErr('');
+        const code = Math.random().toString(36).slice(2, 8);
+        const total = (minutes[mode] || DEFAULT_STUDY_MINUTES[mode]) * 60;
+        const { error } = await supabase.from('study_rooms').insert({
+            code,
+            title: roomTitle.trim() || `${user.user_metadata?.full_name || 'FocusED'}’s Study Room`,
+            host_id: user.id,
+            mode,
+            minutes,
+            total_sec: total,
+            remaining_sec: total,
+            running: false,
+            is_public: true,
+        });
+        setRoomBusy(false);
+        if (error) { setRoomErr(error.message); return; }
+        router.push(`/study-room/${code}`);
+    };
+
+    const joinRoom = (e) => {
+        e.preventDefault();
+        const cleaned = joinCode.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (!cleaned) return;
+        router.push(`/study-room/${cleaned}`);
+    };
+
     const min = Math.floor(timeLeft / 60);
     const sec = timeLeft % 60;
     const progress = Math.max(0, Math.min(1, 1 - (timeLeft / sessionDuration)));
@@ -145,6 +179,42 @@ export default function StudyRoomPage() {
             <p style={{ textAlign: 'center', color: 'var(--text-secondary)', marginBottom: 'var(--space-2xl)' }}>
                 Focus deeply. One session at a time.
             </p>
+
+            {/* Public Study Rooms */}
+            <div className="dashboard-widget" style={{ marginBottom: 'var(--space-xl)', display: 'grid', gap: 10 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                    <h4 style={{ margin: 0 }}>Study Together (Live Room)</h4>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Synced timer · chat · optional video</span>
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    <input
+                        className="form-input"
+                        placeholder="Room name (optional)"
+                        value={roomTitle}
+                        onChange={(e) => setRoomTitle(e.target.value)}
+                        style={{ flex: '1 1 180px' }}
+                    />
+                    <button
+                        type="button"
+                        className="btn btn-primary"
+                        disabled={roomBusy}
+                        onClick={createPublicRoom}
+                    >
+                        {roomBusy ? 'Creating…' : 'Create public room'}
+                    </button>
+                </div>
+                <form onSubmit={joinRoom} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    <input
+                        className="form-input"
+                        placeholder="Enter 6-char room code"
+                        value={joinCode}
+                        onChange={(e) => setJoinCode(e.target.value)}
+                        style={{ flex: '1 1 180px' }}
+                    />
+                    <button type="submit" className="btn btn-outline">Join room</button>
+                </form>
+                {roomErr && <p role="alert" style={{ color: 'var(--color-red)', margin: 0, fontSize: '0.85rem' }}>{roomErr}</p>}
+            </div>
 
             {/* Mode Selector */}
             <div className="session-type-selector">
