@@ -140,10 +140,17 @@ export default function StudyRoomPage() {
         setRoomErr('');
         const code = Math.random().toString(36).slice(2, 8);
         const total = (minutes[mode] || DEFAULT_STUDY_MINUTES[mode]) * 60;
+        const { data: authData } = await supabase.auth.getUser();
+        const hostId = authData?.user?.id;
+        if (!hostId) {
+            setRoomBusy(false);
+            setRoomErr('Sign in with Google/email (Supabase account) to host a live room.');
+            return;
+        }
         const { error } = await supabase.from('study_rooms').insert({
             code,
-            title: roomTitle.trim() || `${user.user_metadata?.full_name || 'FocusED'}’s Study Room`,
-            host_id: user.id,
+            title: roomTitle.trim() || `${authData.user.user_metadata?.full_name || user.name || 'FocusED'}’s Study Room`,
+            host_id: hostId,
             mode,
             minutes,
             total_sec: total,
