@@ -1,10 +1,10 @@
 # FocusED Architecture Map (Upgraded In-Place)
 
 ## Runtime & Core Stack (Phase 0)
-- **Framework:** Next.js `16.5.2` (App Router, React 19, webpack build)
+- **Framework:** Next.js `16.5.3` (App Router, React 19, webpack build)
 - **Node:** `>=24.0.0` (`.nvmrc` pinned to `24`) — required for `ts-fsrs` v6
-- **Backend / Auth / Realtime:** Supabase (`@supabase/supabase-js` `2.97.0`), RLS enforced inside DB + server handlers (never middleware-only)
-- **Math & AI:** KaTeX `0.19.0`, Vercel AI SDK (`ai` v6), Google/OpenAI providers
+- **Backend / Auth / Realtime:** Supabase (`@supabase/supabase-js` `2.121.0`), RLS enforced inside DB + server handlers (never middleware-only)
+- **Math & AI:** KaTeX `0.19.2`, Vercel AI SDK (`ai` v6), Google/OpenAI providers
 - **New Core Libraries (Phase 0):** `ts-fsrs` (v6 FSRS-7), `pdf-lib` + `@pdf-lib/fontkit` (client-side PDF splicing), `idb` (local BYO-PDF IndexedDB vault), `zod` (runtime validation)
 - **Health Endpoint:** `GET` / `HEAD` `/api/health` (explicitly allowlisted in `scripts/test-api-access-and-cors.mjs`)
 
