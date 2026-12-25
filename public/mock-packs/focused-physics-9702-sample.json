@@ -1,0 +1,32 @@
+{
+  "id": "physics-9702-starter",
+  "origin": "Original FocusED Content",
+  "subject": "Cambridge Physics 9702 (Original Starter)",
+  "version": "1.0.0",
+  "items": [
+    {
+      "id": "fp9702-01",
+      "topic": "Kinematics",
+      "question": "A ball is projected vertically upwards at 20 m/s. Taking g = 9.81 m/s^2 and ignoring air resistance, how long does it take to reach maximum height?",
+      "options": ["1.02 s", "2.04 s", "4.08 s", "9.81 s"],
+      "answer": "B",
+      "explanation": "At maximum height v = 0. Using v = u - gt gives t = 20 / 9.81 = 2.04 s."
+    },
+    {
+      "id": "fp9702-02",
+      "topic": "Dynamics",
+      "question": "A net force of 12 N acts on a 4.0 kg trolley for 3.0 s from rest. What is its final speed?",
+      "options": ["1.0 m/s", "4.0 m/s", "9.0 m/s", "36 m/s"],
+      "answer": "C",
+      "explanation": "a = F / m = 12 / 4.0 = 3.0 m/s^2, so v = u + at = 0 + 3.0 * 3.0 = 9.0 m/s."
+    },
+    {
+      "id": "fp9702-03",
+      "topic": "Waves",
+      "question": "A wave travels at 340 m/s with frequency 170 Hz. What is its wavelength?",
+      "options": ["0.50 m", "2.0 m", "170 m", "510 m"],
+      "answer": "B",
+      "explanation": "Using v = f * lambda gives lambda = 340 / 170 = 2.0 m."
+    }
+  ]
+}
