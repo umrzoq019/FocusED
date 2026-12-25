@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { deleteVaultFile, formatBytes, getVaultFile, listVaultFiles, saveVaultFile } from '../lib/byo-pdf-vault.mjs';
 import { buildWorksheetPdf, inspectPdfPageCount } from '../lib/pdf-splicer.mjs';
+import OmrQuickGrader from './OmrQuickGrader';
 import styles from './worksheet-maker.module.css';
 
 const KIND_LABEL = { qp: 'Question Paper', ms: 'Mark Scheme', notes: 'Notes' };
@@ -263,6 +264,7 @@ export default function WorksheetMaker() {
         {error && <p className={styles.error} role="alert">{error}</p>}
         {status && <p className={styles.ok} role="status">{status}</p>}
       </section>
+      <OmrQuickGrader />
     </div>
   );
 }
