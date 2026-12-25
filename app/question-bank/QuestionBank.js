@@ -7,6 +7,7 @@ import { supabase } from '../lib/supabase';
 import { PREP_EXAM_TYPES, prepHref } from '../lib/prep-navigation.mjs';
 import { subjectAccess } from '../lib/subject-access.mjs';
 import { filterByPaper, paperLabel, subjectPapers, unitPapers } from '../lib/exam-papers.mjs';
+import DualLibraryToggle from '../components/DualLibraryToggle';
 import styles from './question-bank.module.css';
 
 const ORDER = ['a-level', 'igcse', 'ap', 'ib', 'sat', 'ielts', 'dtm', 'presidential', 'duolingo'];
@@ -54,6 +55,7 @@ export default function QuestionBank() {
             <h1>Topical question bank</h1>
             <p>Every topic that has practice questions, by exam and subject. Open a topic to practise question by question with answers, or sit it as a timed set and get a performance analysis.</p>
         </header>
+        <DualLibraryToggle active="topic" />
         <div className={styles.filters}>
             <label>Search topics<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="For example: kinematics, quadratics, osmosis" /></label>
             <label>Exam<select value={exam} onChange={event => setExam(event.target.value)}><option value="all">All exams</option>{ORDER.map(slug => <option key={slug} value={slug}>{BOARD[slug]}</option>)}</select></label>
