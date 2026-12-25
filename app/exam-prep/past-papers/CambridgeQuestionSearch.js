@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { cambridgeLevels, cambridgeStatuses, readCambridgeProgress, searchCambridgeQuestions } from '../../lib/cambridge-topical-search.mjs';
+import DualLibraryToggle from '../../components/DualLibraryToggle';
 import styles from './search.module.css';
 
 const translations = {
@@ -80,6 +81,7 @@ export default function CambridgeQuestionSearch({ rows, initialLevel, initialCod
     return <div className={styles.page}>
         <Link href="/exam-prep">← {copy.back}</Link>
         <header><h1>{copy.title}</h1><p>{copy.intro}</p></header>
+        <DualLibraryToggle active="paper" />
         <div className={styles.filters}>
             <label className={styles.query}>{copy.query}<input className="form-input" type="search" value={filters.query} maxLength={140} onChange={event => update('query', event.target.value)}/></label>
             {[

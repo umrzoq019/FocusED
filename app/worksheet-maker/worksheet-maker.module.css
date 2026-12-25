@@ -1,0 +1,15 @@
+.page { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
+.header h1 { margin: 0 0 8px; }
+.header p { margin: 0 0 12px; color: var(--text-secondary, #475569); }
+.privacy { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: rgba(2, 122, 72, 0.1); color: #027a48; margin-bottom: 24px; }
+.card { background: var(--surface, #fff); border: 1px solid var(--border, rgba(15, 23, 42, 0.12)); border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+.card h2 { margin: 0 0 12px; font-size: 1.08rem; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; flex: 1 1 180px; }
+.list { display: grid; gap: 8px; margin-top: 14px; }
+.fileRow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--border, rgba(15, 23, 42, 0.1)); border-radius: 10px; font-size: 0.88rem; }
+.meta { font-size: 0.76rem; opacity: 0.72; margin-top: 2px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.checks { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 14px 0; font-size: 0.88rem; }
+.error { color: #b42318; font-size: 0.88rem; margin: 10px 0 0; }
+.ok { color: #027a48; font-size: 0.88rem; margin: 10px 0 0; }
+.empty { font-size: 0.88rem; opacity: 0.7; margin: 8px 0 0; }

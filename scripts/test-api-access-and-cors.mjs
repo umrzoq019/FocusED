@@ -20,6 +20,7 @@ const publicRoutes = {
     'universities': 'published university catalogue, read with the anon key',
     'universities/selectivity': 'published admission-rate facts only, read with the anon key',
     'artifacts/exam_systems_data.json': 'static published reference data',
+    'health': 'liveness check; returns status and timestamp only',
     'telegram': 'Telegram webhook, verified with TELEGRAM_WEBHOOK_SECRET',
     'telegram/question-image/[id]': 'renders a public quiz card image',
     'cron/telegram-daily': 'Vercel schedule, verified by handleSchedule',

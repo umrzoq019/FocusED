@@ -36,13 +36,14 @@ function harness({ storage = new Map(), initialNow = 1_800_000_000_000, blocked 
         if (name.endsWith('/Toast')) return { useToast: () => toast };
         if (name.endsWith('/AppIcons')) return { ProductIcon: 'icon' };
         if (name.endsWith('/study-timer.mjs')) return timer;
+        if (name.endsWith('/supabase')) return { supabase: { auth: { getUser: async () => ({ data: { user: { id: actor } } }) }, from: () => ({ insert: async () => ({ error: null }) }) } };
         throw Error(name);
     } });
     function render() { if (dead) return; cursor = 0; tree = module.exports.default(); for (const effect of effects.splice(0)) effect(); }
     render();
     return {
         storage, sessions, points, notices, get tree() { return tree; }, get now() { return clock; },
-        async duration(focus, short = 5, long = 15) { for (const [index, value] of [focus, short, long].entries()) nodes(tree).filter(node => node.type === 'input')[index].props.onChange({ target: { value: String(value) } }); await flush(); nodes(tree).find(node => node.type === 'form').props.onSubmit({ preventDefault() {} }); await flush(); },
+        async duration(focus, short = 5, long = 15) { for (const [index, value] of [focus, short, long].entries()) nodes(tree).filter(node => node.type === 'input' && node.props?.type === 'number')[index].props.onChange({ target: { value: String(value) } }); await flush(); nodes(tree).filter(node => node.type === 'form').at(-1).props.onSubmit({ preventDefault() {} }); await flush(); },
         async click(label) { const button = nodes(tree).find(node => node.type === 'button' && text(node).trim() === label); assert.ok(button, label); assert.ok(!button.props.disabled); button.props.onClick(); await flush(); },
         async advance(seconds) { clock += seconds * 1000; for (const callback of [...intervals.values()]) callback(); await flush(); },
         async actor(value) { actor = value; render(); await flush(); },

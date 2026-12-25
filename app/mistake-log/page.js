@@ -7,6 +7,7 @@ import {useAuth} from '../contexts/AuthContext';
 import {useData} from '../contexts/DataContext';
 import PracticeRecall from './PracticeRecall';
 import DrillWeakTopics from '../components/DrillWeakTopics';
+import { ERROR_TAXONOMY, errorTaxonomyKey, getTaxonomyMeta, readTaxonomyMap, summarizeErrorTaxonomy } from '../lib/error-taxonomy.mjs';
 
 const emptyDraft = () => ({subject:'',category:'',question:'',yourAnswer:'',correctAnswer:''});
 const fieldStyle = {marginBottom:'var(--space-md)'};
@@ -17,6 +18,9 @@ export default function MistakeLogPage() {
     const router=useRouter();
     const [mounted,setMounted]=useState(false);
     const [filterSubject,setFilterSubject]=useState('All');
+    const [filterTax,setFilterTax]=useState('All');
+    const [taxMap,setTaxMap]=useState({});
+    const [draftTax,setDraftTax]=useState('');
     const [search,setSearch]=useState('');
     const [expandedId,setExpandedId]=useState(null);
     const [editorOpen,setEditorOpen]=useState(false);
@@ -28,18 +32,21 @@ export default function MistakeLogPage() {
 
     useEffect(()=>{setMounted(true);},[]);
     useEffect(()=>{if(mounted&&!authLoading&&!isAuthenticated)router.push('/login');},[mounted,authLoading,isAuthenticated,router]);
-    useEffect(()=>{setEditorOpen(false);setEditingId(null);setDraft(emptyDraft());setError('');setStatus('');},[user?.id]);
+    useEffect(()=>{setEditorOpen(false);setEditingId(null);setDraft(emptyDraft());setDraftTax('');setError('');setStatus('');if(!user?.id){setTaxMap({});return;}try{setTaxMap(readTaxonomyMap(window.localStorage.getItem(errorTaxonomyKey(user.id))));}catch{setTaxMap({});}},[user?.id]);
 
     if(!mounted||authLoading||!user)return <div className="spinner-container" style={{display:'flex',justifyContent:'center',margin:'80px'}}><div className="spinner"/></div>;
 
     const ownMistakes=mistakeLogs.filter(mistake=>mistake.userId===user.id);
     const subjects=[...new Set(ownMistakes.map(mistake=>mistake.subject||'General'))].sort();
     const topics=[...new Set(ownMistakes.map(mistake=>mistake.category||'General'))];
-    const filtered=ownMistakes.filter(mistake=>(filterSubject==='All'||(mistake.subject||'General')===filterSubject)&&`${mistake.question} ${mistake.subject||''} ${mistake.category||''}`.toLowerCase().includes(search.trim().toLowerCase()));
+    const taxSummary=summarizeErrorTaxonomy(ownMistakes.map(m=>m.id),taxMap);
+    const persistTax=(next)=>{setTaxMap(next);try{window.localStorage.setItem(errorTaxonomyKey(user.id),JSON.stringify(next));}catch{}};
+    const filtered=ownMistakes.filter(mistake=>(filterSubject==='All'||(mistake.subject||'General')===filterSubject)&&(filterTax==='All'||(filterTax==='untagged'?!taxMap[mistake.id]:taxMap[mistake.id]===filterTax))&&`${mistake.question} ${mistake.subject||''} ${mistake.category||''}`.toLowerCase().includes(search.trim().toLowerCase()));
     const setField=(field,value)=>setDraft(previous=>({...previous,[field]:value}));
     const openEditor=mistake=>{
         setEditingId(mistake?.id??null);
         setDraft(mistake?{subject:mistake.subject||'',category:mistake.category||'',question:mistake.question||'',yourAnswer:mistake.yourAnswer||'',correctAnswer:mistake.correctAnswer||''}:emptyDraft());
+        setDraftTax(mistake?taxMap[mistake.id]||'':'');
         setError('');setStatus('');setEditorOpen(true);
     };
     const save=async event=>{
@@ -47,7 +54,8 @@ export default function MistakeLogPage() {
         setBusy(true);setError('');setStatus('');
         try{
             const saved=editingId===null?await addMistake(draft):await updateMistake(editingId,draft);
-            setExpandedId(saved.id);setFilterSubject('All');setSearch('');setEditorOpen(false);setDraft(emptyDraft());setEditingId(null);setStatus('Mistake saved to your log.');
+            const nextTax={...taxMap}; if(draftTax) nextTax[saved.id]=draftTax; else delete nextTax[saved.id]; persistTax(nextTax);
+            setExpandedId(saved.id);setFilterSubject('All');setFilterTax('All');setSearch('');setEditorOpen(false);setDraft(emptyDraft());setDraftTax('');setEditingId(null);setStatus('Mistake saved to your log.');
         }catch(saveError){setError(saveError.message||'Your mistake could not be saved. Your draft is still here; try again.');}
         finally{setBusy(false);}
     };
@@ -56,6 +64,7 @@ export default function MistakeLogPage() {
         setBusy(true);setError('');setStatus('');
         try{
             await deleteMistake(mistake.id);
+            if(taxMap[mistake.id]){const nextTax={...taxMap};delete nextTax[mistake.id];persistTax(nextTax);}
             if(editingId===mistake.id){setEditorOpen(false);setEditingId(null);setDraft(emptyDraft());}
             if(expandedId===mistake.id)setExpandedId(null);
             setFilterSubject('All');setStatus('Mistake deleted.');
@@ -79,6 +88,7 @@ export default function MistakeLogPage() {
                     <div className="form-group" style={fieldStyle}><label className="form-label" htmlFor="mistake-subject">Subject</label><input id="mistake-subject" className="form-input" value={draft.subject} onChange={event=>setField('subject',event.target.value)} placeholder="e.g. Mathematics or Biology" required maxLength={100} list="mistake-subjects"/><datalist id="mistake-subjects">{subjects.map(subject=><option key={subject} value={subject}/>)}</datalist></div>
                     <div className="form-group" style={fieldStyle}><label className="form-label" htmlFor="mistake-topic">Topic (optional)</label><input id="mistake-topic" className="form-input" value={draft.category} onChange={event=>setField('category',event.target.value)} placeholder="e.g. Quadratic equations" maxLength={160}/></div>
                 </div>
+                <div className="form-group" style={fieldStyle}><label className="form-label" htmlFor="mistake-taxonomy">Why did you miss this? (optional)</label><select id="mistake-taxonomy" className="form-input" value={draftTax} onChange={event=>setDraftTax(event.target.value)}><option value="">Untagged</option>{ERROR_TAXONOMY.map(item=><option key={item.id} value={item.id}>{item.label} — {item.description}</option>)}</select></div>
                 <div className="form-group" style={fieldStyle}><label className="form-label" htmlFor="mistake-question">Question or problem</label><textarea id="mistake-question" className="form-input" value={draft.question} onChange={event=>setField('question',event.target.value)} required maxLength={5000} rows={3}/></div>
                 <div className="form-group" style={fieldStyle}><label className="form-label" htmlFor="mistake-your-answer">Your original answer (optional)</label><textarea id="mistake-your-answer" className="form-input" value={draft.yourAnswer} onChange={event=>setField('yourAnswer',event.target.value)} maxLength={5000} rows={2}/></div>
                 <div className="form-group" style={fieldStyle}><label className="form-label" htmlFor="mistake-correction">Correction or worked solution</label><textarea id="mistake-correction" className="form-input" value={draft.correctAnswer} onChange={event=>setField('correctAnswer',event.target.value)} required maxLength={5000} rows={4}/></div>
@@ -90,7 +100,8 @@ export default function MistakeLogPage() {
         </div>
         <div style={{display:'flex',gap:'var(--space-md)',flexWrap:'wrap',marginBottom:'var(--space-xl)'}}>
             <div style={{flex:'1 1 240px'}}><label className="form-label" htmlFor="mistake-search">Search your log</label><input id="mistake-search" className="form-input" placeholder="Search question, subject, or topic" value={search} onChange={event=>setSearch(event.target.value)}/></div>
-            <div style={{flex:'0 1 240px'}}><label className="form-label" htmlFor="mistake-filter">Filter by subject</label><select id="mistake-filter" className="form-input" value={filterSubject} onChange={event=>setFilterSubject(event.target.value)}><option value="All">All subjects</option>{subjects.map(subject=><option key={subject} value={subject}>{subject}</option>)}</select></div>
+            <div style={{flex:'0 1 220px'}}><label className="form-label" htmlFor="mistake-filter">Filter by subject</label><select id="mistake-filter" className="form-input" value={filterSubject} onChange={event=>setFilterSubject(event.target.value)}><option value="All">All subjects</option>{subjects.map(subject=><option key={subject} value={subject}>{subject}</option>)}</select></div>
+            <div style={{flex:'0 1 220px'}}><label className="form-label" htmlFor="mistake-tax-filter">Filter by error type</label><select id="mistake-tax-filter" className="form-input" value={filterTax} onChange={event=>setFilterTax(event.target.value)}><option value="All">All error types</option>{ERROR_TAXONOMY.map(item=><option key={item.id} value={item.id}>{item.label} ({taxSummary.counts[item.id]})</option>)}<option value="untagged">Untagged ({taxSummary.untagged})</option></select></div>
         </div>
         {dataLoading&&<p role="status" style={{color:'var(--text-secondary)',...fieldStyle}}>Loading your mistake log…</p>}
         <div style={{display:'grid',gap:'var(--space-lg)'}}>
@@ -99,7 +110,7 @@ export default function MistakeLogPage() {
                 const date=mistake.createdAt?new Date(mistake.createdAt):null;
                 return <article key={mistake.id} className="dashboard-widget" style={{padding:'clamp(16px, 3vw, 28px)',borderLeft:'4px solid var(--color-red)'}}>
                     <p style={{fontWeight:600,fontSize:'0.95rem',marginBottom:'var(--space-sm)',whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{mistake.question}</p>
-                    <div style={{display:'flex',gap:'var(--space-sm)',flexWrap:'wrap',alignItems:'center',...fieldStyle}}><span className="badge badge-brand">{mistake.subject||'General'}</span><span className="badge badge-blue">{mistake.category||'General'}</span>{date&&!Number.isNaN(date.getTime())&&<time dateTime={mistake.createdAt} style={{fontSize:'0.75rem',color:'var(--text-tertiary)'}}>{date.toLocaleDateString(uiLocale())}</time>}</div>
+                    <div style={{display:'flex',gap:'var(--space-sm)',flexWrap:'wrap',alignItems:'center',...fieldStyle}}><span className="badge badge-brand">{mistake.subject||'General'}</span><span className="badge badge-blue">{mistake.category||'General'}</span>{(()=>{const t=getTaxonomyMeta(taxMap[mistake.id]);return t?<span className="badge" style={{background:t.bg,color:t.color,border:`1px solid ${t.color}33`}}>{t.label}</span>:null;})()}{date&&!Number.isNaN(date.getTime())&&<time dateTime={mistake.createdAt} style={{fontSize:'0.75rem',color:'var(--text-tertiary)'}}>{date.toLocaleDateString(uiLocale())}</time>}</div>
                     <div style={{display:'flex',gap:'var(--space-sm)',flexWrap:'wrap'}}>
                         <button className="btn btn-secondary btn-sm" aria-expanded={expanded} aria-controls={'mistake-details-'+mistake.id} onClick={()=>setExpandedId(expanded?null:mistake.id)}>{expanded?'Hide correction':'Review correction'}</button>
                         <button className="btn btn-ghost btn-sm" onClick={()=>openEditor(mistake)} disabled={busy} aria-label={'Edit mistake: '+mistake.question.slice(0,80)}>Edit</button>
