@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "source": "local-mock-fallback",
+  "packs": [
+    {
+      "id": "physics-9702-starter",
+      "title": "Physics 9702 — Original Starter MCQ Pack",
+      "version": "1.0.0",
+      "kind": "mcq",
+      "compressedBytes": 1252,
+      "unpackedBytes": 1252,
+      "sha256": "01dfd1c2b8462a0c40cab64ab754f80d3c30d0b7e124a8d4d6f6cd71210ff66b",
+      "url": "/mock-packs/focused-physics-9702-sample.json"
+    }
+  ]
+}

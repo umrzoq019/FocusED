@@ -1,0 +1,43 @@
+.page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.header {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.card {
+  border: 1px solid var(--border, var(--border-color, currentColor));
+  border-radius: 12px;
+  padding: 1.25rem;
+  background: var(--surface, var(--card-bg, transparent));
+  display: grid;
+  gap: 0.75rem;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.meta {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.error {
+  color: var(--danger, var(--error, inherit));
+  font-weight: 600;
+}
+
+.ok {
+  font-weight: 600;
+}
