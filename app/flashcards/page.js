@@ -12,7 +12,45 @@ import StudyMath from '../components/StudyMath';
 import { focusCourses, focusHasCourses } from '../lib/workspace-focus.mjs';
 import { useWorkspaceFocus } from '../lib/use-workspace-focus';
 import WorkspaceFocusSelect from '../components/WorkspaceFocusSelect';
+import {
+    FSRS_RATINGS,
+    fsrsStorageKey,
+    readFsrsStateMap,
+    scheduleCardReview,
+    previewIntervals,
+    isCardDue,
+} from '../lib/fsrs-scheduler.mjs';
 import styles from './flashcards.module.css';
+
+const FSRS_TO_LEGACY_STATUS = {
+    again: 'notSure',
+    hard: 'notSure',
+    good: 'good',
+    easy: 'mastered',
+};
+
+const FSRS_CLASS = {
+    again: 'notSure',
+    hard: 'notSure',
+    good: 'good',
+    easy: 'mastered',
+};
+
+function loadFsrsMap(userId) {
+    try {
+        return readFsrsStateMap(window.localStorage.getItem(fsrsStorageKey(userId)));
+    } catch {
+        return {};
+    }
+}
+
+function saveFsrsMap(userId, map) {
+    try {
+        window.localStorage.setItem(fsrsStorageKey(userId), JSON.stringify(map));
+    } catch {
+        // Blocked or full storage stays usable in memory for this session.
+    }
+}
 
 export default function FlashcardsPage() {
     const { user, isAuthenticated, loading } = useAuth();
@@ -25,6 +63,8 @@ export default function FlashcardsPage() {
     const [currentIndex, setCurrentIndex] = useState(0), [flipped, setFlipped] = useState(false), [view, setView] = useState('study');
     const [saving, setSaving] = useState(false), [error, setError] = useState(''), [showCreate, setShowCreate] = useState(false);
     const [front, setFront] = useState(''), [back, setBack] = useState('');
+    const [fsrsMap, setFsrsMap] = useState({});
+    const [lastUndo, setLastUndo] = useState(null);
     const busyRef = useRef(false), actorRef = useRef(user?.id), modalRef = useRef(null), cardRef = useRef(null);
     actorRef.current = user?.id;
     const decks = useMemo(() => flashcardDecks(focusReady ? focusCourses(focus.id, courses, prepSubjects, coursePrepSubjects) : [], userCourses.filter(row => row.userId === user?.id), prepUnits, coursePrepSubjects), [courses, userCourses, prepUnits, prepSubjects, coursePrepSubjects, user?.id, focus.id, focusReady]);
@@ -39,13 +79,19 @@ export default function FlashcardsPage() {
         const ratings = new Map(flashcardProgress.map(row => [row.flashcardId, row.status]));
         return filterFlashcards(available, decks, courseId, unitId).map(card => ({ ...card, status: ratings.get(card.id) || 'new' }));
     }, [available, decks, courseId, unitId, activeDeck, flashcardProgress]);
-    const due = cards.filter(card => card.status !== 'mastered');
+    const due = cards.filter(card => card.status !== 'mastered' || (fsrsMap[card.id] && isCardDue(fsrsMap[card.id])));
+    const fsrsDueCount = cards.filter(card => fsrsMap[card.id] ? isCardDue(fsrsMap[card.id]) : card.status !== 'mastered').length;
     const current = due.length ? due[currentIndex % due.length] : null;
+    const intervalHints = useMemo(() => (current ? previewIntervals(fsrsMap[current.id] || null) : {}), [current, fsrsMap]);
     const courseTitle = courseId === 'personal' ? copy.personal : selectedCourse?.course?.title || selectedCourse?.course?.name || '';
     const topicTitle = selectedTopic?.name || copy.general;
 
     useEffect(() => { if (!loading && !isAuthenticated) router.push('/login'); }, [loading, isAuthenticated, router]);
-    useEffect(() => { setCourseId(''); setUnitId(''); setError(''); setShowCreate(false); setFront(''); setBack(''); busyRef.current = false; setSaving(false); }, [user?.id]);
+    useEffect(() => {
+        setCourseId(''); setUnitId(''); setError(''); setShowCreate(false); setFront(''); setBack('');
+        setLastUndo(null); setFsrsMap(user?.id ? loadFsrsMap(user.id) : {});
+        busyRef.current = false; setSaving(false);
+    }, [user?.id]);
     useEffect(() => { setCurrentIndex(0); setFlipped(false); setView('study'); }, [courseId, unitId]);
     useEffect(() => {
         if (dataLoading) return;
@@ -67,20 +113,56 @@ export default function FlashcardsPage() {
         catch (failure) { if (actorRef.current === actor) setError(failure.message || copy.savedError); }
         finally { if (actorRef.current === actor) { busyRef.current = false; setSaving(false); } }
     };
-    const rate = status => {
+    const rate = ratingKey => {
         if (!current) return;
         const card = current;
+        const legacyStatus = FSRS_TO_LEGACY_STATUS[ratingKey] || 'good';
+        const prevEntry = fsrsMap[card.id] || null;
+        const prevStatus = card.status;
         perform(async actor => {
-            await ratePrepFlashcard(card.id, status);
+            const scheduled = scheduleCardReview(prevEntry, ratingKey);
+            const nextMap = { ...fsrsMap, [card.id]: scheduled.card };
+            await ratePrepFlashcard(card.id, legacyStatus);
             if (actorRef.current !== actor) return;
-            setFlipped(false); if (status !== 'mastered') setCurrentIndex(index => index + 1);
+            setFsrsMap(nextMap);
+            saveFsrsMap(actor, nextMap);
+            setLastUndo({ cardId: card.id, prevEntry, prevStatus, ratingKey, intervalDays: scheduled.intervalDays });
+            setFlipped(false);
+            if (legacyStatus !== 'mastered') setCurrentIndex(index => index + 1);
             cardRef.current?.focus();
             await addStudySession({ type: 'flashcards', minutes: 0, questionsCount: 1, notes: ['Reviewed flashcard: ' + card.front.slice(0, 80)] });
         });
     };
+    const undoLast = () => {
+        if (!lastUndo) return;
+        const snapshot = lastUndo;
+        perform(async actor => {
+            const nextMap = { ...fsrsMap };
+            if (snapshot.prevEntry) nextMap[snapshot.cardId] = snapshot.prevEntry;
+            else delete nextMap[snapshot.cardId];
+            if (snapshot.prevStatus && snapshot.prevStatus !== 'new') {
+                await ratePrepFlashcard(snapshot.cardId, snapshot.prevStatus);
+            }
+            if (actorRef.current !== actor) return;
+            setFsrsMap(nextMap);
+            saveFsrsMap(actor, nextMap);
+            setLastUndo(null);
+            setFlipped(false);
+        });
+    };
     const reset = () => {
         if (!window.confirm(copy.resetConfirm)) return;
-        perform(async actor => { await resetFlashcardProgress(cards.map(card => card.id)); if (actorRef.current === actor) { setCurrentIndex(0); setFlipped(false); } });
+        perform(async actor => {
+            await resetFlashcardProgress(cards.map(card => card.id));
+            if (actorRef.current !== actor) return;
+            const nextMap = { ...fsrsMap };
+            for (const card of cards) delete nextMap[card.id];
+            setFsrsMap(nextMap);
+            saveFsrsMap(actor, nextMap);
+            setLastUndo(null);
+            setCurrentIndex(0);
+            setFlipped(false);
+        });
     };
     const create = event => {
         event.preventDefault(); if (!front.trim() || !back.trim()) return;
@@ -98,6 +180,12 @@ export default function FlashcardsPage() {
     const counts = Object.fromEntries(['new', 'notSure', 'good', 'mastered'].map(status => [status, cards.filter(card => card.status === status).length]));
     const statusText = status => status === 'notSure' ? copy.again : copy[status];
     const filtered = library.filter(row => String(row.course?.title || row.course?.name || '').toLocaleLowerCase().includes(search.toLocaleLowerCase()));
+    const fsrsLabel = key => {
+        if (key === 'again') return copy.again;
+        if (key === 'good') return copy.good;
+        if (key === 'easy') return copy.mastered;
+        return 'Hard';
+    };
     return <div className={styles.page}>
         <WorkspaceFocusSelect focus={focus} selectFocus={selectFocus} language={language} id="flashcard-workspace-focus"/>
         <header className={styles.header}><div><span className={styles.eyebrow}>{copy.library}</span><h1>{copy.title}</h1><p>{copy.intro}</p></div><div className={styles.actions}><Link href="/courses" className="btn btn-secondary">{copy.manage}</Link><button className="btn btn-primary" disabled={saving} onClick={() => setShowCreate(true)}>{copy.newCard}</button></div></header>
@@ -116,13 +204,13 @@ export default function FlashcardsPage() {
             {selectedCourse?.count === 0 && <p className={styles.notice}>{copy.emptyCourse}</p>}
             <ol className={styles.topics}>{selectedCourse?.topics.map((topic, index) => <li key={topic.id}><button className={styles.topic} onClick={() => setUnitId(topic.id)}><span className={styles.number}>{String(index + 1).padStart(2, '0')}</span><span className={styles.topicName}><strong>{topic.name || copy.general}</strong><small>{prepSubjects.find(subject => subject.id === topic.subjectId)?.name}</small></span><span className={styles.topicCount}>{topic.count} {copy.cards}<small>{topic.due} {copy.due}</small></span><span aria-hidden="true">→</span></button></li>)}</ol>
         </section> : <section aria-labelledby="selected-deck-heading">
-            <div className={styles.sectionHeading}><div><h2 id="selected-deck-heading">{courseId === 'personal' ? copy.personal : topicTitle}</h2><p>{courseTitle} · {cards.length} {copy.cards}</p></div><div className={styles.actions}><div className={styles.viewSwitch} role="group" aria-label={copy.title}><button aria-pressed={view === 'study'} onClick={() => setView('study')}>{copy.study}</button><button aria-pressed={view === 'browse'} onClick={() => setView('browse')}>{copy.browse}</button></div>{cards.some(card => card.status !== 'new') && <button className="btn btn-ghost" disabled={saving} onClick={reset}>{copy.reset}</button>}</div></div>
+            <div className={styles.sectionHeading}><div><h2 id="selected-deck-heading">{courseId === 'personal' ? copy.personal : topicTitle}</h2><p>{courseTitle} · {cards.length} {copy.cards} · {fsrsDueCount} FSRS {copy.due}</p></div><div className={styles.actions}><div className={styles.viewSwitch} role="group" aria-label={copy.title}><button aria-pressed={view === 'study'} onClick={() => setView('study')}>{copy.study}</button><button aria-pressed={view === 'browse'} onClick={() => setView('browse')}>{copy.browse}</button></div>{lastUndo && <button className="btn btn-ghost" disabled={saving} onClick={undoLast}>Undo</button>}{cards.some(card => card.status !== 'new') && <button className="btn btn-ghost" disabled={saving} onClick={reset}>{copy.reset}</button>}</div></div>
             {cards.length > 0 && <div className={styles.statuses}>{Object.entries(counts).map(([status, count]) => <span key={status} className={styles[status]}><i aria-hidden="true"/>{statusText(status)} <strong>{count}</strong></span>)}</div>}
             {view === 'browse' ? <div className={styles.cardList}>{cards.map((card, index) => <article key={card.id}><div className={styles.row}><small>{copy.cardNumber} {index + 1}</small><span>{statusText(card.status)}</span></div><p><StudyMath text={card.front}/></p><details><summary>{copy.reveal}</summary><div><StudyMath text={card.back}/></div></details>{card.status !== 'mastered' && <button className="btn btn-secondary" onClick={() => { setCurrentIndex(due.findIndex(item => item.id === card.id)); setView('study'); setFlipped(false); }}>{copy.studyCard}</button>}</article>)}</div> : current ? <div className={styles.study}>
                 <p className={styles.cardPosition}>{copy.cardNumber} {currentIndex % due.length + 1} / {due.length} · {copy.due}</p>
                 <button ref={cardRef} className={styles.recallCard} disabled={saving} onClick={() => setFlipped(value => !value)} aria-label={flipped ? copy.hide : copy.reveal} aria-pressed={flipped} aria-describedby="flashcard-flip-hint"><span className={styles.cardLabel}>{flipped ? copy.answer : copy.question}</span><span className={styles.cardText}><StudyMath text={flipped ? current.back : current.front}/></span><span className={styles.reveal}>{flipped ? copy.hide : copy.reveal} ↻</span></button>
                 <p id="flashcard-flip-hint" className={styles.flipHint}>{copy.flipHint}</p>
-                {flipped && <div className={styles.ratingActions}>{[['notSure', copy.again], ['good', copy.good], ['mastered', copy.mastered]].map(([status, label]) => <button key={status} className={styles[status]} disabled={saving} onClick={() => rate(status)}>{label}</button>)}</div>}
+                {flipped && <div className={styles.ratingActions}>{FSRS_RATINGS.map(item => <button key={item.key} className={styles[FSRS_CLASS[item.key]]} disabled={saving} onClick={() => rate(item.key)}><span>{fsrsLabel(item.key)}</span>{intervalHints[item.key] && <small> · {intervalHints[item.key]}</small>}</button>)}</div>}
                 <div className={styles.navigation}><button className="btn btn-secondary" disabled={saving || due.length < 2} onClick={() => { setCurrentIndex(index => (index + due.length - 1) % due.length); setFlipped(false); }}>{copy.previous}</button><button className="btn btn-secondary" disabled={saving || due.length < 2} onClick={() => { setCurrentIndex(index => index + 1); setFlipped(false); }}>{copy.next}</button></div>
             </div> : <div className={styles.empty}><ProductIcon name="book" size={30}/><h3>{cards.length ? copy.allMastered : copy.emptyTopic}</h3>{cards.length > 0 ? <button className="btn btn-primary" disabled={saving} onClick={reset}>{copy.reset}</button> : courseId === 'personal' ? <button className="btn btn-primary" onClick={() => setShowCreate(true)}>{copy.newCard}</button> : <button className="btn btn-secondary" onClick={() => setUnitId('')}>{copy.backTopics}</button>}</div>}
         </section>}
