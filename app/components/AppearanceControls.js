@@ -11,7 +11,7 @@ export default function AppearanceControls({ showLabels = false, className = '',
     const { theme, updateTheme, initialised: themeReady } = useTheme();
     const { language, changeLanguage, ui, initialised: languageReady } = useLanguage();
     const copy = ui.appearance;
-    const themeNames = { system: copy.system, light: copy.light, dark: copy.dark, 'dark-blue': copy.blue, purple: copy.purple };
+    const themeNames = { system: copy.system, light: copy.light, dark: copy.dark, 'dark-blue': copy.blue, purple: copy.purple, ink: copy.ink };
     return <div className={[styles.appearance, compact && styles.compactAppearance, className].filter(Boolean).join(' ')}>
         {only !== 'theme' && <div className={styles.control}>
             <label className={showLabels ? styles.controlLabel : styles.visuallyHidden} htmlFor={id + '-language'}>{copy.language}</label>

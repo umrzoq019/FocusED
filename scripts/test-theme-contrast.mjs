@@ -30,6 +30,7 @@ const themes = {
     dark,
     'dark-blue': tokens("html[data-theme='dark-blue']", dark),
     purple: tokens("html[data-theme='purple']"),
+    ink: tokens("html[data-theme='ink']"),
 };
 
 for (const [name, t] of Object.entries(themes)) {

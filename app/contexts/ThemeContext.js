@@ -14,7 +14,7 @@ export function ThemeProvider({ children }) {
             : preference;
         document.documentElement.dataset.theme = resolved;
         document.documentElement.dataset.themePreference = preference;
-        document.documentElement.style.colorScheme = resolved === 'light' ? 'light' : 'dark';
+        document.documentElement.style.colorScheme = (resolved === 'light' || resolved === 'ink') ? 'light' : 'dark';
         setResolvedTheme(resolved);
     }, []);
     useEffect(() => {
