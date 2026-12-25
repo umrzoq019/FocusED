@@ -16,6 +16,7 @@ export const COMMAND_ITEMS = [
   { id: 'assistant', group: 'Focus', title: 'FocusED AI', subtitle: 'Ask questions and get step-by-step explanations', href: '/assistant', keywords: 'ai assistant tutor explain mark scheme' },
   { id: 'national-library', group: 'Library', title: 'National Library', subtitle: 'Curated reference catalog and study links', href: '/national-library', keywords: 'library catalog reference books resources' },
   { id: 'resources', group: 'Library', title: 'Resources & Calculators', subtitle: 'Guides, formulas, and exam calculators', href: '/resources', keywords: 'resources calculators formula guides' },
+  { id: 'worksheet-maker', group: 'Tools', title: 'Worksheet Maker (Local PDF)', subtitle: 'Splice local PDFs into QMS, QQ, or MS packs', href: '/worksheet-maker', keywords: 'worksheet pdf splicer qms qq ms byo vault local offline' },
   { id: 'exam-creator', group: 'Tools', title: 'Exam Creator', subtitle: 'Build custom quizzes and printable tests', href: '/exam-creator', keywords: 'exam creator teacher worksheet quiz builder' },
   { id: 'classes', group: 'Tools', title: 'Classrooms', subtitle: 'Join or manage classes and assignments', href: '/classes', keywords: 'classrooms classes teacher students b2b' },
   { id: 'university', group: 'Tools', title: 'University Hub', subtitle: 'Explore universities, selectivity, and score ranges', href: '/university', keywords: 'university admissions sat ranges selectivity' },
