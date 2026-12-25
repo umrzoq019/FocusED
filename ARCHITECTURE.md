@@ -20,3 +20,9 @@
 - **Phase 3 (Adaptive Learning & AI):** `flashcards` (`ts-fsrs` v6 upgrade), `assistant` (rubric-based AI mark-scheme checker with rate limits + BYOK + provisional label), `study-plans` (diagnostic → adaptive plan), Bilingual STEM Glossary & Uzbek script converter hook.
 - **Phase 4 (B2B Classrooms & Assessment):** `classes`, `classroom`, `exam-creator`, `admin`, `parent`, PDF reports, bulk MCQ entry, configurable entitlements.
 - **Phase 5 (Ecosystem, Telegram & QA):** `university`, `telegram`, Playwright E2E, security audit, deployment docs.
+
+## Free-Tier Quotas, Auto-Pause & Upgrade Path
+- **Supabase Free (`500 MB` Postgres, `50,000` MAU Auth, `5 GB/mo` egress, `1 GB` file storage):** Free projects auto-pause after 7 days idle. Production stays active via scheduled `vercel.json` `telegram-daily` runs (`Asia/Tashkent`); dev/staging Free projects must be resumed manually if idle. Upgrade to **Supabase Pro (`$25/mo`)** when traffic, egress, or always-on SLA exceeds Free limits.
+- **Health endpoint (`/api/health`):** Deliberately stateless (`GET`/`HEAD`, no Postgres query) so uptime monitors do not consume DB connections.
+- **Cloudflare R2 (`10 GB-month`, `$0` egress):** Host versioned JSON offline subject packs in R2 (never in Supabase Storage). `/public/mock-packs/` provides the zero-credential local dev fallback.
+- **CI / local production builds:** `app/lib/supabase.js` fails fast when Supabase env vars are missing; pass `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (or the placeholders in `.github/workflows/verify.yml`) during static builds.
