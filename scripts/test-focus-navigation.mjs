@@ -96,6 +96,7 @@ function harness({ enrolled = true, role = 'student', focusId = 'all' } = {}) {
         if (name.endsWith('/DataContext')) return { useData: () => data };
         if (name.endsWith('/LanguageContext')) return { useLanguage: () => ({ language: 'en' }) };
         if (name.endsWith('/flashcard-decks.mjs')) return decks;
+        if (name.endsWith('/fsrs-scheduler.mjs')) return { FSRS_RATINGS: [{ key: 'again' }, { key: 'hard' }, { key: 'good' }, { key: 'easy' }], fsrsStorageKey: id => 'focused_fsrs_v1:' + id, readFsrsStateMap: () => ({}), scheduleCardReview: (_, ratingKey) => ({ card: { due: new Date().toISOString() }, dueAt: new Date().toISOString(), intervalDays: ratingKey === 'easy' ? 8 : 0 }), previewIntervals: () => ({ again: 'in 1m', hard: 'in 6m', good: 'in 10m', easy: 'in 8d' }), isCardDue: () => true };
         if (name.endsWith('/workspace-focus.mjs')) return focus;
         if (name.endsWith('/use-workspace-focus')) return { useWorkspaceFocus: () => ({ focus: focus.workspaceFocus(focusId), ready: true, selectFocus() {} }) };
         if (name.endsWith('/WorkspaceFocusSelect')) return { __esModule: true, default: 'focus-select' };
