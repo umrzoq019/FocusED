@@ -41,3 +41,35 @@
 .ok {
   font-weight: 600;
 }
+
+.progressWrap {
+  margin-top: 0.85rem;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 10px;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--brand-primary);
+  transition: width 120ms linear;
+}
+
+.progressMeta {
+  margin: 0.4rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+}

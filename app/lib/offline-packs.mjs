@@ -76,3 +76,178 @@ export async function checkStorageQuota(neededBytes = 0) {
     enoughSpace: available >= required,
   };
 }
+
+export function parseContentRange(header) {
+  if (!header) return null;
+  const match = /^bytes\s+(\d+)-(\d+)\/(\d+|\*)$/i.exec(String(header).trim());
+  if (!match) return null;
+  const start = Number(match[1]);
+  const end = Number(match[2]);
+  const total = match[3] === '*' ? null : Number(match[3]);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) return null;
+  if (total !== null && (!Number.isFinite(total) || total <= end)) return null;
+  return { start, end, total };
+}
+
+export function concatChunks(chunks = [], knownLength = null) {
+  const total = knownLength !== null && Number.isFinite(knownLength)
+    ? Math.max(0, knownLength)
+    : chunks.reduce((sum, chunk) => sum + chunk.byteLength, 0);
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    const view = chunk instanceof Uint8Array ? chunk : new Uint8Array(chunk);
+    if (offset + view.byteLength > out.byteLength) {
+      const grown = new Uint8Array(offset + view.byteLength);
+      grown.set(out.subarray(0, offset), 0);
+      grown.set(view, offset);
+      return grown;
+    }
+    out.set(view, offset);
+    offset += view.byteLength;
+  }
+  return offset === out.byteLength ? out : out.subarray(0, offset);
+}
+
+export async function downloadPackStream(url, options = {}) {
+  const {
+    fetchImpl = globalThis.fetch,
+    signal,
+    startByte = 0,
+    initialChunks = [],
+    etag = null,
+    expectedBytes = 0,
+    onProgress,
+  } = options;
+
+  if (typeof fetchImpl !== 'function') {
+    throw new Error('Fetch API is unavailable in this context.');
+  }
+
+  let offset = Math.max(0, Math.floor(Number(startByte) || 0));
+  let chunks = offset > 0 ? initialChunks.slice() : [];
+  let receivedBytes = chunks.reduce((sum, chunk) => sum + chunk.byteLength, 0);
+  if (offset > 0 && receivedBytes !== offset) {
+    offset = 0;
+    chunks = [];
+    receivedBytes = 0;
+  }
+
+  const headers = {};
+  if (offset > 0) {
+    headers.Range = `bytes=${offset}-`;
+    if (etag) headers['If-Range'] = etag;
+  }
+
+  let res;
+  try {
+    res = await fetchImpl(url, { headers, signal });
+  } catch (err) {
+    if (err?.name === 'AbortError' || signal?.aborted) {
+      return { aborted: true, chunks, receivedBytes, totalBytes: expectedBytes || null, etag, restarted: false };
+    }
+    throw err;
+  }
+
+  if (!res.ok) {
+    if (res.status === 416 && offset > 0) {
+      const restartedResult = await downloadPackStream(url, {
+        fetchImpl,
+        signal,
+        startByte: 0,
+        initialChunks: [],
+        etag: null,
+        expectedBytes,
+        onProgress,
+      });
+      return { ...restartedResult, restarted: true };
+    }
+    throw new Error(`Download failed (${res.status}).`);
+  }
+
+  const responseEtag = res.headers?.get?.('etag') || etag || null;
+  let restarted = false;
+  let totalBytes = expectedBytes > 0 ? expectedBytes : null;
+
+  if (offset > 0) {
+    if (res.status === 206) {
+      const range = parseContentRange(res.headers?.get?.('content-range'));
+      if (!range || range.start !== offset) {
+        throw new Error('Server returned an unexpected byte range.');
+      }
+      if (range.total !== null) totalBytes = range.total;
+    } else {
+      chunks = [];
+      receivedBytes = 0;
+      restarted = true;
+      const len = Number(res.headers?.get?.('content-length') || 0);
+      if (Number.isFinite(len) && len > 0) totalBytes = len;
+    }
+  } else {
+    const len = Number(res.headers?.get?.('content-length') || 0);
+    if (Number.isFinite(len) && len > 0) totalBytes = len;
+  }
+
+  if (typeof onProgress === 'function') {
+    onProgress({ receivedBytes, totalBytes, restarted });
+  }
+
+  if (signal?.aborted) {
+    return { aborted: true, chunks, receivedBytes, totalBytes, etag: responseEtag, restarted };
+  }
+
+  if (res.body && typeof res.body.getReader === 'function') {
+    const reader = res.body.getReader();
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value && value.byteLength > 0) {
+          const copy = value instanceof Uint8Array ? value : new Uint8Array(value);
+          chunks.push(copy);
+          receivedBytes += copy.byteLength;
+          if (typeof onProgress === 'function') {
+            onProgress({ receivedBytes, totalBytes, restarted });
+          }
+        }
+        if (signal?.aborted) {
+          return { aborted: true, chunks, receivedBytes, totalBytes, etag: responseEtag, restarted };
+        }
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError' || signal?.aborted) {
+        return { aborted: true, chunks, receivedBytes, totalBytes, etag: responseEtag, restarted };
+      }
+      throw err;
+    } finally {
+      reader.releaseLock?.();
+    }
+  } else {
+    try {
+      const buf = await res.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      if (bytes.byteLength > 0) {
+        chunks.push(bytes);
+        receivedBytes += bytes.byteLength;
+      }
+      if (typeof onProgress === 'function') {
+        onProgress({ receivedBytes, totalBytes: totalBytes || receivedBytes, restarted });
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError' || signal?.aborted) {
+        return { aborted: true, chunks, receivedBytes, totalBytes, etag: responseEtag, restarted };
+      }
+      throw err;
+    }
+  }
+
+  return {
+    aborted: false,
+    bytes: concatChunks(chunks, receivedBytes),
+    chunks,
+    receivedBytes,
+    totalBytes: totalBytes || receivedBytes,
+    etag: responseEtag,
+    restarted,
+  };
+}
