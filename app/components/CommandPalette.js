@@ -11,6 +11,8 @@ export default function CommandPalette() {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef(null);
+  const optionRefs = useRef([]);
+  const restoreFocusRef = useRef(null);
 
   const results = useMemo(() => filterCommandItems(COMMAND_ITEMS, query), [query]);
 
@@ -21,6 +23,7 @@ export default function CommandPalette() {
         setOpen(prev => {
           const next = !prev;
           if (next) {
+            restoreFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
             setQuery('');
             setActiveIndex(0);
           }
@@ -38,6 +41,12 @@ export default function CommandPalette() {
   useEffect(() => {
     if (open) {
       requestAnimationFrame(() => inputRef.current?.focus());
+      return;
+    }
+    const previous = restoreFocusRef.current;
+    restoreFocusRef.current = null;
+    if (previous?.isConnected) {
+      requestAnimationFrame(() => previous.focus());
     }
   }, [open]);
 
@@ -45,10 +54,18 @@ export default function CommandPalette() {
     setActiveIndex(0);
   }, [query]);
 
+  useEffect(() => {
+    if (!open) return;
+    optionRefs.current[activeIndex]?.scrollIntoView?.({ block: 'nearest' });
+  }, [open, activeIndex, results.length]);
+
   if (!open) return null;
+
+  const activeOptionId = results[activeIndex] ? `command-option-${results[activeIndex].id}` : undefined;
 
   const navigate = item => {
     if (!item?.href) return;
+    restoreFocusRef.current = null;
     setOpen(false);
     router.push(item.href);
   };
@@ -84,6 +101,11 @@ export default function CommandPalette() {
             ref={inputRef}
             className={styles.input}
             type="search"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="command-palette-listbox"
+            aria-activedescendant={activeOptionId}
+            aria-autocomplete="list"
             value={query}
             onChange={event => setQuery(event.target.value)}
             onKeyDown={onInputKeyDown}
@@ -93,14 +115,23 @@ export default function CommandPalette() {
           <span className={styles.kbd}>ESC</span>
         </div>
 
-        <ul className={styles.list} role="listbox">
+        <ul id="command-palette-listbox" className={styles.list} role="listbox" aria-label="Navigation shortcuts">
           {results.length === 0 ? (
-            <li className={styles.empty}>No matching pages for "{query}".</li>
+            <li className={styles.empty}>No matching pages for &ldquo;{query}&rdquo;.</li>
           ) : (
             results.map((item, idx) => (
-              <li key={item.id} role="option" aria-selected={idx === activeIndex}>
+              <li
+                key={item.id}
+                id={`command-option-${item.id}`}
+                ref={el => {
+                  optionRefs.current[idx] = el;
+                }}
+                role="option"
+                aria-selected={idx === activeIndex}
+              >
                 <button
                   type="button"
+                  tabIndex={-1}
                   className={`${styles.item} ${idx === activeIndex ? styles.itemActive : ''}`}
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={() => navigate(item)}
