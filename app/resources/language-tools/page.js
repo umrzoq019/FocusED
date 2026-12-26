@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import LanguageToolsClient from './LanguageToolsClient';
+import { publicPageMetadata } from '../../lib/public-site.mjs';
 import styles from './language-tools.module.css';
 
-export const metadata = {
+export const metadata = publicPageMetadata({
     title: 'Bilingual STEM glossary and Uzbek script converter',
     description: 'Search English, Uzbek and Russian STEM terminology and convert Uzbek text between standard Latin, Cyrillic and the 2027 reform alphabet (Ö Ğ Ş Ç) entirely in your browser.',
-    alternates: { canonical: '/resources/language-tools' },
-};
+    path: '/resources/language-tools',
+});
 
 export default function LanguageToolsPage() {
     return (

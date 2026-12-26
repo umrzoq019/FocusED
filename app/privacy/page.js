@@ -1,8 +1,13 @@
 import Link from 'next/link';
 import PolicyPage from '../terms/PolicyPage';
 import { CONTACT_RECIPIENT } from '../lib/contact.mjs';
+import { publicPageMetadata } from '../lib/public-site.mjs';
 
-export const metadata = { title: 'Privacy', description: 'How FocusED uses account, learning, community and university-planning data.', alternates: { canonical: '/privacy' } };
+export const metadata = publicPageMetadata({
+    title: 'Privacy',
+    description: 'How FocusED uses account, learning, community and university-planning data.',
+    path: '/privacy',
+});
 
 export default function PrivacyPage() {
     return <PolicyPage title="Privacy notice" summary="This notice describes the data used by the current FocusED platform and the choices you have when using its features.">

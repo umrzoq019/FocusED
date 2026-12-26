@@ -1,8 +1,13 @@
 import Link from 'next/link';
 import PolicyPage from './PolicyPage';
 import { CONTACT_RECIPIENT } from '../lib/contact.mjs';
+import { publicPageMetadata } from '../lib/public-site.mjs';
 
-export const metadata = { title: 'Terms', description: 'Responsible use of FocusED learning, classrooms, community and AI features.', alternates: { canonical: '/terms' } };
+export const metadata = publicPageMetadata({
+    title: 'Terms',
+    description: 'Responsible use of FocusED learning, classrooms, community and AI features.',
+    path: '/terms',
+});
 
 export default function TermsPage() {
     return <PolicyPage title="Terms of use" summary="Use FocusED to learn, practice and plan your next steps. These are the expectations for using the platform and sharing work with others.">

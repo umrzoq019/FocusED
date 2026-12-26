@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import ScoreCalculators from './ScoreCalculators';
+import { publicPageMetadata } from '../../lib/public-site.mjs';
 import styles from './calculators.module.css';
 
-export const metadata = {
+export const metadata = publicPageMetadata({
     title: 'IELTS, SAT, A Level and YaDI score calculators',
     description: 'Work out your IELTS overall band, SAT total, A Level grade and UCAS points, or YaDI (DTM) points out of 189. Free, no account needed.',
-    alternates: { canonical: '/resources/calculators' },
-    openGraph: { title: 'Score calculators | FocusED', description: 'IELTS overall band, SAT total, A Level grade and UCAS points, YaDI points out of 189.', url: '/resources/calculators' },
-};
+    path: '/resources/calculators',
+});
 
 const data = { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'FocusED score calculators', url: 'https://focused-edu.vercel.app/resources/calculators', applicationCategory: 'EducationalApplication', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0' } };
 

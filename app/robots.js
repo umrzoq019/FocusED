@@ -8,7 +8,7 @@ export default function robots() {
             disallow: [
                 '/api/', '/admin', '/dashboard', '/assistant', '/bin', '/classes', '/classroom/', '/courses',
                 '/community', '/messages', '/members/', '/notices', '/profile', '/parent', '/metrics', '/notes',
-                '/flashcards', '/mistake-log', '/study-', '/university', '/exam-creator', '/premium',
+                '/flashcards', '/mistake-log', '/study-', '/university', '/exam-creator', '/worksheet-maker', '/premium',
                 '/login', '/register', '/reset', '/forgot-password', '/auth/',
             ],
         },
