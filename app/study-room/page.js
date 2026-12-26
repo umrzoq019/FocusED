@@ -138,29 +138,41 @@ export default function StudyRoomPage() {
         if (!user || roomBusy) return;
         setRoomBusy(true);
         setRoomErr('');
-        const code = Math.random().toString(36).slice(2, 8);
-        const total = (minutes[mode] || DEFAULT_STUDY_MINUTES[mode]) * 60;
-        const { data: authData } = await supabase.auth.getUser();
-        const hostId = authData?.user?.id;
-        if (!hostId) {
+        try {
+            const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789';
+            let code = '';
+            if (typeof globalThis !== 'undefined' && globalThis.crypto?.getRandomValues) {
+                const bytes = new Uint8Array(6);
+                globalThis.crypto.getRandomValues(bytes);
+                for (const b of bytes) code += alphabet[b % alphabet.length];
+            } else {
+                for (let i = 0; i < 6; i++) code += alphabet[Math.floor(Math.random() * alphabet.length)];
+            }
+            const total = (minutes[mode] || DEFAULT_STUDY_MINUTES[mode]) * 60;
+            const { data: authData, error: authErr } = await supabase.auth.getUser();
+            const hostId = authData?.user?.id;
+            if (authErr || !hostId) {
+                setRoomErr('Sign in with Google/email (Supabase account) to host a live room.');
+                return;
+            }
+            const { error } = await supabase.from('study_rooms').insert({
+                code,
+                title: roomTitle.trim() || `${authData.user.user_metadata?.full_name || user.name || 'FocusED'}’s Study Room`,
+                host_id: hostId,
+                mode,
+                minutes,
+                total_sec: total,
+                remaining_sec: total,
+                running: false,
+                is_public: true,
+            });
+            if (error) { setRoomErr(error.message); return; }
+            router.push(`/study-room/${code}`);
+        } catch (err) {
+            setRoomErr(err?.message || 'Could not create study room. Check your connection and try again.');
+        } finally {
             setRoomBusy(false);
-            setRoomErr('Sign in with Google/email (Supabase account) to host a live room.');
-            return;
         }
-        const { error } = await supabase.from('study_rooms').insert({
-            code,
-            title: roomTitle.trim() || `${authData.user.user_metadata?.full_name || user.name || 'FocusED'}’s Study Room`,
-            host_id: hostId,
-            mode,
-            minutes,
-            total_sec: total,
-            remaining_sec: total,
-            running: false,
-            is_public: true,
-        });
-        setRoomBusy(false);
-        if (error) { setRoomErr(error.message); return; }
-        router.push(`/study-room/${code}`);
     };
 
     const joinRoom = (e) => {
@@ -184,14 +196,14 @@ export default function StudyRoomPage() {
                 Study Room
             </h1>
             <p style={{ textAlign: 'center', color: 'var(--text-secondary)', marginBottom: 'var(--space-2xl)' }}>
-                Focus deeply. One session at a time.
+                Focus solo with the timer below, or open a shareable room to study with friends.
             </p>
 
             {/* Public Study Rooms */}
             <div className="dashboard-widget" style={{ marginBottom: 'var(--space-xl)', display: 'grid', gap: 10 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-                    <h4 style={{ margin: 0 }}>Study Together (Live Room)</h4>
-                    <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Synced timer · chat · optional video</span>
+                    <h4 style={{ margin: 0 }}>Optional: Shareable Live Room</h4>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Invite link · synced timer · chat</span>
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                     <input
