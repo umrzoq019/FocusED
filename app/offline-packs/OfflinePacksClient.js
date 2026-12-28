@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import {
   formatBytes,
   validatePackManifest,
@@ -11,6 +12,29 @@ import {
 import styles from './offline-packs.module.css';
 
 const CACHE_NAME = 'focused-subject-packs-v1';
+const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+function parsePackPayload(data) {
+  if (!data || typeof data !== 'object' || !Array.isArray(data.items)) {
+    return null;
+  }
+  const items = data.items
+    .filter(item => item && typeof item.question === 'string' && Array.isArray(item.options) && item.options.length > 0)
+    .map((item, idx) => ({
+      id: String(item.id || `q-${idx + 1}`),
+      topic: item.topic ? String(item.topic) : '',
+      question: item.question,
+      options: item.options.map(opt => String(opt)),
+      answer: String(item.answer || '').trim().toUpperCase(),
+      explanation: item.explanation ? String(item.explanation) : '',
+    }));
+  if (!items.length) return null;
+  return {
+    origin: data.origin ? String(data.origin) : 'Original FocusED Content',
+    subject: data.subject ? String(data.subject) : '',
+    items,
+  };
+}
 
 export default function OfflinePacksClient() {
   const [packs, setPacks] = useState([]);
@@ -19,16 +43,20 @@ export default function OfflinePacksClient() {
   const [activeId, setActiveId] = useState('');
   const [busyAction, setBusyAction] = useState('');
   const [progressById, setProgressById] = useState({});
+  const [openPackId, setOpenPackId] = useState('');
+  const [openedPacks, setOpenedPacks] = useState({});
+  const [answersByPack, setAnswersByPack] = useState({});
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
 
   const abortRef = useRef(null);
   const intentRef = useRef('');
   const partialRef = useRef(new Map());
+  const mountedRef = useRef(true);
 
   const refreshLocalState = async list => {
     const q = await checkStorageQuota(0);
-    setQuota(q);
+    if (mountedRef.current) setQuota(q);
     if (typeof caches === 'undefined') return;
     const cache = await caches.open(CACHE_NAME);
     const saved = new Set();
@@ -36,11 +64,11 @@ export default function OfflinePacksClient() {
       const hit = await cache.match(pack.url);
       if (hit) saved.add(pack.id);
     }
-    setCachedIds(saved);
+    if (mountedRef.current) setCachedIds(saved);
   };
 
   useEffect(() => {
-    let active = true;
+    mountedRef.current = true;
     fetch('/mock-packs/manifest.json')
       .then(res => {
         if (!res.ok) throw new Error(`Manifest request failed (${res.status}).`);
@@ -51,15 +79,15 @@ export default function OfflinePacksClient() {
           .map(validatePackManifest)
           .filter(r => r.valid)
           .map(r => r.pack);
-        if (!active) return;
+        if (!mountedRef.current) return;
         setPacks(validated);
         await refreshLocalState(validated);
       })
       .catch(err => {
-        if (active) setError(err?.message || 'Could not load offline pack manifest.');
+        if (mountedRef.current) setError(err?.message || 'Could not load offline pack manifest.');
       });
     return () => {
-      active = false;
+      mountedRef.current = false;
       intentRef.current = 'unmount';
       abortRef.current?.abort();
     };
@@ -68,6 +96,55 @@ export default function OfflinePacksClient() {
   const clearProgress = packId => {
     setProgressById(prev => {
       if (!(packId in prev)) return prev;
+      const next = { ...prev };
+      delete next[packId];
+      return next;
+    });
+  };
+
+  const toggleOpenPack = async pack => {
+    if (openPackId === pack.id) {
+      setOpenPackId('');
+      return;
+    }
+    setError('');
+    if (openedPacks[pack.id]) {
+      setOpenPackId(pack.id);
+      return;
+    }
+    try {
+      if (typeof caches === 'undefined') {
+        throw new Error('Browser Cache API is unavailable in this context.');
+      }
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(pack.url);
+      if (!cached) {
+        throw new Error('Download this pack first to open it offline.');
+      }
+      const payload = parsePackPayload(await cached.json());
+      if (!payload) {
+        throw new Error('This pack does not contain readable practice questions.');
+      }
+      if (!mountedRef.current) return;
+      setOpenedPacks(prev => ({ ...prev, [pack.id]: payload }));
+      setOpenPackId(pack.id);
+    } catch (err) {
+      if (mountedRef.current) setError(err?.message || 'Could not open offline pack.');
+    }
+  };
+
+  const selectAnswer = (packId, itemId, letter) => {
+    setAnswersByPack(prev => ({
+      ...prev,
+      [packId]: {
+        ...(prev[packId] || {}),
+        [itemId]: letter,
+      },
+    }));
+  };
+
+  const resetPackAnswers = packId => {
+    setAnswersByPack(prev => {
       const next = { ...prev };
       delete next[packId];
       return next;
@@ -97,7 +174,7 @@ export default function OfflinePacksClient() {
 
     try {
       const q = await checkStorageQuota(pack.unpackedBytes);
-      setQuota(q);
+      if (mountedRef.current) setQuota(q);
       if (!q.enoughSpace) {
         throw new Error(`Not enough browser storage space (need ${pack.unpackedLabel}).`);
       }
@@ -109,6 +186,7 @@ export default function OfflinePacksClient() {
         etag: prior?.etag || null,
         expectedBytes: prior?.totalBytes || pack.compressedBytes || pack.unpackedBytes,
         onProgress: ({ receivedBytes, totalBytes }) => {
+          if (!mountedRef.current) return;
           setProgressById(prev => ({
             ...prev,
             [pack.id]: {
@@ -120,7 +198,7 @@ export default function OfflinePacksClient() {
         },
       });
 
-      if (intentRef.current === 'unmount') return;
+      if (!mountedRef.current || intentRef.current === 'unmount') return;
 
       if (result.aborted) {
         if (intentRef.current === 'pause') {
@@ -167,10 +245,11 @@ export default function OfflinePacksClient() {
       partialRef.current.delete(pack.id);
       clearProgress(pack.id);
       await refreshLocalState(packs);
+      if (!mountedRef.current) return;
       const restartNote = result.restarted ? ' Restarted from 0 B because the server did not support partial resume.' : '';
       setStatus(`Saved "${pack.title}" offline (${formatBytes(result.bytes.byteLength)}, SHA-256 verified).${restartNote}`);
     } catch (err) {
-      if (intentRef.current !== 'unmount') {
+      if (mountedRef.current && intentRef.current !== 'unmount') {
         partialRef.current.delete(pack.id);
         clearProgress(pack.id);
         setError(err?.message || 'Download failed.');
@@ -178,7 +257,7 @@ export default function OfflinePacksClient() {
     } finally {
       abortRef.current = null;
       intentRef.current = '';
-      if (activeId !== undefined) {
+      if (mountedRef.current) {
         setActiveId('');
         setBusyAction('');
       }
@@ -216,22 +295,33 @@ export default function OfflinePacksClient() {
       }
       partialRef.current.delete(pack.id);
       clearProgress(pack.id);
+      setOpenPackId(prev => (prev === pack.id ? '' : prev));
+      setOpenedPacks(prev => {
+        if (!(pack.id in prev)) return prev;
+        const next = { ...prev };
+        delete next[pack.id];
+        return next;
+      });
+      resetPackAnswers(pack.id);
       await refreshLocalState(packs);
-      setStatus(`Removed "${pack.title}" from offline storage.`);
+      if (mountedRef.current) setStatus(`Removed "${pack.title}" from offline storage.`);
     } catch (err) {
-      setError(err?.message || 'Could not remove pack.');
+      if (mountedRef.current) setError(err?.message || 'Could not remove pack.');
     } finally {
-      setActiveId('');
-      setBusyAction('');
+      if (mountedRef.current) {
+        setActiveId('');
+        setBusyAction('');
+      }
     }
   };
 
   return (
     <main className={styles.page}>
+      <Link href="/resources" className={styles.backLink}>← Back to free resources</Link>
       <header className={styles.header}>
         <h1>Offline Subject Packs</h1>
         <p className={styles.meta}>
-          Download Original FocusED Content packs to your browser with chunked progress, pause/resume, cancel, and SHA-256 verification. Packs stay local in the Cache API (zero Supabase Storage usage).
+          Download Original FocusED Content packs to your browser with chunked progress, pause/resume, cancel, and SHA-256 verification. Saved packs open directly from local Cache API storage (zero Supabase Storage usage).
         </p>
         {quota?.supported && (
           <p className={styles.meta}>
@@ -252,6 +342,13 @@ export default function OfflinePacksClient() {
         const isDownloading = isActive && busyAction === 'download';
         const isVerifying = isActive && busyAction === 'verify';
         const isRemoving = isActive && busyAction === 'remove';
+        const isOpen = openPackId === pack.id;
+        const payload = openedPacks[pack.id] || null;
+        const packAnswers = answersByPack[pack.id] || {};
+        const answeredCount = payload ? payload.items.filter(item => Boolean(packAnswers[item.id])).length : 0;
+        const correctCount = payload
+          ? payload.items.filter(item => packAnswers[item.id] && packAnswers[item.id] === item.answer).length
+          : 0;
 
         const totalForBar = progress
           ? Math.max(progress.totalBytes || 0, progress.receivedBytes, 1)
@@ -264,7 +361,10 @@ export default function OfflinePacksClient() {
           <section key={pack.id} className={styles.card}>
             <div className={styles.row}>
               <div>
-                <h2>{pack.title}</h2>
+                <h2>
+                  {pack.title}
+                  {isSaved && <span className={styles.savedBadge}>Saved offline</span>}
+                </h2>
                 <p className={styles.meta}>
                   v{pack.version} · {pack.kind.toUpperCase()} · Download: {pack.compressedLabel} · Unpacked: {pack.unpackedLabel}
                 </p>
@@ -272,14 +372,25 @@ export default function OfflinePacksClient() {
               </div>
               <div className={styles.actions}>
                 {isSaved ? (
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    disabled={isRemoving || otherBusy}
-                    onClick={() => removePack(pack)}
-                  >
-                    {isRemoving ? 'Removing…' : 'Remove offline copy'}
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      disabled={isRemoving || otherBusy}
+                      aria-expanded={isOpen}
+                      onClick={() => toggleOpenPack(pack)}
+                    >
+                      {isOpen ? 'Close pack' : 'Open offline pack'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      disabled={isRemoving || otherBusy}
+                      onClick={() => removePack(pack)}
+                    >
+                      {isRemoving ? 'Removing…' : 'Remove offline copy'}
+                    </button>
+                  </>
                 ) : isDownloading ? (
                   <>
                     <button type="button" className="btn btn-secondary" onClick={() => pausePack(pack)}>
@@ -341,6 +452,75 @@ export default function OfflinePacksClient() {
                   {isPaused ? 'Paused · ' : isVerifying ? 'Verifying · ' : 'Downloading · '}
                   {formatBytes(progress.receivedBytes)} / {formatBytes(totalForBar)} ({percent}%)
                 </p>
+              </div>
+            )}
+
+            {isOpen && payload && (
+              <div className={styles.reader} aria-label={`Offline practice for ${pack.title}`}>
+                <div className={styles.readerHeader}>
+                  <div className={styles.actions}>
+                    <span className={styles.originBadge}>{payload.origin}</span>
+                    {payload.subject && <span className={styles.meta}>{payload.subject}</span>}
+                  </div>
+                  <div className={styles.actions}>
+                    <span className={styles.meta} aria-live="polite">
+                      {answeredCount}/{payload.items.length} answered · {correctCount} correct
+                    </span>
+                    {answeredCount > 0 && (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => resetPackAnswers(pack.id)}
+                      >
+                        Reset answers
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {payload.items.map((item, idx) => {
+                  const chosen = packAnswers[item.id] || '';
+                  const isCorrect = Boolean(chosen && chosen === item.answer);
+                  return (
+                    <article key={item.id} className={styles.questionCard}>
+                      <div className={styles.questionMeta}>
+                        <span>Question {idx + 1} of {payload.items.length}</span>
+                        {item.topic && <span>{item.topic}</span>}
+                      </div>
+                      <p className={styles.questionText}>{item.question}</p>
+                      <div className={styles.optionGrid} role="group" aria-label={`Options for question ${idx + 1}`}>
+                        {item.options.map((opt, optIdx) => {
+                          const letter = OPTION_LETTERS[optIdx] || String(optIdx + 1);
+                          const selected = chosen === letter;
+                          const revealCorrect = Boolean(chosen && letter === item.answer);
+                          const revealWrong = Boolean(selected && letter !== item.answer);
+                          return (
+                            <button
+                              key={letter}
+                              type="button"
+                              aria-pressed={selected}
+                              className={[
+                                styles.optionBtn,
+                                revealCorrect ? styles.optionCorrect : '',
+                                revealWrong ? styles.optionWrong : '',
+                              ].filter(Boolean).join(' ')}
+                              onClick={() => selectAnswer(pack.id, item.id, letter)}
+                            >
+                              <strong>{letter}.</strong>
+                              <span>{opt}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {chosen && (
+                        <p className={styles.explanation} role="status">
+                          <strong>{isCorrect ? 'Correct.' : `Answer: ${item.answer}.`}</strong>{' '}
+                          {item.explanation}
+                        </p>
+                      )}
+                    </article>
+                  );
+                })}
               </div>
             )}
           </section>

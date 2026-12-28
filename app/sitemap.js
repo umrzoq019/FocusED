@@ -28,6 +28,12 @@ export default function sitemap() {
         { url: origin + '/updates/focused-learning-workspace', lastModified: '2026-10-15' },
         { url: origin + '/updates/computer-science-and-telegram', lastModified: '2026-10-20' },
         { url: origin + '/resources/calculators', lastModified: '2026-12-15' },
+        { url: origin + '/resources/language-tools', lastModified: '2026-12-26' },
+        { url: origin + '/offline-packs', lastModified: '2026-12-26' },
+        { url: origin + '/exam-prep/past-papers' },
+        { url: origin + '/mock-exams/sat/adaptive' },
+        { url: origin + '/mock-exams/contest' },
+        { url: origin + '/mock-exams/topic' },
         { url: origin + '/resources/ielts-writing-task-2', lastModified: '2026-10-20' },
         { url: origin + '/resources/a-level-computer-science-binary', lastModified: '2026-10-20' },
     ];

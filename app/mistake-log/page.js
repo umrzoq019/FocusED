@@ -95,9 +95,14 @@ export default function MistakeLogPage() {
                 <div style={{display:'flex',gap:'var(--space-sm)',flexWrap:'wrap'}}><button className="btn btn-primary" type="submit">{busy?'Saving…':'Save mistake'}</button><button className="btn btn-secondary" type="button" onClick={()=>{setEditorOpen(false);setError('');}}>Cancel</button></div>
             </fieldset>
         </form>}
-        <div className="dashboard-stats-row" style={{marginBottom:'var(--space-xl)'}}>
+        <div className="dashboard-stats-row" style={{marginBottom:'var(--space-lg)'}}>
             {[['Mistakes recorded',ownMistakes.length],['Subjects',subjects.length],['Topics to review',topics.length]].map(([label,count])=><div className="stat-card" key={label}><div><div className="stat-value">{count}</div><div className="stat-label">{label}</div></div></div>)}
         </div>
+        {ownMistakes.length>0&&<div role="group" aria-label="Filter by error type" style={{display:'flex',flexWrap:'wrap',gap:'var(--space-xs)',marginBottom:'var(--space-lg)'}}>
+            <button type="button" className={`btn btn-sm ${filterTax==='All'?'btn-primary':'btn-secondary'}`} aria-pressed={filterTax==='All'} onClick={()=>setFilterTax('All')}>All ({taxSummary.total})</button>
+            {ERROR_TAXONOMY.map(item=>{const count=taxSummary.counts[item.id]||0;const active=filterTax===item.id;return <button key={item.id} type="button" className="btn btn-sm" aria-pressed={active} onClick={()=>setFilterTax(active?'All':item.id)} title={item.description} style={{background:active?item.color:item.bg,color:active?'#ffffff':item.color,border:`1px solid ${item.color}55`}}>{item.label} ({count})</button>;})}
+            {taxSummary.untagged>0&&<button type="button" className={`btn btn-sm ${filterTax==='untagged'?'btn-primary':'btn-secondary'}`} aria-pressed={filterTax==='untagged'} onClick={()=>setFilterTax(filterTax==='untagged'?'All':'untagged')}>Untagged ({taxSummary.untagged})</button>}
+        </div>}
         <div style={{display:'flex',gap:'var(--space-md)',flexWrap:'wrap',marginBottom:'var(--space-xl)'}}>
             <div style={{flex:'1 1 240px'}}><label className="form-label" htmlFor="mistake-search">Search your log</label><input id="mistake-search" className="form-input" placeholder="Search question, subject, or topic" value={search} onChange={event=>setSearch(event.target.value)}/></div>
             <div style={{flex:'0 1 220px'}}><label className="form-label" htmlFor="mistake-filter">Filter by subject</label><select id="mistake-filter" className="form-input" value={filterSubject} onChange={event=>setFilterSubject(event.target.value)}><option value="All">All subjects</option>{subjects.map(subject=><option key={subject} value={subject}>{subject}</option>)}</select></div>

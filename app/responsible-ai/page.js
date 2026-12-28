@@ -1,8 +1,13 @@
 import Link from 'next/link';
 import PolicyPage from '../terms/PolicyPage';
 import { CONTACT_RECIPIENT } from '../lib/contact.mjs';
+import { publicPageMetadata } from '../lib/public-site.mjs';
 
-export const metadata = { title: 'Responsible AI', description: 'How to use FocusED AI assistance thoughtfully, protect your data and review generated results.', alternates: { canonical: '/responsible-ai' } };
+export const metadata = publicPageMetadata({
+    title: 'Responsible AI',
+    description: 'How to use FocusED AI assistance thoughtfully, protect your data and review generated results.',
+    path: '/responsible-ai',
+});
 
 export default function ResponsibleAIPage() {
     return <PolicyPage title="Responsible AI" summary="AI can support learning, drafting and feedback. Your own reasoning, a teacher’s judgment and verified sources remain essential.">

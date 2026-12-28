@@ -15,6 +15,20 @@ export const metadata = {
   applicationName: 'FocusED',
   appleWebApp: { capable: true, title: 'FocusED', statusBarStyle: 'default' },
   icons: { apple: brandAsset('/icons/apple-touch-icon.png') },
+  openGraph: {
+    title: 'FocusED | Study with a clear next step',
+    description: SITE_DESCRIPTION,
+    url: SITE_ORIGIN,
+    siteName: 'FocusED',
+    type: 'website',
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'FocusED — Understand. Practice. Move forward.' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'FocusED | Study with a clear next step',
+    description: SITE_DESCRIPTION,
+    images: ['/opengraph-image'],
+  },
 };
 
 export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#2b36d1' };
