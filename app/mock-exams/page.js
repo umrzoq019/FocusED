@@ -52,6 +52,7 @@ export default function MockExamsPage() {
           <li><Link href="/mock-exams/sat#reading-writing">Reading and Writing</Link><span>{plural(satReadingWriting, 'module')} · 27 questions · 32 min</span></li>
           <li><Link href="/mock-exams/sat#math">Math</Link><span>{plural(satMath, 'module')} · 22 questions · 35 min</span></li>
           <li><Link href="/mock-exams/contest">Weekly contest</Link><span>Earn XP from practice tests · leagues and class contests</span></li>
+          <li><a href="https://split-focused.vercel.app" target="_blank" rel="noopener noreferrer">Split speed drills ↗</a><span>Keyboard-first timed SAT Math sprints with instant splits</span></li>
         </ul>
         <Link className={styles.primary} href="/mock-exams/sat">Open the SAT centre <span aria-hidden="true">→</span></Link>
       </section>

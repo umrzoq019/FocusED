@@ -41,7 +41,7 @@ export default function SatCentrePage() {
     return <div className={styles.page} lang="en">
         <nav className={styles.breadcrumbs} aria-label="SAT practice navigation"><Link href="/mock-exams">← All exam practice</Link><Link href="/exam-prep/sat">SAT lessons and topics →</Link></nav>
         <header className={styles.header}><p className={styles.eyebrow}>DIGITAL SAT · MODULE PRACTICE</p><h1>Practice one module at a time.<br /><span>Learn from every answer.</span></h1><p>Pick a section, sit a module with the clock or without it, then use your review to choose what to study next. Practice is free and needs no account.</p></header>
-        <div className={styles.practiceActions}><Link className={styles.primary} href="/mock-exams/sat/adaptive">Start the full adaptive mock →</Link><Link className={styles.primary} href="/mock-exams/skills-check/sat">Start the 8-question SAT skills check →</Link></div>
+        <div className={styles.practiceActions}><Link className={styles.primary} href="/mock-exams/sat/adaptive">Start the full adaptive mock →</Link><Link className={styles.primary} href="/mock-exams/skills-check/sat">Start the 8-question SAT skills check →</Link><a className={styles.secondary} href="https://split-focused.vercel.app" target="_blank" rel="noopener noreferrer">Speed drills on Split ↗</a></div>
         <nav className={styles.skills} aria-label="Choose a SAT section">
             {sections.map(section => <a href={'#' + section.id} key={section.id}><span className={styles.skillIcon} aria-hidden="true">{section.kind === 'math' ? 'M' : 'RW'}</span><strong>{SAT_SECTION_LABEL[section.kind]}</strong><span>{section.questions} questions · {section.minutes} minutes</span><small>{section.modules.length} modules ↓</small></a>)}
         </nav>
@@ -59,6 +59,16 @@ export default function SatCentrePage() {
                 <li><h3>Sit it with the clock</h3><p>Timed mode has no pause. Your answers and flags survive a refresh in the same tab, and the deadline keeps running.</p></li>
                 <li><h3>Review, then study</h3><p>Every answer has an explanation. Your results list the domains from the one you need most, each with a lesson link.</p></li>
             </ol></section>
+        <section className={styles.section} aria-labelledby="split-heading">
+            <div className={styles.sectionHeading}>
+                <div>
+                    <p className={styles.eyebrow}>FASTER RECALL · SPLIT BY FOCUSED</p>
+                    <h2 id="split-heading">Build speed between modules</h2>
+                    <p>When you know the method but want faster recall, switch to Split: a keyboard-first SAT Math drill with 1,300+ questions, timed sprints, instant accuracy, per-question splits and weakest-topic stats. Press 1–4 or type a numeric answer, hit Enter, then go again. Free to try without an account.</p>
+                </div>
+                <a href="https://split-focused.vercel.app" target="_blank" rel="noopener noreferrer">Open Split speed drills ↗</a>
+            </div>
+        </section>
         {sections.map(section => <section id={section.id} className={styles.section} aria-labelledby={section.id + '-heading'} key={section.id}>
             <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>{section.eyebrow}</p><h2 id={section.id + '-heading'}>{section.heading}</h2><p>{section.intro}</p></div></div>
             <div className={styles.cards}>{section.modules.map(module => <article className={styles.card} key={module.number}>
