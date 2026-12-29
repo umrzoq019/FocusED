@@ -7,6 +7,7 @@ import NextPracticeCard from '../components/NextPracticeCard';
 import TodayPlan from '../components/TodayPlan';
 import { readGoal } from '../lib/study-goal.mjs';
 import DailyQuestion from '../components/DailyQuestion';
+import AdaptiveSummaryCard from '../components/AdaptiveSummaryCard';
 import { useLanguage } from '../contexts/LanguageContext';
 import { canAccess } from '../lib/features';
 import { DASHBOARD_COPY } from '../lib/dashboard-copy.mjs';
@@ -83,6 +84,7 @@ export default function DashboardPage() {
         {/* Until a new student picks an exam, keep the page to that one choice. */}
         {!parent && !teaching && hasGoal !== false && <NextPracticeCard />}
         {!parent && !teaching && hasGoal !== false && <DailyQuestion />}
+        {!parent && !teaching && <AdaptiveSummaryCard userId={user.id} />}
         <div className={styles.priorityGrid}>
             {parent ? <section className={`${styles.panel} ${styles.firstStep}`}><p className={styles.kicker}>{copy.familyWorkspace}</p><h2>{copy.parentTitle}</h2><p className={styles.detail}>{copy.parentDetail}</p><Link className="btn btn-primary" href="/parent">{copy.parentPortal} <span aria-hidden="true">→</span></Link></section> : teaching ? allowed('/classes') && classroomPanel : coursePanel}
             {parent ? <section className={styles.panel}><p className={styles.kicker}>{copy.notices}</p><h2>{copy.community}</h2><p className={styles.detail}>{copy.communityDetail}</p><div className={styles.actionLinks}><Link href="/notices">{copy.notices} →</Link>{allowed('/community') && <Link href="/community">{copy.groups} →</Link>}</div></section> : teaching ? coursePanel : <section className={styles.panel} aria-labelledby="dashboard-assignments-title">

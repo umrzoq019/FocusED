@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { filterTopics, topicGroups, topicMarks } from '../lib/topicals.mjs';
 import styles from './topicals.module.css';
@@ -38,6 +38,13 @@ export default function TopicalPractice({ course }) {
     const [topicId, setTopicId] = useState('');
     const [paper, setPaper] = useState('1');
     const [printVersion, setPrintVersion] = useState('questions');
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const requested = new URLSearchParams(window.location.search).get('topic');
+        if (requested && course.topics.some(topic => topic.id === requested)) {
+            setTopicId(requested);
+        }
+    }, [course.topics]);
     const [choices, setChoices] = useState({});
     const [checked, setChecked] = useState({});
     const [work, setWork] = useState({});

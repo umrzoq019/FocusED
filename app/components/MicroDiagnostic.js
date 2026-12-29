@@ -9,6 +9,7 @@ import {
   rankWeakestTopics,
   updateTopicMastery,
 } from '../lib/adaptive-engine.mjs';
+import { recordTelemetryEvent } from '../lib/adaptive-telemetry.mjs';
 import styles from './micro-diagnostic.module.css';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -49,6 +50,9 @@ export default function MicroDiagnostic() {
 
   const pick = idx => {
     if (!item || selected !== null) return;
+    if (step === 0 && typeof window !== 'undefined') {
+      recordTelemetryEvent(window.localStorage, 'diag_started', { track: 'a-level' });
+    }
     const elapsedSec = Math.max(1, Math.round((Date.now() - startedAtRef.current) / 1000));
     const isCorrect = idx === item.answerIndex;
     const attempt = {
@@ -73,6 +77,9 @@ export default function MicroDiagnostic() {
   };
 
   const next = () => {
+    if (step + 1 === MICRO_DIAGNOSTIC_ITEMS.length && typeof window !== 'undefined') {
+      recordTelemetryEvent(window.localStorage, 'diag_completed', { track: 'a-level' });
+    }
     setSelected(null);
     setStep(s => s + 1);
     startedAtRef.current = Date.now();
@@ -165,7 +172,15 @@ export default function MicroDiagnostic() {
                 Saved locally with UUIDs — your diagnostic carries over when you sign in.
               </p>
               <div className={styles.actions}>
-                <Link href={weakest?.href || '/mock-exams/physics-9702'} className="btn btn-primary btn-sm">
+                <Link
+                  href={weakest?.href || '/mock-exams/physics-9702'}
+                  className="btn btn-primary btn-sm"
+                  onClick={() => {
+                    if (typeof window !== 'undefined') {
+                      recordTelemetryEvent(window.localStorage, 'remediation_clicked', { topicId: weakest?.topicId || '' });
+                    }
+                  }}
+                >
                   Start targeted 5-question drill →
                 </Link>
                 <Link href="/exam-prep/past-papers?level=a-level&code=9702" className="btn btn-secondary btn-sm">

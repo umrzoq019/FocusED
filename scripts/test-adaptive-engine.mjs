@@ -76,3 +76,30 @@ test('computeGradeCacheKey normalizes whitespace/case and enforceConfidenceCap c
   });
   assert.equal(capped.confidence, 0.59);
 });
+
+import { claimGuestAttempts, readGuestAttempts } from '../app/lib/adaptive-engine.mjs';
+import { recordTelemetryEvent, summarizeRetentionMetrics } from '../app/lib/adaptive-telemetry.mjs';
+
+test('claimGuestAttempts claims null userId attempts and persists safely', () => {
+  const store = new Map();
+  const storage = { getItem: k => store.get(k) || null, setItem: (k, v) => store.set(k, v) };
+  storage.setItem('focused_adaptive_attempts_v1', JSON.stringify([{ id: 'g1', userId: null, topicId: '9702-kinematics', createdAt: '2026-01-01T00:00:00Z' }]));
+  const claimed = claimGuestAttempts(storage, 'alice');
+  assert.equal(claimed[0].userId, 'alice');
+  assert.equal(readGuestAttempts(storage)[0].userId, 'alice');
+});
+
+test('adaptive-telemetry tracks completion rate and day2_return', () => {
+  const store = new Map();
+  const storage = { getItem: k => store.get(k) || null, setItem: (k, v) => store.set(k, v) };
+  const t0 = 1_800_000_000_000;
+  recordTelemetryEvent(storage, 'diag_started', { track: 'a-level' }, t0);
+  recordTelemetryEvent(storage, 'diag_completed', { track: 'a-level' }, t0 + 45_000);
+  const events = recordTelemetryEvent(storage, 'remediation_clicked', { topicId: '9702-waves' }, t0 + 24 * 3_600_000);
+  const summary = summarizeRetentionMetrics(events);
+  assert.equal(summary.diag_started, 1);
+  assert.equal(summary.diag_completed, 1);
+  assert.equal(summary.remediation_clicked, 1);
+  assert.equal(summary.completionRate, 1);
+  assert.equal(summary.returnedDay2, true);
+});
