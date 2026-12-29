@@ -7,12 +7,13 @@ import { useAuth } from './contexts/AuthContext';
 import { IconCreator, IconPrep, IconUni, IconClasses, ArrowRight, IconCourses, IconMessages, IconFeedback } from './components/AppIcons';
 import PublicFooter from './components/PublicFooter';
 import QuickQuestion from './components/QuickQuestion';
+import MicroDiagnostic from './components/MicroDiagnostic';
 import styles from './homepage.module.css';
 import { homeDiscoveryCopy, sampleLessonSlugs } from './lib/home-discovery-copy.mjs';
 import { practiceEntryCopy } from './lib/practice-entry-copy.mjs';
 import { homePositioningCopy } from './lib/home-positioning-copy.mjs';
 
-const qualificationIds = ['sat', 'ielts', 'a-level', 'ap', 'igcse'];
+const qualificationIds = ['a-level', 'sat', 'ielts', 'ap', 'igcse'];
 const toolLinks = ['/exam-prep', '/classes', '/exam-creator'];
 const toolIcons = [IconCourses, IconClasses, IconCreator];
 const watchLinkCopy = {
@@ -48,7 +49,7 @@ export default function HomePage({ quickQuestionIndex = null }) {
     const practiceCopy = practiceEntryCopy[language] || practiceEntryCopy.en;
     const positioning = homePositioningCopy[language] || homePositioningCopy.en;
     const copy = ui.home;
-    const [activeQualification, setActiveQualification] = useState('sat');
+    const [activeQualification, setActiveQualification] = useState('a-level');
     const [showChecker, setShowChecker] = useState(false);
     const [interactive, setInteractive] = useState(false);
     useEffect(() => setInteractive(true), []);
@@ -63,8 +64,8 @@ export default function HomePage({ quickQuestionIndex = null }) {
                         <h1 id="home-title">{copy.title}<br /><span>{copy.titleAccent}</span></h1>
                         <p className={styles.heroDescription}>{positioning.subheadline}</p>
                         <div className={styles.actions}>
-                            <Link href={workspaceLink} className={styles.primaryButton}>{isAuthenticated ? copy.continue : copy.start}<ArrowRight size={17} /></Link>
-                            <Link href={'/learn/' + sampleLessonSlugs[0]} className={styles.secondaryButton}>{discovery.learn}</Link>
+                            <Link href={activeQualification === 'a-level' ? '/mock-exams/physics-9702' : workspaceLink} className={styles.primaryButton}>{isAuthenticated ? copy.continue : 'Try Physics 9702 practice'}<ArrowRight size={17} /></Link>
+                            <Link href="/exam-prep/past-papers?level=a-level&code=9702" className={styles.secondaryButton}>Past-paper style search</Link>
                         </div>
                         <p className={styles.quietNote}><Link href="/mock-exams" className={styles.textLink}>{practiceCopy.practice}<ArrowRight size={16} /></Link></p>
                         <p className={styles.quietNote}>{copy.quietNote}</p>
@@ -85,6 +86,8 @@ export default function HomePage({ quickQuestionIndex = null }) {
                             <p className={styles.focusLabel}>{copy.trackTopics}</p>
                             <ul className={styles.topicList}>{activeTrack.topics.map(topic => <li key={topic}><span aria-hidden="true">✓</span>{topic}</li>)}</ul>
                             <Link href={'/exam-prep/' + activeQualification} className={styles.trackLink}>{copy.openTrack}<ArrowRight size={16} /></Link>
+                            {activeQualification === 'a-level' && <Link href="/mock-exams/physics-9702" className={styles.practiceLink}>Physics 9702 topical practice<ArrowRight size={16}/></Link>}
+                            {activeQualification === 'a-level' && <Link href="/exam-prep/past-papers?level=a-level&code=9702" className={styles.practiceLink}>Past-paper style finder<ArrowRight size={16}/></Link>}
                             {['sat','ielts'].includes(activeQualification) && <Link href={activeQualification === 'sat' ? '/mock-exams#sat' : '/mock-exams/ielts'} className={styles.practiceLink}>{practiceCopy.practice}<ArrowRight size={16}/></Link>}
                         </div>
                     </div>
@@ -94,6 +97,8 @@ export default function HomePage({ quickQuestionIndex = null }) {
         </section>
 
         <QuickQuestion initialIndex={quickQuestionIndex} />
+
+        <MicroDiagnostic />
 
         <section className={[styles.section, styles.sampleSection].join(' ')} aria-labelledby="sample-title">
             <div className={styles.container}>

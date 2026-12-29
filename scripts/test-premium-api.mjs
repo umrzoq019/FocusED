@@ -12,6 +12,7 @@ import * as blueprint from '../app/lib/exam-blueprint.mjs';
 import * as generation from '../app/lib/exam-generation.mjs';
 import { CURRICULUM_SUBJECTS } from '../app/lib/exam-curricula.mjs';
 import * as focusedAI from '../app/lib/focused-ai.mjs';
+import * as adaptiveEngine from '../app/lib/adaptive-engine.mjs';
 
 const require = createRequire(import.meta.url), swc = require('next/dist/build/swc');
 const { NextResponse } = require('next/server');
@@ -27,6 +28,7 @@ async function load(file, imports = {}, globals = {}) {
         if (name === 'next/server') return { NextResponse };
         if (name.endsWith('/monetization.mjs')) return plans;
         if (name.endsWith('/focused-ai.mjs')) return focusedAI;
+        if (name.endsWith('/adaptive-engine.mjs')) return adaptiveEngine;
         if (String(name).endsWith('ui-locale.mjs')) return { uiLocale: () => 'en-GB' };
         throw new Error('Unexpected test import: ' + name);
     }, ...globals });

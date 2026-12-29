@@ -18,6 +18,7 @@ import * as classroomControls from '../app/lib/classroom-controls.mjs';
 import * as grading from '../app/lib/exam-grading.mjs';
 import * as readiness from '../app/lib/assessment-readiness.mjs';
 import * as studyAssessment from '../app/lib/study-assessment-link.mjs';
+import * as adaptiveEngine from '../app/lib/adaptive-engine.mjs';
 import { COURSE_PREP_LINKS } from '../app/lib/prep-course-links.mjs';
 
 const [studyCourseId, studyCourse] = Object.entries(COURSE_PREP_LINKS)[0];
@@ -332,6 +333,7 @@ function apiHarness(code, output, { scope = null, review = null, classroom = nul
         if (name.endsWith('/exam-generation.mjs')) return generation;
         if (name.endsWith('/classroom-access')) return { managesClassroom: async () => !!classroom };
         if (name.endsWith('/exam-course-scope')) return { loadExamCourseScope: async () => scope };
+        if (name.endsWith('/adaptive-engine.mjs')) return adaptiveEngine;
         throw new Error('Unexpected API dependency ' + name);
     } });
     return { calls, credits, saved, post: body => module.exports.POST({ json: async () => body }) };
