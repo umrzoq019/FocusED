@@ -35,6 +35,21 @@ export default function UpdatesPage() {
                 </div>
                 <p className={styles.videoNote}>English narration and subtitles. Choose a chapter or watch at your own pace.</p>
             </article>
+            <article className={styles.changeCard} style={{marginBottom:28,padding:24,border:'1px solid var(--border-light)',borderRadius:14}} aria-labelledby="split-update-title">
+                <div className={styles.meta}><time dateTime="2026-12-29">29 December 2026</time><span>SAT Math &middot; New companion</span></div>
+                <h2 id="split-update-title"><a href="https://split-focused.vercel.app" target="_blank" rel="noopener noreferrer">Split: keyboard-first SAT Math speed drills by FocusED</a></h2>
+                <p>Knowing the method is only half the job on test day &mdash; you also need to recognise it quickly. Split is our free companion to the FocusED SAT centre: short, timed drills that build speed once the concepts make sense.</p>
+                <ul style={{margin:'12px 0 16px',paddingLeft:20,lineHeight:1.7}}>
+                    <li>1,355 SAT Math questions, including all 220 original FocusED SAT Math module questions, filterable by domain, subtopic, difficulty and multiple-choice or numeric format.</li>
+                    <li>Press 1&ndash;4 (or A&ndash;D) for multiple choice or type a numeric answer, then Enter to submit and move on. Time, question-count, zen and retry-missed modes fit a quick session.</li>
+                    <li>After a run, review accuracy, pace, per-question splits and your weakest subtopics, then start a targeted drill with one click.</li>
+                    <li>Free to try without an account. Sign in with FocusED to save runs, XP and tokens to the same profile; guest runs stay on your device.</li>
+                </ul>
+                <div className={styles.articleActions}>
+                    <a className={styles.primaryButton} href="https://split-focused.vercel.app" target="_blank" rel="noopener noreferrer">Open Split<ProductIcon name="arrowRight" size={18} /></a>
+                    <Link className={styles.secondaryButton} href="/mock-exams/sat">Practice SAT modules</Link>
+                </div>
+            </article>
             <article className={styles.changeCard} style={{marginBottom:28,padding:24,border:'1px solid var(--border-light)',borderRadius:14}} aria-labelledby="december-update-title">
                 <div className={styles.meta}><time dateTime="2026-12-15">15 December 2026</time><span>Practice &amp; classrooms</span></div>
                 <h2 id="december-update-title">Practice that follows your goal, and clearer class progress</h2>
