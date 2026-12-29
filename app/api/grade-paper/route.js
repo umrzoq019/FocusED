@@ -7,8 +7,25 @@ import { ExamValidationError, normalizeExam, validateAttachments, validateStored
 import { planStructuredGrading, normalizePlannedGrade, normalizeUnstructuredGrade, gradingOutputSchema, transcriptionSlots, transcriptionOutputSchema, normalizePaperTranscription, mergeTranscribedAnswers, transcriptionSourceConflicts, transcriptionReviewResponse, readGradingRequest } from '../../lib/exam-grading.mjs';
 import { managesClassroom } from '../../lib/classroom-access';
 import { reserveAssessment, finishAssessment } from '../../lib/serverMonetization';
+import { computeGradeCacheKey } from '../../lib/adaptive-engine.mjs';
 // Each configured-model call has a 50-second abort; allow one correction.
 export const maxDuration = 120;
+const GRADE_CACHE = new Map();
+const GRADE_CACHE_MAX = 100;
+const GRADE_CACHE_TTL_MS = 15 * 60_000;
+function readGradeCache(key) {
+    const hit = GRADE_CACHE.get(key);
+    if (!hit) return null;
+    if (Date.now() - hit.ts > GRADE_CACHE_TTL_MS) { GRADE_CACHE.delete(key); return null; }
+    return hit.grade;
+}
+function writeGradeCache(key, grade) {
+    if (GRADE_CACHE.size >= GRADE_CACHE_MAX) {
+        const oldest = GRADE_CACHE.keys().next().value;
+        if (oldest !== undefined) GRADE_CACHE.delete(oldest);
+    }
+    GRADE_CACHE.set(key, { ts: Date.now(), grade });
+}
 export async function POST(req) {
     let auth, quotaReceipt;
     try {
@@ -122,6 +139,18 @@ Grade every question, award justified partial marks and give specific feedback. 
 For questions with criteria, return criteriaResults containing EVERY supplied criterion exactly once: {"criterionId":"m1","marksAwarded":1,"marksAvailable":1,"evidence":"Short exact excerpt of student work","feedback":"Explain this marking point"}. Each criterion award must be within its rubric limit and criterion totals must equal the question award. For every earned mark, quote supporting student work exactly; never quote the answer key as student evidence. When only typed work is supplied the excerpt must occur in the typed answer for that question or part. Use empty evidence when no mark is earned. Missing structured parts earn zero unless they are addressed in a supplied whole-question answer or attachment. Do not transfer evidence from another question or part. If a criterion lists requires, every listed prerequisite must earn full credit before any dependent marks can be awarded. Name the exact missing step, term or unit when the rubric specifies one. Credit equivalent wording and alternative methods when the rubric permits them.
 Return ONLY JSON: {"results":[{"questionId":1,"marksAwarded":2,"marksAvailable":3,"feedback":"Explain points earned and missed"}],"overallFeedback":"Actionable feedback"}. Do not assign a letter grade or official certificate band. All listed question allocations must sum to ${plan ? plan.pendingTotal : Number(totalMarks)}.`;
         let grade = plan && !plan.pendingQuestions.length ? normalizePlannedGrade(null, plan) : null;
+        const canCache = !assignment && !schemeFiles.length && !paperFiles.length;
+        const cacheKey = canCache
+            ? await computeGradeCacheKey({
+                questionId: plan ? plan.pendingQuestions.map(q => q.id).join(',') : `paper:${Number(totalMarks)}`,
+                answer: plan ? JSON.stringify(plan.typedAnswers || {}) : studentPaperText,
+                rubricVersion: plan ? JSON.stringify(plan.pendingScheme || []) : String(body.schemeText || '').trim(),
+            })
+            : null;
+        if (!grade && cacheKey) {
+            const cached = readGradeCache(cacheKey);
+            if (cached) grade = { ...cached, cached: true };
+        }
         if (!grade) {
             if (!creditsChecked) await assertAICredits(auth, AI_COSTS.grade);
             const request = { system, prompt, files: schemeFiles, temperature: 0.1, schema: gradingOutputSchema(plan?.pendingQuestions || null), deadline };
@@ -142,6 +171,7 @@ Return ONLY JSON: {"results":[{"questionId":1,"marksAwarded":2,"marksAvailable":
                 });
                 grade = validateGrade(corrected.data);
             }
+            if (cacheKey) writeGradeCache(cacheKey, grade);
             await consumeAICredit(auth, AI_COSTS.grade);
         }
         if (transcription) grade = { ...grade, transcriptions: transcription.transcriptions, evidenceSource: 'provisional-transcription' };

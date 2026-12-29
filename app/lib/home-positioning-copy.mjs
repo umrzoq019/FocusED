@@ -2,7 +2,7 @@
 // job lives in FocusED; it makes no claim about what any other product lacks.
 export const homePositioningCopy = {
     en: {
-        subheadline: 'Timed SAT, IELTS and Cambridge practice, plus Uzbekistan school assessments and DTM preparation. Every attempt shows your score, your weakest topic and what to practice next.',
+        subheadline: 'Diagnose why you lose marks in Cambridge AS & A Level (Physics 9702, CS 9618, Maths, Bio, Chem) — plus Digital SAT and IELTS mocks. Every attempt flags your weak topic, pacing error, and next drill.',
         why: {
             label: 'Why FocusED', title: 'One workspace instead of five tabs.',
             intro: 'Most students switch between practice sites, revision notes, an AI chat and school portals. FocusED keeps the same practice, mistakes and progress in one place.',
@@ -17,7 +17,7 @@ export const homePositioningCopy = {
         },
     },
     uz: {
-        subheadline: 'Vaqt bilan SAT, IELTS va Cambridge mashqlari hamda Oʻzbekiston maktab baholashlari va DTM tayyorgarligi. Har bir urinish balingizni, eng zaif mavzuni va keyingi mashqni koʻrsatadi.',
+        subheadline: 'Cambridge AS & A Level (Physics 9702, CS 9618, Matematika, Biologiya, Kimyo), SAT va IELTSda nega ball yoʻqotayotganingizni aniqlang. Har bir urinish zaif mavzu, tezlik xatosi va keyingi mashqni koʻrsatadi.',
         why: {
             label: 'Nega FocusED', title: 'Beshta oynaning oʻrniga bitta ish maydoni.',
             intro: 'Koʻp oʻquvchilar mashq saytlari, konspektlar, sunʼiy intellekt yordamchisi va maktab portallari orasida almashib yuradi. FocusED mashqlar, xatolar va natijalarni bir joyda saqlaydi.',
@@ -32,7 +32,7 @@ export const homePositioningCopy = {
         },
     },
     ru: {
-        subheadline: 'SAT, IELTS и Cambridge с таймером, а также школьные проверки Узбекистана и подготовка к ДТМ. Каждая попытка показывает балл, самую слабую тему и что практиковать дальше.',
+        subheadline: 'Узнайте, почему вы теряете баллы на Cambridge AS & A Level (Physics 9702, CS 9618, математика, биология, химия), SAT и IELTS. Каждая попытка выделяет слабую тему, ошибку темпа и следующее задание.',
         why: {
             label: 'Почему FocusED', title: 'Одно рабочее место вместо пяти вкладок.',
             intro: 'Обычно ученики переключаются между сайтами с практикой, конспектами, ИИ-репетитором и школьными порталами. В FocusED практика, ошибки и прогресс хранятся в одном месте.',

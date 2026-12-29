@@ -1,13 +1,13 @@
 export const WORKSPACE_FOCUSES = Object.freeze([
     { id: 'all', label: 'All learning', href: '/exam-prep' },
+    { id: 'a-level', label: 'AS / A level', href: '/exam-prep/a-level', examType: 'A-level' },
     { id: 'sat', label: 'SAT', href: '/exam-prep/sat', examType: 'SAT' },
     { id: 'ielts', label: 'IELTS', href: '/exam-prep/ielts', examType: 'IELTS' },
-    { id: 'a-level', label: 'AS / A level', href: '/exam-prep/a-level', examType: 'A-level' },
     { id: 'ap', label: 'AP', href: '/exam-prep/ap', examType: 'AP' },
     { id: 'igcse', label: 'IGCSE', href: '/exam-prep/igcse', examType: 'IGCSE' },
-    { id: 'ib', label: 'IB', href: '/exam-prep/ib', examType: 'IB' },
-    { id: 'dtm', label: 'BMB / DTM', href: '/exam-prep/dtm', examType: 'DTM' },
-    { id: 'presidential', label: 'Presidential School', href: '/exam-prep/presidential', examType: 'Presidential' },
+    { id: 'ib', label: 'IB', href: '/exam-prep/ib', examType: 'IB', secondary: true },
+    { id: 'dtm', label: 'BMB / DTM', href: '/exam-prep/dtm', examType: 'DTM', secondary: true },
+    { id: 'presidential', label: 'Presidential School', href: '/exam-prep/presidential', examType: 'Presidential', secondary: true },
     { id: 'classrooms', label: 'Classrooms', href: '/classes' },
     { id: 'university', label: 'University preparation', href: '/university' },
 ]);
