@@ -11,6 +11,9 @@ export const SAT_PRACTICE_TESTS = Object.freeze([
     { number: 6, added: '2026-12-15', rw: '/mock-exams/sat-rw-module-6', math: '/mock-exams/sat-math-module-6', note: 'Reading and Writing module added 17 December 2026' },
     { number: 7, added: '2026-12-17', rw: '/mock-exams/sat-rw-module-7', math: '/mock-exams/sat-math-module-7' },
     { number: 8, added: '2026-12-17', rw: '/mock-exams/sat-rw-module-8', math: '/mock-exams/sat-math-module-8' },
+    { number: 9, added: '2026-12-28', rw: null, math: '/mock-exams/sat-math-module-9', note: 'Math-only practice set' },
+    { number: 10, added: '2026-12-28', rw: null, math: '/mock-exams/sat-math-module-10', note: 'Math-only practice set' },
+    { number: 11, added: '2026-12-28', rw: null, math: '/mock-exams/sat-math-module-11', note: 'Math-only practice set' },
 ]);
 
 export const OFFICIAL_SAT_PRACTICE = 'https://satsuite.collegeboard.org/practice/practice-tests/bluebook';

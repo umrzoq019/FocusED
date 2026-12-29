@@ -2,6 +2,9 @@ import { satMathModule5 } from './sat-math-module-5.mjs';
 import { satMathModule6 } from './sat-math-module-6.mjs';
 import { satMathModule7 } from './sat-math-module-7.mjs';
 import { satMathModule8 } from './sat-math-module-8.mjs';
+import { satMathModule9 } from './sat-math-module-9.mjs';
+import { satMathModule10 } from './sat-math-module-10.mjs';
+import { satMathModule11 } from './sat-math-module-11.mjs';
 const choice = (id, domain, prompt, options, answer, explanation) => ({ id, domain, prompt, type: 'choice', options, answers: [answer], explanation });
 const numeric = (id, domain, prompt, answer, explanation) => ({ id, domain, prompt, type: 'numeric', answers: [String(answer)], explanation });
 
@@ -88,4 +91,4 @@ const module4 = {
   ],
 };
 
-export const satMathModules = [module3, module4, satMathModule5, satMathModule6, satMathModule7, satMathModule8];
+export const satMathModules = [module3, module4, satMathModule5, satMathModule6, satMathModule7, satMathModule8, satMathModule9, satMathModule10, satMathModule11];

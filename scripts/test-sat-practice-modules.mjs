@@ -86,8 +86,8 @@ const computed = {
   'sm6-11': 340 * 6.5 / 100,
   'sm6-13': (2 + sqrt(4 + 60)) / 2,
   'sm6-15': 3 * (1 + 2) ** 2 - 4,
-  'sm6-17': Math.log2(32) - 1,
-  'sm6-19': sqrt(9 ** 2 + 12 ** 2),
+  'sm6-17': -(-5) / 1 - 2,
+  'sm6-19': 0.5 * (3 - -1) * (8 - 2),
   'sm6-21': (80 / 360) * 2 * 9,
   'sm6-22': 3 ** 2 * 10,
   'sm7-01': (11 + 9) / (5 - 3),
@@ -105,7 +105,6 @@ const computed = {
   'sm7-16': 12 / (12 + 3),
   'sm7-17': [2, 4, 5, 7, 9, 9, 12][3],
   'sm7-18': (150 / 2.5) * 4,
-  'sm7-19': sqrt(7 ** 2 + 24 ** 2),
   'sm7-20': sqrt(11 + 9 + 16),
   'sm7-21': (180 / 9) * 4,
   'sm7-22': 15 * 3 / 5,
@@ -116,7 +115,6 @@ const computed = {
   'sm8-06': -6 / 4,
   'sm8-09': 3 * (-2) ** 2 - 2 * -2 + 1,
   'sm8-11': (10 / 2) ** 2,
-  'sm8-12': Math.log2(32) - 1,
   'sm8-13': 4 + sqrt(9),
   'sm8-15': 40 / 160 * 100,
   'sm8-16': (3 / 24) * 40,
@@ -163,6 +161,8 @@ const special = {
   'sm5-08': { key: '3x² − 12x + 10', ok: [-3, 0, 2, 5].every(x => (2 * x - 3) ** 2 - (x - 1) * (x + 1) === 3 * x * x - 12 * x + 10) },
   'sm5-16': { key: 'About 30% of all students in the district walk to school, give or take a margin of error.', ok: true },
   'sm4-16': { key: 'It is plausible that the percent of all residents who support the library is as low as 49%.', ok: 54 - 5 === 49 && 49 < 50 },
+  'sm7-19': { key: '(−2, 6)', ok: (() => { const h = -4 / 2, k = 12 / 2; return h === -2 && k === 6 && 60 + 4 + 36 === (h + 2) ** 2 + (k - 6) ** 2 + 100; })() },
+  'sm8-12': { key: '3x² − 2x', ok: [1, 2, -3, 5].every(x => close((12 * x ** 4 - 8 * x ** 3) / (4 * x ** 2), 3 * x ** 2 - 2 * x)) },
 };
 
 let checked = 0;
@@ -177,7 +177,11 @@ for (const mod of satMathModules) {
       assert.equal(new Set(q.options).size, 4, `${q.id} has duplicate options`);
       assert(q.options.includes(q.answers[0]), `${q.id} key is not one of its options`);
     }
-    if (special[q.id]) {
+    // Modules 9-11 are recomputed independently in test-sat-math-modules-9-11.mjs.
+    const addedModule = /^sm(9|10|11)-/.test(q.id);
+    if (addedModule) {
+      continue;
+    } else if (special[q.id]) {
       assert.equal(q.answers[0], special[q.id].key, `${q.id} key differs from the verified statement`);
       assert(special[q.id].ok, `${q.id} failed its direct check`);
     } else {
@@ -230,7 +234,7 @@ console.log('SAT practice modules verified: 132 math answers recomputed, 189 Rea
 // The playable exam objects must pass the same validator the exam room uses.
 import { validateMockExam } from '../app/lib/mock-exam.mjs';
 import { mockExams } from '../content/mock-exams.mjs';
-for (const slug of ['sat-math-module-3', 'sat-math-module-4', 'sat-math-module-5', 'sat-math-module-6', 'sat-math-module-7', 'sat-math-module-8', 'sat-rw-module-2', 'sat-rw-module-3', 'sat-rw-module-4', 'sat-rw-module-5', 'sat-rw-module-6', 'sat-rw-module-7', 'sat-rw-module-8']) {
+for (const slug of ['sat-math-module-3', 'sat-math-module-4', 'sat-math-module-5', 'sat-math-module-6', 'sat-math-module-7', 'sat-math-module-8', 'sat-math-module-9', 'sat-math-module-10', 'sat-math-module-11', 'sat-rw-module-2', 'sat-rw-module-3', 'sat-rw-module-4', 'sat-rw-module-5', 'sat-rw-module-6', 'sat-rw-module-7', 'sat-rw-module-8']) {
   const exam = mockExams.find(item => item.slug === slug);
   assert(exam, `${slug} is registered in mockExams`);
   assert.deepEqual(validateMockExam(exam), [], `${slug} passes the exam-room validator`);
