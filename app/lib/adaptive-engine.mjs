@@ -193,6 +193,32 @@ export function mergeGuestAttempts(existing = [], guest = [], signedInUserId = n
   );
 }
 
+export function readGuestAttempts(storage) {
+  try {
+    const raw = storage?.getItem?.(DIAGNOSTIC_STORAGE_KEY);
+    if (!raw || raw.length > 200_000) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter(row => row && row.id && row.topicId) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function claimGuestAttempts(storage, signedInUserId) {
+  const rows = readGuestAttempts(storage);
+  if (!rows.length || !signedInUserId) return rows;
+  const hasUnclaimed = rows.some(row => !row.userId);
+  const merged = mergeGuestAttempts([], rows, signedInUserId).slice(-60);
+  if (hasUnclaimed && storage?.setItem) {
+    try {
+      storage.setItem(DIAGNOSTIC_STORAGE_KEY, JSON.stringify(merged));
+    } catch {
+      // Blocked storage stays usable in memory.
+    }
+  }
+  return merged;
+}
+
 // Original FocusED Content — 3-question Cambridge AS Physics 9702 micro-diagnostic (exam-level difficulty).
 export const MICRO_DIAGNOSTIC_ITEMS = [
   {
@@ -202,7 +228,7 @@ export const MICRO_DIAGNOSTIC_ITEMS = [
     topicLabel: 'Kinematics & Projectiles',
     difficulty: 3,
     targetTimeSec: 30,
-    href: '/mock-exams/physics-9702',
+    href: '/mock-exams/physics-9702?topic=kinematics',
     prompt: 'A projectile is launched at 30 m/s at 30° above horizontal (g = 9.81 m/s², no drag). What is its horizontal displacement when it returns to launch height?',
     options: ['45.9 m', '79.5 m', '91.7 m', '159 m'],
     answerIndex: 1,
@@ -215,7 +241,7 @@ export const MICRO_DIAGNOSTIC_ITEMS = [
     topicLabel: 'Forces & Inclined Planes',
     difficulty: 4,
     targetTimeSec: 30,
-    href: '/exam-prep/past-papers?level=a-level&code=9702',
+    href: '/mock-exams/physics-9702?topic=dynamics',
     prompt: 'A 2.0 kg block slides down a 30° slope at constant velocity (g = 9.81 m/s²). What is the resistive friction force parallel to the slope?',
     options: ['0 N', '9.81 N', '17.0 N', '19.6 N'],
     answerIndex: 1,
@@ -228,7 +254,7 @@ export const MICRO_DIAGNOSTIC_ITEMS = [
     topicLabel: 'Waves & Phase Difference',
     difficulty: 3,
     targetTimeSec: 30,
-    href: '/mock-exams/physics-9702',
+    href: '/mock-exams/physics-9702?topic=waves',
     prompt: 'Two coherent waves of wavelength 0.40 m arrive at a point with a path difference of 0.50 m. What is their phase difference?',
     options: ['90°', '180°', '270°', '450°'],
     answerIndex: 0,

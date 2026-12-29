@@ -106,6 +106,7 @@ function harness({ user = learner, language = 'en', data = fixture() } = {}) {
             if (name.endsWith('/TodayPlan')) return { __esModule: true, default: () => null };
             if (name.endsWith('/study-goal.mjs')) return { readGoal: () => null };
             if (name.endsWith('/DailyQuestion')) return { __esModule: true, default: () => null };
+            if (name.endsWith('/AdaptiveSummaryCard')) return { __esModule: true, default: () => null };
             if (name.endsWith('/features')) return featureModule.exports;
             if (name.endsWith('/dashboard-copy.mjs')) return { DASHBOARD_COPY };
             if (name.endsWith('/learning-navigation.mjs')) return navigation;
