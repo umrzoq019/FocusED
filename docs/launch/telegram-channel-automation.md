@@ -11,14 +11,22 @@ are always on and cost nothing.
   messages with a "Show the answer" button.
 - The Mini App (`/telegram`) is still one tap away on every screen.
 - Channel posts in `@focused019`, English only:
-  - SAT quiz polls at 13:00 and 18:00 Tashkent (unchanged).
-  - A practice question with a spoiler answer at 10:00, 16:00 and 21:00.
+  - SAT quiz polls at 13:00 and 18:00 Tashkent via the Vercel schedules
+    `telegram-daily` and `telegram-daily-english`. The pg_cron tick is the
+    safety net: after a 20-minute grace period it publishes any of today's
+    quizzes that is still unposted, and keeps retrying on later ticks until it
+    posts. Both paths claim the same `system_settings` key, so a quiz is never
+    posted twice. A definitive Telegram rejection clears the claim and is
+    retried once before giving up; an uncertain network failure keeps the
+    pending claim so a post that may already be live is not repeated.
+  - A practice question with a spoiler answer once a week, Sunday 16:00
+    Tashkent, with the explanation hidden in a spoiler.
     `next_channel_question()` picks a random English subject, then an
     unposted question; `telegram_question_posts` records every post, so no
     question repeats. New questions join the rotation automatically, and it
     stops when the bank is empty.
-  - Slots are claimed in `system_settings`. The Vercel schedules
-    `telegram-question-*` and the pg_cron tick can both fire; only one posts.
+  - Slots are claimed in `system_settings`. The Vercel schedule
+    `telegram-question-weekly` and the pg_cron tick can both fire; only one posts.
 
 ## @fclaudeautomationbot (publishing bot)
 
@@ -75,3 +83,9 @@ select vault.create_secret('<the TELEGRAM_TICK_SECRET value>', 'telegram_tick_se
 After a redeploy, the first tick registers the publishing bot's webhook and
 commands. Update the official bot's command list with
 `node scripts/setup-study-bot.mjs --apply` (needs `TELEGRAM_BOT_TOKEN`).
+
+The tick is silently skipped when either side of the secret is missing: the
+pg_cron function returns early when the Vault secret is absent, and the route
+answers 401 when `TELEGRAM_TICK_SECRET` is absent or different. Check both after
+any environment change; without them there is no daily catch-up, no question
+rotation backup and no scheduled publishing-bot posts.

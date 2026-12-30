@@ -5,6 +5,7 @@ import { getAdminClient } from '../../../lib/serverAuth';
 import { FOCUSED_ORIGIN } from '../../../lib/focused-study-bot.mjs';
 import { createPostStore, ensureAutomationWebhook, publishPost } from '../../../lib/telegram-automation.mjs';
 import { runQuestionRotation } from '../../../lib/telegram-channel.mjs';
+import { runDailyCatchUp } from '../../../lib/telegram-daily.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -21,7 +22,7 @@ function authorized(request) {
 export async function POST(request) {
     if (!authorized(request)) return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
     const admin = getAdminClient();
-    const summary = { posts: [], question: null };
+    const summary = { posts: [], daily: [], question: null };
     const automationToken = process.env.TELEGRAM_AUTOMATION_BOT_TOKEN;
     if (automationToken) {
         try { summary.webhook = await ensureAutomationWebhook(automationToken, process.env.TELEGRAM_AUTOMATION_WEBHOOK_SECRET, FOCUSED_ORIGIN); }
@@ -38,6 +39,8 @@ export async function POST(request) {
             }
         } catch { summary.posts.push({ state: 'store_unavailable' }); }
     }
+    try { summary.daily = await runDailyCatchUp(admin, process.env.TELEGRAM_BOT_TOKEN); }
+    catch { summary.daily = [{ state: 'unavailable' }]; }
     try { summary.question = await runQuestionRotation(admin, process.env.TELEGRAM_BOT_TOKEN); }
     catch { summary.question = { state: 'unavailable' }; }
     return NextResponse.json(summary, { headers: { 'Cache-Control': 'no-store' } });

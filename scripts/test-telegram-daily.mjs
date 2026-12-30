@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { quickQuestions } from '../content/quick-questions.mjs';
-import { channelReadiness, dailyQuizzes, dailyPollPayload, pollOptionLabels, publishDailyQuiz, quizDelivery, quizImageContent } from '../app/lib/telegram-daily.mjs';
+import { channelReadiness, dailyQuizzes, dailyPollPayload, dueDailyCatchUp, pollOptionLabels, publishDailyQuiz, quizDelivery, quizImageContent, runDailyCatchUp } from '../app/lib/telegram-daily.mjs';
 import { telegramRequest } from './lib/telegram-api.mjs';
 
 const beforeMidnight = Date.parse('2026-12-10T18:59:59Z');
@@ -16,6 +16,7 @@ for (const [item, hour] of [[quiz, 13], [englishQuiz, 18]]) {
     assert.deepEqual(schedules[item.schedule], {
         schedule: '0 ' + hour + ' * * *', timezone: 'Asia/Tashkent', function: 'api/cron/telegram-daily',
     });
+    assert.equal(item.slotHour, hour);
 }
 for (const question of quickQuestions) {
     const payload = dailyPollPayload({ ...quiz, question });
@@ -109,7 +110,7 @@ rows.clear();
 const rejectedFetch = async () => new Response(JSON.stringify({ ok: false, error_code: 400 }), { status: 400 });
 assert.equal((await publishDailyQuiz(admin, 'token', quiz, (token, method, payload) => method === 'sendPoll'
     ? telegramRequest(token, method, payload, { fetchImpl: rejectedFetch })
-    : telegram(token, method, payload))).state, 'rejected');
+    : telegram(token, method, payload), { retryDelayMs: 0 })).state, 'rejected');
 assert.equal((await quizDelivery(admin, quiz)).state, 'unposted');
 assert.deepEqual(await post(), result);
 
@@ -127,4 +128,42 @@ await Promise.all([
 assert.deepEqual(await quizDelivery(admin, englishQuiz), { state: 'posted', postUrl: 'https://t.me/focused019/101' });
 assert.equal((await quizDelivery(admin, quiz)).state, 'pending');
 assert.equal(sends, 3);
-console.log('Both Telegram quiz payloads, schedules, permissions and independent deduplication passed.');
+
+// A rejected send is retried once; the retry clears a transient Telegram fetch failure.
+rows.clear();
+let attempts = 0;
+const flaky = (token, method, payload) => {
+    if (method === 'sendPoll') {
+        attempts += 1;
+        if (attempts === 1) return telegramRequest(token, method, payload, { fetchImpl: rejectedFetch });
+    }
+    return telegram(token, method, payload);
+};
+const retried = await publishDailyQuiz(admin, 'token', quiz, flaky, { retryDelayMs: 0 });
+assert.equal(attempts, 2);
+assert.deepEqual(retried, result);
+assert.deepEqual(await quizDelivery(admin, quiz), result);
+
+// The tick safety net: nothing before the slot plus grace, then only the due tracks.
+const tashkent = (day, hour, minute) => Date.UTC(2026, 11, day, hour - 5, minute);
+assert.deepEqual(dueDailyCatchUp(tashkent(10, 13, 19)).map(item => item.track), []);
+assert.deepEqual(dueDailyCatchUp(tashkent(10, 13, 21)).map(item => item.track), ['math']);
+assert.deepEqual(dueDailyCatchUp(tashkent(10, 18, 21)).map(item => item.track), ['math', 'english']);
+assert.deepEqual(dueDailyCatchUp(tashkent(11, 0, 5)).map(item => item.track), []);
+
+// After the grace period the tick posts a missed quiz, skips one already posted and never duplicates.
+rows.clear();
+const beforeCatchUp = sends;
+let catches = await runDailyCatchUp(admin, 'token', { now: tashkent(10, 13, 21), request: telegram });
+assert.deepEqual(catches, [{ track: 'math', state: 'posted', postUrl: 'https://t.me/focused019/100' }]);
+assert.equal(sends, beforeCatchUp + 1);
+catches = await runDailyCatchUp(admin, 'token', { now: tashkent(10, 13, 26), request: telegram });
+assert.deepEqual(catches, [{ track: 'math', state: 'posted', postUrl: 'https://t.me/focused019/100' }]);
+assert.equal(sends, beforeCatchUp + 1);
+catches = await runDailyCatchUp(admin, 'token', { now: tashkent(10, 18, 21), request: telegram });
+assert.deepEqual(catches, [
+    { track: 'math', state: 'posted', postUrl: 'https://t.me/focused019/100' },
+    { track: 'english', state: 'posted', postUrl: 'https://t.me/focused019/101' },
+]);
+assert.equal(sends, beforeCatchUp + 2);
+console.log('Both Telegram quiz payloads, schedules, permissions, retry, tick catch-up and independent deduplication passed.');

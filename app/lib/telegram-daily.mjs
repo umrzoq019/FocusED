@@ -6,6 +6,7 @@ import { telegramRequest } from '../../scripts/lib/telegram-api.mjs';
 import { FOCUSED_BOT_USERNAME, FOCUSED_ORIGIN } from './focused-study-bot.mjs';
 import { dailyIndex, dayNumber } from './quick-question.mjs';
 import { FOCUSED_SOCIAL_LINKS } from './social-links.mjs';
+import { tashkentParts } from './telegram-text.mjs';
 
 export const channelUrl = FOCUSED_SOCIAL_LINKS.find(link => link.id === 'channel').href;
 export const channelChatId = '@' + new URL(channelUrl).pathname.slice(1);
@@ -17,19 +18,48 @@ const englishQuestions = [satRwModule2Questions, satRwModule3Questions, satRwMod
         question.prompt.length <= 300 && question.options.every(option => option.length <= 100));
 
 const tracks = [
-    { id: 'math', title: 'SAT Math', anchor: 'math', schedule: 'telegram-daily', suffix: '', questions: quickQuestions },
-    { id: 'english', title: 'SAT Reading and Writing', anchor: 'reading-writing', schedule: 'telegram-daily-english', suffix: '_rw', questions: englishQuestions },
+    { id: 'math', title: 'SAT Math', anchor: 'math', schedule: 'telegram-daily', hour: 13, suffix: '', questions: quickQuestions },
+    { id: 'english', title: 'SAT Reading and Writing', anchor: 'reading-writing', schedule: 'telegram-daily-english', hour: 18, suffix: '_rw', questions: englishQuestions },
 ];
 
 export function dailyQuizzes(now = Date.now()) {
     const date = new Date(dayNumber(now) * 86400000).toISOString().slice(0, 10);
-    return tracks.map(({ id, title, anchor, schedule, suffix, questions }) => {
+    return tracks.map(({ id, title, anchor, schedule, hour, suffix, questions }) => {
         const question = questions[dailyIndex(questions.length, now)];
         const imagePath = '/api/telegram/question-image/' + encodeURIComponent(question.id);
-        return { date, track: id, title, schedule, question, imagePath,
+        return { date, track: id, title, schedule, slotHour: hour, question, imagePath,
             practiceUrl: FOCUSED_ORIGIN + '/mock-exams/sat#' + anchor,
             key: 'api_telegram_daily_' + date + suffix };
     });
+}
+
+// A quiz is claimed by its own key, so the Vercel schedule and the pg_cron tick
+// can both try without ever posting twice. The tick waits out this grace period
+// so the scheduled run (which usually fires a few minutes late) goes first.
+export const DAILY_CATCH_UP_GRACE_MINUTES = 20;
+
+export function dueDailyCatchUp(now = Date.now(), graceMinutes = DAILY_CATCH_UP_GRACE_MINUTES) {
+    const { date, hour, minute } = tashkentParts(now);
+    const minutes = hour * 60 + minute;
+    return dailyQuizzes(now).filter(quiz => quiz.date === date && minutes >= quiz.slotHour * 60 + graceMinutes);
+}
+
+// Safety net for the every-five-minutes tick: publishes any daily quiz whose
+// scheduled run failed or never fired. Unposted quizzes keep being retried on
+// later ticks until Telegram accepts them (a definitive rejection clears the
+// claim, an uncertain failure stays pending so it is never posted twice).
+export async function runDailyCatchUp(admin, token, { now = Date.now(), request = telegramRequest, graceMinutes = DAILY_CATCH_UP_GRACE_MINUTES } = {}) {
+    const results = [];
+    for (const quiz of dueDailyCatchUp(now, graceMinutes)) {
+        const existing = await quizDelivery(admin, quiz);
+        if (existing.state !== 'unposted') {
+            results.push({ track: quiz.track, state: existing.state, ...(existing.postUrl ? { postUrl: existing.postUrl } : {}) });
+            continue;
+        }
+        if (!token) { results.push({ track: quiz.track, state: 'missing_token' }); continue; }
+        results.push({ track: quiz.track, ...(await publishDailyQuiz(admin, token, quiz, request)) });
+    }
+    return results;
 }
 
 // The image carries the whole question as it appears on the test: passage, question and lettered options.
@@ -106,7 +136,10 @@ export async function quizDelivery(admin, quiz) {
     return delivery(data?.value);
 }
 
-export async function publishDailyQuiz(admin, token, quiz, request = telegramRequest) {
+export const SEND_POLL_ATTEMPTS = 2;
+export const SEND_POLL_RETRY_DELAY_MS = 800;
+
+export async function publishDailyQuiz(admin, token, quiz, request = telegramRequest, { retryDelayMs = SEND_POLL_RETRY_DELAY_MS } = {}) {
     const existing = await quizDelivery(admin, quiz);
     if (existing.state !== 'unposted') return existing;
     const payload = dailyPollPayload(quiz);
@@ -117,15 +150,25 @@ export async function publishDailyQuiz(admin, token, quiz, request = telegramReq
     if (claimError?.code === '23505') return quizDelivery(admin, quiz);
     if (claimError) throw new Error('The daily post could not be reserved.');
 
-    let result;
-    try {
-        result = await request(token, 'sendPoll', payload);
-    } catch (error) {
-        // Only a definitive Telegram rejection is safe to retry.
-        if (!error.telegramRejected) return { state: pending };
-        const { error: clearError } = await admin.from('system_settings').delete().eq('key', quiz.key).eq('value', pending);
-        if (clearError) return { state: pending };
-        return { state: 'rejected' };
+    let result = null;
+    for (let attempt = 1; attempt <= SEND_POLL_ATTEMPTS; attempt += 1) {
+        try {
+            result = await request(token, 'sendPoll', payload);
+            break;
+        } catch (error) {
+            // Only a definitive Telegram rejection is safe to retry; an uncertain
+            // failure may already be live, so the pending claim is kept.
+            if (!error.telegramRejected) return { state: pending };
+            if (attempt < SEND_POLL_ATTEMPTS) {
+                // A rejected photo URL is usually Telegram's fetch timing out during
+                // a cold start; the image is warmed by then, so one retry clears it.
+                if (retryDelayMs > 0) await new Promise(resolve => setTimeout(resolve, retryDelayMs));
+                continue;
+            }
+            const { error: clearError } = await admin.from('system_settings').delete().eq('key', quiz.key).eq('value', pending);
+            if (clearError) return { state: pending };
+            return { state: 'rejected' };
+        }
     }
     if (!Number.isSafeInteger(result?.message_id) || result.message_id <= 0) return { state: pending };
     const { error: saveError } = await admin.from('system_settings').update({ value: String(result.message_id) }).eq('key', quiz.key);
