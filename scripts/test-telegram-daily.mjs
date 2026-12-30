@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { quickQuestions } from '../content/quick-questions.mjs';
-import { channelReadiness, dailyQuizzes, dailyPollPayload, dueDailyCatchUp, pollOptionLabels, publishDailyQuiz, quizDelivery, quizImageContent, runDailyCatchUp } from '../app/lib/telegram-daily.mjs';
+import { channelReadiness, dailyQuestionBanks, dailyQuizzes, dailyPollPayload, dueDailyCatchUp, pollOptionLabels, publishDailyQuiz, quizDelivery, quizImageContent, runDailyCatchUp } from '../app/lib/telegram-daily.mjs';
 import { telegramRequest } from './lib/telegram-api.mjs';
 
 const beforeMidnight = Date.parse('2026-12-10T18:59:59Z');
@@ -18,42 +17,70 @@ for (const [item, hour] of [[quiz, 13], [englishQuiz, 18]]) {
     });
     assert.equal(item.slotHour, hour);
 }
-for (const question of quickQuestions) {
-    const payload = dailyPollPayload({ ...quiz, question });
-    assert.equal(payload.question, question.prompt);
-    assert.deepEqual(payload.correct_option_ids, [question.options.indexOf(question.answer)]);
-    assert.equal(payload.chat_id, '@focused019');
-    assert.equal(payload.media.type, 'photo');
-    assert.equal(payload.media.media, 'https://focused-edu.vercel.app' + quiz.imagePath);
-    assert.equal(payload.is_anonymous, true);
-    assert.ok(payload.explanation.length <= 200);
-    assert.equal(payload.reply_markup, undefined, 'no inline keyboard, so the post keeps its comments');
-    assert.ok(payload.description.includes('https://focused-edu.vercel.app/mock-exams/sat#math'));
-    assert.deepEqual(payload.options.map(option => option.text), pollOptionLabels(question.options));
+const trackDetails = [
+    { track: 'math', title: 'SAT Math', anchor: 'math' },
+    { track: 'english', title: 'SAT Reading and Writing', anchor: 'reading-writing' },
+];
+for (const { track } of trackDetails) {
+    const bank = dailyQuestionBanks[track];
+    assert.ok(track === 'math' ? bank.length >= 100 : bank.length >= 130, track + ' daily pool is too small');
+    assert.equal(new Set(bank.map(question => question.id)).size, bank.length, track + ' pool has duplicate ids');
 }
+
+// Every question in both daily pools must produce a valid poll and image content.
+for (const { track, title, anchor } of trackDetails) {
+    for (const question of dailyQuestionBanks[track]) {
+        const item = { ...quiz, track, title, question, imagePath: '/api/telegram/question-image/' + encodeURIComponent(question.id),
+            practiceUrl: 'https://focused-edu.vercel.app/mock-exams/sat#' + anchor };
+        const payload = dailyPollPayload(item);
+        assert.equal(payload.question, question.prompt);
+        assert.deepEqual(payload.correct_option_ids, [question.options.indexOf(question.answer)]);
+        assert.equal(payload.chat_id, '@focused019');
+        assert.equal(payload.media.type, 'photo');
+        assert.equal(payload.media.media, 'https://focused-edu.vercel.app' + item.imagePath);
+        assert.equal(payload.is_anonymous, true);
+        assert.ok(payload.explanation.length <= 200);
+        assert.equal(payload.reply_markup, undefined, 'no inline keyboard, so the post keeps its comments');
+        assert.ok(payload.description.includes('https://focused-edu.vercel.app/mock-exams/sat#' + anchor));
+        assert.equal(payload.options.length, question.options.length);
+        assert.deepEqual(payload.options.map(option => option.text), pollOptionLabels(question.options));
+        if (track === 'english') assert.ok(!payload.description.includes(question.text), 'the passage is in the image, not the poll');
+        assert.deepEqual(quizImageContent(question.id), { title, domain: question.domain, text: question.text || '', prompt: question.prompt, options: question.options });
+        assert.deepEqual(quizImageContent(question.id).options, question.options, 'the image always keeps every option');
+    }
+}
+
+// Short choices stay as full poll options; long choices become only A, B, C, D,
+// with the complete text still carried by the image.
 assert.deepEqual(pollOptionLabels(['3', '5', '7', '11']), ['3', '5', '7', '11']);
 assert.deepEqual(pollOptionLabels(['short', 'The mean increases by 2, and the median is unchanged.', 'c', 'd']), ['A', 'B', 'C', 'D']);
+const longQuestion = dailyQuestionBanks.math.find(question => question.options.some(option => option.length > 40));
+assert.ok(longQuestion);
+const longPayload = dailyPollPayload({ ...quiz, question: longQuestion });
+assert.deepEqual(longPayload.options.map(option => option.text), ['A', 'B', 'C', 'D']);
+assert.deepEqual(longPayload.correct_option_ids, [longQuestion.options.indexOf(longQuestion.answer)]);
+assert.deepEqual(quizImageContent(longQuestion.id).options, longQuestion.options);
 
-const englishIds = new Set();
-const englishDomains = new Set();
-for (let day = 0; day < 81; day++) {
-    const [, item] = dailyQuizzes(beforeMidnight + day * 86400000);
-    const { question } = item;
-    englishIds.add(question.id);
-    englishDomains.add(question.domain);
-    const payload = dailyPollPayload(item);
-    assert.ok(!payload.description.includes(question.text), 'the passage is in the image, not the poll');
-    assert.ok(payload.description.length <= 1024);
-    assert.equal(payload.question, question.prompt);
-    assert.equal(new Set(question.options).size, 4);
-    assert.deepEqual(payload.correct_option_ids, [question.options.indexOf(question.answer)]);
-    assert.ok(payload.explanation.length > 0 && payload.explanation.length <= 200);
-    assert.equal(payload.reply_markup, undefined);
-    assert.ok(payload.description.includes('https://focused-edu.vercel.app/mock-exams/sat#reading-writing'));
-    assert.deepEqual(quizImageContent(question.id), { title: item.title, domain: question.domain, text: question.text, prompt: question.prompt, options: question.options });
+// No question repeats inside a full cycle, and a cycle covers the entire pool.
+const cycleStart = Date.UTC(2026, 11, 30, 8); // 13:00 Tashkent, the first day of the new cycle
+for (const { track } of trackDetails) {
+    const bank = dailyQuestionBanks[track];
+    const seen = [];
+    const domains = new Set();
+    for (let day = 0; day < bank.length; day++) {
+        const item = dailyQuizzes(cycleStart + day * 86400000).find(candidate => candidate.track === track);
+        seen.push(item.question.id);
+        domains.add(item.question.domain);
+        const payload = dailyPollPayload(item);
+        assert.equal(payload.question, item.question.prompt);
+        assert.ok(payload.description.length <= 1024);
+        assert.ok(payload.explanation.length > 0 && payload.explanation.length <= 200);
+        assert.equal(payload.reply_markup, undefined);
+    }
+    assert.equal(new Set(seen).size, bank.length, track + ' repeated a question inside one cycle');
+    assert.deepEqual(new Set(seen), new Set(bank.map(question => question.id)));
+    if (track === 'english') assert.equal(domains.size, 4);
 }
-assert.ok(englishIds.size >= 30);
-assert.equal(englishDomains.size, 4);
 assert.equal(quizImageContent('missing'), null);
 
 const rows = new Map();

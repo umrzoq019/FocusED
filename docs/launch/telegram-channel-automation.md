@@ -11,14 +11,25 @@ are always on and cost nothing.
   messages with a "Show the answer" button.
 - The Mini App (`/telegram`) is still one tap away on every screen.
 - Channel posts in `@focused019`, English only:
-  - SAT quiz polls at 13:00 and 18:00 Tashkent via the Vercel schedules
-    `telegram-daily` and `telegram-daily-english`. The pg_cron tick is the
-    safety net: after a 20-minute grace period it publishes any of today's
-    quizzes that is still unposted, and keeps retrying on later ticks until it
-    posts. Both paths claim the same `system_settings` key, so a quiz is never
-    posted twice. A definitive Telegram rejection clears the claim and is
-    retried once before giving up; an uncertain network failure keeps the
-    pending claim so a post that may already be live is not repeated.
+  - SAT quiz polls at 13:00 (Math) and 18:00 (Reading and Writing) Tashkent
+    via the Vercel schedules `telegram-daily` and `telegram-daily-english`.
+    Questions come from the whole standalone FocusED SAT bank, not the small
+    homepage pool: currently 109 Math and 137 Reading and Writing questions.
+    Each day's question is chosen from a deterministic shuffled cycle starting
+    30 December 2026; every question appears once before any repeats, and
+    questions from the old 12/57-question pools are placed at the end of the
+    first cycle. The image always carries the full question or passage and all
+    lettered options. The poll uses the full option text when every option is
+    short (up to 40 characters); when any option is longer, the poll options
+    are just A, B, C, D. The poll still carries the correct answer and a short
+    explanation, revealed after voting.
+  - The pg_cron tick is the safety net for daily polls: after a 20-minute grace
+    period it publishes any of today's quizzes that is still unposted, and
+    keeps retrying on later ticks until it posts. Both paths claim the same
+    `system_settings` key, so a quiz is never posted twice. A definitive
+    Telegram rejection clears the claim and is retried once before giving up;
+    an uncertain network failure keeps the pending claim so a post that may
+    already be live is not repeated.
   - A practice question with a spoiler answer once a week, Sunday 16:00
     Tashkent, with the explanation hidden in a spoiler.
     `next_channel_question()` picks a random English subject, then an

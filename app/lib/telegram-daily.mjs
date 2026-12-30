@@ -1,10 +1,16 @@
 import { quickQuestions } from '../../content/quick-questions.mjs';
+import { satMathMock } from '../../content/mock-exams.mjs';
+import { satMathModules } from '../../content/sat-math-modules.mjs';
 import { satRwModule2Questions } from '../../content/sat-rw-module-2.mjs';
 import { satRwModule3Questions } from '../../content/sat-rw-module-3.mjs';
 import { satRwModule4Questions } from '../../content/sat-rw-module-4.mjs';
+import { satRwModule5Questions } from '../../content/sat-rw-module-5.mjs';
+import { satRwModule6Questions } from '../../content/sat-rw-module-6.mjs';
+import { satRwModule7Questions } from '../../content/sat-rw-module-7.mjs';
+import { satRwModule8Questions } from '../../content/sat-rw-module-8.mjs';
 import { telegramRequest } from '../../scripts/lib/telegram-api.mjs';
 import { FOCUSED_BOT_USERNAME, FOCUSED_ORIGIN } from './focused-study-bot.mjs';
-import { dailyIndex, dayNumber } from './quick-question.mjs';
+import { dayNumber } from './quick-question.mjs';
 import { FOCUSED_SOCIAL_LINKS } from './social-links.mjs';
 import { tashkentParts } from './telegram-text.mjs';
 
@@ -13,19 +19,87 @@ export const channelChatId = '@' + new URL(channelUrl).pathname.slice(1);
 const chatId = channelChatId;
 const pending = 'pending';
 
-const englishQuestions = [satRwModule2Questions, satRwModule3Questions, satRwModule4Questions]
-    .flat().filter(question => question.text.length > 0 && question.text.length <= 950 &&
-        question.prompt.length <= 300 && question.options.every(option => option.length <= 100));
+// Daily polls draw from the whole standalone SAT bank, not the small homepage pool.
+// Only four-option multiple-choice questions with a safe length and no figure/table
+// reference are included: the image shows the full question, passage and options.
+const NEEDS_A_FIGURE = /graph|figure|table|diagram|shown|scatter|histogram|chart|above|below|following|passage|text/i;
+const mathQuestions = [satMathMock, ...satMathModules].flatMap(module => module.questions).filter(question =>
+    question.type === 'choice' && question.options?.length === 4 && question.answers?.length === 1 &&
+    question.options.includes(question.answers[0]) && question.explanation && question.answers[0] &&
+    question.prompt.length > 0 && question.prompt.length <= 300 &&
+    question.options.every(option => typeof option === 'string' && option.length > 0 && option.length <= 100) &&
+    !NEEDS_A_FIGURE.test(question.prompt)
+).map(question => ({
+    id: question.id, domain: question.domain, prompt: question.prompt,
+    options: [...question.options], answer: question.answers[0], explanation: question.explanation,
+}));
+
+const rwModules = [
+    satRwModule2Questions, satRwModule3Questions, satRwModule4Questions,
+    satRwModule5Questions, satRwModule6Questions, satRwModule7Questions, satRwModule8Questions,
+];
+const englishQuestions = rwModules.flat().filter(question =>
+    typeof question.text === 'string' && question.text.length > 0 && question.text.length <= 950 &&
+    typeof question.prompt === 'string' && question.prompt.length > 0 && question.prompt.length <= 300 &&
+    question.options?.length === 4 && question.options.every(option => typeof option === 'string' && option.length > 0 && option.length <= 100) &&
+    question.options.includes(question.answer) && question.explanation
+);
+
+// The old daily pools were the 12 homepage quick questions and RW modules 2-4.
+// Put every question from those pools at the end of the new cycle, so nothing
+// already used (or possibly used before today) comes round again first.
+const legacyMathIds = new Set(quickQuestions.map(question => question.id));
+const legacyEnglishIds = new Set(rwModules.slice(0, 3).flat().filter(question =>
+    typeof question.text === 'string' && question.text.length > 0 && question.text.length <= 950 &&
+    typeof question.prompt === 'string' && question.prompt.length <= 300 &&
+    question.options?.every(option => typeof option === 'string' && option.length <= 100)
+).map(question => question.id));
+
+function seededShuffle(items, seed) {
+    const list = [...items];
+    let state = seed >>> 0;
+    const random = () => {
+        state = (state + 0x6D2B79F5) >>> 0;
+        let value = state;
+        value = Math.imul(value ^ (value >>> 15), value | 1);
+        value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+        return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+    };
+    for (let index = list.length - 1; index > 0; index -= 1) {
+        const swap = Math.floor(random() * (index + 1));
+        [list[index], list[swap]] = [list[swap], list[index]];
+    }
+    return list;
+}
+
+function dailyQuestionPool(questions, legacyIds, seed) {
+    const fresh = seededShuffle(questions.filter(question => !legacyIds.has(question.id)), seed);
+    const legacy = seededShuffle(questions.filter(question => legacyIds.has(question.id)), seed ^ 0x9E3779B9);
+    return [...fresh, ...legacy];
+}
+
+export const dailyQuestionBanks = Object.freeze({
+    math: dailyQuestionPool(mathQuestions, legacyMathIds, 0x51A7C0DE),
+    english: dailyQuestionPool(englishQuestions, legacyEnglishIds, 0x5A7E1234),
+});
+
+// A fixed cycle from 30 December 2026: every question in the pool appears once
+// before any question can come round again.
+const DAILY_CYCLE_START_DAY = dayNumber(Date.parse('2026-12-30T00:00:00+05:00'));
+function dailyQuestion(questions, now) {
+    const offset = dayNumber(now) - DAILY_CYCLE_START_DAY;
+    return questions[((offset % questions.length) + questions.length) % questions.length];
+}
 
 const tracks = [
-    { id: 'math', title: 'SAT Math', anchor: 'math', schedule: 'telegram-daily', hour: 13, suffix: '', questions: quickQuestions },
-    { id: 'english', title: 'SAT Reading and Writing', anchor: 'reading-writing', schedule: 'telegram-daily-english', hour: 18, suffix: '_rw', questions: englishQuestions },
+    { id: 'math', title: 'SAT Math', anchor: 'math', schedule: 'telegram-daily', hour: 13, suffix: '', questions: dailyQuestionBanks.math },
+    { id: 'english', title: 'SAT Reading and Writing', anchor: 'reading-writing', schedule: 'telegram-daily-english', hour: 18, suffix: '_rw', questions: dailyQuestionBanks.english },
 ];
 
 export function dailyQuizzes(now = Date.now()) {
     const date = new Date(dayNumber(now) * 86400000).toISOString().slice(0, 10);
     return tracks.map(({ id, title, anchor, schedule, hour, suffix, questions }) => {
-        const question = questions[dailyIndex(questions.length, now)];
+        const question = dailyQuestion(questions, now);
         const imagePath = '/api/telegram/question-image/' + encodeURIComponent(question.id);
         return { date, track: id, title, schedule, slotHour: hour, question, imagePath,
             practiceUrl: FOCUSED_ORIGIN + '/mock-exams/sat#' + anchor,
