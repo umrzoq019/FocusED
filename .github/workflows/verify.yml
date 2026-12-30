@@ -36,6 +36,14 @@ jobs:
         run: npm test
       - name: Build production application
         run: npm run build
+      - name: Check out Split SAT Math bank artifacts
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: umrzoq019/Split-by-FocusED
+          path: .split-sync
+          persist-credentials: false
+      - name: Verify Split SAT Math bank is in sync
+        run: node scripts/build-split-sat-math.mjs --check --split-dir .split-sync
       - name: Retain course source fingerprints
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

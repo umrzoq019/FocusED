@@ -28,9 +28,22 @@ AI uses protected administrator configuration, with environment fallbacks `GOOGL
 
 ### Daily Telegram quizzes
 
-Private Vercel Schedules run daily around 13:00 for SAT Math and 18:00 for SAT Reading and Writing (Tashkent time). Vercel can invoke the function without a shared HTTP secret, and the handler publishes only in production. `TELEGRAM_BOT_TOKEN` must belong to [@focused_edu_bot](https://t.me/focused_edu_bot). Give that bot **Post Messages** permission as an administrator of [@focused019](https://t.me/focused019). The platform generates an image for each anonymous quiz and includes a FocusED practice link. Reading and Writing quizzes include the full passage in the poll description.
+Private Vercel Schedules run daily around 13:00 for SAT Math and 18:00 for SAT Reading and Writing (Tashkent time). Vercel can invoke the function without a shared HTTP secret, and the handler publishes only in production. `TELEGRAM_BOT_TOKEN` must belong to [@focused_edu_bot](https://t.me/focused_edu_bot). Give that bot **Post Messages** permission as an administrator of [@focused019](https://t.me/focused019). Each anonymous quiz uses a generated image that always contains the full question or passage and every lettered option, plus a FocusED practice link. Poll choices show the full option text when every option is short (up to 40 characters); otherwise the poll choices are only A, B, C, D. Math and Reading and Writing each walk a deterministic shuffled cycle through their full eligible FocusED SAT bank (currently 109 and 137 questions), so no question repeats within a cycle.
 
 Use **Admin → Settings & Access → Daily Telegram quizzes** to preview or publish each quiz and see its Telegram link. Manual and scheduled publishing share a delivery record per quiz. If Telegram's response is uncertain, check the channel before clearing the corresponding record in `system_settings`. Math uses `api_telegram_daily_YYYY-MM-DD` and Reading and Writing uses `api_telegram_daily_YYYY-MM-DD_rw`.
+
+### Split SAT Math bank
+
+Split imports FocusED SAT Math modules 2–11 into its own Supabase bank and offline fallback. FocusED is the source of truth: `scripts/build-split-sat-math.mjs` generates Split's `supabase/split_focused_sat_math_import.sql` and the `fed-*` entries of Split's `public/data/focused_sat_math_bank.json`. The explicit Split subtopic labels live in `content/sat-math-split-skills.mjs`.
+
+```bash
+node scripts/build-split-sat-math.mjs                      # preview rows and subtopic counts
+node scripts/build-split-sat-math.mjs --apply              # write ../split artifacts
+node scripts/build-split-sat-math.mjs --check              # fail if committed Split files are stale
+node scripts/build-split-sat-math.mjs --live               # fail on drift in live Split Supabase rows
+```
+
+`--live` needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the public browser key only). It also fails if a legacy duplicate row is active again or two active rows share a stem. The Verify FocusED workflow checks the committed Split artifacts. See [Split SAT Math bank sync](docs/split-sat-math-sync.md) for the update procedure.
 
 Configure Supabase Auth's site URL and allowed password-reset redirect URLs for the actual deployment, including `/reset-password`. Account recovery and administrator access tools must preserve member profiles and educational records. Password-reset email depends on the project's configured mail delivery; do not promise delivery before it is verified.
 
