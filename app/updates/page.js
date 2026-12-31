@@ -35,6 +35,19 @@ export default function UpdatesPage() {
                 </div>
                 <p className={styles.videoNote}>English narration and subtitles. Choose a chapter or watch at your own pace.</p>
             </article>
+            <article className={styles.changeCard} style={{marginBottom:28,padding:24,border:'1px solid var(--border-light)',borderRadius:14}} aria-labelledby="dec31-update-title">
+                <div className={styles.meta}><time dateTime="2026-12-31">31 December 2026</time><span>Split &middot; Shared themes</span></div>
+                <h2 id="dec31-update-title">Weak points now lead straight to practice &mdash; and both apps share their themes</h2>
+                <ul style={{margin:'12px 0 16px',paddingLeft:20,lineHeight:1.7}}>
+                    <li><strong>Practice weak points on FocusED:</strong> after a Split run, every subtopic with a miss links to a short FocusED SAT Math drill on that domain. The links sit next to the subtopic bars, in the &ldquo;practice weak points on FocusED&rdquo; panel and beside every missed question in the review cards.</li>
+                    <li><strong>Share a run on WhatsApp:</strong> Split&apos;s results screen adds a WhatsApp share button next to share score and X.</li>
+                    <li><strong>Themes both ways:</strong> FocusED&apos;s Light, Dark, Midnight blue, Purple and Ink themes are now selectable in Split, and Split&apos;s Serika Dark, VSCode, Carbon, Nord and Paper themes are now selectable in FocusED. System still follows your device.</li>
+                </ul>
+                <div className={styles.articleActions}>
+                    <a className={styles.primaryButton} href="https://split-focused.vercel.app" target="_blank" rel="noopener noreferrer">Try a Split run<ProductIcon name="arrowRight" size={18} /></a>
+                    <Link className={styles.secondaryButton} href="/mock-exams/sat">Open the SAT centre</Link>
+                </div>
+            </article>
             <article className={styles.changeCard} style={{marginBottom:28,padding:24,border:'1px solid var(--border-light)',borderRadius:14}} aria-labelledby="split-update-title">
                 <div className={styles.meta}><time dateTime="2026-12-29">29 December 2026</time><span>SAT Math &middot; New companion</span></div>
                 <h2 id="split-update-title"><a href="https://split-focused.vercel.app" target="_blank" rel="noopener noreferrer">Split: keyboard-first SAT Math speed drills by FocusED</a></h2>
