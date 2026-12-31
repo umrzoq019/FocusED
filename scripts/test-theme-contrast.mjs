@@ -31,6 +31,12 @@ const themes = {
     'dark-blue': tokens("html[data-theme='dark-blue']", dark),
     purple: tokens("html[data-theme='purple']"),
     ink: tokens("html[data-theme='ink']"),
+    // Split palettes mirrored in FocusED (split/src/lib/themes.ts).
+    serika: tokens("html[data-theme='serika']"),
+    vscode: tokens("html[data-theme='vscode']"),
+    carbon: tokens("html[data-theme='carbon']"),
+    nord: tokens("html[data-theme='nord']"),
+    paper: tokens("html[data-theme='paper']"),
 };
 
 for (const [name, t] of Object.entries(themes)) {

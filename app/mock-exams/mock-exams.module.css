@@ -1,5 +1,7 @@
 .page, .workspace { --practice-accent: #b4bfff; color: var(--text-primary); }
 :global([data-theme='light']) .page, :global([data-theme='light']) .workspace { --practice-accent: #354db4; }
+:global([data-theme='paper']) .page, :global([data-theme='paper']) .workspace { --practice-accent: #b45309; }
+:global([data-theme='ink']) .page, :global([data-theme='ink']) .workspace { --practice-accent: #000000; }
 .page *, .workspace * { box-sizing: border-box; }
 .page { max-width: 1280px; margin: 0 auto; padding: 64px 32px; }
 .page a, .workspace a { color: var(--practice-accent); }

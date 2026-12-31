@@ -82,4 +82,102 @@ html[data-theme='ink'] {
     --color-green: #111111; --color-orange: #262626; --color-blue: #000000;
     --color-violet: #1f1f1f; --color-red: #111111; --color-pink: #333333; --color-cyan: #222222;
 }
+/* Palettes shared with Split (split/src/lib/themes.ts): the same five looks are selectable in both apps. */
+html[data-theme='serika'] {
+    color-scheme: dark;
+    /* Split's Serika Dark: warm keycap greys with a gold accent. */
+    --bg-primary: #323437; --bg-secondary: #2b2d30; --bg-tertiary: #3a3d40;
+    --bg-card: #2c2e31; --bg-card-hover: #35383b; --bg-sidebar: #2b2d30; --bg-muted: #3b3e42;
+    --bg-glass: rgba(50,52,55,.94); --bg-glass-heavy: rgba(44,46,49,.97);
+    --bg-glass-strong: #3b3e42; --bg-glass-ultra: rgba(50,52,55,.98); --bg-glass-border: #4a4d52;
+    --text-primary: #e8e6dc; --text-secondary: #c6c4ba; --text-tertiary: #b5b3a9;
+    --text-on-brand: #1f1e18; --error: #ff9c8a;
+    --border-light: #3f4246; --border-default: #565a60; --border-subtle: #383a3e;
+    --brand-primary: #e2b714; --brand-primary-light: #f0cc4a; --brand-primary-dark: #f0cc4a;
+    --brand-primary-bg: #443c1c; --brand-primary-bg2: #3a341b; --brand-secondary: #f0cc4a;
+    --accent-primary: #e2b714; --accent-primary-light: #443c1c;
+    --ink: #e8e6dc; --paper: #2b2d30; --rule: rgba(226,183,20,.07);
+    --highlight: #e2b714; --highlight-soft: rgba(226,183,20,.2); --on-highlight: #1f1e18; --mark: #ff9c8a;
+    --shadow-sheet: 0 1px 0 #4a4d52, 0 22px 50px -18px rgba(0,0,0,.55);
+    --color-green: #8fd6a8; --color-orange: #f2b27e; --color-blue: #8fc3f0;
+    --color-violet: #d3b3f5; --color-red: #ff9c8a; --color-pink: #f1a5cf; --color-cyan: #86d9e0;
+}
+html[data-theme='vscode'] {
+    color-scheme: dark;
+    /* Split's VSCode: editor charcoal with the familiar #007acc blue. */
+    --bg-primary: #1e1e1e; --bg-secondary: #181818; --bg-tertiary: #2a2d2e;
+    --bg-card: #252526; --bg-card-hover: #2f3234; --bg-sidebar: #181818; --bg-muted: #313335;
+    --bg-glass: rgba(30,30,30,.94); --bg-glass-heavy: rgba(37,37,38,.97);
+    --bg-glass-strong: #313335; --bg-glass-ultra: rgba(30,30,30,.98); --bg-glass-border: #3c3c3c;
+    --text-primary: #e6e6e6; --text-secondary: #c2c2c2; --text-tertiary: #b2b2b2;
+    --text-on-brand: #ffffff; --error: #ff9a9a;
+    --border-light: #333333; --border-default: #4a4a4a; --border-subtle: #2c2c2c;
+    --brand-primary: #007acc; --brand-primary-light: #5aa9f0; --brand-primary-dark: #0069b0;
+    --brand-primary-bg: #14324a; --brand-primary-bg2: #102739; --brand-secondary: #5aa9f0;
+    --accent-primary: #007acc; --accent-primary-light: #14324a;
+    --ink: #e6e6e6; --paper: #181818; --rule: rgba(0,122,204,.08);
+    --highlight: #ffe14a; --highlight-soft: rgba(255,225,74,.2); --on-highlight: #1a1a1a; --mark: #ff9a9a;
+    --shadow-sheet: 0 1px 0 #3c3c3c, 0 22px 50px -18px rgba(0,0,0,.6);
+    --color-green: #8fd6a8; --color-orange: #f2b27e; --color-blue: #6cb6ff;
+    --color-violet: #d3b3f5; --color-red: #ff9a9a; --color-pink: #f1a5cf; --color-cyan: #86d9e0;
+}
+html[data-theme='carbon'] {
+    color-scheme: dark;
+    /* Split's Carbon: warm charcoal with Carbon orange. */
+    --bg-primary: #313131; --bg-secondary: #262626; --bg-tertiary: #3a3a3a;
+    --bg-card: #262626; --bg-card-hover: #303030; --bg-sidebar: #262626; --bg-muted: #3d3d3d;
+    --bg-glass: rgba(49,49,49,.94); --bg-glass-heavy: rgba(38,38,38,.97);
+    --bg-glass-strong: #3d3d3d; --bg-glass-ultra: rgba(49,49,49,.98); --bg-glass-border: #4d4d4d;
+    --text-primary: #f5e6c8; --text-secondary: #d9cbb0; --text-tertiary: #c4b79f;
+    --text-on-brand: #1a110a; --error: #ffa48f;
+    --border-light: #444444; --border-default: #5a5a5a; --border-subtle: #383838;
+    --brand-primary: #f66e0d; --brand-primary-light: #ff8f3d; --brand-primary-dark: #ffa24f;
+    --brand-primary-bg: #4a2c15; --brand-primary-bg2: #3d2614; --brand-secondary: #ffb067;
+    --accent-primary: #f66e0d; --accent-primary-light: #4a2c15;
+    --ink: #f5e6c8; --paper: #262626; --rule: rgba(246,110,13,.08);
+    --highlight: #ffe14a; --highlight-soft: rgba(255,225,74,.2); --on-highlight: #1a110a; --mark: #ffa48f;
+    --shadow-sheet: 0 1px 0 #4d4d4d, 0 22px 50px -18px rgba(0,0,0,.55);
+    --color-green: #9fd49a; --color-orange: #ffb37a; --color-blue: #9cc4f0;
+    --color-violet: #d9b8f2; --color-red: #ffa48f; --color-pink: #f0a8c8; --color-cyan: #8fd6dd;
+}
+html[data-theme='nord'] {
+    color-scheme: dark;
+    /* Split's Nord: polar night greys with frost blue. */
+    --bg-primary: #2e3440; --bg-secondary: #272c36; --bg-tertiary: #3b4252;
+    --bg-card: #3b4252; --bg-card-hover: #434c5e; --bg-sidebar: #2e3440; --bg-muted: #434c5e;
+    --bg-glass: rgba(46,52,64,.94); --bg-glass-heavy: rgba(59,66,82,.97);
+    --bg-glass-strong: #434c5e; --bg-glass-ultra: rgba(46,52,64,.98); --bg-glass-border: #4c566a;
+    --text-primary: #eceff4; --text-secondary: #d8dee9; --text-tertiary: #c6cedd;
+    --text-on-brand: #1e2430; --error: #ff9c9c;
+    --border-light: #434c5e; --border-default: #4c566a; --border-subtle: #353b49;
+    --brand-primary: #88c0d0; --brand-primary-light: #a3d4e2; --brand-primary-dark: #9ad0de;
+    --brand-primary-bg: #344654; --brand-primary-bg2: #2f3e4b; --brand-secondary: #b48ead;
+    --accent-primary: #88c0d0; --accent-primary-light: #344654;
+    --ink: #eceff4; --paper: #272c36; --rule: rgba(136,192,208,.08);
+    --highlight: #ffe14a; --highlight-soft: rgba(255,225,74,.2); --on-highlight: #1e2430; --mark: #ff9c9c;
+    --shadow-sheet: 0 1px 0 #4c566a, 0 22px 50px -18px rgba(0,0,0,.55);
+    --color-green: #a3d9a5; --color-orange: #f2b88a; --color-blue: #8fbce6;
+    --color-violet: #c9b3e0; --color-red: #ff9c9c; --color-pink: #e9a8c9; --color-cyan: #8fd6dd;
+}
+html[data-theme='paper'] {
+    color-scheme: light;
+    /* Split's Paper: warm stationery with a deeper amber so links and buttons reach AA. */
+    --bg-primary: #f5f2eb; --bg-secondary: #ebe6dc; --bg-tertiary: #e3ddd0;
+    --bg-card: #fdfcf9; --bg-card-hover: #f4f0e8; --bg-sidebar: #f5f2eb; --bg-muted: #e7e1d5;
+    --bg-glass: rgba(245,242,235,.94); --bg-glass-heavy: rgba(253,252,249,.96);
+    --bg-glass-strong: #efeae0; --bg-glass-ultra: rgba(245,242,235,.98); --bg-glass-border: #d6cfc0;
+    --text-primary: #1c1917; --text-secondary: #44403c; --text-tertiary: #57534e;
+    --text-on-brand: #ffffff; --error: #b42318;
+    --border-light: #ddd6c8; --border-default: #c9c0ae; --border-subtle: #e9e3d8;
+    --brand-primary: #b45309; --brand-primary-light: #d97706; --brand-primary-dark: #92400e;
+    --brand-primary-bg: #fbe9d0; --brand-primary-bg2: #fdf3e3; --brand-secondary: #92400e;
+    --accent-primary: #b45309; --accent-primary-light: #fbe9d0;
+    --ink: #1c1917; --paper: #f5f2eb; --rule: rgba(180,83,9,.08);
+    --highlight: #ffe14a; --highlight-soft: #fff3a8; --on-highlight: #1c1917; --mark: #b42318;
+    --shadow-xs: 0 1px 2px rgba(28,25,23,.05); --shadow-sm: 0 2px 6px rgba(28,25,23,.07);
+    --shadow-md: 0 10px 26px rgba(28,25,23,.10); --shadow-lg: 0 24px 60px rgba(28,25,23,.14);
+    --shadow-brand: 0 6px 16px rgba(180,83,9,.22); --shadow-sheet: 0 1px 0 #d6cfc0, 0 22px 50px -18px rgba(28,25,23,.25);
+    --color-green: #166534; --color-orange: #b45309; --color-blue: #1d4ed8;
+    --color-violet: #6d28d9; --color-red: #b91c1c; --color-pink: #9d174d; --color-cyan: #0e7490;
+}
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
-import { validTheme } from '../lib/appearance.mjs';
+import { isLightTheme, validTheme } from '../lib/appearance.mjs';
 import '../theme-tokens.css';
 
 const ThemeContext = createContext(null);
@@ -14,7 +14,7 @@ export function ThemeProvider({ children }) {
             : preference;
         document.documentElement.dataset.theme = resolved;
         document.documentElement.dataset.themePreference = preference;
-        document.documentElement.style.colorScheme = (resolved === 'light' || resolved === 'ink') ? 'light' : 'dark';
+        document.documentElement.style.colorScheme = isLightTheme(resolved) ? 'light' : 'dark';
         setResolvedTheme(resolved);
     }, []);
     useEffect(() => {

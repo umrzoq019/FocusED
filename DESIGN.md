@@ -72,9 +72,9 @@ One memorable thing per screen, everything around it quiet. The homepage keeps t
 ## Colors
 One accent, blue, used for the primary action and for links. Everything else is neutral. The source of truth is `app/theme-tokens.css`; this file records the intent.
 
-- **Four themes:** light, dark, dark-blue and purple. Every colour is a token, so a component never hard-codes a hex value.
-- **Text on the accent is its own token** (`--text-on-brand`). In light it is white. In dark and purple the accent itself is light, so the text on it is dark. Writing `color: white` on a brand background is a bug.
-- **Contrast:** body text 4.5:1 or more on every surface, text on a brand button 4.5:1 or more, error text 4.5:1 or more. `scripts/test-theme-contrast.mjs` checks all four themes from the real stylesheet.
+- **Themes:** FocusED's own light, dark, dark-blue, purple and ink (high contrast), plus the five Split palettes mirrored for both apps: Serika Dark, VSCode, Carbon, Nord and Paper, with System following the device. Every colour is a token, so a component never hard-codes a hex value. Palettes shared with Split live in `app/theme-tokens.css` and `split/src/lib/themes.ts`; keep the two in step.
+- **Text on the accent is its own token** (`--text-on-brand`). In light, Paper and dark-blue it is white; on the lighter accents (dark, purple, ink, Serika Dark, Carbon, Nord) the accent itself is light, so the text on it is dark. Writing `color: white` on a brand background is a bug.
+- **Contrast:** body text 4.5:1 or more on every surface, text on a brand button 4.5:1 or more, error text 4.5:1 or more. `scripts/test-theme-contrast.mjs` checks every theme from the real stylesheet.
 - **Colour is never the only cue.** Links inside a sentence are underlined. Right and wrong answers carry a word or an icon as well as a colour.
 
 ## Typography
