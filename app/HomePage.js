@@ -8,6 +8,8 @@ import { IconCreator, IconPrep, IconUni, IconClasses, ArrowRight, IconCourses, I
 import PublicFooter from './components/PublicFooter';
 import QuickQuestion from './components/QuickQuestion';
 import MicroDiagnostic from './components/MicroDiagnostic';
+import SplitSprint from './components/SplitSprint';
+import { splitCopy } from './lib/split-sprint-copy.mjs';
 import styles from './homepage.module.css';
 import { homeDiscoveryCopy, sampleLessonSlugs } from './lib/home-discovery-copy.mjs';
 import { practiceEntryCopy } from './lib/practice-entry-copy.mjs';
@@ -63,6 +65,7 @@ export default function HomePage({ quickQuestionIndex = null }) {
                         <p className={styles.eyebrow}><span className={styles.eyebrowDot} />{copy.eyebrow}</p>
                         <h1 id="home-title">{copy.title}<br /><span>{copy.titleAccent}</span></h1>
                         <p className={styles.heroDescription}>{positioning.subheadline}</p>
+                        <p><a href="#split" className={styles.textLink}>{(splitCopy[language] || splitCopy.en).hero}<ArrowRight size={16} /></a></p>
                         <div className={styles.actions}>
                             <Link href={activeQualification === 'a-level' ? '/mock-exams/physics-9702' : workspaceLink} className={styles.primaryButton}>{isAuthenticated ? copy.continue : 'Try Physics 9702 practice'}<ArrowRight size={17} /></Link>
                             <Link href="/exam-prep/past-papers?level=a-level&code=9702" className={styles.secondaryButton}>Past-paper style search</Link>
@@ -95,6 +98,8 @@ export default function HomePage({ quickQuestionIndex = null }) {
                 <ol className={styles.learningPath}>{copy.path.map((step, index) => <li key={index}><span className={styles.stepNumber}>{String(index + 1).padStart(2, '0')}</span><div><h2>{step.title}</h2><p>{step.description}</p></div></li>)}</ol>
             </div>
         </section>
+
+        <SplitSprint language={language} />
 
         <QuickQuestion initialIndex={quickQuestionIndex} />
 
