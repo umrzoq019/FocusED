@@ -49,31 +49,31 @@ Most students preparing for high-stakes exams bounce between five tabs: a practi
 
 ```mermaid
 flowchart LR
-    subgraph Acquisition["Public Entry & Daily Loops"]
-        TG["Telegram Channel @focused019<br/>Daily SAT polls & weekly questions"]
-        BOT["Telegram Bot @focused_edu_bot<br/>Mini App & quick access"]
-        SPLIT["Split by FocusED<br/>1,355 SAT Math speed drills (no login)"]
-        SEO["Public Guides, Calculators &<br/>5-question Homepage Sprint"]
+    subgraph Acquisition["Public Entry and Daily Loops"]
+        TG["Telegram @focused019 - Daily SAT polls"]
+        BOT["Telegram @focused_edu_bot - Mini App"]
+        SPLIT["Split by FocusED - 1,355 SAT Math drills"]
+        SEO["Public Guides and 5-Question Sprint"]
     end
 
-    subgraph Core["FocusED Platform (Next.js 16 + React 19)"]
-        STUDY["Learn & Prep<br/>Knowledge Atlas · 146 modules · KaTeX"]
-        PRACTICE["Mock Exams & Question Bank<br/>SAT · IELTS · 9702 · 9618 · AP · IGCSE · DTM"]
-        ADAPT["Adaptive Retention<br/>FSRS v6 Flashcards · Mistake Log · Today Plan"]
-        OFFLINE["Local-First Tools<br/>Offline Packs · BYO-PDF Vault · Worksheet Maker"]
-        CLASS["Classrooms, Exam Creator & Parent Portal"]
-        UNI["University Hub<br/>1,960 profiles · 102 QS · 15 THE 2027"]
+    subgraph Core["FocusED Platform - Next.js 16 and React 19"]
+        STUDY["Learn and Prep - 146 content modules"]
+        PRACTICE["Mock Exams and Question Bank"]
+        ADAPT["Adaptive - FSRS v6, Mistake Log, Today Plan"]
+        OFFLINE["Local-First - Offline Packs and BYO-PDF Vault"]
+        CLASS["Classrooms, Exam Creator and Parent Portal"]
+        UNI["University Hub - 1,960 campus profiles"]
     end
 
-    subgraph Infra["Backend & Automation"]
-        SB["Supabase Postgres + Auth + RLS<br/>154 migrations · Realtime"]
-        CRON["Vercel Schedules (Asia/Tashkent)<br/>13:00 Math · 18:00 R&W · Sun 16:02"]
-        AI["Protected AI Providers<br/>Google Gemini / OpenAI (BYO & admin config)"]
+    subgraph Infra["Backend and Automation"]
+        SB["Supabase Postgres, Auth and RLS"]
+        CRON["Vercel Schedules - Asia/Tashkent"]
+        AI["AI Providers - Gemini and OpenAI"]
     end
 
     TG --> SPLIT
     BOT --> Core
-    SPLIT -- "Weak subtopic deep links" --> PRACTICE
+    SPLIT -->|"Weak subtopic links"| PRACTICE
     SEO --> PRACTICE
     PRACTICE --> ADAPT
     Core --> SB
