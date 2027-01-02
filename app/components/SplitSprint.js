@@ -30,6 +30,7 @@ export default function SplitSprint({ language = 'en' }) {
     const copy = splitCopy[language] || splitCopy.en;
     const [startedAt, setStartedAt] = useState(null);
     const [laps, setLaps] = useState([]);
+    const [shared, setShared] = useState(false);
     const lapStart = useRef(0);
     const index = laps.length;
     const done = index === QUESTIONS.length;
@@ -39,6 +40,7 @@ export default function SplitSprint({ language = 'en' }) {
         const now = performance.now();
         lapStart.current = now;
         setLaps([]);
+        setShared(false);
         setStartedAt(now);
     };
     const pick = choice => {
@@ -54,6 +56,21 @@ export default function SplitSprint({ language = 'en' }) {
 
     const total = laps.reduce((sum, lap) => sum + lap.ms, 0);
     const score = laps.filter(lap => lap.right).length;
+    const shareResult = async () => {
+        const text = copy.shareText(score, QUESTIONS.length, seconds(total));
+        try {
+            if (navigator.share) {
+                await navigator.share({ title: 'FocusED Split sprint', text });
+                return;
+            }
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(text);
+                setShared(true);
+            }
+        } catch {
+            // User cancelled share dialog or clipboard access was denied.
+        }
+    };
 
     return (
         <section id="split" className={styles.section} aria-labelledby="split-title">
@@ -83,7 +100,10 @@ export default function SplitSprint({ language = 'en' }) {
                         <div className={styles.result} role="status">
                             <p>{copy.result(score, QUESTIONS.length, seconds(total))}</p>
                             <a className={styles.start} href={SPLIT_URL} target="_blank" rel="noopener noreferrer">{copy.keepGoing}</a>
-                            <button type="button" className={styles.again} onClick={start}>{copy.again}</button>
+                            <div className={styles.resultActions}>
+                                <button type="button" className={styles.again} onClick={shareResult}>{shared ? copy.copied : copy.share}</button>
+                                <button type="button" className={styles.again} onClick={start}>{copy.again}</button>
+                            </div>
                         </div>
                     ) : (
                         <div>

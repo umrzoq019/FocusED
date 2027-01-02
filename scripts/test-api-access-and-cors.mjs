@@ -8,7 +8,8 @@ const walk = dir => readdirSync(dir).flatMap(name => {
     const path = join(dir, name);
     return statSync(path).isDirectory() ? walk(path) : [path];
 });
-const routes = walk('app/api').filter(file => file.endsWith('/route.js'));
+const toPosix = value => value.replace(/\\/g, '/');
+const routes = walk('app/api').map(toPosix).filter(file => file.endsWith('/route.js'));
 assert.ok(routes.length > 30, 'routes found');
 
 // ielts-writing-feedback hands requireAuth to its service, which is checked below.
@@ -28,7 +29,7 @@ const publicRoutes = {
     'telegram/tick': 'pg_cron caller, verified with TELEGRAM_TICK_SECRET',
     'telegram/announce': 'release workflow, verified with a GitHub OIDC token bound to the commit',
 };
-const unguarded = routes.map(file => relative('app/api', file).replace(/\/route\.js$/, '')).filter(name => !guards.test(readFileSync(join('app/api', name, 'route.js'), 'utf8')));
+const unguarded = routes.map(file => toPosix(relative('app/api', file)).replace(/\/route\.js$/, '')).filter(name => !guards.test(readFileSync(join('app/api', name, 'route.js'), 'utf8')));
 assert.deepEqual(unguarded.sort(), Object.keys(publicRoutes).sort(), 'Unreviewed API route without a server-side caller check');
 
 for (const name of ['telegram', 'cron/telegram-daily', 'telegram/automation', 'telegram/tick']) {

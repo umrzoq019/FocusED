@@ -10,7 +10,7 @@ import { assessmentHref, assessmentTracks, UZBEKISTAN_PRACTICE } from './lib/uzb
 export default function sitemap() {
     const publicPaths = [
         '/', '/pricing', '/watch', '/exam-prep', '/exam-prep/a-level', '/exam-prep/ielts', '/exam-prep/ap', '/exam-prep/sat',
-        '/exam-prep/igcse', '/learn', '/national-library', '/mock-exams', '/question-bank', '/mock-exams/ielts', '/mock-exams/sat', '/mock-exams/report', '/mock-exams/listening-full', '/mock-exams/writing', '/mock-exams/sat-modules', '/mock-exams/ielts-listening', '/exam-prep/ib', '/exam-prep/dtm', '/contact', '/help', '/install', '/updates', '/terms', '/privacy', '/responsible-ai', '/premium', '/telegram', '/resources',
+        '/exam-prep/igcse', '/learn', '/national-library', '/mock-exams', '/question-bank', '/mock-exams/ielts', '/mock-exams/sat', '/mock-exams/report', '/mock-exams/listening-full', '/mock-exams/writing', '/mock-exams/sat-modules', '/mock-exams/ielts-listening', '/exam-prep/ib', '/exam-prep/dtm', '/exam-prep/presidential', '/exam-prep/duolingo', '/contact', '/help', '/install', '/terms', '/privacy', '/responsible-ai', '/telegram', '/resources',
     ];
     return [
         { url: origin + '/mock-exams/physics-9702' },
@@ -25,6 +25,7 @@ export default function sitemap() {
         ...ieltsSpeakingMocks.map(test => ({ url: origin + '/mock-exams/speaking/' + test.id })),
         { url: origin + '/mock-exams/speaking' },
         ...publicStudyGuides.map(guide => ({ url: origin + '/learn/' + guide.slug, lastModified: guide.updatedAt })),
+        { url: origin + '/updates', lastModified: '2027-01-02' },
         { url: origin + '/updates/focused-learning-workspace', lastModified: '2026-10-15' },
         { url: origin + '/updates/computer-science-and-telegram', lastModified: '2026-10-20' },
         { url: origin + '/resources/calculators', lastModified: '2026-12-15' },

@@ -25,6 +25,65 @@ const watchLinkCopy = {
     ko: '플랫폼 둘러보기 · 10:38 · 영어',
     zh: '观看平台导览 · 10:38 · 英语',
 };
+const heroCtaCopy = {
+    en: {
+        'a-level': 'Try Physics 9702 practice',
+        sat: 'Try Digital SAT practice',
+        ielts: 'Try IELTS practice',
+        ap: 'Explore AP preparation',
+        igcse: 'Explore IGCSE preparation',
+        pastPapers: 'Past-paper style search',
+        physicsTopical: 'Physics 9702 topical practice',
+        pastPaperFinder: 'Past-paper style finder',
+    },
+    uz: {
+        'a-level': 'Physics 9702 mashqini sinash',
+        sat: 'Digital SAT mashqini sinash',
+        ielts: 'IELTS mashqini sinash',
+        ap: 'AP tayyorgarligini ko‘rish',
+        igcse: 'IGCSE tayyorgarligini ko‘rish',
+        pastPapers: 'Imtihon uslubida qidiruv',
+        physicsTopical: 'Physics 9702 mavzuli mashqlari',
+        pastPaperFinder: 'Imtihon uslubidagi qidiruv',
+    },
+    ru: {
+        'a-level': 'Попробовать Physics 9702',
+        sat: 'Попробовать Digital SAT',
+        ielts: 'Попробовать IELTS',
+        ap: 'Открыть подготовку AP',
+        igcse: 'Открыть подготовку IGCSE',
+        pastPapers: 'Поиск в стиле прошлых работ',
+        physicsTopical: 'Physics 9702 по темам',
+        pastPaperFinder: 'Поиск по темам экзамена',
+    },
+    ko: {
+        'a-level': 'Physics 9702 연습하기',
+        sat: 'Digital SAT 연습하기',
+        ielts: 'IELTS 연습하기',
+        ap: 'AP 준비 둘러보기',
+        igcse: 'IGCSE 준비 둘러보기',
+        pastPapers: '기출 스타일 검색',
+        physicsTopical: 'Physics 9702 주제별 연습',
+        pastPaperFinder: '기출 스타일 검색기',
+    },
+    zh: {
+        'a-level': '试练 Physics 9702',
+        sat: '试练 Digital SAT',
+        ielts: '试练 IELTS',
+        ap: '探索 AP 备考',
+        igcse: '探索 IGCSE 备考',
+        pastPapers: '真题风格检索',
+        physicsTopical: 'Physics 9702 分主题练习',
+        pastPaperFinder: '真题风格检索器',
+    },
+};
+const heroPrimaryHref = {
+    'a-level': '/mock-exams/physics-9702',
+    sat: '/mock-exams/sat',
+    ielts: '/mock-exams/ielts',
+    ap: '/exam-prep/ap',
+    igcse: '/exam-prep/igcse',
+};
 function CheckerLoading() {
     const { ui } = useLanguage();
     return <p role="status" className={styles.checkerLoading}>{ui.home.checkerLoading}</p>;
@@ -56,7 +115,10 @@ export default function HomePage({ quickQuestionIndex = null }) {
     const [interactive, setInteractive] = useState(false);
     useEffect(() => setInteractive(true), []);
     const activeTrack = copy.tracks[activeQualification];
+    const heroCta = heroCtaCopy[language] || heroCtaCopy.en;
     const workspaceLink = isAuthenticated ? '/dashboard' : '/register';
+    const primaryHref = isAuthenticated ? '/dashboard' : (heroPrimaryHref[activeQualification] || workspaceLink);
+    const primaryLabel = isAuthenticated ? copy.continue : (heroCta[activeQualification] || copy.start);
     return <div className={styles.page}>
         <section className={styles.hero} aria-labelledby="home-title">
             <div className={styles.container}>
@@ -67,8 +129,8 @@ export default function HomePage({ quickQuestionIndex = null }) {
                         <p className={styles.heroDescription}>{positioning.subheadline}</p>
                         <p><a href="#split" className={styles.textLink}>{(splitCopy[language] || splitCopy.en).hero}<ArrowRight size={16} /></a></p>
                         <div className={styles.actions}>
-                            <Link href={activeQualification === 'a-level' ? '/mock-exams/physics-9702' : workspaceLink} className={styles.primaryButton}>{isAuthenticated ? copy.continue : 'Try Physics 9702 practice'}<ArrowRight size={17} /></Link>
-                            <Link href="/exam-prep/past-papers?level=a-level&code=9702" className={styles.secondaryButton}>Past-paper style search</Link>
+                            <Link href={primaryHref} className={styles.primaryButton}>{primaryLabel}<ArrowRight size={17} /></Link>
+                            <Link href="/exam-prep/past-papers?level=a-level&code=9702" className={styles.secondaryButton}>{heroCta.pastPapers}</Link>
                         </div>
                         <p className={styles.quietNote}><Link href="/mock-exams" className={styles.textLink}>{practiceCopy.practice}<ArrowRight size={16} /></Link></p>
                         <p className={styles.quietNote}>{copy.quietNote}</p>
@@ -89,8 +151,8 @@ export default function HomePage({ quickQuestionIndex = null }) {
                             <p className={styles.focusLabel}>{copy.trackTopics}</p>
                             <ul className={styles.topicList}>{activeTrack.topics.map(topic => <li key={topic}><span aria-hidden="true">✓</span>{topic}</li>)}</ul>
                             <Link href={'/exam-prep/' + activeQualification} className={styles.trackLink}>{copy.openTrack}<ArrowRight size={16} /></Link>
-                            {activeQualification === 'a-level' && <Link href="/mock-exams/physics-9702" className={styles.practiceLink}>Physics 9702 topical practice<ArrowRight size={16}/></Link>}
-                            {activeQualification === 'a-level' && <Link href="/exam-prep/past-papers?level=a-level&code=9702" className={styles.practiceLink}>Past-paper style finder<ArrowRight size={16}/></Link>}
+                            {activeQualification === 'a-level' && <Link href="/mock-exams/physics-9702" className={styles.practiceLink}>{heroCta.physicsTopical}<ArrowRight size={16}/></Link>}
+                            {activeQualification === 'a-level' && <Link href="/exam-prep/past-papers?level=a-level&code=9702" className={styles.practiceLink}>{heroCta.pastPaperFinder}<ArrowRight size={16}/></Link>}
                             {['sat','ielts'].includes(activeQualification) && <Link href={activeQualification === 'sat' ? '/mock-exams#sat' : '/mock-exams/ielts'} className={styles.practiceLink}>{practiceCopy.practice}<ArrowRight size={16}/></Link>}
                         </div>
                     </div>

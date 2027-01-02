@@ -1,10 +1,12 @@
 # FocusED organic launch kit
 
-Prepared 15 October 2026; delivery record updated 19 October 2026. Use the exact brand **FocusED** and current URL **https://focused-edu.vercel.app/**. Marketing is free only: no ad purchases, boosts, subscriptions, paid submissions or outreach services.
+Prepared 15 October 2026; delivery record updated 19 October 2026; active bot & growth links noted 2 January 2027. Use the exact brand **FocusED** and current URL **https://focused-edu.vercel.app/**. Marketing is free only: no ad purchases, boosts, subscriptions, paid submissions or outreach services.
+
+> **Current (2027) note:** The active FocusED Telegram bot and channel are **[@focused_edu_bot](https://t.me/focused_edu_bot)** and **[@focused019](https://t.me/focused019)** (see `app/lib/social-links.mjs` and the main [README](../../README.md)). For the latest organic acquisition strategy and ready-to-post copy including **Split by FocusED**, see [`marketing/growth-playbook-2027-01.md`](../../marketing/growth-playbook-2027-01.md) and [`marketing/whatsapp-instagram-2026-12-31.md`](../../marketing/whatsapp-instagram-2026-12-31.md). The rest of this file preserves the October 2026 launch record.
 
 The owned [public introduction](https://focused-edu.vercel.app/updates/focused-learning-workspace) contains the finished 42-second product video and downloadable vertical and landscape versions. Startup Collections received one free submission on 15 October. Launching Next and Ignlab Launch each received one on 18 October. All three are **submitted for review**; no external live directory listing or traffic result has been verified. See the [submission receipts](submission-receipt.md) before considering another submission.
 
-The existing public Telegram identity is [FocusED — @cwp_gulistan_bot](https://t.me/cwp_gulistan_bot). The new on-demand companion provides nine original tasks in existing study areas, answer explanations, short study plans and website links. It has no AI calls, account lookup or broadcasts. Deployment and activation evidence belong in the [study-bot runbook](study-bot.md); the bot link by itself does not establish an active webhook.
+The October 2026 public Telegram identity recorded at the time was [FocusED — @cwp_gulistan_bot](https://t.me/cwp_gulistan_bot) (superseded by [@focused_edu_bot](https://t.me/focused_edu_bot) in later releases). The October on-demand companion provided nine original tasks in existing study areas, answer explanations, short study plans and website links. It had no AI calls, account lookup or broadcasts. Historical deployment and activation evidence belong in the [study-bot runbook](study-bot.md).
 
 - [Launch article](launch-article.md): student-facing introduction for an owned blog or a suitable article surface.
 - [Short posts and product listing](social-and-listing-copy.md): focused variants, not a batch to post everywhere at once.

@@ -35,6 +35,20 @@ export default function UpdatesPage() {
                 </div>
                 <p className={styles.videoNote}>English narration and subtitles. Choose a chapter or watch at your own pace.</p>
             </article>
+            <article className={styles.changeCard} style={{marginBottom:28,padding:24,border:'1px solid var(--border-light)',borderRadius:14}} aria-labelledby="jan02-update-title">
+                <div className={styles.meta}><time dateTime="2027-01-02">2 January 2027</time><span>Homepage sprint &middot; Localization &amp; SEO</span></div>
+                <h2 id="jan02-update-title">Try a 5-question Split sprint right on the homepage &mdash; and share your time</h2>
+                <ul style={{margin:'12px 0 16px',paddingLeft:20,lineHeight:1.7}}>
+                    <li><strong>Playable SAT Math sprint on the homepage:</strong> answer five warm-up questions against a live stopwatch with per-question split times and instant keyboard controls (1&ndash;4), now available in all five interface languages (English, Uzbek, Russian, Korean and Chinese).</li>
+                    <li><strong>One-tap result sharing:</strong> copy or share your sprint score and time with a direct link to challenge friends back to the clock.</li>
+                    <li><strong>Track-matching hero actions:</strong> choosing A Level, SAT, IELTS, AP or IGCSE on the homepage now updates the primary button label and destination to match that exact qualification in all five languages.</li>
+                    <li><strong>Search &amp; discovery cleanup:</strong> removed the blocked <code>/premium</code> route from the sitemap, added <code>/exam-prep/presidential</code> and <code>/exam-prep/duolingo</code>, refreshed <code>lastModified</code> metadata, and added Organization/SearchAction structured data on the homepage.</li>
+                </ul>
+                <div className={styles.articleActions}>
+                    <Link className={styles.primaryButton} href="/#split">Try the 5-question sprint<ProductIcon name="arrowRight" size={18} /></Link>
+                    <a className={styles.secondaryButton} href="https://split-focused.vercel.app" target="_blank" rel="noopener noreferrer">Open full Split</a>
+                </div>
+            </article>
             <article className={styles.changeCard} style={{marginBottom:28,padding:24,border:'1px solid var(--border-light)',borderRadius:14}} aria-labelledby="dec31-update-title">
                 <div className={styles.meta}><time dateTime="2026-12-31">31 December 2026</time><span>Split &middot; Shared themes</span></div>
                 <h2 id="dec31-update-title">Weak points now lead straight to practice &mdash; and both apps share their themes</h2>

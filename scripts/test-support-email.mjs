@@ -20,7 +20,7 @@ const hits = [];
     for (const name of readdirSync(dir)) {
         const path = join(dir, name);
         if (statSync(path).isDirectory()) walk(path);
-        else if (/\.(js|mjs)$/.test(name) && readFileSync(path, 'utf8').includes(FALLBACK)) hits.push(path);
+        else if (/\.(js|mjs)$/.test(name) && readFileSync(path, 'utf8').includes(FALLBACK)) hits.push(path.replace(/\\/g, '/'));
     }
 })('app');
 assert.deepEqual(hits, ['app/lib/contact.mjs']);
